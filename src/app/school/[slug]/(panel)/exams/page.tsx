@@ -1,11 +1,537 @@
 "use client";
-import { FileText } from "lucide-react";
+
+import React, { useState, useEffect } from "react";
+import { FileText, Plus, Trash2, ArrowLeft, Loader2, Save, AlertTriangle, Eye, EyeOff } from "lucide-react";
+import { toast } from "sonner";
+import api from "@/lib/api";
+
+interface Exam {
+  id: string; name: string; exam_type: string; class_name: string;
+  start_date: string | null; end_date: string | null; status: string;
+  is_result_published: boolean; result_date: string | null;
+  subjects: number; scheduled_subjects: number;
+}
+interface Paper {
+  subject_id: string; subject_name: string; exam_date: string | null;
+  start_time: string | null; end_time: string | null;
+  max_theory_marks: number; max_practical_marks: number; pass_marks: number;
+  room: string | null; invigilator_staff_id: string | null; warnings: string[];
+  remove?: boolean;
+}
+interface Progress { section_id: string; section_name: string; subject_id: string; subject_name: string; students: number; entered: number; teachers: string; complete: boolean }
+interface Result { student_id: string; student_name: string; roll_number: string; section_name: string; total_obtained: number; total_max: number; percentage: number; grade: string; class_rank: number | null; result_status: string }
+interface SheetStudent { student_id: string; student_name: string; roll_number: string; theory_marks: number | null; practical_marks: number | null; total_marks: number | null; grade: string | null; is_absent: boolean; remarks: string }
+interface Sheet { subject_id: string; subject_name: string; section_name: string; locked: boolean; max_theory_marks: number; max_practical_marks: number; students: SheetStudent[] }
+
+const input = "rounded-lg bg-slate-950/60 border border-white/10 px-2 py-1.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500";
+const btn = "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-40";
+const card = "rounded-2xl border border-white/10 bg-slate-900/70";
+const errMsg = (e: any, fb: string) => {
+  const d = e?.response?.data?.detail;
+  return typeof d === "string" ? d : d?.message || (Array.isArray(d) ? d[0]?.msg : null) || fb;
+};
+const fmtDate = (d?: string | null) => (d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
+const list = (raw: any): any[] => {
+  const d = raw?.data ?? raw;
+  return Array.isArray(d) ? d : Array.isArray(d?.items) ? d.items : Array.isArray(raw?.items) ? raw.items : [];
+};
+const STATUS: Record<string, string> = {
+  draft: "bg-slate-500/15 text-slate-300 border-slate-500/30",
+  scheduled: "bg-blue-500/15 text-blue-400 border-blue-500/30",
+  completed: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+  published: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+};
+
 export default function ExamsPage() {
+  const [exams, setExams] = useState<Exam[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [open, setOpen] = useState<Exam | null>(null);
+
+  const load = async () => {
+    try {
+      setLoading(true);
+      const res = await api.get("/exam-portal/exams");
+      const data: Exam[] = res.data?.data || [];
+      setExams(data);
+      setOpen((o) => (o ? data.find((x) => x.id === o.id) || null : null));
+    } catch (e) {
+      toast.error(errMsg(e, "Failed to load exams"));
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => { load(); }, []);
+
+  const remove = async (x: Exam) => {
+    if (!confirm(`Delete "${x.name}" for ${x.class_name}? Marks entered for it will be hidden.`)) return;
+    try {
+      await api.delete(`/exam-portal/exams/${x.id}`);
+      toast.success("Exam deleted");
+      load();
+    } catch (e) {
+      toast.error(errMsg(e, "Could not delete exam"));
+    }
+  };
+
+  if (open) return <ExamDetail exam={open} onBack={() => { setOpen(null); load(); }} onChanged={load} />;
+
   return (
-    <div className="text-center py-20">
-      <FileText className="w-12 h-12 text-pink-400 mx-auto mb-4" />
-      <h1 className="text-2xl font-bold text-white">Exams & Results</h1>
-      <p className="text-gray-400 mt-2">Coming next!</p>
+    <div className="min-h-[calc(100vh-4rem)] p-6 lg:p-8 max-w-7xl mx-auto">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div className="flex items-start gap-4">
+          <div className="hidden sm:flex h-12 w-12 items-center justify-center rounded-xl bg-pink-500/15 border border-pink-500/25">
+            <FileText className="h-6 w-6 text-pink-400" />
+          </div>
+          <div>
+            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-white">Exams & Results</h1>
+            <p className="text-sm text-slate-400 mt-1">Date sheet, marks entry progress and result publishing</p>
+          </div>
+        </div>
+        <button type="button" onClick={() => setCreating((c) => !c)} className={`${btn} bg-indigo-600 text-white hover:bg-indigo-500`}>
+          <Plus className="w-4 h-4" /> New exam
+        </button>
+      </div>
+
+      {creating && <CreateExam onDone={() => { setCreating(false); load(); }} />}
+
+      {loading ? (
+        <div className="flex justify-center py-24"><Loader2 className="h-8 w-8 animate-spin text-indigo-400" /></div>
+      ) : exams.length === 0 ? (
+        <div className={`${card} px-6 py-20 text-center`}>
+          <h3 className="text-lg font-semibold text-white">No exams yet</h3>
+          <p className="mt-2 text-sm text-slate-400">Click “New exam” to create one for one or more classes.</p>
+        </div>
+      ) : (
+        <div className={`${card} overflow-x-auto`}>
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs uppercase text-slate-500 border-b border-white/10">
+              <tr><th className="p-3">Exam</th><th className="p-3">Class</th><th className="p-3">Dates</th><th className="p-3">Date sheet</th><th className="p-3">Status</th><th className="p-3" /></tr>
+            </thead>
+            <tbody>
+              {exams.map((x) => {
+                const st = x.is_result_published ? "published" : x.status;
+                return (
+                  <tr key={x.id} className="border-b border-white/5 hover:bg-white/5 cursor-pointer" onClick={() => setOpen(x)}>
+                    <td className="p-3"><p className="font-semibold text-white">{x.name}</p><p className="text-xs text-slate-500">{x.exam_type}</p></td>
+                    <td className="p-3 text-slate-300">{x.class_name}</td>
+                    <td className="p-3 text-slate-400">{fmtDate(x.start_date)} – {fmtDate(x.end_date)}</td>
+                    <td className="p-3 text-slate-300">{x.scheduled_subjects}/{x.subjects} scheduled</td>
+                    <td className="p-3">
+                      <span className={`rounded-lg border px-2 py-1 text-[11px] font-bold uppercase ${STATUS[st] || STATUS.draft}`}>{st}</span>
+                      {x.is_result_published && x.result_date ? <p className="text-[11px] text-slate-500 mt-1">Parents see from {fmtDate(x.result_date)}</p> : null}
+                    </td>
+                    <td className="p-3 text-right">
+                      <button type="button" title="Delete" onClick={(e) => { e.stopPropagation(); remove(x); }} disabled={x.is_result_published}
+                        className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 disabled:opacity-30">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CreateExam({ onDone }: { onDone: () => void }) {
+  const [classes, setClasses] = useState<{ id: string; name: string }[]>([]);
+  const [f, setF] = useState({ name: "", exam_type: "Half Yearly", start_date: "", end_date: "" });
+  const [picked, setPicked] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    api.get("/classes").then((r) => {
+      const c = list(r.data).map((x: any) => ({ id: x.id, name: x.name }));
+      setClasses(c.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })));
+    }).catch(() => toast.error("Failed to load classes"));
+  }, []);
+
+  const submit = async () => {
+    try {
+      setSaving(true);
+      const res = await api.post("/exam-portal/exams", {
+        ...f, class_ids: picked, start_date: f.start_date || null, end_date: f.end_date || null,
+      });
+      toast.success(`Exam created for ${res.data?.data?.length || picked.length} class(es). Now set the date sheet.`);
+      onDone();
+    } catch (e) {
+      toast.error(errMsg(e, "Could not create exam"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className={`${card} p-5 mb-6 space-y-4`}>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <label className="text-xs text-slate-400">Exam name
+          <input className={`${input} w-full mt-1`} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Half Yearly 2026" />
+        </label>
+        <label className="text-xs text-slate-400">Exam type
+          <input className={`${input} w-full mt-1`} list="exam-types" value={f.exam_type} onChange={(e) => setF({ ...f, exam_type: e.target.value })} />
+          <datalist id="exam-types">{["Unit Test", "Periodic Test", "Half Yearly", "Annual", "Pre-Board"].map((t) => <option key={t} value={t} />)}</datalist>
+        </label>
+        <label className="text-xs text-slate-400">Start date
+          <input type="date" className={`${input} w-full mt-1`} value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} />
+        </label>
+        <label className="text-xs text-slate-400">End date
+          <input type="date" className={`${input} w-full mt-1`} value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} />
+        </label>
+      </div>
+      <div>
+        <div className="flex items-center gap-3 mb-2">
+          <p className="text-xs text-slate-400">Classes ({picked.length} selected)</p>
+          <button type="button" className="text-xs text-indigo-400" onClick={() => setPicked(picked.length === classes.length ? [] : classes.map((c) => c.id))}>
+            {picked.length === classes.length ? "Clear" : "Select all"}
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {classes.map((c) => {
+            const on = picked.includes(c.id);
+            return (
+              <button key={c.id} type="button" onClick={() => setPicked(on ? picked.filter((x) => x !== c.id) : [...picked, c.id])}
+                className={`rounded-lg px-3 py-1.5 text-sm border ${on ? "bg-indigo-600 border-indigo-500 text-white" : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"}`}>
+                {c.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <p className="text-xs text-slate-500">Each class gets its own exam with all its subjects added. You set dates, times and invigilators next.</p>
+      <button type="button" disabled={saving || f.name.trim().length < 2 || !f.exam_type.trim() || !picked.length} onClick={submit}
+        className={`${btn} bg-indigo-600 text-white hover:bg-indigo-500`}>
+        {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Create exam
+      </button>
+    </div>
+  );
+}
+
+function ExamDetail({ exam, onBack, onChanged }: { exam: Exam; onBack: () => void; onChanged: () => void }) {
+  const [tab, setTab] = useState<"sheet" | "marks" | "results">("sheet");
+  return (
+    <div className="min-h-[calc(100vh-4rem)] p-6 lg:p-8 max-w-7xl mx-auto">
+      <button type="button" onClick={onBack} className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white mb-4">
+        <ArrowLeft className="w-4 h-4" /> All exams
+      </button>
+      <h1 className="text-2xl font-bold text-white">{exam.name} · {exam.class_name}</h1>
+      <p className="text-sm text-slate-400 mt-1">{exam.exam_type} · {fmtDate(exam.start_date)} – {fmtDate(exam.end_date)}</p>
+      <div className="flex gap-2 my-5">
+        {([["sheet", "Date sheet"], ["marks", "Marks entry"], ["results", "Results"]] as const).map(([k, l]) => (
+          <button key={k} type="button" onClick={() => setTab(k)}
+            className={`rounded-lg px-4 py-2 text-sm font-medium border ${tab === k ? "bg-indigo-600 border-indigo-500 text-white" : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"}`}>
+            {l}
+          </button>
+        ))}
+      </div>
+      {tab === "sheet" && <DateSheet exam={exam} onChanged={onChanged} />}
+      {tab === "marks" && <MarksProgress exam={exam} />}
+      {tab === "results" && <Results exam={exam} onChanged={onChanged} />}
+    </div>
+  );
+}
+
+function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
+  const [rows, setRows] = useState<Paper[] | null>(null);
+  const [staff, setStaff] = useState<{ id: string; name: string }[]>([]);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    api.get(`/exam-portal/exams/${exam.id}/date-sheet`).then((r) => setRows(r.data.data.subjects))
+      .catch((e) => toast.error(errMsg(e, "Failed to load date sheet")));
+    api.get("/staff", { params: { per_page: 100 } }).then((r) =>
+      setStaff(list(r.data).map((s: any) => ({ id: s.id, name: `${s.first_name || ""} ${s.last_name || ""}`.trim() || s.email })))
+    ).catch(() => {});
+  }, [exam.id]);
+
+  const set = (i: number, patch: Partial<Paper>) => setRows((r) => r!.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+
+  const save = async () => {
+    try {
+      setSaving(true);
+      const keep = rows!.filter((r) => !r.remove);
+      const res = await api.put(`/exam-portal/exams/${exam.id}/date-sheet`, {
+        subjects: keep.map((r) => ({
+          subject_id: r.subject_id, exam_date: r.exam_date || null,
+          start_time: r.start_time?.slice(0, 5) || null, end_time: r.end_time?.slice(0, 5) || null,
+          max_theory_marks: Number(r.max_theory_marks) || 0, max_practical_marks: Number(r.max_practical_marks) || 0,
+          pass_marks: Number(r.pass_marks) || 0, invigilator_staff_id: r.invigilator_staff_id || null, room: r.room || null,
+        })),
+        remove_subject_ids: rows!.filter((r) => r.remove).map((r) => r.subject_id),
+      });
+      setRows(res.data.data.subjects);
+      const warn = res.data.data.subjects.some((s: Paper) => s.warnings.length);
+      warn ? toast.warning("Saved, but some papers clash — see red notes") : toast.success("Date sheet saved");
+      onChanged();
+    } catch (e) {
+      toast.error(errMsg(e, "Could not save date sheet"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!rows) return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-indigo-400" /></div>;
+  const locked = exam.is_result_published;
+
+  return (
+    <div className={`${card} p-4`}>
+      {locked && <p className="text-sm text-amber-400 mb-3">Results are published. Unpublish them to change the date sheet.</p>}
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="text-left text-xs uppercase text-slate-500">
+            <tr><th className="p-2">Subject</th><th className="p-2">Date</th><th className="p-2">Start</th><th className="p-2">End</th>
+              <th className="p-2">Theory</th><th className="p-2">Practical</th><th className="p-2">Pass</th><th className="p-2">Invigilator</th><th className="p-2">Room</th><th className="p-2">Remove</th></tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <React.Fragment key={r.subject_id}>
+                <tr className={`border-t border-white/5 ${r.remove ? "opacity-40" : ""}`}>
+                  <td className="p-2 font-medium text-white whitespace-nowrap">{r.subject_name}</td>
+                  <td className="p-2"><input type="date" disabled={locked} className={input} value={r.exam_date || ""} onChange={(e) => set(i, { exam_date: e.target.value })} /></td>
+                  <td className="p-2"><input type="time" disabled={locked} className={input} value={r.start_time?.slice(0, 5) || ""} onChange={(e) => set(i, { start_time: e.target.value })} /></td>
+                  <td className="p-2"><input type="time" disabled={locked} className={input} value={r.end_time?.slice(0, 5) || ""} onChange={(e) => set(i, { end_time: e.target.value })} /></td>
+                  <td className="p-2"><input type="number" min={0} disabled={locked} className={`${input} w-20`} value={r.max_theory_marks} onChange={(e) => set(i, { max_theory_marks: e.target.value as any })} /></td>
+                  <td className="p-2"><input type="number" min={0} disabled={locked} className={`${input} w-20`} value={r.max_practical_marks} onChange={(e) => set(i, { max_practical_marks: e.target.value as any })} /></td>
+                  <td className="p-2"><input type="number" min={0} disabled={locked} className={`${input} w-20`} value={r.pass_marks} onChange={(e) => set(i, { pass_marks: e.target.value as any })} /></td>
+                  <td className="p-2">
+                    <select disabled={locked} className={`${input} max-w-[170px]`} value={r.invigilator_staff_id || ""} onChange={(e) => set(i, { invigilator_staff_id: e.target.value || null })}>
+                      <option value="">— None —</option>
+                      {staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                    </select>
+                  </td>
+                  <td className="p-2"><input disabled={locked} className={`${input} w-24`} value={r.room || ""} placeholder="R-101" onChange={(e) => set(i, { room: e.target.value })} /></td>
+                  <td className="p-2 text-center"><input type="checkbox" disabled={locked} checked={!!r.remove} onChange={(e) => set(i, { remove: e.target.checked })} /></td>
+                </tr>
+                {r.warnings.map((w) => (
+                  <tr key={w}><td colSpan={10} className="px-2 pb-2 text-xs text-red-400"><AlertTriangle className="inline w-3 h-3 mr-1" />{r.subject_name}: {w}</td></tr>
+                ))}
+              </React.Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {!rows.length && <p className="text-sm text-slate-400 p-4">No subjects found for this class. Add subjects to the class first.</p>}
+      <button type="button" disabled={saving || locked} onClick={save} className={`${btn} mt-4 bg-indigo-600 text-white hover:bg-indigo-500`}>
+        {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save date sheet
+      </button>
+    </div>
+  );
+}
+
+function MarksProgress({ exam }: { exam: Exam }) {
+  const [data, setData] = useState<{ items: Progress[]; total_entered: number; total_expected: number } | null>(null);
+  const [sheet, setSheet] = useState<Progress | null>(null);
+
+  const load = () => api.get(`/exam-portal/exams/${exam.id}/progress`).then((r) => setData(r.data.data))
+    .catch((e) => toast.error(errMsg(e, "Failed to load progress")));
+  useEffect(() => { load(); }, [exam.id]);
+
+  if (sheet) return <MarksSheet exam={exam} p={sheet} onClose={() => { setSheet(null); load(); }} />;
+  if (!data) return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-indigo-400" /></div>;
+
+  return (
+    <div className={`${card} p-4`}>
+      <p className="text-sm text-slate-300 mb-3">
+        Teachers enter marks from their app. Overall: <b className="text-white">{data.total_entered}/{data.total_expected}</b> marks entered.
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="text-left text-xs uppercase text-slate-500">
+            <tr><th className="p-2">Section</th><th className="p-2">Subject</th><th className="p-2">Teacher</th><th className="p-2">Entered</th><th className="p-2" /></tr>
+          </thead>
+          <tbody>
+            {data.items.map((p) => (
+              <tr key={p.section_id + p.subject_id} className="border-t border-white/5">
+                <td className="p-2 text-white">{p.section_name}</td>
+                <td className="p-2 text-slate-300">{p.subject_name}</td>
+                <td className="p-2 text-slate-400">{p.teachers || "—"}</td>
+                <td className="p-2">
+                  <span className={p.complete ? "text-emerald-400" : p.entered ? "text-amber-400" : "text-slate-500"}>{p.entered}/{p.students}</span>
+                </td>
+                <td className="p-2 text-right">
+                  <button type="button" onClick={() => setSheet(p)} className="text-xs text-indigo-400 hover:text-indigo-300">View / edit</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {!data.items.length && <p className="text-sm text-slate-400 p-4">No students or subjects in this class yet.</p>}
+    </div>
+  );
+}
+
+function MarksSheet({ exam, p, onClose }: { exam: Exam; p: Progress; onClose: () => void }) {
+  const [s, setS] = useState<Sheet | null>(null);
+  const [saving, setSaving] = useState(false);
+  const url = `/exam-portal/exams/${exam.id}/sheet`;
+
+  useEffect(() => {
+    api.get(url, { params: { subject_id: p.subject_id, section_id: p.section_id } }).then((r) => setS(r.data.data))
+      .catch((e) => { toast.error(errMsg(e, "Failed to load marks")); onClose(); });
+  }, [p.subject_id, p.section_id]);
+
+  const set = (i: number, patch: Partial<SheetStudent>) => setS((x) => x && { ...x, students: x.students.map((st, j) => (j === i ? { ...st, ...patch } : st)) });
+  const num = (v: string) => (v === "" ? null : Number(v));
+
+  const save = async () => {
+    try {
+      setSaving(true);
+      const res = await api.post(url, {
+        subject_id: p.subject_id, section_id: p.section_id,
+        marks: s!.students.map((st) => ({
+          student_id: st.student_id, theory_marks: st.is_absent ? null : st.theory_marks,
+          practical_marks: st.is_absent ? null : st.practical_marks, is_absent: st.is_absent, remarks: st.remarks || null,
+        })),
+      });
+      setS(res.data.data);
+      toast.success("Marks saved");
+    } catch (e) {
+      toast.error(errMsg(e, "Could not save marks"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!s) return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-indigo-400" /></div>;
+  const prac = s.max_practical_marks > 0;
+
+  return (
+    <div className={`${card} p-4`}>
+      <button type="button" onClick={onClose} className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white mb-3"><ArrowLeft className="w-4 h-4" /> Back to progress</button>
+      <h3 className="text-lg font-bold text-white">{s.subject_name} · Section {s.section_name}</h3>
+      <p className="text-xs text-slate-400 mb-3">Max theory {s.max_theory_marks}{prac ? ` · practical ${s.max_practical_marks}` : ""}. Clear a row to remove its marks.</p>
+      {s.locked && <p className="text-sm text-amber-400 mb-3">Results are published — marks are locked.</p>}
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="text-left text-xs uppercase text-slate-500">
+            <tr><th className="p-2">Roll</th><th className="p-2">Student</th><th className="p-2">Theory</th>{prac && <th className="p-2">Practical</th>}<th className="p-2">Absent</th><th className="p-2">Total</th><th className="p-2">Grade</th></tr>
+          </thead>
+          <tbody>
+            {s.students.map((st, i) => (
+              <tr key={st.student_id} className="border-t border-white/5">
+                <td className="p-2 text-slate-400">{st.roll_number}</td>
+                <td className="p-2 text-white">{st.student_name}</td>
+                <td className="p-2"><input type="number" min={0} max={s.max_theory_marks} step="0.5" disabled={s.locked || st.is_absent} className={`${input} w-20`}
+                  value={st.theory_marks ?? ""} onChange={(e) => set(i, { theory_marks: num(e.target.value) })} /></td>
+                {prac && <td className="p-2"><input type="number" min={0} max={s.max_practical_marks} step="0.5" disabled={s.locked || st.is_absent} className={`${input} w-20`}
+                  value={st.practical_marks ?? ""} onChange={(e) => set(i, { practical_marks: num(e.target.value) })} /></td>}
+                <td className="p-2"><input type="checkbox" disabled={s.locked} checked={st.is_absent} onChange={(e) => set(i, { is_absent: e.target.checked })} /></td>
+                <td className="p-2 text-slate-300">{st.total_marks ?? "—"}</td>
+                <td className="p-2 text-slate-300">{st.grade || "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <button type="button" disabled={saving || s.locked || !s.students.length} onClick={save} className={`${btn} mt-4 bg-indigo-600 text-white hover:bg-indigo-500`}>
+        {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save marks
+      </button>
+    </div>
+  );
+}
+
+function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
+  const [today] = useState(() => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10)); // IST
+  const [rows, setRows] = useState<Result[] | null>(null);
+  const [reveal, setReveal] = useState(exam.result_date || today);
+  const [missing, setMissing] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  const load = () => api.get(`/exam-portal/exams/${exam.id}/results`).then((r) => setRows(r.data.data))
+    .catch((e) => toast.error(errMsg(e, "Failed to load results")));
+  useEffect(() => { load(); }, [exam.id, exam.is_result_published]);
+
+  const publish = async (force: boolean) => {
+    try {
+      setBusy(true);
+      const res = await api.post(`/exam-portal/exams/${exam.id}/publish`, { result_date: reveal, force });
+      const d = res.data.data;
+      toast.success(`Results ready: ${d.passed ?? 0} passed, ${d.failed ?? 0} failed. Parents see them from ${fmtDate(d.result_date)}.`);
+      setMissing([]);
+      onChanged();
+    } catch (e: any) {
+      if (e?.response?.status === 409) setMissing(e.response.data.detail.missing || []);
+      else toast.error(errMsg(e, "Could not publish results"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const unpublish = async () => {
+    if (!confirm("Hide results from parents and unlock marks for editing?")) return;
+    try {
+      setBusy(true);
+      await api.post(`/exam-portal/exams/${exam.id}/unpublish`);
+      toast.success("Results hidden. Marks are unlocked.");
+      onChanged();
+    } catch (e) {
+      toast.error(errMsg(e, "Could not unpublish"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className={`${card} p-4`}>
+        {exam.is_result_published ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm text-emerald-400 flex-1">Published. Parents and students see results from <b>{fmtDate(exam.result_date)}</b>.</p>
+            <button type="button" disabled={busy} onClick={unpublish} className={`${btn} bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10`}>
+              <EyeOff className="w-4 h-4" /> Unpublish
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="text-xs text-slate-400">Reveal results to parents on
+              <input type="date" min={today} className={`${input} block mt-1`} value={reveal} onChange={(e) => setReveal(e.target.value)} />
+            </label>
+            <button type="button" disabled={busy || !reveal} onClick={() => publish(false)} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-500`}>
+              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />} Generate & publish results
+            </button>
+            <p className="text-xs text-slate-500 w-full">Results (total, %, grade, rank, pass/fail) are calculated from the entered marks. Marks get locked after publishing.</p>
+          </div>
+        )}
+        {missing.length > 0 && (
+          <div className="mt-4 rounded-xl bg-amber-500/10 border border-amber-500/20 p-3">
+            <p className="text-sm font-semibold text-amber-400">Some marks are not entered yet:</p>
+            <ul className="text-xs text-slate-300 mt-1 list-disc pl-5 max-h-40 overflow-y-auto">{missing.map((m) => <li key={m}>{m}</li>)}</ul>
+            <button type="button" disabled={busy} onClick={() => publish(true)} className={`${btn} mt-3 bg-amber-600 text-white hover:bg-amber-500`}>Publish anyway</button>
+          </div>
+        )}
+      </div>
+
+      <div className={`${card} p-4 overflow-x-auto`}>
+        {!rows ? (
+          <div className="flex justify-center py-10"><Loader2 className="h-7 w-7 animate-spin text-indigo-400" /></div>
+        ) : !rows.length ? (
+          <p className="text-sm text-slate-400 p-4">No results yet. They appear here after you publish.</p>
+        ) : (
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs uppercase text-slate-500">
+              <tr><th className="p-2">Rank</th><th className="p-2">Student</th><th className="p-2">Section</th><th className="p-2">Marks</th><th className="p-2">%</th><th className="p-2">Grade</th><th className="p-2">Result</th></tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.student_id} className="border-t border-white/5">
+                  <td className="p-2 text-slate-300">{r.class_rank ?? "—"}</td>
+                  <td className="p-2 text-white">{r.student_name} <span className="text-xs text-slate-500">{r.roll_number}</span></td>
+                  <td className="p-2 text-slate-400">{r.section_name}</td>
+                  <td className="p-2 text-slate-300">{r.total_obtained}/{r.total_max}</td>
+                  <td className="p-2 text-slate-300">{r.percentage}</td>
+                  <td className="p-2 text-slate-300">{r.grade}</td>
+                  <td className={`p-2 font-semibold ${r.result_status === "PASS" ? "text-emerald-400" : "text-red-400"}`}>{r.result_status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
     </div>
   );
 }
