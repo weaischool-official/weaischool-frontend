@@ -25,6 +25,7 @@ import {
   Landmark,
   Loader2,
   MessageSquareWarning,
+  CalendarOff,
 } from "lucide-react";
 
 const navItems = [
@@ -39,6 +40,7 @@ const navItems = [
   { href: "timetable", label: "Timetable", icon: Clock, section: "operations" },
   { href: "notices", label: "Notices", icon: Bell, section: "operations" },
   { href: "complaints", label: "Complaints", icon: MessageSquareWarning, section: "operations" },
+  { href: "leaves", label: "Staff Leaves", icon: CalendarOff, section: "operations" },
   { href: "transport", label: "Transport", icon: Bus, section: "operations" },
   { href: "settings", label: "Settings", icon: Settings, section: "settings" },
 ];

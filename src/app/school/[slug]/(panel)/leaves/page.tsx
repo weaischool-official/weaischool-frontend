@@ -1,0 +1,174 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { CalendarOff, Check, X, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import api from "@/lib/api";
+
+interface StaffLeave {
+  id: string;
+  staff_name: string;
+  leave_type: string;
+  from_date: string;
+  to_date: string;
+  total_days: number;
+  reason: string;
+  status: "pending" | "approved" | "rejected";
+  reject_reason: string;
+  created_at: string | null;
+}
+
+const FILTERS = [
+  { value: "", label: "All" },
+  { value: "pending", label: "Pending" },
+  { value: "approved", label: "Approved" },
+  { value: "rejected", label: "Rejected" },
+];
+
+const STATUS_CLASS: Record<string, string> = {
+  pending: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+  approved: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  rejected: "bg-rose-500/15 text-rose-400 border-rose-500/30",
+};
+
+const day = (d?: string | null) =>
+  d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
+
+export default function StaffLeavesPage() {
+  const [items, setItems] = useState<StaffLeave[]>([]);
+  const [filter, setFilter] = useState("pending");
+  const [loading, setLoading] = useState(true);
+  const [reasons, setReasons] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState<string | null>(null);
+
+  const load = async () => {
+    try {
+      setLoading(true);
+      const res = await api.get("/leaves/", { params: filter ? { status: filter } : {} });
+      setItems(res.data?.data || []);
+    } catch (e: any) {
+      toast.error(e?.response?.data?.detail || "Failed to load staff leaves");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter]);
+
+  const act = async (l: StaffLeave, action: "approve" | "reject") => {
+    const reject_reason = (reasons[l.id] || "").trim();
+    if (action === "reject" && !reject_reason) {
+      toast.error("Write a reason before rejecting");
+      return;
+    }
+    try {
+      setSaving(l.id);
+      await api.post(`/leaves/${l.id}/action`, { action, reject_reason: reject_reason || undefined });
+      toast.success(action === "approve" ? "Leave approved" : "Leave rejected");
+      load();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.detail || "Could not update leave");
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  return (
+    <div className="min-h-[calc(100vh-4rem)] p-6 lg:p-8 max-w-7xl mx-auto">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div className="flex items-start gap-4">
+          <div className="hidden sm:flex h-12 w-12 items-center justify-center rounded-xl bg-rose-500/15 border border-rose-500/25">
+            <CalendarOff className="h-6 w-6 text-rose-400" />
+          </div>
+          <div>
+            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-white">Staff Leaves</h1>
+            <p className="text-sm text-slate-400 mt-1">Leave applied by teachers from the app</p>
+          </div>
+        </div>
+        <div className="flex gap-2 flex-wrap">
+          {FILTERS.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              onClick={() => setFilter(f.value)}
+              className={`rounded-lg px-3 py-1.5 text-sm font-medium border transition-all ${
+                filter === f.value
+                  ? "bg-indigo-600 border-indigo-500 text-white"
+                  : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="flex justify-center py-24">
+          <div className="h-9 w-9 animate-spin rounded-full border-2 border-indigo-500/30 border-t-indigo-500" />
+        </div>
+      ) : items.length === 0 ? (
+        <div className="rounded-2xl border border-white/10 bg-slate-900/60 px-6 py-20 text-center">
+          <h3 className="text-lg font-semibold text-white">No {filter || ""} leave requests</h3>
+          <p className="mt-2 text-sm text-slate-400">Leave that teachers apply for in the app will appear here.</p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {items.map((l) => (
+            <div key={l.id} className="rounded-2xl border border-white/10 bg-slate-900/70 p-5">
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold uppercase ${STATUS_CLASS[l.status] || ""}`}>
+                  {l.status}
+                </span>
+                <span className="rounded-lg bg-white/5 border border-white/10 px-2 py-1 text-[11px] text-slate-300 capitalize">
+                  {l.leave_type}
+                </span>
+                <span className="text-xs text-slate-500 ml-auto">
+                  {day(l.from_date)}{l.to_date !== l.from_date ? ` – ${day(l.to_date)}` : ""} · {l.total_days} day{l.total_days === 1 ? "" : "s"}
+                </span>
+              </div>
+              <h3 className="text-base font-bold text-white">{l.staff_name || "Staff"}</h3>
+              <p className="text-sm text-slate-300 mt-1 whitespace-pre-wrap">{l.reason}</p>
+              {l.status === "rejected" && l.reject_reason ? (
+                <p className="text-xs text-rose-300 mt-2">Rejected: {l.reject_reason}</p>
+              ) : null}
+
+              {l.status === "pending" ? (
+                <div className="mt-4 flex flex-col md:flex-row gap-2">
+                  <input
+                    value={reasons[l.id] || ""}
+                    onChange={(e) => setReasons((r) => ({ ...r, [l.id]: e.target.value }))}
+                    placeholder="Reason (needed only to reject)…"
+                    aria-label={`Reject reason for ${l.staff_name}`}
+                    className="flex-1 rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
+                  />
+                  <button
+                    type="button"
+                    disabled={saving === l.id}
+                    onClick={() => act(l, "approve")}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-40"
+                  >
+                    {saving === l.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+                    Approve
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving === l.id}
+                    onClick={() => act(l, "reject")}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-40"
+                  >
+                    <X className="w-4 h-4" />
+                    Reject
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
