@@ -16,6 +16,9 @@ interface StaffLeave {
   status: "pending" | "approved" | "rejected";
   reject_reason: string;
   created_at: string | null;
+  casual_leave_balance: number | null;
+  sick_leave_balance: number | null;
+  earned_leave_balance: number | null;
 }
 
 const FILTERS = [
@@ -132,6 +135,10 @@ export default function StaffLeavesPage() {
               </div>
               <h3 className="text-base font-bold text-white">{l.staff_name || "Staff"}</h3>
               <p className="text-sm text-slate-300 mt-1 whitespace-pre-wrap">{l.reason}</p>
+              <p className="text-xs text-slate-500 mt-2">
+                Balance left — Casual {l.casual_leave_balance ?? "–"} · Sick {l.sick_leave_balance ?? "–"} · Earned{" "}
+                {l.earned_leave_balance ?? "–"} (approving casual/sick/earned uses it up; other types don&apos;t)
+              </p>
               {l.status === "rejected" && l.reject_reason ? (
                 <p className="text-xs text-rose-300 mt-2">Rejected: {l.reject_reason}</p>
               ) : null}
