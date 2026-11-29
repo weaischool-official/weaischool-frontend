@@ -520,24 +520,6 @@ export const staffApi = {
 };
 
 // ═══════════════════════════════════════════════════════════
-// FEES APIs
-// ═══════════════════════════════════════════════════════════
-export const feesApi = {
-  listHeads: () => api.get("/fees/heads"),
-  createHead: (data: Record<string, unknown>) =>
-    api.post("/fees/heads", data),
-  listStructures: () => api.get("/fees/structures"),
-  createStructure: (data: Record<string, unknown>) =>
-    api.post("/fees/structures", data),
-  listPayments: (page = 1, perPage = 20) =>
-    api.get("/fees/payments", {
-      params: { page, per_page: perPage },
-    }),
-  collectPayment: (data: Record<string, unknown>) =>
-    api.post("/fees/payments", data),
-};
-
-// ═══════════════════════════════════════════════════════════
 // COMMUNICATIONS APIs
 // ═══════════════════════════════════════════════════════════
 export const communicationsApi = {
