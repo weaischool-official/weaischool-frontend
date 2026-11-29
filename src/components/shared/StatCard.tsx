@@ -17,31 +17,11 @@ interface StatCardProps {
 }
 
 const colorMap = {
-  blue: {
-    bg: "bg-blue-500/10",
-    icon: "text-blue-400",
-    badge: "bg-blue-500/10 text-blue-400",
-  },
-  green: {
-    bg: "bg-green-500/10",
-    icon: "text-green-400",
-    badge: "bg-green-500/10 text-green-400",
-  },
-  purple: {
-    bg: "bg-purple-500/10",
-    icon: "text-purple-400",
-    badge: "bg-purple-500/10 text-purple-400",
-  },
-  orange: {
-    bg: "bg-orange-500/10",
-    icon: "text-orange-400",
-    badge: "bg-orange-500/10 text-orange-400",
-  },
-  red: {
-    bg: "bg-red-500/10",
-    icon: "text-red-400",
-    badge: "bg-red-500/10 text-red-400",
-  },
+  blue: "from-sky-500 to-blue-600",
+  green: "from-emerald-500 to-teal-600",
+  purple: "from-violet-500 to-purple-600",
+  orange: "from-amber-400 to-orange-500",
+  red: "from-rose-500 to-red-600",
 };
 
 export function StatCard({
@@ -52,33 +32,25 @@ export function StatCard({
   trend,
   color = "blue",
 }: StatCardProps) {
-  const colors = colorMap[color];
-
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 hover:border-slate-700 transition-colors">
-      <div className="flex items-start justify-between">
+    <div className={cn("relative overflow-hidden rounded-2xl p-5 text-white bg-gradient-to-br shadow-md", colorMap[color])}>
+      <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10" aria-hidden="true" />
+      <div className="absolute -right-2 -bottom-10 w-24 h-24 rounded-full bg-white/10" aria-hidden="true" />
+      <div className="relative flex items-start justify-between">
         <div className="flex-1">
-          <p className="text-slate-400 text-sm font-medium">{title}</p>
-          <p className="text-3xl font-bold text-white mt-2">{value}</p>
-          {subtitle && (
-            <p className="text-slate-500 text-xs mt-1">{subtitle}</p>
-          )}
+          <p className="text-white/85 text-sm font-medium">{title}</p>
+          <p className="text-3xl font-bold mt-2 tabular-nums">{value}</p>
+          {subtitle && <p className="text-white/75 text-xs mt-1">{subtitle}</p>}
           {trend && (
-            <div
-              className={cn(
-                "inline-flex items-center gap-1 mt-3 px-2 py-0.5 rounded-full text-xs font-medium",
-                colors.badge
-              )}
-            >
+            <div className="inline-flex items-center gap-1 mt-3 px-2 py-0.5 rounded-full text-xs font-medium bg-white/20">
               <span>{trend.positive ? "↑" : "↓"}</span>
               <span>{trend.value}%</span>
-              <span className="text-slate-500">{trend.label}</span>
+              <span className="text-white/80">{trend.label}</span>
             </div>
           )}
         </div>
-
-        <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center", colors.bg)}>
-          <Icon className={cn("w-6 h-6", colors.icon)} />
+        <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-white/20 ring-1 ring-white/25">
+          <Icon className="w-5 h-5" aria-hidden="true" />
         </div>
       </div>
     </div>

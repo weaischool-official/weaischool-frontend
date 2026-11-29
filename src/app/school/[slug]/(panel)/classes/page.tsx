@@ -122,19 +122,19 @@ function AddSectionModal({
       aria-modal="true"
       aria-labelledby="add-section-title"
     >
-      <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-sm">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-800">
+      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-sm">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
           <div>
-            <h3 id="add-section-title" className="text-lg font-bold text-white">
+            <h3 id="add-section-title" className="text-lg font-bold text-foreground">
               Add Section
             </h3>
-            <p className="text-sm text-gray-400">{classItem.name}</p>
+            <p className="text-sm text-slate-500">{classItem.name}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-colors"
+            className="p-2 text-slate-500 hover:text-foreground hover:bg-slate-100 rounded-lg transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -142,7 +142,7 @@ function AddSectionModal({
 
         <div className="p-6 space-y-5">
           <div className="space-y-2">
-            <label htmlFor="section-name" className="text-sm font-medium text-gray-300">
+            <label htmlFor="section-name" className="text-sm font-medium text-slate-700">
               Section Name
             </label>
             <div className="flex gap-2" role="group" aria-label="Quick section names">
@@ -153,8 +153,8 @@ function AddSectionModal({
                   onClick={() => setName(n)}
                   className={`flex-1 h-10 rounded-xl font-bold text-sm transition-all ${
                     name === n
-                      ? "bg-blue-600 text-white shadow-lg"
-                      : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white"
+                      ? "bg-brand text-white shadow-lg"
+                      : "bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-foreground"
                   }`}
                 >
                   {n}
@@ -168,14 +168,14 @@ function AddSectionModal({
               onChange={(e) => setName(e.target.value.toUpperCase())}
               maxLength={10}
               placeholder="Or type custom name (e.g. Science, Commerce)"
-              className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              className="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
             />
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="section-max" className="text-sm font-medium text-gray-300">
+            <label htmlFor="section-max" className="text-sm font-medium text-slate-700">
               Max Students:{" "}
-              <span className="text-blue-400 font-bold">{maxStudents}</span>
+              <span className="text-blue-700 font-bold">{maxStudents}</span>
             </label>
             <input
               id="section-max"
@@ -187,7 +187,7 @@ function AddSectionModal({
               onChange={(e) => setMaxStudents(Number(e.target.value))}
               className="w-full accent-blue-500"
             />
-            <div className="flex justify-between text-xs text-gray-500">
+            <div className="flex justify-between text-xs text-slate-500">
               <span>10</span>
               <span>40 (standard)</span>
               <span>80</span>
@@ -195,14 +195,14 @@ function AddSectionModal({
           </div>
 
           <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-3 flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-lg">
+            <div className="w-10 h-10 bg-brand rounded-xl flex items-center justify-center text-white font-bold text-lg">
               {name || "?"}
             </div>
             <div>
-              <p className="font-bold text-white text-sm">
+              <p className="font-bold text-foreground text-sm">
                 {classItem.name} — Section {name || "?"}
               </p>
-              <p className="text-xs text-gray-400">Max {maxStudents} students</p>
+              <p className="text-xs text-slate-500">Max {maxStudents} students</p>
             </div>
           </div>
 
@@ -210,7 +210,7 @@ function AddSectionModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl text-sm font-medium transition-colors"
+              className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition-colors"
             >
               Cancel
             </button>
@@ -218,7 +218,7 @@ function AddSectionModal({
               type="button"
               onClick={() => mutation.mutate()}
               disabled={mutation.isPending || !name.trim()}
-              className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:bg-blue-800 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
+              className="flex-1 py-2.5 bg-brand hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
             >
               {mutation.isPending ? (
                 <>
@@ -306,20 +306,20 @@ function BulkSectionsModal({
       aria-modal="true"
       aria-labelledby="bulk-sections-title"
     >
-      <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-800">
+      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
           <div>
-            <h3 id="bulk-sections-title" className="text-lg font-bold text-white">
+            <h3 id="bulk-sections-title" className="text-lg font-bold text-foreground">
               Bulk Create Sections
             </h3>
-            <p className="text-sm text-gray-400">Add sections to all classes at once</p>
+            <p className="text-sm text-slate-500">Add sections to all classes at once</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
             aria-label="Close"
-            className="p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-colors disabled:opacity-40"
+            className="p-2 text-slate-500 hover:text-foreground hover:bg-slate-100 rounded-lg transition-colors disabled:opacity-40"
           >
             <X className="w-5 h-5" />
           </button>
@@ -329,12 +329,12 @@ function BulkSectionsModal({
           {done ? (
             <div className="text-center py-8">
               <div className="text-5xl mb-4">🎉</div>
-              <h3 className="text-xl font-bold text-white mb-2">Done!</h3>
-              <p className="text-gray-400 text-sm">{resultText}</p>
+              <h3 className="text-xl font-bold text-foreground mb-2">Done!</h3>
+              <p className="text-slate-500 text-sm">{resultText}</p>
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-6 px-8 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold transition-colors"
+                className="mt-6 px-8 py-2.5 bg-brand hover:brightness-110 text-white rounded-xl font-bold transition-colors"
               >
                 Close
               </button>
@@ -342,9 +342,9 @@ function BulkSectionsModal({
           ) : (
             <>
               <div className="space-y-2">
-                <p className="text-sm font-medium text-gray-300">
+                <p className="text-sm font-medium text-slate-700">
                   Sections per class:{" "}
-                  <span className="text-purple-400 font-bold">
+                  <span className="text-purple-700 font-bold">
                     {sectionNames.slice(0, count).join(", ")}
                   </span>
                 </p>
@@ -357,7 +357,7 @@ function BulkSectionsModal({
                       className={`flex-1 py-2 rounded-xl font-bold text-sm transition-all ${
                         count === n
                           ? "bg-purple-600 text-white shadow-md"
-                          : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white"
+                          : "bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-foreground"
                       }`}
                     >
                       {n}
@@ -367,9 +367,9 @@ function BulkSectionsModal({
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="bulk-section-max" className="text-sm font-medium text-gray-300">
+                <label htmlFor="bulk-section-max" className="text-sm font-medium text-slate-700">
                   Max students per section:{" "}
-                  <span className="text-purple-400 font-bold">{maxStudents}</span>
+                  <span className="text-purple-700 font-bold">{maxStudents}</span>
                 </label>
                 <input
                   id="bulk-section-max"
@@ -385,19 +385,19 @@ function BulkSectionsModal({
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-gray-300">Select classes:</p>
+                  <p className="text-sm font-medium text-slate-700">Select classes:</p>
                   <div className="flex gap-3 text-xs">
                     <button
                       type="button"
                       onClick={() => setSelectedIds(classes.map((c) => c.id))}
-                      className="text-purple-400 font-medium hover:underline"
+                      className="text-purple-700 font-medium hover:underline"
                     >
                       Select All
                     </button>
                     <button
                       type="button"
                       onClick={() => setSelectedIds([])}
-                      className="text-gray-500 hover:underline"
+                      className="text-slate-500 hover:underline"
                     >
                       Clear
                     </button>
@@ -418,8 +418,8 @@ function BulkSectionsModal({
                       aria-pressed={selectedIds.includes(cls.id)}
                       className={`px-2 py-2 rounded-xl text-xs font-semibold transition-all text-left ${
                         selectedIds.includes(cls.id)
-                          ? "bg-purple-500/20 text-purple-300 border border-purple-500/50"
-                          : "bg-gray-800 text-gray-500 border border-transparent hover:border-gray-600"
+                          ? "bg-purple-500/20 text-purple-700 border border-purple-500/50"
+                          : "bg-slate-100 text-slate-500 border border-transparent hover:border-slate-300"
                       }`}
                     >
                       {cls.name}
@@ -429,7 +429,7 @@ function BulkSectionsModal({
               </div>
 
               <div className="bg-purple-500/10 border border-purple-500/20 rounded-xl p-3">
-                <p className="text-sm text-purple-300 font-medium">
+                <p className="text-sm text-purple-700 font-medium">
                   {selectedIds.length} classes × {count} sections ={" "}
                   <span className="font-bold">
                     {selectedIds.length * count} total sections
@@ -439,12 +439,12 @@ function BulkSectionsModal({
 
               {loading && (
                 <div className="space-y-2">
-                  <div className="flex justify-between text-sm text-gray-400">
+                  <div className="flex justify-between text-sm text-slate-500">
                     <span>Creating sections...</span>
                     <span>{progress}%</span>
                   </div>
                   <div
-                    className="w-full bg-gray-800 rounded-full h-2.5"
+                    className="w-full bg-slate-100 rounded-full h-2.5"
                     role="progressbar"
                     aria-valuenow={progress}
                     aria-valuemin={0}
@@ -467,7 +467,7 @@ function BulkSectionsModal({
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="flex-1 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl text-sm font-medium transition-colors disabled:opacity-40"
+              className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition-colors disabled:opacity-40"
             >
               Cancel
             </button>
@@ -475,7 +475,7 @@ function BulkSectionsModal({
               type="button"
               onClick={handleCreate}
               disabled={loading || selectedIds.length === 0}
-              className="flex-1 py-2.5 bg-purple-600 hover:bg-purple-500 disabled:bg-purple-900 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
+              className="flex-1 py-2.5 bg-purple-600 hover:bg-purple-700 disabled:bg-purple-50 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
             >
               {loading ? (
                 <>
@@ -547,15 +547,15 @@ function SectionCard({
   });
 
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5 hover:border-blue-500/40 transition-all flex flex-col">
+    <div className="bg-white border border-slate-200 rounded-2xl p-5 hover:border-blue-500/40 transition-all flex flex-col">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 bg-purple-500/10 rounded-xl flex items-center justify-center text-purple-300 font-bold text-lg">
-            {isMain ? <BookOpen className="w-6 h-6 text-purple-400" /> : sec.name}
+          <div className="w-12 h-12 bg-purple-500/10 rounded-xl flex items-center justify-center text-purple-700 font-bold text-lg">
+            {isMain ? <BookOpen className="w-6 h-6 text-purple-700" /> : sec.name}
           </div>
           <div>
-            <h3 className="text-lg font-bold text-white">{title}</h3>
-            <p className="text-xs text-gray-500">{subtitle}</p>
+            <h3 className="text-lg font-bold text-foreground">{title}</h3>
+            <p className="text-xs text-slate-500">{subtitle}</p>
           </div>
         </div>
         {!isMain && (
@@ -566,32 +566,32 @@ function SectionCard({
             if (confirm(`Delete ${cls.name} – Section ${sec.name}?`)) deleteMutation.mutate();
           }}
           disabled={deleteMutation.isPending}
-          className="p-2 text-gray-600 hover:text-red-400 hover:bg-gray-800 rounded-lg transition-colors disabled:opacity-40"
+          className="p-2 text-slate-500 hover:text-red-700 hover:bg-slate-100 rounded-lg transition-colors disabled:opacity-40"
         >
           <Trash2 className="w-4 h-4" />
         </button>
         )}
       </div>
 
-      <div className="pt-3 border-t border-gray-800">
+      <div className="pt-3 border-t border-slate-200">
         <div className="flex items-center justify-between text-sm mb-1.5">
-          <span className="flex items-center gap-1.5 text-gray-400">
+          <span className="flex items-center gap-1.5 text-slate-500">
             <Users className="w-3.5 h-3.5" />
             Students
           </span>
-          <span className="text-white font-semibold">
+          <span className="text-foreground font-semibold">
             {strength}
-            <span className="text-gray-500 font-normal"> / {capacity}</span>
+            <span className="text-slate-500 font-normal"> / {capacity}</span>
           </span>
         </div>
-        <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden" aria-hidden="true">
+        <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden" aria-hidden="true">
           <div className="h-full bg-blue-500 rounded-full" style={{ width: `${fill}%` }} />
         </div>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-gray-800">
+      <div className="mt-4 pt-3 border-t border-slate-200">
         <div className="flex items-center justify-between mb-2">
-          <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500">
+          <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
             <UserCheck className="w-3.5 h-3.5" />
             Class Teacher
           </span>
@@ -602,7 +602,7 @@ function SectionCard({
                 setChoice(ct?.staff_id ?? "");
                 setEditing(true);
               }}
-              className="flex items-center gap-1 text-xs font-semibold text-blue-400 hover:text-blue-300"
+              className="flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-700"
             >
               <Pencil className="w-3 h-3" />
               Edit
@@ -613,19 +613,19 @@ function SectionCard({
         {!editing ? (
           ct ? (
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-white capitalize">{ct.name}</span>
+              <span className="text-sm font-semibold text-foreground capitalize">{ct.name}</span>
               <span
                 className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${
                   ct.source === "manual"
-                    ? "bg-amber-500/10 text-amber-300"
-                    : "bg-emerald-500/10 text-emerald-300"
+                    ? "bg-amber-500/10 text-amber-700"
+                    : "bg-emerald-500/10 text-emerald-700"
                 }`}
               >
                 {ct.source === "manual" ? "Set manually" : "Auto · Period 1"}
               </span>
             </div>
           ) : (
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-slate-500">
               Not assigned — add Period 1 for this {isMain ? "class" : "section"} in the timetable, or click Edit.
             </p>
           )
@@ -638,7 +638,7 @@ function SectionCard({
               id={`ct-${sec.id}`}
               value={choice}
               onChange={(e) => setChoice(e.target.value)}
-              className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500"
+              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm text-foreground focus:outline-none focus:border-indigo-500"
             >
               <option value="">— Select teacher —</option>
               {teachers.map((t) => (
@@ -652,14 +652,14 @@ function SectionCard({
                 type="button"
                 disabled={!choice || teacherMutation.isPending}
                 onClick={() => teacherMutation.mutate(choice)}
-                className="flex-1 px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold disabled:opacity-40"
+                className="flex-1 px-3 py-2 bg-brand hover:brightness-110 text-white rounded-xl text-xs font-semibold disabled:opacity-40"
               >
                 {teacherMutation.isPending ? "Saving..." : "Save"}
               </button>
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl text-xs font-semibold"
+                className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold"
               >
                 Cancel
               </button>
@@ -669,7 +669,7 @@ function SectionCard({
                 type="button"
                 disabled={teacherMutation.isPending}
                 onClick={() => teacherMutation.mutate(null)}
-                className="w-full text-xs text-emerald-400 hover:text-emerald-300 py-1"
+                className="w-full text-xs text-emerald-700 hover:text-emerald-700 py-1"
               >
                 Use timetable instead (automatic)
               </button>
@@ -702,13 +702,13 @@ function ClassGroup({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-purple-500/10 rounded-xl flex items-center justify-center">
-            <BookOpen className="w-5 h-5 text-purple-400" />
+            <BookOpen className="w-5 h-5 text-purple-700" />
           </div>
           <div>
-            <h2 id={`class-${cls.id}`} className="text-lg font-bold text-white">
+            <h2 id={`class-${cls.id}`} className="text-lg font-bold text-foreground">
               {cls.name}
             </h2>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-slate-500">
               {sections.length} section{sections.length === 1 ? "" : "s"} · {cls.total_students ?? 0} students
             </p>
           </div>
@@ -717,7 +717,7 @@ function ClassGroup({
           <button
             type="button"
             onClick={() => onAddSection(cls)}
-            className="flex items-center gap-1.5 px-3 py-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 rounded-xl text-xs font-semibold transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 rounded-xl text-xs font-semibold transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
             Add Section
@@ -726,7 +726,7 @@ function ClassGroup({
             type="button"
             aria-label={`Delete class ${cls.name}`}
             onClick={() => onDelete(cls.id, cls.name)}
-            className="p-2 text-gray-600 hover:text-red-400 hover:bg-gray-800 rounded-lg transition-colors"
+            className="p-2 text-slate-500 hover:text-red-700 hover:bg-slate-100 rounded-lg transition-colors"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -737,7 +737,7 @@ function ClassGroup({
         <button
           type="button"
           onClick={() => onAddSection(cls)}
-          className="w-full border border-dashed border-gray-700 hover:border-blue-500/50 rounded-2xl py-6 text-sm text-gray-500 hover:text-blue-400 transition-colors"
+          className="w-full border border-dashed border-slate-300 hover:border-blue-500/50 rounded-2xl py-6 text-sm text-slate-500 hover:text-blue-700 transition-colors"
         >
           No sections yet — click to add the first section
         </button>
@@ -917,16 +917,16 @@ export default function ClassesPage() {
     return (
       <div className="max-w-2xl mx-auto mt-10">
         <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-2xl p-8 text-center">
-          <Calendar className="w-12 h-12 text-yellow-400 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-white mb-2">No Academic Year Found</h2>
-          <p className="text-gray-400 mb-6">
+          <Calendar className="w-12 h-12 text-yellow-700 mx-auto mb-4" />
+          <h2 className="text-xl font-bold text-foreground mb-2">No Academic Year Found</h2>
+          <p className="text-slate-500 mb-6">
             Please create an academic year first to start managing classes.
           </p>
           <button
             type="button"
             onClick={() => createYearMutation.mutate()}
             disabled={createYearMutation.isPending}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-brand hover:brightness-110 text-white font-semibold rounded-xl transition-colors"
           >
             {createYearMutation.isPending ? (
               <>
@@ -949,15 +949,15 @@ export default function ClassesPage() {
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <BookOpen className="w-7 h-7 text-purple-400" />
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-3">
+            <BookOpen className="w-7 h-7 text-purple-700" />
             Classes & Sections
           </h1>
-          <p className="text-gray-400 text-sm mt-1">
+          <p className="text-slate-500 text-sm mt-1">
             {currentYear && (
               <>
                 Academic Year:{" "}
-                <span className="text-blue-400 font-medium">{currentYear.name}</span> ·{" "}
+                <span className="text-blue-700 font-medium">{currentYear.name}</span> ·{" "}
                 {sortedClasses.length} classes
               </>
             )}
@@ -968,7 +968,7 @@ export default function ClassesPage() {
           <button
             type="button"
             onClick={() => refetch()}
-            className="flex items-center gap-2 px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl transition-colors text-sm"
+            className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors text-sm"
           >
             <RefreshCw className="w-4 h-4" />
             Refresh
@@ -977,7 +977,7 @@ export default function ClassesPage() {
             <button
               type="button"
               onClick={() => setShowBulkSections(true)}
-              className="flex items-center gap-2 px-4 py-2.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 rounded-xl transition-colors text-sm font-medium"
+              className="flex items-center gap-2 px-4 py-2.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 rounded-xl transition-colors text-sm font-medium"
             >
               <Zap className="w-4 h-4" />
               Bulk Add Sections
@@ -986,7 +986,7 @@ export default function ClassesPage() {
           <button
             type="button"
             onClick={() => setShowBulkClassForm(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 rounded-xl transition-colors text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 rounded-xl transition-colors text-sm font-medium"
           >
             <Zap className="w-4 h-4" />
             Auto Create (1-12)
@@ -994,7 +994,7 @@ export default function ClassesPage() {
           <button
             type="button"
             onClick={() => setShowAddForm(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl transition-colors text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 bg-brand hover:brightness-110 text-white rounded-xl transition-colors text-sm font-medium"
           >
             <Plus className="w-4 h-4" />
             Add Class
@@ -1004,22 +1004,22 @@ export default function ClassesPage() {
 
       {isLoading && (
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
         </div>
       )}
 
       {!isLoading && sortedClasses.length === 0 && (
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-12 text-center">
+        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center">
           <BookOpen className="w-16 h-16 text-gray-700 mx-auto mb-4" />
-          <h3 className="text-xl font-bold text-white mb-2">No Classes Yet</h3>
-          <p className="text-gray-400 mb-6">
+          <h3 className="text-xl font-bold text-foreground mb-2">No Classes Yet</h3>
+          <p className="text-slate-500 mb-6">
             Create classes to get started. Use Auto Create to add Class 1-12 instantly.
           </p>
           <div className="flex gap-3 justify-center flex-wrap">
             <button
               type="button"
               onClick={() => setShowBulkClassForm(true)}
-              className="flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-500 text-white rounded-xl transition-colors font-medium"
+              className="flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl transition-colors font-medium"
             >
               <Zap className="w-4 h-4" />
               Auto Create Classes 1-12
@@ -1027,7 +1027,7 @@ export default function ClassesPage() {
             <button
               type="button"
               onClick={() => setShowAddForm(true)}
-              className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl transition-colors font-medium"
+              className="flex items-center gap-2 px-6 py-3 bg-brand hover:brightness-110 text-white rounded-xl transition-colors font-medium"
             >
               <Plus className="w-4 h-4" />
               Add Class Manually
@@ -1061,16 +1061,16 @@ export default function ClassesPage() {
           aria-modal="true"
           aria-labelledby="add-class-title"
         >
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-md">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-800">
-              <h3 id="add-class-title" className="text-lg font-bold text-white">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+              <h3 id="add-class-title" className="text-lg font-bold text-foreground">
                 Add New Class
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAddForm(false)}
                 aria-label="Close"
-                className="p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg"
+                className="p-2 text-slate-500 hover:text-foreground hover:bg-slate-100 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1078,21 +1078,21 @@ export default function ClassesPage() {
 
             <div className="p-6 space-y-4">
               <div className="space-y-2">
-                <label htmlFor="class-name" className="text-sm font-medium text-gray-300">
-                  Class Name <span className="text-red-400">*</span>
+                <label htmlFor="class-name" className="text-sm font-medium text-slate-700">
+                  Class Name <span className="text-red-700">*</span>
                 </label>
                 <input
                   id="class-name"
                   value={newClass.name}
                   onChange={(e) => setNewClass({ ...newClass, name: e.target.value })}
                   placeholder="e.g. Class 1, Nursery, LKG"
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="class-level" className="text-sm font-medium text-gray-300">
-                  Numeric Level <span className="text-red-400">*</span>
+                <label htmlFor="class-level" className="text-sm font-medium text-slate-700">
+                  Numeric Level <span className="text-red-700">*</span>
                 </label>
                 <input
                   id="class-level"
@@ -1106,9 +1106,9 @@ export default function ClassesPage() {
                   }
                   min={0}
                   max={15}
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
-                <p className="text-xs text-gray-500">0 = Nursery · 1 = Class 1 · 12 = Class 12</p>
+                <p className="text-xs text-slate-500">0 = Nursery · 1 = Class 1 · 12 = Class 12</p>
               </div>
 
               <div className="flex gap-3 pt-2">
@@ -1116,7 +1116,7 @@ export default function ClassesPage() {
                   type="button"
                   onClick={() => createMutation.mutate(newClass)}
                   disabled={!newClass.name || createMutation.isPending}
-                  className="flex-1 flex items-center justify-center gap-2 py-3 bg-blue-600 hover:bg-blue-500 disabled:bg-blue-900 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors"
+                  className="flex-1 flex items-center justify-center gap-2 py-3 bg-brand hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors"
                 >
                   {createMutation.isPending ? (
                     <>
@@ -1130,7 +1130,7 @@ export default function ClassesPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddForm(false)}
-                  className="px-6 py-3 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl transition-colors"
+                  className="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors"
                 >
                   Cancel
                 </button>
@@ -1147,16 +1147,16 @@ export default function ClassesPage() {
           aria-modal="true"
           aria-labelledby="bulk-class-title"
         >
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-md">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-800">
-              <h3 id="bulk-class-title" className="text-lg font-bold text-white">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+              <h3 id="bulk-class-title" className="text-lg font-bold text-foreground">
                 Auto Create Classes
               </h3>
               <button
                 type="button"
                 onClick={() => !bulkProgress.running && setShowBulkClassForm(false)}
                 aria-label="Close"
-                className="p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg disabled:opacity-40"
+                className="p-2 text-slate-500 hover:text-foreground hover:bg-slate-100 rounded-lg disabled:opacity-40"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1165,13 +1165,13 @@ export default function ClassesPage() {
             <div className="p-6">
               {bulkProgress.running ? (
                 <div className="py-8 text-center">
-                  <Loader2 className="w-12 h-12 animate-spin text-purple-400 mx-auto mb-4" />
-                  <p className="text-white font-semibold mb-2">Creating classes...</p>
-                  <p className="text-gray-400 text-sm mb-4">
+                  <Loader2 className="w-12 h-12 animate-spin text-purple-700 mx-auto mb-4" />
+                  <p className="text-foreground font-semibold mb-2">Creating classes...</p>
+                  <p className="text-slate-500 text-sm mb-4">
                     {bulkProgress.current} / {bulkProgress.total}
                   </p>
                   <div
-                    className="w-full h-2 bg-gray-800 rounded-full overflow-hidden"
+                    className="w-full h-2 bg-slate-100 rounded-full overflow-hidden"
                     role="progressbar"
                     aria-valuenow={bulkProgress.current}
                     aria-valuemin={0}
@@ -1188,14 +1188,14 @@ export default function ClassesPage() {
               ) : (
                 <div className="space-y-4">
                   <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-3">
-                    <p className="text-sm text-blue-400">
+                    <p className="text-sm text-blue-700">
                       Already existing classes will be automatically skipped.
                     </p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <label htmlFor="bulk-from" className="text-sm font-medium text-gray-300">
+                      <label htmlFor="bulk-from" className="text-sm font-medium text-slate-700">
                         From Class
                       </label>
                       <input
@@ -1210,11 +1210,11 @@ export default function ClassesPage() {
                         }
                         min={1}
                         max={12}
-                        className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       />
                     </div>
                     <div className="space-y-2">
-                      <label htmlFor="bulk-to" className="text-sm font-medium text-gray-300">
+                      <label htmlFor="bulk-to" className="text-sm font-medium text-slate-700">
                         To Class
                       </label>
                       <input
@@ -1229,14 +1229,14 @@ export default function ClassesPage() {
                         }
                         min={1}
                         max={12}
-                        className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
                       />
                     </div>
                   </div>
 
                   <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-3 flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 text-yellow-400 flex-shrink-0 mt-0.5" />
-                    <p className="text-xs text-yellow-400">
+                    <AlertCircle className="w-4 h-4 text-yellow-700 flex-shrink-0 mt-0.5" />
+                    <p className="text-xs text-yellow-700">
                       This will attempt to create {bulkRange.to - bulkRange.from + 1}{" "}
                       classes (Class {bulkRange.from} to Class {bulkRange.to})
                     </p>
@@ -1246,7 +1246,7 @@ export default function ClassesPage() {
                     <button
                       type="button"
                       onClick={handleBulkCreate}
-                      className="flex-1 flex items-center justify-center gap-2 py-3 bg-purple-600 hover:bg-purple-500 text-white font-semibold rounded-xl transition-colors"
+                      className="flex-1 flex items-center justify-center gap-2 py-3 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl transition-colors"
                     >
                       <Zap className="w-4 h-4" />
                       Create All
@@ -1254,7 +1254,7 @@ export default function ClassesPage() {
                     <button
                       type="button"
                       onClick={() => setShowBulkClassForm(false)}
-                      className="px-6 py-3 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl transition-colors"
+                      className="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors"
                     >
                       Cancel
                     </button>

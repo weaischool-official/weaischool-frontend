@@ -160,13 +160,13 @@ export default function SchoolsPage() {
       {/* ─── Header ─── */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-2">
             Schools
             {isFetching && (
-              <RefreshCw className="w-4 h-4 text-blue-400 animate-spin" />
+              <RefreshCw className="w-4 h-4 text-blue-700 animate-spin" />
             )}
           </h1>
-          <p className="text-slate-400 text-sm mt-1">
+          <p className="text-slate-500 text-sm mt-1">
             {data?.total ?? 0} total school{(data?.total ?? 0) !== 1 ? "s" : ""}{" "}
             registered
             {statusFilter !== "ALL" &&
@@ -179,7 +179,7 @@ export default function SchoolsPage() {
             variant="secondary"
             onClick={() => refetch()}
             disabled={isFetching}
-            className="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700"
+            className="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300"
           >
             <RefreshCw
               className={`w-4 h-4 mr-2 ${isFetching ? "animate-spin" : ""}`}
@@ -187,7 +187,7 @@ export default function SchoolsPage() {
             Refresh
           </Button>
           <Link href="/schools/new">
-            <Button className="bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-600/20">
+            <Button className="bg-brand hover:brightness-110 shadow-sm">
               <Plus className="w-4 h-4 mr-2" />
               Add School
             </Button>
@@ -205,13 +205,13 @@ export default function SchoolsPage() {
               placeholder="Search by school name or slug..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="pl-9 bg-slate-800 border-slate-700 text-white placeholder:text-slate-500"
+              className="pl-9 bg-white border-slate-300 text-foreground placeholder:text-slate-500"
             />
           </div>
           <Button
             type="submit"
             variant="secondary"
-            className="bg-slate-700 hover:bg-slate-600 text-white border-slate-600"
+            className="bg-slate-200 hover:bg-slate-300 text-foreground border-slate-300"
           >
             Search
           </Button>
@@ -220,7 +220,7 @@ export default function SchoolsPage() {
               type="button"
               variant="ghost"
               onClick={handleClearSearch}
-              className="text-slate-400 hover:text-white"
+              className="text-slate-500 hover:text-foreground"
             >
               Clear
             </Button>
@@ -229,11 +229,11 @@ export default function SchoolsPage() {
 
         {/* Status Filter */}
         <DropdownMenu>
-          <DropdownMenuTrigger className="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-300 h-9 px-3 rounded-lg border border-slate-700 text-sm transition-colors">
+          <DropdownMenuTrigger className="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 h-9 px-3 rounded-lg border border-slate-300 text-sm transition-colors">
             <Filter className="w-4 h-4" />
             Status: {statusFilter}
           </DropdownMenuTrigger>
-          <DropdownMenuContent className="bg-slate-800 border-slate-700">
+          <DropdownMenuContent className="bg-slate-100 border-slate-300">
             {(["ALL", "ACTIVE", "TRIAL", "SUSPENDED", "EXPIRED"] as StatusFilter[]).map((s) => (
               <DropdownMenuItem
                 key={s}
@@ -241,7 +241,7 @@ export default function SchoolsPage() {
                   setStatusFilter(s);
                   setPage(1);
                 }}
-                className="text-slate-300 focus:bg-slate-700 focus:text-white cursor-pointer"
+                className="text-slate-700 focus:bg-slate-200 focus:text-foreground cursor-pointer"
               >
                 {s === statusFilter && "✓ "}
                 {s}
@@ -252,20 +252,20 @@ export default function SchoolsPage() {
       </div>
 
       {/* ─── Schools Table ─── */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         {isLoading ? (
           <div className="p-12">
             <LoadingSpinner fullPage message="Loading schools..." />
           </div>
         ) : isError ? (
           <div className="p-8 text-center">
-            <p className="text-red-400 font-medium">Error loading schools</p>
+            <p className="text-red-700 font-medium">Error loading schools</p>
             <p className="text-slate-500 text-sm mt-1">
-              Backend running hai? Check karo.
+              Could not reach the server. Try again.
             </p>
             <Button
               onClick={() => refetch()}
-              className="mt-4 bg-blue-600 hover:bg-blue-500"
+              className="mt-4 bg-brand hover:brightness-110"
             >
               Retry
             </Button>
@@ -282,7 +282,7 @@ export default function SchoolsPage() {
             action={
               !search ? (
                 <Link href="/schools/new">
-                  <Button className="bg-blue-600 hover:bg-blue-500">
+                  <Button className="bg-brand hover:brightness-110">
                     <Plus className="w-4 h-4 mr-2" />
                     Add First School
                   </Button>
@@ -293,7 +293,7 @@ export default function SchoolsPage() {
         ) : (
           <>
             {/* Table Header */}
-            <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 bg-slate-800/50 border-b border-slate-800 text-slate-400 text-xs uppercase tracking-wider font-medium">
+            <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 bg-slate-100 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider font-medium">
               <div className="col-span-4">School</div>
               <div className="col-span-2">Location</div>
               <div className="col-span-1">Board</div>
@@ -304,7 +304,7 @@ export default function SchoolsPage() {
             </div>
 
             {/* Table Body */}
-            <div className="divide-y divide-slate-800">
+            <div className="divide-y divide-slate-200">
               {filteredItems.map((school: Tenant) => {
                 const status = String(school.status).toUpperCase();
                 const isActive = status === "ACTIVE";
@@ -313,7 +313,7 @@ export default function SchoolsPage() {
                 return (
                   <div
                     key={school.id}
-                    className="grid grid-cols-1 md:grid-cols-12 gap-4 px-6 py-4 hover:bg-slate-800/30 transition-colors items-center"
+                    className="grid grid-cols-1 md:grid-cols-12 gap-4 px-6 py-4 hover:bg-slate-100 transition-colors items-center"
                   >
                     {/* School Info */}
                     <div className="md:col-span-4">
@@ -322,10 +322,10 @@ export default function SchoolsPage() {
                         className="flex items-center gap-3 group"
                       >
                         <div className="w-10 h-10 rounded-lg bg-blue-600/20 flex items-center justify-center flex-shrink-0">
-                          <Building2 className="w-5 h-5 text-blue-400" />
+                          <Building2 className="w-5 h-5 text-blue-700" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-white font-medium text-sm group-hover:text-blue-400 transition-colors truncate">
+                          <p className="text-foreground font-medium text-sm group-hover:text-blue-700 transition-colors truncate">
                             {school.school_name}
                           </p>
                           <p className="text-slate-500 text-xs mt-0.5 truncate">
@@ -336,7 +336,7 @@ export default function SchoolsPage() {
                     </div>
 
                     {/* Location */}
-                    <div className="md:col-span-2 flex items-center gap-1 text-slate-300 text-sm">
+                    <div className="md:col-span-2 flex items-center gap-1 text-slate-700 text-sm">
                       <MapPin className="w-3.5 h-3.5 text-slate-500" />
                       <span className="truncate">
                         {school.city || "—"}
@@ -345,7 +345,7 @@ export default function SchoolsPage() {
 
                     {/* Board */}
                     <div className="md:col-span-1">
-                      <span className="text-slate-300 text-sm">
+                      <span className="text-slate-700 text-sm">
                         {school.board_type}
                       </span>
                     </div>
@@ -370,10 +370,10 @@ export default function SchoolsPage() {
 
                     {/* Students */}
                     <div className="md:col-span-1 text-right">
-                      <span className="text-slate-300 text-sm">
+                      <span className="text-slate-700 text-sm">
                         {school.student_count ?? 0}
                       </span>
-                      <span className="text-slate-600 text-xs">
+                      <span className="text-slate-500 text-xs">
                         /{school.max_students ?? "∞"}
                       </span>
                     </div>
@@ -381,15 +381,15 @@ export default function SchoolsPage() {
                     {/* Actions */}
                     <div className="md:col-span-1 flex justify-end">
                       <DropdownMenu>
-                        <DropdownMenuTrigger className="w-8 h-8 rounded-lg hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white transition-colors">
+                        <DropdownMenuTrigger className="w-8 h-8 rounded-lg hover:bg-slate-200 flex items-center justify-center text-slate-500 hover:text-foreground transition-colors">
                           <MoreVertical className="w-4 h-4" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                           align="end"
-                          className="bg-slate-800 border-slate-700 w-48"
+                          className="bg-slate-100 border-slate-300 w-48"
                         >
                           <Link href={`/schools/${school.id}`}>
-                            <DropdownMenuItem className="text-slate-300 focus:bg-slate-700 focus:text-white cursor-pointer">
+                            <DropdownMenuItem className="text-slate-700 focus:bg-slate-200 focus:text-foreground cursor-pointer">
                               <Eye className="w-4 h-4 mr-2" />
                               View Details
                             </DropdownMenuItem>
@@ -400,18 +400,18 @@ export default function SchoolsPage() {
                             target="_blank"
                             rel="noreferrer"
                           >
-                            <DropdownMenuItem className="text-slate-300 focus:bg-slate-700 focus:text-white cursor-pointer">
+                            <DropdownMenuItem className="text-slate-700 focus:bg-slate-200 focus:text-foreground cursor-pointer">
                               <ExternalLink className="w-4 h-4 mr-2" />
                               Visit School
                             </DropdownMenuItem>
                           </a>
 
-                          <DropdownMenuSeparator className="bg-slate-700" />
+                          <DropdownMenuSeparator className="bg-slate-200" />
 
                           {isActive && (
                             <DropdownMenuItem
                               onClick={() => handleStatusChange(school, "suspend")}
-                              className="text-yellow-400 focus:bg-yellow-900/30 focus:text-yellow-300 cursor-pointer"
+                              className="text-yellow-700 focus:bg-yellow-50 focus:text-yellow-700 cursor-pointer"
                               disabled={suspendMutation.isPending}
                             >
                               {suspendMutation.isPending ? (
@@ -426,7 +426,7 @@ export default function SchoolsPage() {
                           {isSuspended && (
                             <DropdownMenuItem
                               onClick={() => handleStatusChange(school, "activate")}
-                              className="text-green-400 focus:bg-green-900/30 focus:text-green-300 cursor-pointer"
+                              className="text-green-700 focus:bg-green-50 focus:text-green-700 cursor-pointer"
                               disabled={activateMutation.isPending}
                             >
                               {activateMutation.isPending ? (
@@ -447,8 +447,8 @@ export default function SchoolsPage() {
 
             {/* Pagination */}
             {data && data.total_pages > 1 && (
-              <div className="flex items-center justify-between px-6 py-4 border-t border-slate-800 flex-wrap gap-3">
-                <p className="text-slate-400 text-sm">
+              <div className="flex items-center justify-between px-6 py-4 border-t border-slate-200 flex-wrap gap-3">
+                <p className="text-slate-500 text-sm">
                   Showing {(page - 1) * PER_PAGE + 1}–
                   {Math.min(page * PER_PAGE, data.total)} of {data.total} schools
                 </p>
@@ -458,18 +458,18 @@ export default function SchoolsPage() {
                     size="sm"
                     onClick={() => setPage(page - 1)}
                     disabled={page === 1}
-                    className="text-slate-400 hover:text-white disabled:opacity-30"
+                    className="text-slate-500 hover:text-foreground disabled:opacity-30"
                   >
                     <ChevronLeft className="w-4 h-4 mr-1" />
                     Prev
                   </Button>
-                  <div className="flex items-center gap-1 px-3 bg-slate-800 rounded-lg">
+                  <div className="flex items-center gap-1 px-3 bg-slate-100 rounded-lg">
                     <span className="text-slate-500 text-sm">Page</span>
-                    <span className="text-white text-sm font-medium">
+                    <span className="text-foreground text-sm font-medium">
                       {page}
                     </span>
                     <span className="text-slate-500 text-sm">of</span>
-                    <span className="text-white text-sm font-medium">
+                    <span className="text-foreground text-sm font-medium">
                       {data.total_pages}
                     </span>
                   </div>
@@ -478,7 +478,7 @@ export default function SchoolsPage() {
                     size="sm"
                     onClick={() => setPage(page + 1)}
                     disabled={page === data.total_pages}
-                    className="text-slate-400 hover:text-white disabled:opacity-30"
+                    className="text-slate-500 hover:text-foreground disabled:opacity-30"
                   >
                     Next
                     <ChevronRight className="w-4 h-4 ml-1" />
@@ -491,7 +491,7 @@ export default function SchoolsPage() {
       </div>
 
       {/* ─── Info Footer ─── */}
-      <div className="text-center text-slate-600 text-xs">
+      <div className="text-center text-slate-500 text-xs">
         Click any school to view full details, edit, or manage
       </div>
     </div>

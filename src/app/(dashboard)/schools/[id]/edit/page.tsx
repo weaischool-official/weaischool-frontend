@@ -115,8 +115,8 @@ export default function EditSchoolPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
-        <span className="ml-3 text-gray-400">Loading school data...</span>
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        <span className="ml-3 text-slate-500">Loading school data...</span>
       </div>
     );
   }
@@ -127,13 +127,13 @@ export default function EditSchoolPage() {
       <div className="flex items-center gap-4">
         <Link
           href={`/schools/${schoolId}`}
-          className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-white transition-colors"
+          className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-foreground transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-white">Edit School</h1>
-          <p className="text-gray-400 text-sm mt-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Edit School</h1>
+          <p className="text-slate-500 text-sm mt-1">
             {school?.school_name} ka details update karo
           </p>
         </div>
@@ -141,12 +141,12 @@ export default function EditSchoolPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Basic Info */}
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-2 bg-blue-500/10 rounded-lg">
-              <School className="w-5 h-5 text-blue-400" />
+              <School className="w-5 h-5 text-blue-700" />
             </div>
-            <h2 className="text-lg font-semibold text-white">
+            <h2 className="text-lg font-semibold text-foreground">
               Basic Information
             </h2>
           </div>
@@ -154,8 +154,8 @@ export default function EditSchoolPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* School Name */}
             <div className="md:col-span-2 space-y-2">
-              <label className="text-sm font-medium text-gray-300">
-                School Name <span className="text-red-400">*</span>
+              <label className="text-sm font-medium text-slate-700">
+                School Name <span className="text-red-700">*</span>
               </label>
               <input
                 name="school_name"
@@ -163,14 +163,14 @@ export default function EditSchoolPage() {
                 onChange={handleChange}
                 required
                 placeholder="St. Mary's Public School"
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />
             </div>
 
             {/* School Code */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300">
-                School Code <span className="text-red-400">*</span>
+              <label className="text-sm font-medium text-slate-700">
+                School Code <span className="text-red-700">*</span>
               </label>
               <input
                 name="school_code"
@@ -178,14 +178,14 @@ export default function EditSchoolPage() {
                 onChange={handleChange}
                 required
                 placeholder="STM001"
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />
             </div>
 
             {/* Slug */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300">
-                URL Slug <span className="text-red-400">*</span>
+              <label className="text-sm font-medium text-slate-700">
+                URL Slug <span className="text-red-700">*</span>
               </label>
               <input
                 name="slug"
@@ -193,16 +193,16 @@ export default function EditSchoolPage() {
                 onChange={handleChange}
                 required
                 placeholder="stmarys"
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-slate-500">
                 URL: {form.slug || "yourschool"}.weaischool.com
               </p>
             </div>
 
             {/* Principal Name */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300">
+              <label className="text-sm font-medium text-slate-700">
                 Principal Name
               </label>
               <input
@@ -210,13 +210,13 @@ export default function EditSchoolPage() {
                 value={form.principal_name}
                 onChange={handleChange}
                 placeholder="Dr. Rajesh Kumar"
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />
             </div>
 
             {/* Website */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300">
+              <label className="text-sm font-medium text-slate-700">
                 Website
               </label>
               <input
@@ -224,20 +224,20 @@ export default function EditSchoolPage() {
                 value={form.website}
                 onChange={handleChange}
                 placeholder="https://www.stmarys.edu"
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />
             </div>
 
             {/* Board Type */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300">
-                Board Type <span className="text-red-400">*</span>
+              <label className="text-sm font-medium text-slate-700">
+                Board Type <span className="text-red-700">*</span>
               </label>
               <select
                 name="board_type"
                 value={form.board_type}
                 onChange={handleChange}
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               >
                 {BOARD_TYPES.map((b) => (
                   <option key={b} value={b}>
@@ -250,12 +250,12 @@ export default function EditSchoolPage() {
         </div>
 
         {/* Contact Info */}
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-2 bg-green-500/10 rounded-lg">
-              <Phone className="w-5 h-5 text-green-400" />
+              <Phone className="w-5 h-5 text-green-700" />
             </div>
-            <h2 className="text-lg font-semibold text-white">
+            <h2 className="text-lg font-semibold text-foreground">
               Contact Information
             </h2>
           </div>
@@ -263,9 +263,9 @@ export default function EditSchoolPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Email */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300">
+              <label className="text-sm font-medium text-slate-700">
                 <Mail className="w-4 h-4 inline mr-1" />
-                Email <span className="text-red-400">*</span>
+                Email <span className="text-red-700">*</span>
               </label>
               <input
                 name="email"
@@ -274,15 +274,15 @@ export default function EditSchoolPage() {
                 onChange={handleChange}
                 required
                 placeholder="info@school.com"
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />
             </div>
 
             {/* Phone */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300">
+              <label className="text-sm font-medium text-slate-700">
                 <Phone className="w-4 h-4 inline mr-1" />
-                Phone <span className="text-red-400">*</span>
+                Phone <span className="text-red-700">*</span>
               </label>
               <input
                 name="phone"
@@ -290,13 +290,13 @@ export default function EditSchoolPage() {
                 onChange={handleChange}
                 required
                 placeholder="9100000000"
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />
             </div>
 
             {/* Address */}
             <div className="md:col-span-2 space-y-2">
-              <label className="text-sm font-medium text-gray-300">
+              <label className="text-sm font-medium text-slate-700">
                 <MapPin className="w-4 h-4 inline mr-1" />
                 Address
               </label>
@@ -306,30 +306,30 @@ export default function EditSchoolPage() {
                 onChange={handleChange}
                 rows={2}
                 placeholder="123, MG Road, Near City Mall"
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all resize-none"
+                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all resize-none"
               />
             </div>
 
             {/* City */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300">City</label>
+              <label className="text-sm font-medium text-slate-700">City</label>
               <input
                 name="city"
                 value={form.city}
                 onChange={handleChange}
                 placeholder="Bangalore"
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />
             </div>
 
             {/* State */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300">State</label>
+              <label className="text-sm font-medium text-slate-700">State</label>
               <select
                 name="state"
                 value={form.state}
                 onChange={handleChange}
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               >
                 <option value="">Select State</option>
                 {STATES.map((s) => (
@@ -342,7 +342,7 @@ export default function EditSchoolPage() {
 
             {/* Pincode */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300">
+              <label className="text-sm font-medium text-slate-700">
                 Pincode
               </label>
               <input
@@ -351,19 +351,19 @@ export default function EditSchoolPage() {
                 onChange={handleChange}
                 placeholder="560001"
                 maxLength={6}
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />
             </div>
           </div>
         </div>
 
         {/* Plan & Limits */}
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-2 bg-purple-500/10 rounded-lg">
-              <Settings className="w-5 h-5 text-purple-400" />
+              <Settings className="w-5 h-5 text-purple-700" />
             </div>
-            <h2 className="text-lg font-semibold text-white">
+            <h2 className="text-lg font-semibold text-foreground">
               Plan & Settings
             </h2>
           </div>
@@ -371,14 +371,14 @@ export default function EditSchoolPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Plan */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300">
+              <label className="text-sm font-medium text-slate-700">
                 Subscription Plan
               </label>
               <select
                 name="plan"
                 value={form.plan}
                 onChange={handleChange}
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               >
                 {PLANS.map((p) => (
                   <option key={p} value={p}>
@@ -390,14 +390,14 @@ export default function EditSchoolPage() {
 
             {/* Status */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300">
+              <label className="text-sm font-medium text-slate-700">
                 Status
               </label>
               <select
                 name="status"
                 value={form.status}
                 onChange={handleChange}
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               >
                 {STATUSES.map((s) => (
                   <option key={s} value={s}>
@@ -409,7 +409,7 @@ export default function EditSchoolPage() {
 
             {/* Max Students */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300">
+              <label className="text-sm font-medium text-slate-700">
                 <Users className="w-4 h-4 inline mr-1" />
                 Max Students
               </label>
@@ -419,13 +419,13 @@ export default function EditSchoolPage() {
                 value={form.max_students}
                 onChange={handleChange}
                 min={1}
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />
             </div>
 
             {/* Max Staff */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-300">
+              <label className="text-sm font-medium text-slate-700">
                 <Users className="w-4 h-4 inline mr-1" />
                 Max Staff
               </label>
@@ -435,7 +435,7 @@ export default function EditSchoolPage() {
                 value={form.max_staff}
                 onChange={handleChange}
                 min={1}
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />
             </div>
           </div>
@@ -446,7 +446,7 @@ export default function EditSchoolPage() {
           <button
             type="submit"
             disabled={updateMutation.isPending}
-            className="flex items-center gap-2 px-8 py-3 bg-blue-600 hover:bg-blue-500 disabled:bg-blue-800 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all shadow-lg shadow-blue-500/20"
+            className="flex items-center gap-2 px-8 py-3 bg-brand hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all shadow-sm"
           >
             {updateMutation.isPending ? (
               <>
@@ -463,7 +463,7 @@ export default function EditSchoolPage() {
 
           <Link
             href={`/schools/${schoolId}`}
-            className="px-8 py-3 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white font-semibold rounded-xl transition-all"
+            className="px-8 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-foreground font-semibold rounded-xl transition-all"
           >
             Cancel
           </Link>

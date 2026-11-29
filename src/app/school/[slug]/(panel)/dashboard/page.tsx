@@ -15,7 +15,6 @@ import {
   TrendingUp,
   ArrowRight,
   Loader2,
-  School,
   ClipboardList,
   Bell,
 } from "lucide-react";
@@ -131,56 +130,53 @@ export default function SchoolDashboardPage() {
       description: "Manage student records",
       href: `/school/${slug}/students`,
       icon: Users,
-      color: "from-blue-500/20 to-blue-600/10 border-blue-500/30 text-blue-400",
+      color: "from-sky-500 to-blue-600",
     },
     {
       title: "Staff",
       description: "Teachers & support staff",
       href: `/school/${slug}/staff`,
       icon: UserCog,
-      color: "from-purple-500/20 to-purple-600/10 border-purple-500/30 text-purple-400",
+      color: "from-violet-500 to-purple-600",
     },
     {
       title: "Classes",
       description: "Classes & sections",
       href: `/school/${slug}/classes`,
       icon: GraduationCap,
-      color: "from-green-500/20 to-green-600/10 border-green-500/30 text-green-400",
+      color: "from-teal-400 to-emerald-600",
     },
     {
       title: "Attendance",
       description: "Mark daily attendance",
       href: `/school/${slug}/attendance`,
       icon: Calendar,
-      color: "from-yellow-500/20 to-yellow-600/10 border-yellow-500/30 text-yellow-400",
+      color: "from-amber-400 to-orange-500",
     },
     {
       title: "Fees",
       description: "Fee collection",
       href: `/school/${slug}/fees`,
       icon: IndianRupee,
-      color: "from-emerald-500/20 to-emerald-600/10 border-emerald-500/30 text-emerald-400",
+      color: "from-emerald-400 to-green-600",
     },
     {
       title: "UDISE+",
       description: "Government compliance",
       href: `/school/${slug}/udise`,
       icon: ClipboardList,
-      color: "from-pink-500/20 to-pink-600/10 border-pink-500/30 text-pink-400",
+      color: "from-fuchsia-500 to-purple-600",
     },
   ];
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <School className="w-6 h-6 text-blue-400" />
-            School Dashboard
-          </h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Welcome to {slug.toUpperCase()} School Admin Panel
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Dashboard</h1>
+          <p className="text-sm text-slate-500 mt-1 capitalize">
+            {slug.replace(/-/g, " ")} at a glance
           </p>
         </div>
         <div className="text-sm text-muted-foreground">
@@ -227,24 +223,24 @@ export default function SchoolDashboardPage() {
 
       {/* Quick Links */}
       <div>
-        <h2 className="text-lg font-semibold mb-4">Quick Access</h2>
+        <h2 className="text-base font-semibold text-slate-900 mb-3">Quick access</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {quickLinks.map((link) => {
             const Icon = link.icon;
             return (
-              <Link key={link.href} href={link.href}>
-                <div
-                  className={`bg-gradient-to-br ${link.color} border rounded-xl p-5 hover:scale-[1.02] transition-all cursor-pointer group`}
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="p-2 rounded-lg bg-card/50">
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <ArrowRight className="w-5 h-5 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  </div>
-                  <h3 className="font-semibold text-base mt-3 text-foreground">{link.title}</h3>
-                  <p className="text-sm text-muted-foreground mt-0.5">{link.description}</p>
+              <Link
+                key={link.href}
+                href={link.href}
+                className="group flex items-center gap-4 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:border-indigo-300 hover:shadow-md hover:-translate-y-0.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              >
+                <div className={`w-11 h-11 rounded-xl grid place-items-center flex-shrink-0 bg-gradient-to-br text-white shadow-sm ${link.color}`}>
+                  <Icon className="w-5 h-5" aria-hidden="true" />
                 </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-medium text-slate-900">{link.title}</h3>
+                  <p className="text-sm text-slate-500 truncate">{link.description}</p>
+                </div>
+                <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-600 transition-colors" aria-hidden="true" />
               </Link>
             );
           })}
@@ -252,10 +248,10 @@ export default function SchoolDashboardPage() {
       </div>
 
       {/* Setup Progress */}
-      <div className="bg-card border border-border rounded-xl p-6">
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <TrendingUp className="w-5 h-5 text-blue-400" />
-          Setup Progress
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+        <h2 className="text-base font-semibold text-slate-900 mb-4 flex items-center gap-2">
+          <TrendingUp className="w-5 h-5 text-blue-600" aria-hidden="true" />
+          Setup progress
         </h2>
         <div className="space-y-3">
           <ProgressItem label="Classes Created" done={stats.classes > 0} />
@@ -267,9 +263,9 @@ export default function SchoolDashboardPage() {
       </div>
 
       {/* Tip */}
-      <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4 text-sm">
-        <p className="text-blue-300">
-          💡 <strong>Tip:</strong> Start by creating Classes → Add Students → Add Staff → Mark Attendance.
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm">
+        <p className="text-blue-800">
+          <strong>Tip:</strong> Start by creating Classes → Add Students → Add Staff → Mark Attendance.
           Use the sidebar to navigate between modules.
         </p>
       </div>
@@ -290,19 +286,26 @@ function StatCard({
   color: string;
   href: string;
 }) {
-  const colors: Record<string, string> = {
-    blue: "from-blue-500/20 to-blue-600/10 border-blue-500/30 text-blue-400",
-    purple: "from-purple-500/20 to-purple-600/10 border-purple-500/30 text-purple-400",
-    green: "from-green-500/20 to-green-600/10 border-green-500/30 text-green-400",
+  const grads: Record<string, string> = {
+    blue: "from-sky-500 to-blue-600",
+    purple: "from-violet-500 to-purple-600",
+    green: "from-emerald-500 to-teal-600",
   };
   return (
-    <Link href={href}>
-      <div className={`bg-gradient-to-br ${colors[color]} border rounded-xl p-5 hover:scale-[1.02] transition-all cursor-pointer`}>
-        <div className="flex items-center justify-between mb-2">
-          <Icon className="w-7 h-7 opacity-70" />
-          <span className="text-3xl font-bold">{value}</span>
+    <Link
+      href={href}
+      className={`relative block overflow-hidden rounded-2xl p-5 text-white bg-gradient-to-br ${grads[color] || grads.blue} shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500`}
+    >
+      <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10" aria-hidden="true" />
+      <div className="absolute -right-2 -bottom-10 w-24 h-24 rounded-full bg-white/10" aria-hidden="true" />
+      <div className="relative flex items-start justify-between">
+        <div>
+          <p className="text-sm text-white/85">{label}</p>
+          <p className="text-4xl font-bold mt-2 tabular-nums">{value}</p>
         </div>
-        <p className="text-sm font-medium opacity-90">{label}</p>
+        <div className="w-11 h-11 rounded-xl grid place-items-center bg-white/20 ring-1 ring-white/25">
+          <Icon className="w-5 h-5" aria-hidden="true" />
+        </div>
       </div>
     </Link>
   );
@@ -311,13 +314,13 @@ function StatCard({
 function ProgressItem({ label, done }: { label: string; done: boolean }) {
   return (
     <div className="flex items-center gap-3">
-      <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs ${done ? "bg-green-500 text-white" : "bg-gray-600 text-gray-400"}`}>
-        {done ? "✓" : "○"}
+      <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${done ? "bg-emerald-600 text-white" : "border-2 border-slate-300"}`}>
+        {done ? "✓" : ""}
       </div>
-      <span className={`text-sm ${done ? "text-foreground" : "text-muted-foreground"}`}>
+      <span className={`text-sm ${done ? "text-slate-900" : "text-slate-500"}`}>
         {label}
       </span>
-      {done && <span className="text-xs text-green-400 ml-auto">Done</span>}
+      {done && <span className="text-xs font-medium text-emerald-700 ml-auto">Done</span>}
     </div>
   );
 }

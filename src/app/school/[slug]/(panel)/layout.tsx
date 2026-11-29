@@ -5,6 +5,7 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { tenantApi } from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
+import { Header } from "@/components/layout/Header";
 import {
   LayoutDashboard,
   GraduationCap,
@@ -20,7 +21,6 @@ import {
   Menu,
   X,
   School,
-  ChevronRight,
   LogOut,
   Landmark,
   Loader2,
@@ -30,22 +30,25 @@ import {
 } from "lucide-react";
 
 const navItems = [
-  { href: "dashboard", label: "Dashboard", icon: LayoutDashboard, section: "main" },
-  { href: "students", label: "Students", icon: GraduationCap, section: "main" },
-  { href: "staff", label: "Staff", icon: Users, section: "main" },
-  { href: "classes", label: "Classes", icon: BookOpen, section: "main" },
-  { href: "udise", label: "UDISE+", icon: Landmark, section: "compliance", badge: "NEW" },
-  { href: "fees", label: "Fees", icon: IndianRupee, section: "operations" },
-  { href: "attendance", label: "Attendance", icon: CalendarCheck, section: "operations" },
-  { href: "exams", label: "Exams & Results", icon: FileText, section: "operations" },
-  { href: "timetable", label: "Timetable", icon: Clock, section: "operations" },
-  { href: "notices", label: "Notices", icon: Bell, section: "operations" },
-  { href: "complaints", label: "Complaints", icon: MessageSquareWarning, section: "operations" },
-  { href: "leaves", label: "Staff Leaves", icon: CalendarOff, section: "operations" },
-  { href: "holidays", label: "Holidays", icon: CalendarDays, section: "operations" },
-  { href: "transport", label: "Transport", icon: Bus, section: "operations" },
-  { href: "settings", label: "Settings", icon: Settings, section: "settings" },
+  { href: "dashboard", label: "Dashboard", icon: LayoutDashboard, section: "main", tone: "from-indigo-500 to-violet-500" },
+  { href: "students", label: "Students", icon: GraduationCap, section: "main", tone: "from-sky-500 to-blue-600" },
+  { href: "staff", label: "Staff", icon: Users, section: "main", tone: "from-violet-500 to-purple-600" },
+  { href: "classes", label: "Classes", icon: BookOpen, section: "main", tone: "from-teal-400 to-emerald-600" },
+  { href: "udise", label: "UDISE+", icon: Landmark, section: "compliance", badge: "NEW", tone: "from-fuchsia-500 to-purple-600" },
+  { href: "fees", label: "Fees", icon: IndianRupee, section: "operations", tone: "from-emerald-400 to-green-600" },
+  { href: "attendance", label: "Attendance", icon: CalendarCheck, section: "operations", tone: "from-amber-400 to-orange-500" },
+  { href: "exams", label: "Exams & Results", icon: FileText, section: "operations", tone: "from-pink-500 to-rose-600" },
+  { href: "timetable", label: "Timetable", icon: Clock, section: "operations", tone: "from-cyan-400 to-sky-600" },
+  { href: "notices", label: "Notices", icon: Bell, section: "operations", tone: "from-orange-400 to-red-500" },
+  { href: "complaints", label: "Complaints", icon: MessageSquareWarning, section: "operations", tone: "from-rose-400 to-pink-600" },
+  { href: "leaves", label: "Staff Leaves", icon: CalendarOff, section: "operations", tone: "from-lime-400 to-green-600" },
+  { href: "holidays", label: "Holidays", icon: CalendarDays, section: "operations", tone: "from-red-400 to-rose-600" },
+  { href: "transport", label: "Transport", icon: Bus, section: "operations", tone: "from-yellow-400 to-amber-500" },
+  { href: "settings", label: "Settings", icon: Settings, section: "settings", tone: "from-slate-400 to-slate-600" },
 ];
+
+// tone class -> hex, for the page title icon tile (CSS vars --mod-from / --mod-to)
+const HEX: Record<string, string> = {"from-indigo-500": "#6366f1", "to-violet-500": "#8b5cf6", "from-sky-500": "#0ea5e9", "to-blue-600": "#2563eb", "from-violet-500": "#8b5cf6", "to-purple-600": "#9333ea", "from-teal-400": "#2dd4bf", "to-emerald-600": "#059669", "from-fuchsia-500": "#d946ef", "from-emerald-400": "#34d399", "to-green-600": "#16a34a", "from-amber-400": "#fbbf24", "to-orange-500": "#f97316", "from-pink-500": "#ec4899", "to-rose-600": "#e11d48", "from-cyan-400": "#22d3ee", "to-sky-600": "#0284c7", "from-orange-400": "#fb923c", "to-red-500": "#ef4444", "from-rose-400": "#fb7185", "to-pink-600": "#db2777", "from-lime-400": "#a3e635", "from-red-400": "#f87171", "from-yellow-400": "#facc15", "to-amber-500": "#f59e0b", "from-slate-400": "#94a3b8", "to-slate-600": "#475569"};
 
 const sectionLabels: Record<string, string> = {
   main: "MAIN",
@@ -64,7 +67,8 @@ export default function SchoolPanelLayout({
   const router = useRouter();
   const slug = (params?.slug as string) || "ppps";
 
-  const { isAuthenticated, _hasHydrated, checkAuth } = useAuthStore();
+  const { isAuthenticated, _hasHydrated, checkAuth, user } = useAuthStore();
+  const isSuperAdmin = user?.role === "SUPER_ADMIN";
   const [authReady, setAuthReady] = useState(false);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -119,6 +123,18 @@ export default function SchoolPanelLayout({
       });
   }, [slug, authReady]);
 
+  // Keep the active sidebar item visible when it is far down the list
+  useEffect(() => {
+    document.querySelector('aside [aria-current="page"]')?.scrollIntoView({ block: "nearest" });
+  }, [pathname, authReady]);
+
+  const activeTone = navItems.find((i) => pathname?.startsWith(`${basePath}/${i.href}`))?.tone || "";
+  const [toneFrom, toneTo] = activeTone.split(" ");
+  const moduleStyle = {
+    "--mod-from": HEX[toneFrom] || "#6366f1",
+    "--mod-to": HEX[toneTo] || "#8b5cf6",
+  } as React.CSSProperties;
+
   const groupedItems = navItems.reduce((acc, item) => {
     if (!acc[item.section]) acc[item.section] = [];
     acc[item.section].push(item);
@@ -127,9 +143,9 @@ export default function SchoolPanelLayout({
 
   if (!_hasHydrated || !authReady) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-slate-400">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3 text-slate-500">
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
           <p className="text-sm">Verifying session...</p>
         </div>
       </div>
@@ -137,7 +153,7 @@ export default function SchoolPanelLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex">
+    <div className="min-h-screen bg-canvas flex">
       {sidebarOpen && (
         <div
           className="fixed inset-0 bg-black/60 z-40 md:hidden"
@@ -146,72 +162,66 @@ export default function SchoolPanelLayout({
       )}
 
       <aside
-        className={`fixed md:sticky top-0 left-0 h-screen z-50 w-64 bg-slate-900 border-r border-slate-800 transform transition-transform duration-200 flex flex-col ${
+        className={`fixed md:sticky top-0 left-0 h-screen z-50 w-64 bg-sidebar text-white transform transition-transform duration-200 flex flex-col ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         }`}
       >
-        <div className="h-16 flex items-center gap-3 px-5 border-b border-slate-800 flex-shrink-0">
-          <div className="p-2 bg-blue-500/10 rounded-lg">
-            <School className="w-5 h-5 text-blue-400" />
+        <div className="h-16 flex items-center gap-3 px-5 border-b border-white/10 flex-shrink-0">
+          <div className="h-9 w-9 rounded-xl bg-brand grid place-items-center flex-shrink-0 ring-1 ring-white/20">
+            <School className="w-5 h-5 text-white" aria-hidden="true" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold text-white truncate capitalize">
+            <p className="text-sm font-semibold text-white truncate capitalize">
               {slug.replace(/-/g, " ")}
             </p>
-            <p className="text-xs text-slate-500">School Admin Panel</p>
+            <p className="text-xs text-indigo-200">School admin</p>
           </div>
           <button
             onClick={() => setSidebarOpen(false)}
-            className="md:hidden p-1 text-slate-400"
+            className="md:hidden p-1 text-indigo-200 hover:text-white"
+            aria-label="Close menu"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <nav className="flex-1 p-3 space-y-4 overflow-y-auto">
+        <nav className="flex-1 p-3 space-y-5 overflow-y-auto">
           {Object.entries(groupedItems).map(([section, items]) => (
             <div key={section}>
-              <p className="text-xs font-bold text-slate-600 uppercase px-3 mb-2 tracking-wider">
+              <p className="text-[11px] font-semibold text-indigo-300/80 uppercase px-3 mb-1.5 tracking-wider">
                 {sectionLabels[section]}
               </p>
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {items.map((item) => {
                   const fullPath = `${basePath}/${item.href}`;
                   const isActive =
                     pathname === fullPath || pathname?.startsWith(fullPath + "/");
                   const Icon = item.icon;
-                  const isUdise = item.href === "udise";
-
+                  
                   return (
                     <Link
                       key={item.href}
                       href={fullPath}
                       onClick={() => setSidebarOpen(false)}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                      aria-current={isActive ? "page" : undefined}
+                      className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                         isActive
-                          ? isUdise
-                            ? "bg-purple-600 text-white shadow-lg shadow-purple-500/20"
-                            : "bg-blue-600 text-white shadow-lg shadow-blue-500/20"
-                          : isUdise
-                          ? "text-purple-300 hover:text-white hover:bg-purple-500/10"
-                          : "text-slate-400 hover:text-white hover:bg-slate-800"
+                          ? "bg-white/15 text-white shadow-sm ring-1 ring-white/15"
+                          : "text-indigo-100/80 hover:text-white hover:bg-white/10"
                       }`}
                     >
-                      <Icon className="w-5 h-5 flex-shrink-0" />
+                      <span className={`w-7 h-7 rounded-lg grid place-items-center flex-shrink-0 bg-gradient-to-br ${item.tone} shadow-sm`}>
+                        <Icon className="w-4 h-4 text-white" aria-hidden="true" />
+                      </span>
                       <span className="flex-1">{item.label}</span>
                       {item.badge && (
                         <span
                           className={`px-1.5 py-0.5 text-[10px] font-bold rounded-md ${
-                            isActive
-                              ? "bg-white/20 text-white"
-                              : "bg-purple-500/20 text-purple-300"
+                            "bg-fuchsia-400/25 text-fuchsia-100"
                           }`}
                         >
                           {item.badge}
                         </span>
-                      )}
-                      {isActive && !item.badge && (
-                        <ChevronRight className="w-4 h-4" />
                       )}
                     </Link>
                   );
@@ -221,40 +231,42 @@ export default function SchoolPanelLayout({
           ))}
         </nav>
 
-        {/* ONLY "Back to Super Admin" — NO LOGOUT HERE */}
-        <div className="p-3 border-t border-slate-800 flex-shrink-0">
-          <Link
-            href="/dashboard"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-400 hover:text-white hover:bg-slate-800 transition-all font-medium"
-          >
-            <LogOut className="w-5 h-5 text-blue-400" />
-            <span>Back to Super Admin</span>
-          </Link>
-        </div>
+        {/* Super Admin visiting a school can go back; logout lives in the header menu */}
+        {isSuperAdmin && (
+          <div className="p-3 border-t border-white/10 flex-shrink-0">
+            <Link
+              href="/dashboard"
+              className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-indigo-100/80 hover:text-white hover:bg-white/10 transition-colors font-medium"
+            >
+              <LogOut className="w-[18px] h-[18px]" aria-hidden="true" />
+              <span>Back to Super Admin</span>
+            </Link>
+          </div>
+        )}
       </aside>
 
-      <main className="flex-1 min-w-0 flex flex-col">
-        <header className="h-16 bg-slate-900 border-b border-slate-800 flex items-center px-6 gap-4 sticky top-0 z-30">
-          <button
-            onClick={() => setSidebarOpen(true)}
-            className="md:hidden p-2 text-slate-400 hover:text-white"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-          <div className="flex-1">
-            <p className="text-sm text-slate-400">School Admin Panel</p>
-          </div>
-        </header>
+      <main className="flex-1 min-w-0 flex flex-col" style={moduleStyle}>
+        <div className="sticky top-0 z-30">
+          <Header
+            leading={
+              <button
+                onClick={() => setSidebarOpen(true)}
+                className="md:hidden p-2 -ml-2 text-slate-500 hover:text-slate-900"
+                aria-label="Open menu"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+            }
+          />
+        </div>
 
-        <div className="flex-1 p-6">
+        <div className="flex-1 p-4 sm:p-6 lg:p-8">
           {tenantError ? (
-            <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-8 text-center max-w-xl mx-auto mt-10">
-              <p className="text-red-400 font-semibold mb-2">
-                ⚠️ {tenantError}
-              </p>
+            <div className="bg-red-50 border border-red-200 rounded-xl p-8 text-center max-w-xl mx-auto mt-10">
+              <p className="text-red-700 font-semibold mb-2">{tenantError}</p>
               <Link
                 href="/dashboard"
-                className="inline-block mt-4 px-6 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold"
+                className="inline-block mt-4 px-5 py-2 bg-brand hover:brightness-110 text-white rounded-lg text-sm font-medium"
               >
                 Back to Dashboard
               </Link>
@@ -263,8 +275,8 @@ export default function SchoolPanelLayout({
             children
           ) : (
             <div className="flex items-center justify-center py-20">
-              <div className="flex flex-col items-center gap-3 text-slate-400">
-                <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+              <div className="flex flex-col items-center gap-3 text-slate-500">
+                <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
                 <span className="animate-pulse text-sm">
                   Loading school data...
                 </span>

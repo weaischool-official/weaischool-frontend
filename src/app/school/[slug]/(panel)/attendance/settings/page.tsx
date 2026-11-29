@@ -89,19 +89,19 @@ export default function AttendanceSettingsPage() {
             </Button>
           </Link>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <SettingsIcon className="w-6 h-6 text-blue-400" />
+            <SettingsIcon className="w-6 h-6 text-blue-700" />
             Attendance Settings
           </h1>
         </div>
 
         <div className="bg-card border border-border rounded-xl p-12 text-center">
-          <AlertCircle className="w-16 h-16 text-yellow-400 mx-auto mb-4" />
+          <AlertCircle className="w-16 h-16 text-yellow-700 mx-auto mb-4" />
           <h2 className="text-xl font-semibold mb-2">Not Configured Yet</h2>
           <p className="text-sm text-muted-foreground mb-6">
             Run the setup wizard to configure attendance system
           </p>
           <Link href={`/school/${slug}/attendance/setup`}>
-            <Button className="gap-2 bg-blue-600 hover:bg-blue-700">
+            <Button className="gap-2 bg-brand hover:brightness-110">
               <Sparkles className="w-4 h-4" />
               Start Setup Wizard
             </Button>
@@ -124,7 +124,7 @@ export default function AttendanceSettingsPage() {
           </Link>
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
-              <SettingsIcon className="w-6 h-6 text-blue-400" />
+              <SettingsIcon className="w-6 h-6 text-blue-700" />
               Attendance Settings
             </h1>
             <p className="text-sm text-muted-foreground mt-0.5">
@@ -142,7 +142,7 @@ export default function AttendanceSettingsPage() {
           <Button
             variant="outline"
             onClick={resetConfig}
-            className="gap-2 text-red-400 border-red-500/30 hover:bg-red-500/10"
+            className="gap-2 text-red-700 border-red-500/30 hover:bg-red-500/10"
           >
             <Trash2 className="w-4 h-4" />
             Reset All
@@ -200,18 +200,18 @@ export default function AttendanceSettingsPage() {
           </div>
           <div>
             <p className="text-muted-foreground text-xs">Late After</p>
-            <p className="font-semibold mt-1 text-yellow-400">{config.rules.lateAfter}</p>
+            <p className="font-semibold mt-1 text-yellow-700">{config.rules.lateAfter}</p>
           </div>
           <div>
             <p className="text-muted-foreground text-xs">Auto-Absent After</p>
-            <p className="font-semibold mt-1 text-red-400">{config.rules.autoAbsentAfter}</p>
+            <p className="font-semibold mt-1 text-red-700">{config.rules.autoAbsentAfter}</p>
           </div>
         </div>
         <div className="mt-4 pt-4 border-t border-border flex items-center justify-between">
           <div className="text-sm">
             <span className="text-muted-foreground">Parent Notifications:</span>{" "}
             {config.rules.notifyParents ? (
-              <span className="text-green-400">Enabled ({config.rules.notifyMethod.toUpperCase()})</span>
+              <span className="text-green-700">Enabled ({config.rules.notifyMethod.toUpperCase()})</span>
             ) : (
               <span className="text-muted-foreground">Disabled</span>
             )}
@@ -284,9 +284,9 @@ function ConfigSection({
                   device.status === "active" ? "bg-green-500/20" : "bg-gray-500/20"
                 }`}>
                   {device.status === "active" ? (
-                    <Wifi className="w-5 h-5 text-green-400" />
+                    <Wifi className="w-5 h-5 text-green-700" />
                   ) : (
-                    <WifiOff className="w-5 h-5 text-gray-400" />
+                    <WifiOff className="w-5 h-5 text-slate-500" />
                   )}
                 </div>
                 <div>
@@ -304,7 +304,7 @@ function ConfigSection({
                   size="sm"
                   variant="outline"
                   onClick={() => onRemoveDevice(device.id)}
-                  className="text-red-400 border-red-500/30 hover:bg-red-500/10"
+                  className="text-red-700 border-red-500/30 hover:bg-red-500/10"
                 >
                   <Trash2 className="w-4 h-4" />
                 </Button>

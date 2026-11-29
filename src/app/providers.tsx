@@ -28,7 +28,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       {children}
       <Toaster
         position="top-right"
-        theme="dark"
+        theme="light"
         richColors
         closeButton
       />

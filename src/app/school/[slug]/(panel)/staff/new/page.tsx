@@ -158,16 +158,16 @@ export default function AddTeacherSmartPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Link href={`/school/${slug}/staff`}>
-            <Button variant="outline" size="icon" className="h-9 w-9 bg-slate-900 border-slate-700">
-              <ArrowLeft className="w-4 h-4 text-white" />
+            <Button variant="outline" size="icon" className="h-9 w-9 bg-white border-slate-300">
+              <ArrowLeft className="w-4 h-4 text-foreground" />
             </Button>
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-              <UserPlus className="w-6 h-6 text-blue-500" />
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-2">
+              <UserPlus className="w-6 h-6 text-blue-600" />
               Add New Teacher
             </h1>
-            <p className="text-sm text-slate-400 mt-1">
+            <p className="text-sm text-slate-500 mt-1">
               Comprehensive staff profile with smart subject selection.
             </p>
           </div>
@@ -175,110 +175,110 @@ export default function AddTeacherSmartPage() {
       </div>
 
       {/* SECTION 1: Personal Details */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl space-y-5">
-        <h2 className="text-lg font-semibold text-white border-b border-slate-800 pb-2 mb-4">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xl space-y-5">
+        <h2 className="text-lg font-semibold text-foreground border-b border-slate-200 pb-2 mb-4">
           Personal Information
         </h2>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="space-y-2">
-            <Label className="text-slate-300">First Name <span className="text-red-500">*</span></Label>
+            <Label className="text-slate-700">First Name <span className="text-red-600">*</span></Label>
             <Input
               placeholder="e.g. Priya"
               value={form.first_name}
               onChange={(e) => updateField("first_name", e.target.value)}
-              className="bg-slate-950 border-slate-700 text-white focus:border-blue-500"
+              className="bg-white border-slate-300 text-foreground focus:border-indigo-500"
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-slate-300">Last Name</Label>
+            <Label className="text-slate-700">Last Name</Label>
             <Input
               placeholder="e.g. Sharma"
               value={form.last_name}
               onChange={(e) => updateField("last_name", e.target.value)}
-              className="bg-slate-950 border-slate-700 text-white focus:border-blue-500"
+              className="bg-white border-slate-300 text-foreground focus:border-indigo-500"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="space-y-2">
-            <Label className="text-slate-300">Date of Birth <span className="text-red-500">*</span></Label>
+            <Label className="text-slate-700">Date of Birth <span className="text-red-600">*</span></Label>
             <Input
               type="date"
               max={new Date().toISOString().split("T")[0]}
               value={form.date_of_birth}
               onChange={(e) => updateField("date_of_birth", e.target.value)}
-              className="bg-slate-950 border-slate-700 text-white"
+              className="bg-white border-slate-300 text-foreground"
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-slate-300">Gender <span className="text-red-500">*</span></Label>
-            <Select value={form.gender} onValueChange={(val) => updateField("gender", val)}>
-              <SelectTrigger className="bg-slate-950 border-slate-700 text-white">
+            <Label className="text-slate-700">Gender <span className="text-red-600">*</span></Label>
+            <Select value={form.gender} onValueChange={(val) => updateField("gender", val ?? "")}>
+              <SelectTrigger className="bg-white border-slate-300 text-foreground">
                 <SelectValue placeholder="Select" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700 text-white">
+              <SelectContent className="bg-white border-slate-300 text-foreground">
                 <SelectItem value="male">Male</SelectItem>
                 <SelectItem value="female">Female</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label className="text-slate-300">Aadhaar Number</Label>
+            <Label className="text-slate-700">Aadhaar Number</Label>
             <Input
               placeholder="12-digit number"
               maxLength={12}
               value={form.aadhaar_number}
               onChange={(e) => updateField("aadhaar_number", e.target.value.replace(/\D/g, ""))}
-              className="bg-slate-950 border-slate-700 text-white"
+              className="bg-white border-slate-300 text-foreground"
             />
           </div>
         </div>
       </div>
 
       {/* SECTION 2: Professional & Subjects (SMART AREA) */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl space-y-5">
-        <h2 className="text-lg font-semibold text-white border-b border-slate-800 pb-2 mb-4">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xl space-y-5">
+        <h2 className="text-lg font-semibold text-foreground border-b border-slate-200 pb-2 mb-4">
           Professional Details & Assignment
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="space-y-2">
-            <Label className="text-slate-300">Highest Qualification (Degree)</Label>
+            <Label className="text-slate-700">Highest Qualification (Degree)</Label>
             <Input
               placeholder="e.g. B.Ed, M.Sc Mathematics"
               value={form.qualification}
               onChange={(e) => updateField("qualification", e.target.value)}
-              className="bg-slate-950 border-slate-700 text-white"
+              className="bg-white border-slate-300 text-foreground"
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-slate-300">Experience (in Years)</Label>
+            <Label className="text-slate-700">Experience (in Years)</Label>
             <Input
               placeholder="e.g. 5"
               maxLength={2}
               value={form.experience}
               onChange={(e) => updateField("experience", e.target.value.replace(/\D/g, ""))}
-              className="bg-slate-950 border-slate-700 text-white"
+              className="bg-white border-slate-300 text-foreground"
             />
           </div>
         </div>
 
         {/* SMART SUBJECTS INPUT */}
         <div className="pt-4">
-          <Label className="text-slate-300 flex items-center justify-between mb-2">
-            <span>Subjects Taught <span className="text-red-500">*</span></span>
+          <Label className="text-slate-700 flex items-center justify-between mb-2">
+            <span>Subjects Taught <span className="text-red-600">*</span></span>
             <span className="text-xs text-slate-500 font-normal">Press Enter to add custom subject</span>
           </Label>
           
-          <div className="p-4 bg-slate-950 border border-slate-700 rounded-xl space-y-4">
+          <div className="p-4 bg-white border border-slate-300 rounded-xl space-y-4">
             
             {/* Selected Subject Chips */}
             {subjects.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {subjects.map((sub, idx) => (
-                  <span key={idx} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600/20 border border-blue-500/30 text-blue-400 text-sm font-medium rounded-lg">
+                  <span key={idx} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600/20 border border-blue-500/30 text-blue-700 text-sm font-medium rounded-lg">
                     {sub}
                     <button onClick={() => handleRemoveSubject(sub)} className="hover:bg-blue-600/40 p-0.5 rounded-full transition-colors">
                       <X className="w-3.5 h-3.5" />
@@ -295,13 +295,13 @@ export default function AddTeacherSmartPage() {
                 value={subjectInput}
                 onChange={(e) => setSubjectInput(e.target.value)}
                 onKeyDown={handleSubjectKeyDown}
-                className="bg-slate-900 border-slate-700 text-white flex-1"
+                className="bg-white border-slate-300 text-foreground flex-1"
               />
               <Button 
                 variant="secondary" 
                 onClick={() => handleAddSubject(subjectInput)}
                 disabled={!subjectInput.trim()}
-                className="bg-slate-800 hover:bg-slate-700 text-white"
+                className="bg-slate-100 hover:bg-slate-200 text-foreground"
               >
                 <Plus className="w-4 h-4 mr-1" /> Add
               </Button>
@@ -309,13 +309,13 @@ export default function AddTeacherSmartPage() {
 
             {/* Suggestions Chips */}
             {subjectInput && filteredSuggestions.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+              <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-200">
                 <span className="text-xs text-slate-500 w-full mb-1">Suggestions:</span>
                 {filteredSuggestions.map((sub, idx) => (
                   <button
                     key={idx}
                     onClick={() => handleAddSubject(sub)}
-                    className="text-xs px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-full text-slate-300 hover:bg-blue-600 hover:text-white hover:border-blue-500 transition-colors"
+                    className="text-xs px-3 py-1.5 bg-slate-100 border border-slate-300 rounded-full text-slate-300 hover:bg-blue-600 hover:text-white hover:border-blue-500 transition-colors"
                   >
                     + {sub}
                   </button>
@@ -328,60 +328,60 @@ export default function AddTeacherSmartPage() {
       </div>
 
       {/* SECTION 3: Contact & Address */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl space-y-5">
-        <h2 className="text-lg font-semibold text-white border-b border-slate-800 pb-2 mb-4">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xl space-y-5">
+        <h2 className="text-lg font-semibold text-foreground border-b border-slate-200 pb-2 mb-4">
           Contact & Address
         </h2>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="space-y-2">
-            <Label className="text-slate-300">Mobile Number <span className="text-red-500">*</span></Label>
+            <Label className="text-slate-700">Mobile Number <span className="text-red-600">*</span></Label>
             <Input
               placeholder="10-digit mobile number"
               maxLength={10}
               value={form.phone}
               onChange={(e) => updateField("phone", e.target.value.replace(/\D/g, ""))}
-              className="bg-slate-950 border-slate-700 text-white"
+              className="bg-white border-slate-300 text-foreground"
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-slate-300">Email Address (Optional)</Label>
+            <Label className="text-slate-700">Email Address (Optional)</Label>
             <Input
               type="email"
               placeholder="teacher@school.com"
               value={form.email}
               onChange={(e) => updateField("email", e.target.value)}
-              className="bg-slate-950 border-slate-700 text-white"
+              className="bg-white border-slate-300 text-foreground"
             />
           </div>
         </div>
         
         <div className="space-y-2">
-          <Label className="text-slate-300">Full Address</Label>
+          <Label className="text-slate-700">Full Address</Label>
           <Input
             placeholder="e.g. 123, School Lane, ABC City"
             value={form.address}
             onChange={(e) => updateField("address", e.target.value)}
-            className="bg-slate-950 border-slate-700 text-white"
+            className="bg-white border-slate-300 text-foreground"
           />
         </div>
       </div>
 
       {/* FOOTER */}
-      <div className="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl px-6 py-4 shadow-xl sticky bottom-4 z-10">
+      <div className="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-6 py-4 shadow-xl sticky bottom-4 z-10">
         <div className="text-sm text-slate-500">
-          Employee ID: <span className="text-slate-300 font-mono font-medium ml-1">{form.employee_id}</span>
+          Employee ID: <span className="text-slate-700 font-mono font-medium ml-1">{form.employee_id}</span>
         </div>
         <div className="flex gap-3">
           <Link href={`/school/${slug}/staff`}>
-            <Button variant="outline" className="border-slate-700 bg-slate-950 text-slate-300 hover:bg-slate-800 hover:text-white">
+            <Button variant="outline" className="border-slate-300 bg-white text-slate-700 hover:bg-slate-100 hover:text-foreground">
               Cancel
             </Button>
           </Link>
           <Button
             onClick={handleSubmit}
             disabled={createMutation.isPending}
-            className="bg-blue-600 hover:bg-blue-500 text-white min-w-[150px] shadow-lg shadow-blue-500/20"
+            className="bg-brand hover:brightness-110 text-white min-w-[150px] shadow-sm"
           >
             {createMutation.isPending ? (
               <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Saving...</>

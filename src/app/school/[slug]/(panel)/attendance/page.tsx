@@ -251,7 +251,7 @@ export default function AttendancePage() {
       <div className="max-w-4xl mx-auto space-y-6">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Calendar className="w-6 h-6 text-blue-400" />
+            <Calendar className="w-6 h-6 text-blue-700" />
             Attendance Management
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -259,9 +259,9 @@ export default function AttendancePage() {
           </p>
         </div>
 
-        <div className="bg-gradient-to-br from-blue-500/10 to-purple-500/10 border-2 border-blue-500/30 rounded-xl p-12 text-center">
+        <div className="bg-gradient-to-br from-blue-50 to-white border-2 border-blue-500/30 rounded-xl p-12 text-center">
           <div className="w-20 h-20 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto mb-4">
-            <Sparkles className="w-10 h-10 text-blue-400" />
+            <Sparkles className="w-10 h-10 text-blue-700" />
           </div>
           <h2 className="text-2xl font-bold mb-2">Welcome to Attendance!</h2>
           <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
@@ -271,21 +271,21 @@ export default function AttendancePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 max-w-2xl mx-auto mb-8 text-sm">
             <div className="bg-card border border-border rounded-lg p-3">
-              <GraduationCap className="w-6 h-6 text-blue-400 mx-auto mb-2" />
+              <GraduationCap className="w-6 h-6 text-blue-700 mx-auto mb-2" />
               <p className="font-medium">Students</p>
             </div>
             <div className="bg-card border border-border rounded-lg p-3">
-              <Users className="w-6 h-6 text-green-400 mx-auto mb-2" />
+              <Users className="w-6 h-6 text-green-700 mx-auto mb-2" />
               <p className="font-medium">Teachers</p>
             </div>
             <div className="bg-card border border-border rounded-lg p-3">
-              <Briefcase className="w-6 h-6 text-orange-400 mx-auto mb-2" />
+              <Briefcase className="w-6 h-6 text-orange-700 mx-auto mb-2" />
               <p className="font-medium">Staff</p>
             </div>
           </div>
 
           <Link href={`/school/${slug}/attendance/setup`}>
-            <Button size="lg" className="gap-2 bg-blue-600 hover:bg-blue-700">
+            <Button size="lg" className="gap-2 bg-brand hover:brightness-110">
               <Sparkles className="w-5 h-5" />
               Start Setup Wizard
             </Button>
@@ -313,7 +313,7 @@ export default function AttendancePage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Calendar className="w-6 h-6 text-blue-400" />
+            <Calendar className="w-6 h-6 text-blue-700" />
             Attendance
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -362,7 +362,7 @@ export default function AttendancePage() {
                   setAttendance({});
                 }}
                 className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-all
-                  ${isActive ? "border-blue-500 text-blue-400" : "border-transparent text-muted-foreground hover:text-foreground hover:border-gray-600"}`}
+                  ${isActive ? "border-blue-500 text-blue-700" : "border-transparent text-muted-foreground hover:text-foreground hover:border-slate-300"}`}
               >
                 <Icon className="w-4 h-4" />
                 {labels[role]}
@@ -380,7 +380,7 @@ export default function AttendancePage() {
           return (
             <span
               key={method}
-              className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-500/10 border border-blue-500/30 rounded-full text-xs text-blue-300"
+              className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-500/10 border border-blue-500/30 rounded-full text-xs text-blue-700"
             >
               <Icon className="w-3 h-3" />
               {method.charAt(0).toUpperCase() + method.slice(1)}
@@ -480,7 +480,7 @@ export default function AttendancePage() {
                 className="pl-10"
               />
             </div>
-            <Button onClick={markAllPresent} variant="outline" className="gap-2 text-green-400 border-green-500/30 hover:bg-green-500/10">
+            <Button onClick={markAllPresent} variant="outline" className="gap-2 text-green-700 border-green-500/30 hover:bg-green-500/10">
               <Sparkles className="w-4 h-4" />
               Mark All Present
             </Button>
@@ -510,10 +510,10 @@ export default function AttendancePage() {
 
 function StatBox({ label, value, color }: { label: string; value: number; color: string }) {
   const colors: Record<string, string> = {
-    blue: "from-blue-500/20 to-blue-600/10 border-blue-500/30 text-blue-400",
-    green: "from-green-500/20 to-green-600/10 border-green-500/30 text-green-400",
-    red: "from-red-500/20 to-red-600/10 border-red-500/30 text-red-400",
-    yellow: "from-yellow-500/20 to-yellow-600/10 border-yellow-500/30 text-yellow-400",
+    blue: "from-blue-50 to-white border-blue-500/30 text-blue-700",
+    green: "from-green-50 to-white border-green-500/30 text-green-700",
+    red: "from-red-50 to-white border-red-500/30 text-red-700",
+    yellow: "from-yellow-50 to-white border-yellow-500/30 text-yellow-700",
   };
   return (
     <div className={`bg-gradient-to-br ${colors[color]} border rounded-xl p-4`}>
@@ -564,10 +564,10 @@ function PersonRow({
             blue: "bg-blue-500 border-blue-400 text-white",
           };
           const hoverColors: Record<string, string> = {
-            green: "hover:bg-green-500/10 hover:border-green-500/40 hover:text-green-400",
-            red: "hover:bg-red-500/10 hover:border-red-500/40 hover:text-red-400",
-            yellow: "hover:bg-yellow-500/10 hover:border-yellow-500/40 hover:text-yellow-400",
-            blue: "hover:bg-blue-500/10 hover:border-blue-500/40 hover:text-blue-400",
+            green: "hover:bg-green-500/10 hover:border-green-500/40 hover:text-green-700",
+            red: "hover:bg-red-500/10 hover:border-red-500/40 hover:text-red-700",
+            yellow: "hover:bg-yellow-500/10 hover:border-yellow-500/40 hover:text-yellow-700",
+            blue: "hover:bg-blue-500/10 hover:border-blue-500/40 hover:text-blue-700",
           };
           return (
             <button

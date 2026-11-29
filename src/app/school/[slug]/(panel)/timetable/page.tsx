@@ -116,18 +116,18 @@ const COMMON_SUBJECTS = [
 
 // Darker premium colors for subject chips
 const SUBJECT_COLORS = [
-  { bg: "bg-blue-600", text: "text-white", light: "bg-blue-900/60", border: "border-blue-500" },
-  { bg: "bg-purple-600", text: "text-white", light: "bg-purple-900/60", border: "border-purple-500" },
-  { bg: "bg-green-600", text: "text-white", light: "bg-green-900/60", border: "border-green-500" },
-  { bg: "bg-yellow-600", text: "text-white", light: "bg-yellow-900/60", border: "border-yellow-500" },
-  { bg: "bg-red-600", text: "text-white", light: "bg-red-900/60", border: "border-red-500" },
-  { bg: "bg-pink-600", text: "text-white", light: "bg-pink-900/60", border: "border-pink-500" },
-  { bg: "bg-indigo-600", text: "text-white", light: "bg-indigo-900/60", border: "border-indigo-500" },
-  { bg: "bg-teal-600", text: "text-white", light: "bg-teal-900/60", border: "border-teal-500" },
-  { bg: "bg-orange-600", text: "text-white", light: "bg-orange-900/60", border: "border-orange-500" },
-  { bg: "bg-cyan-600", text: "text-white", light: "bg-cyan-900/60", border: "border-cyan-500" },
-  { bg: "bg-emerald-600", text: "text-white", light: "bg-emerald-900/60", border: "emerald-500" },
-  { bg: "bg-rose-600", text: "text-white", light: "bg-rose-900/60", border: "border-rose-500" },
+  { bg: "bg-blue-600", text: "text-foreground", light: "bg-blue-50", border: "border-blue-500" },
+  { bg: "bg-purple-600", text: "text-foreground", light: "bg-purple-50", border: "border-purple-500" },
+  { bg: "bg-green-600", text: "text-foreground", light: "bg-green-50", border: "border-green-500" },
+  { bg: "bg-yellow-600", text: "text-foreground", light: "bg-yellow-50", border: "border-yellow-500" },
+  { bg: "bg-red-600", text: "text-foreground", light: "bg-red-50", border: "border-red-500" },
+  { bg: "bg-pink-600", text: "text-foreground", light: "bg-pink-50", border: "border-pink-500" },
+  { bg: "bg-indigo-600", text: "text-foreground", light: "bg-indigo-50", border: "border-indigo-500" },
+  { bg: "bg-teal-600", text: "text-foreground", light: "bg-teal-50", border: "border-teal-500" },
+  { bg: "bg-orange-600", text: "text-foreground", light: "bg-orange-50", border: "border-orange-500" },
+  { bg: "bg-cyan-600", text: "text-foreground", light: "bg-cyan-50", border: "border-cyan-500" },
+  { bg: "bg-emerald-600", text: "text-foreground", light: "bg-emerald-50", border: "emerald-500" },
+  { bg: "bg-rose-600", text: "text-foreground", light: "bg-rose-50", border: "border-rose-500" },
 ];
 
 // ═══════════════════════════════════════════════════════════
@@ -654,15 +654,15 @@ export default function TimetablePage() {
       {/* ── HEADER ── */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <Calendar className="w-7 h-7 text-blue-400" />
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-3">
+            <Calendar className="w-7 h-7 text-blue-700" />
             Smart Timetable Builder
           </h1>
-          <p className="text-gray-400 text-sm mt-1">
+          <p className="text-slate-500 text-sm mt-1">
             {currentYear && (
               <>
                 Academic Year:{" "}
-                <span className="text-blue-400 font-medium">
+                <span className="text-blue-700 font-medium">
                   {currentYear.name}
                 </span>
               </>
@@ -679,7 +679,7 @@ export default function TimetablePage() {
         <button
           type="button"
           onClick={() => refetchClasses()}
-          className="flex items-center gap-2 px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl transition-colors text-sm self-start"
+          className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors text-sm self-start"
         >
           <RefreshCw className="w-4 h-4" />
           Refresh
@@ -687,19 +687,19 @@ export default function TimetablePage() {
       </div>
 
       {/* ── CLASS + SECTION SELECTORS ── */}
-      <div className="bg-gray-900/80 border border-gray-800 rounded-xl p-5">
+      <div className="bg-white border border-slate-200 rounded-xl p-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-300">
+            <label className="text-sm font-medium text-slate-700">
               Select Class
             </label>
             {classesLoading ? (
-              <div className="flex items-center gap-2 px-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-gray-500 text-sm">
+              <div className="flex items-center gap-2 px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-500 text-sm">
                 <Loader2 className="w-4 h-4 animate-spin" />
                 Loading classes from database...
               </div>
             ) : classes.length === 0 ? (
-              <div className="px-4 py-3 bg-gray-950 border border-red-500/30 rounded-xl text-red-400 text-sm flex items-center gap-2">
+              <div className="px-4 py-3 bg-white border border-red-500/30 rounded-xl text-red-700 text-sm flex items-center gap-2">
                 <AlertCircle className="w-4 h-4" />
                 No classes found. Add classes first.
               </div>
@@ -707,7 +707,7 @@ export default function TimetablePage() {
               <select
                 value={selectedClassId}
                 onChange={(e) => setSelectedClassId(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none cursor-pointer"
+                className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer"
               >
                 <option value="">-- Choose a class --</option>
                 {classes.map((cls) => (
@@ -723,20 +723,20 @@ export default function TimetablePage() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-300">
+            <label className="text-sm font-medium text-slate-700">
               Select Section
             </label>
             {!selectedClassId ? (
-              <div className="px-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-gray-600 text-sm">
+              <div className="px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-500 text-sm">
                 Select a class first
               </div>
             ) : sectionsLoading ? (
-              <div className="flex items-center gap-2 px-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-gray-500 text-sm">
+              <div className="flex items-center gap-2 px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-500 text-sm">
                 <Loader2 className="w-4 h-4 animate-spin" />
                 Loading sections...
               </div>
             ) : sections.length === 0 ? (
-              <div className="px-4 py-3 bg-gray-950 border border-blue-500/30 rounded-xl text-blue-400 text-sm flex items-center gap-2">
+              <div className="px-4 py-3 bg-white border border-blue-500/30 rounded-xl text-blue-700 text-sm flex items-center gap-2">
                 <Check className="w-4 h-4" />
                 No sections needed. Proceeding with Class level.
               </div>
@@ -744,7 +744,7 @@ export default function TimetablePage() {
               <select
                 value={selectedSectionId}
                 onChange={(e) => setSelectedSectionId(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none cursor-pointer"
+                className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer"
               >
                 <option value="">-- Choose a section --</option>
                 {sections.map((sec) => (
@@ -760,12 +760,12 @@ export default function TimetablePage() {
       </div>
 
       {!hasSelection && (
-        <div className="bg-gray-900/80 border border-gray-800 rounded-2xl p-12 text-center">
+        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center">
           <Calendar className="w-16 h-16 text-gray-700 mx-auto mb-4" />
-          <h3 className="text-xl font-bold text-white mb-2">
+          <h3 className="text-xl font-bold text-foreground mb-2">
             Select Class {sections.length > 0 ? "& Section" : ""}
           </h3>
-          <p className="text-gray-400">
+          <p className="text-slate-500">
             Choose a class {sections.length > 0 ? "and section " : ""}above to start building the timetable.
           </p>
         </div>
@@ -785,8 +785,8 @@ export default function TimetablePage() {
                 onClick={() => setActiveTab(tab.n)}
                 className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
                   activeTab === tab.n
-                    ? "bg-blue-600 text-white shadow-lg shadow-blue-500/20"
-                    : "bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white"
+                    ? "bg-brand text-white shadow-sm"
+                    : "bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-foreground"
                 }`}
               >
                 <tab.icon className="w-4 h-4" />
@@ -797,9 +797,9 @@ export default function TimetablePage() {
 
           {activeTab === 1 && (
             <div className="space-y-5">
-              <div className="bg-gray-900/80 border border-gray-800 rounded-xl p-5">
-                <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                  <Plus className="w-5 h-5 text-blue-400" />
+              <div className="bg-white border border-slate-200 rounded-xl p-5">
+                <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
+                  <Plus className="w-5 h-5 text-blue-700" />
                   Add Subject
                 </h3>
                 
@@ -816,20 +816,20 @@ export default function TimetablePage() {
                       onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
                       onKeyDown={(e) => e.key === "Enter" && addSubject()}
                       placeholder="e.g. Mathematics, English, Physics..."
-                      className="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-foreground placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                     
                     {showSuggestions && newSubjName.trim() && filteredSuggestions.length > 0 && (
-                      <div className="absolute z-20 w-full mt-1 bg-gray-900 border border-gray-700 rounded-xl shadow-2xl py-1 max-h-48 overflow-y-auto">
+                      <div className="absolute z-20 w-full mt-1 bg-white border border-slate-300 rounded-xl shadow-2xl py-1 max-h-48 overflow-y-auto">
                         {filteredSuggestions.map((s) => (
                           <button
                             key={s}
                             type="button"
                             onClick={() => addSubject(s)}
-                            className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-800 hover:text-white transition-colors flex items-center justify-between group"
+                            className="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 hover:text-foreground transition-colors flex items-center justify-between group"
                           >
                             <span>{s}</span>
-                            <span className="text-[10px] text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span className="text-[10px] text-blue-700 opacity-0 group-hover:opacity-100 transition-opacity">
                               Click to Add
                             </span>
                           </button>
@@ -839,7 +839,7 @@ export default function TimetablePage() {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <label className="text-xs text-gray-400 whitespace-nowrap">
+                    <label className="text-xs text-slate-500 whitespace-nowrap">
                       Periods/Week:
                     </label>
                     <input
@@ -847,14 +847,14 @@ export default function TimetablePage() {
                       min="1"
                       value={newSubjPeriods}
                       onChange={(e) => setNewSubjPeriods(parseInt(e.target.value) || 1)}
-                      className="w-24 px-3 py-3 bg-gray-950 border border-gray-800 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-24 px-3 py-3 bg-white border border-slate-200 rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => addSubject()}
                     disabled={!newSubjName.trim()}
-                    className="px-6 py-3 bg-blue-600 hover:bg-blue-500 disabled:bg-blue-900 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
+                    className="px-6 py-3 bg-brand hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
                   >
                     <Plus className="w-4 h-4" />
                     Add
@@ -863,9 +863,9 @@ export default function TimetablePage() {
               </div>
 
               {subjects.length === 0 ? (
-                <div className="bg-gray-900/80 border border-gray-800 rounded-xl p-10 text-center">
+                <div className="bg-white border border-slate-200 rounded-xl p-10 text-center">
                   <BookOpen className="w-12 h-12 text-gray-700 mx-auto mb-3" />
-                  <p className="text-gray-400">
+                  <p className="text-slate-500">
                     No subjects added yet. Add subjects above to get started.
                   </p>
                 </div>
@@ -882,23 +882,23 @@ export default function TimetablePage() {
                         <div className="flex items-center gap-3">
                           <div className={`w-3 h-8 rounded-full ${c.bg}`} />
                           <div>
-                            <p className="text-white font-semibold text-sm">
+                            <p className="text-foreground font-semibold text-sm">
                               {subj.name}
                             </p>
-                            <p className="text-xs text-gray-400">
+                            <p className="text-xs text-slate-500">
                               Target: {subj.periodsPerWeek} / week · Placed:{" "}
                               <span
                                 className={
                                   placed >= subj.periodsPerWeek
-                                    ? "text-green-400"
-                                    : "text-yellow-400"
+                                    ? "text-green-700"
+                                    : "text-yellow-700"
                                 }
                               >
                                 {placed}
                               </span>
                             </p>
                             {subj.teacherName && (
-                              <p className="text-xs text-gray-500 mt-0.5">
+                              <p className="text-xs text-slate-500 mt-0.5">
                                 👤 {subj.teacherName}
                               </p>
                             )}
@@ -907,7 +907,7 @@ export default function TimetablePage() {
                         <button
                           type="button"
                           onClick={() => removeSubject(subj.name)}
-                          className="p-2 text-gray-600 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+                          className="p-2 text-slate-500 hover:text-red-700 hover:bg-red-500/10 rounded-lg transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -922,7 +922,7 @@ export default function TimetablePage() {
                   <button
                     type="button"
                     onClick={() => setActiveTab(2)}
-                    className="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-bold transition-colors"
+                    className="px-6 py-3 bg-brand hover:brightness-110 text-white rounded-xl text-sm font-bold transition-colors"
                   >
                     Next: Assign Teachers →
                   </button>
@@ -934,36 +934,36 @@ export default function TimetablePage() {
           {activeTab === 2 && (
             <div className="space-y-5">
               {subjects.length === 0 ? (
-                <div className="bg-gray-900/80 border border-gray-800 rounded-xl p-10 text-center">
+                <div className="bg-white border border-slate-200 rounded-xl p-10 text-center">
                   <AlertCircle className="w-12 h-12 text-yellow-600 mx-auto mb-3" />
-                  <h3 className="text-lg font-bold text-white mb-2">
+                  <h3 className="text-lg font-bold text-foreground mb-2">
                     No Subjects Yet
                   </h3>
-                  <p className="text-gray-400 mb-4">
+                  <p className="text-slate-500 mb-4">
                     Go to Tab 1 and add subjects first.
                   </p>
                   <button
                     type="button"
                     onClick={() => setActiveTab(1)}
-                    className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-bold transition-colors"
+                    className="px-6 py-2.5 bg-brand hover:brightness-110 text-white rounded-xl text-sm font-bold transition-colors"
                   >
                     ← Go to Subjects Setup
                   </button>
                 </div>
               ) : staffLoading ? (
                 <div className="flex items-center justify-center py-16">
-                  <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
-                  <span className="ml-3 text-gray-400">
+                  <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+                  <span className="ml-3 text-slate-500">
                     Loading teachers from database...
                   </span>
                 </div>
               ) : allStaff.length === 0 ? (
-                <div className="bg-gray-900/80 border border-gray-800 rounded-xl p-10 text-center">
+                <div className="bg-white border border-slate-200 rounded-xl p-10 text-center">
                   <Users className="w-12 h-12 text-gray-700 mx-auto mb-3" />
-                  <h3 className="text-lg font-bold text-white mb-2">
+                  <h3 className="text-lg font-bold text-foreground mb-2">
                     No Teachers Found
                   </h3>
-                  <p className="text-gray-400">
+                  <p className="text-slate-500">
                     Add teachers in the Staff page first, then come back to
                     assign them.
                   </p>
@@ -972,8 +972,8 @@ export default function TimetablePage() {
                 <>
                   {unassignedSubjects.length > 0 && (
                     <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-4 flex items-center gap-3">
-                      <AlertCircle className="w-5 h-5 text-yellow-400 shrink-0" />
-                      <p className="text-sm text-yellow-300">
+                      <AlertCircle className="w-5 h-5 text-yellow-700 shrink-0" />
+                      <p className="text-sm text-yellow-700">
                         {unassignedSubjects.length} subject(s) still need a
                         teacher assigned.
                       </p>
@@ -986,11 +986,11 @@ export default function TimetablePage() {
                       return (
                         <div
                           key={subj.name}
-                          className="bg-gray-900/80 border border-gray-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center gap-3"
+                          className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center gap-3"
                         >
                           <div className="flex items-center gap-3 sm:w-48 shrink-0">
                             <div className={`w-3 h-8 rounded-full ${c.bg}`} />
-                            <span className="text-white font-semibold text-sm">
+                            <span className="text-foreground font-semibold text-sm">
                               {subj.name}
                             </span>
                           </div>
@@ -1000,10 +1000,10 @@ export default function TimetablePage() {
                               onChange={(e) =>
                                 assignTeacher(subj.name, e.target.value)
                               }
-                              className={`w-full px-4 py-2.5 bg-gray-950 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none cursor-pointer ${
+                              className={`w-full px-4 py-2.5 bg-white border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer ${
                                 subj.teacherId
-                                  ? "border-green-500/30 text-green-300"
-                                  : "border-gray-800 text-gray-400"
+                                  ? "border-green-500/30 text-green-700"
+                                  : "border-slate-200 text-slate-500"
                               }`}
                             >
                               <option value="">
@@ -1025,7 +1025,7 @@ export default function TimetablePage() {
                             </select>
                           </div>
                           {subj.teacherId && (
-                            <div className="flex items-center gap-1.5 text-xs text-green-400 shrink-0">
+                            <div className="flex items-center gap-1.5 text-xs text-green-700 shrink-0">
                               <Check className="w-4 h-4" />
                               Assigned
                             </div>
@@ -1039,14 +1039,14 @@ export default function TimetablePage() {
                     <button
                       type="button"
                       onClick={() => setActiveTab(1)}
-                      className="px-6 py-3 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl text-sm font-medium transition-colors"
+                      className="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition-colors"
                     >
                       ← Subjects
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveTab(3)}
-                      className="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-bold transition-colors"
+                      className="px-6 py-3 bg-brand hover:brightness-110 text-white rounded-xl text-sm font-bold transition-colors"
                     >
                       Next: Build Grid →
                     </button>
@@ -1059,18 +1059,18 @@ export default function TimetablePage() {
           {activeTab === 3 && (
             <div className="space-y-5">
               {subjects.length === 0 ? (
-                <div className="bg-gray-900/80 border border-gray-800 rounded-xl p-10 text-center">
+                <div className="bg-white border border-slate-200 rounded-xl p-10 text-center">
                   <AlertCircle className="w-12 h-12 text-yellow-600 mx-auto mb-3" />
-                  <h3 className="text-lg font-bold text-white mb-2">
+                  <h3 className="text-lg font-bold text-foreground mb-2">
                     No Subjects Configured
                   </h3>
-                  <p className="text-gray-400 mb-4">
+                  <p className="text-slate-500 mb-4">
                     Add subjects in Tab 1 and assign teachers in Tab 2 first.
                   </p>
                   <button
                     type="button"
                     onClick={() => setActiveTab(1)}
-                    className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-bold transition-colors"
+                    className="px-6 py-2.5 bg-brand hover:brightness-110 text-white rounded-xl text-sm font-bold transition-colors"
                   >
                     ← Go to Subjects Setup
                   </button>
@@ -1079,21 +1079,21 @@ export default function TimetablePage() {
                 <>
                   {/* TIMINGS CONFIGURATION PANEL */}
                   {showPeriodConfig && (
-                    <div className="bg-gray-900/90 border border-blue-500/30 rounded-xl p-5 shadow-2xl animate-in fade-in slide-in-from-top-4 mb-6">
-                      <div className="flex justify-between items-center mb-5 border-b border-gray-800 pb-3">
-                        <h3 className="text-white font-bold flex items-center gap-2">
-                          <Settings className="w-5 h-5 text-blue-400" />
+                    <div className="bg-white border border-blue-500/30 rounded-xl p-5 shadow-2xl animate-in fade-in slide-in-from-top-4 mb-6">
+                      <div className="flex justify-between items-center mb-5 border-b border-slate-200 pb-3">
+                        <h3 className="text-foreground font-bold flex items-center gap-2">
+                          <Settings className="w-5 h-5 text-blue-700" />
                           Configure Period Timings & Breaks
                         </h3>
                         <div className="flex items-center gap-3">
                           <button 
                             onClick={() => setIsCopyingTimings(!isCopyingTimings)} 
-                            className={`text-sm px-3 py-1.5 rounded-lg transition-colors flex items-center gap-2 border ${isCopyingTimings ? 'bg-blue-600/20 text-blue-400 border-blue-500/30' : 'bg-gray-800 hover:bg-gray-700 text-gray-300 border-gray-700'}`}
+                            className={`text-sm px-3 py-1.5 rounded-lg transition-colors flex items-center gap-2 border ${isCopyingTimings ? 'bg-blue-600/20 text-blue-700 border-blue-500/30' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300'}`}
                           >
                             <Copy className="w-4 h-4" />
                             Copy to other classes
                           </button>
-                          <button onClick={() => setShowPeriodConfig(false)} className="text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 p-1.5 rounded-lg transition-colors">
+                          <button onClick={() => setShowPeriodConfig(false)} className="text-slate-500 hover:text-foreground bg-slate-100 hover:bg-slate-200 p-1.5 rounded-lg transition-colors">
                             <X className="w-4 h-4" />
                           </button>
                         </div>
@@ -1101,14 +1101,14 @@ export default function TimetablePage() {
 
                       {/* Copy Timings Options */}
                       {isCopyingTimings && (
-                        <div className="mb-6 p-4 bg-gray-950 border border-blue-500/30 rounded-xl animate-in fade-in zoom-in-95">
-                          <h4 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+                        <div className="mb-6 p-4 bg-white border border-blue-500/30 rounded-xl animate-in fade-in zoom-in-95">
+                          <h4 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
                             Select classes to copy these timings & breaks to:
-                            <span className="text-xs text-gray-500 font-normal">(Subjects will NOT be copied)</span>
+                            <span className="text-xs text-slate-500 font-normal">(Subjects will NOT be copied)</span>
                           </h4>
                           <div className="flex flex-wrap gap-3 mb-4">
                             {classes.filter(c => c.id !== selectedClassId).map(c => (
-                              <label key={c.id} className={`flex items-center gap-2 text-sm cursor-pointer px-3 py-2 rounded-lg border transition-colors ${targetClasses.includes(c.id) ? 'bg-blue-600/10 border-blue-500 text-blue-300' : 'bg-gray-900 border-gray-800 text-gray-400 hover:border-gray-700'}`}>
+                              <label key={c.id} className={`flex items-center gap-2 text-sm cursor-pointer px-3 py-2 rounded-lg border transition-colors ${targetClasses.includes(c.id) ? 'bg-blue-600/10 border-blue-500 text-blue-700' : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'}`}>
                                 <input 
                                   type="checkbox" 
                                   checked={targetClasses.includes(c.id)}
@@ -1116,20 +1116,20 @@ export default function TimetablePage() {
                                     if (e.target.checked) setTargetClasses(prev => [...prev, c.id]);
                                     else setTargetClasses(prev => prev.filter(id => id !== c.id));
                                   }}
-                                  className="w-4 h-4 rounded bg-gray-900 border-gray-700 text-blue-500 focus:ring-blue-500 focus:ring-offset-gray-950"
+                                  className="w-4 h-4 rounded bg-white border-slate-300 text-blue-600 focus:ring-indigo-500 focus:ring-offset-white"
                                 />
                                 {c.name}
                               </label>
                             ))}
                             {classes.filter(c => c.id !== selectedClassId).length === 0 && (
-                              <span className="text-sm text-gray-500 italic">No other classes available to copy to.</span>
+                              <span className="text-sm text-slate-500 italic">No other classes available to copy to.</span>
                             )}
                           </div>
                           <div className="flex gap-2">
-                            <button onClick={handleCopyTimings} className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold rounded-lg transition-colors">
+                            <button onClick={handleCopyTimings} className="px-4 py-2 bg-brand hover:brightness-110 text-white text-sm font-bold rounded-lg transition-colors">
                               Confirm & Copy
                             </button>
-                            <button onClick={() => setIsCopyingTimings(false)} className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm font-medium rounded-lg transition-colors">
+                            <button onClick={() => setIsCopyingTimings(false)} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-lg transition-colors">
                               Cancel
                             </button>
                           </div>
@@ -1138,42 +1138,42 @@ export default function TimetablePage() {
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                         {activePeriods.map(p => (
-                          <div key={p} className={`bg-gray-950 border rounded-xl p-4 space-y-3 transition-colors ${periodConfigs[p]?.isBreak ? 'border-amber-500/50 shadow-[0_0_10px_rgba(245,158,11,0.1)]' : 'border-gray-800'}`}>
-                            <div className="flex justify-between items-center border-b border-gray-800 pb-2">
-                              <span className={`text-sm font-bold ${periodConfigs[p]?.isBreak ? 'text-amber-400' : 'text-gray-300'}`}>Period {p}</span>
-                              <label className="flex items-center gap-2 text-xs font-semibold text-gray-400 cursor-pointer hover:text-white transition-colors">
+                          <div key={p} className={`bg-white border rounded-xl p-4 space-y-3 transition-colors ${periodConfigs[p]?.isBreak ? 'border-amber-500/50 shadow-[0_0_10px_rgba(245,158,11,0.1)]' : 'border-slate-200'}`}>
+                            <div className="flex justify-between items-center border-b border-slate-200 pb-2">
+                              <span className={`text-sm font-bold ${periodConfigs[p]?.isBreak ? 'text-amber-700' : 'text-slate-700'}`}>Period {p}</span>
+                              <label className="flex items-center gap-2 text-xs font-semibold text-slate-500 cursor-pointer hover:text-foreground transition-colors">
                                 <input 
                                   type="checkbox" 
                                   checked={periodConfigs[p]?.isBreak || false} 
                                   onChange={e => updatePeriodConfig(p, 'isBreak', e.target.checked)} 
-                                  className="w-4 h-4 rounded bg-gray-800 border-gray-700 text-amber-500 focus:ring-amber-500 focus:ring-offset-gray-950 cursor-pointer" 
+                                  className="w-4 h-4 rounded bg-white border-slate-300 text-amber-600 focus:ring-amber-500 focus:ring-offset-white cursor-pointer" 
                                 />
                                 Is Break?
                               </label>
                             </div>
                             <div className="grid grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-[10px] uppercase tracking-wider font-semibold text-gray-500 mb-1">Start Time</label>
+                                <label className="block text-[10px] uppercase tracking-wider font-semibold text-slate-500 mb-1">Start Time</label>
                                 <input 
                                   type="time" 
                                   value={periodConfigs[p]?.startTime || ""} 
                                   onChange={e => updatePeriodConfig(p, 'startTime', e.target.value)} 
-                                  className="w-full bg-gray-900 border border-gray-700 rounded-lg p-2 text-xs text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all" 
+                                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs text-foreground focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all" 
                                 />
                               </div>
                               <div>
-                                <label className="block text-[10px] uppercase tracking-wider font-semibold text-gray-500 mb-1">End Time</label>
+                                <label className="block text-[10px] uppercase tracking-wider font-semibold text-slate-500 mb-1">End Time</label>
                                 <input 
                                   type="time" 
                                   value={periodConfigs[p]?.endTime || ""} 
                                   onChange={e => updatePeriodConfig(p, 'endTime', e.target.value)} 
-                                  className="w-full bg-gray-900 border border-gray-700 rounded-lg p-2 text-xs text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all" 
+                                  className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs text-foreground focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all" 
                                 />
                               </div>
                             </div>
                             {periodConfigs[p]?.isBreak && (
                               <div className="pt-2 animate-in fade-in slide-in-from-top-1">
-                                <label className="block text-[10px] uppercase tracking-wider font-semibold text-amber-500/70 mb-1">Break Label</label>
+                                <label className="block text-[10px] uppercase tracking-wider font-semibold text-amber-700 mb-1">Break Label</label>
                                 <input 
                                   type="text" 
                                   placeholder="e.g. LUNCH BREAK" 
@@ -1189,8 +1189,8 @@ export default function TimetablePage() {
                     </div>
                   )}
 
-                  <div className="bg-gray-900/80 border border-gray-800 rounded-xl p-4">
-                    <p className="text-xs text-gray-500 mb-3 uppercase tracking-wider font-semibold">
+                  <div className="bg-white border border-slate-200 rounded-xl p-4">
+                    <p className="text-xs text-slate-500 mb-3 uppercase tracking-wider font-semibold">
                       Drag subjects to grid or click cells to assign
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -1205,12 +1205,12 @@ export default function TimetablePage() {
                             onDragEnd={() => setDraggedSubject(null)}
                             className={`${c.light} border ${c.border} rounded-lg px-3 py-2 flex items-center gap-2 cursor-grab active:cursor-grabbing hover:opacity-80 transition-opacity select-none`}
                           >
-                            <GripVertical className="w-3 h-3 text-gray-500" />
+                            <GripVertical className="w-3 h-3 text-slate-500" />
                             <div className={`w-2.5 h-2.5 rounded-full ${c.bg}`} />
-                            <span className="text-xs font-semibold text-white">
+                            <span className="text-xs font-semibold text-foreground">
                               {subj.name}
                             </span>
-                            <span className="text-xs text-gray-400">
+                            <span className="text-xs text-slate-500">
                               ({placed}/{subj.periodsPerWeek})
                             </span>
                           </div>
@@ -1221,23 +1221,23 @@ export default function TimetablePage() {
 
                   {timetableFetching ? (
                     <div className="flex items-center justify-center py-16">
-                      <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
-                      <span className="ml-3 text-gray-400">
+                      <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+                      <span className="ml-3 text-slate-500">
                         Loading timetable for this section...
                       </span>
                     </div>
                   ) : (
-                    <div className="bg-gray-900/80 border border-gray-800 rounded-xl overflow-x-auto pb-32">
+                    <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto pb-32">
                       <table className="w-full min-w-[700px] border-collapse">
                         <thead>
                           <tr>
-                            <th className="sticky left-0 z-20 bg-gray-900 border-b border-r border-gray-800 px-3 py-3 text-xs text-gray-500 font-semibold w-24">
+                            <th className="sticky left-0 z-20 bg-white border-b border-r border-slate-200 px-3 py-3 text-xs text-slate-500 font-semibold w-24">
                               <Clock className="w-4 h-4 mx-auto" />
                             </th>
                             {DAYS.map((day, di) => (
                               <th
                                 key={day}
-                                className="border-b border-gray-800 px-2 py-3 text-xs font-bold text-gray-300 text-center"
+                                className="border-b border-slate-200 px-2 py-3 text-xs font-bold text-slate-700 text-center"
                               >
                                 {DAY_SHORT[di]}
                               </th>
@@ -1251,11 +1251,11 @@ export default function TimetablePage() {
                             return (
                               <tr key={p}>
                                 {/* Row Header with Timings */}
-                                <td className="sticky left-0 z-20 bg-gray-900 border-r border-b border-gray-800 px-2 py-2 text-center h-[72px]">
+                                <td className="sticky left-0 z-20 bg-white border-r border-b border-slate-200 px-2 py-2 text-center h-[72px]">
                                   <div className="flex flex-col items-center justify-center h-full space-y-1">
-                                    <span className={`text-xs font-bold ${pConfig.isBreak ? 'text-amber-500' : 'text-gray-400'}`}>P{p}</span>
+                                    <span className={`text-xs font-bold ${pConfig.isBreak ? 'text-amber-600' : 'text-slate-500'}`}>P{p}</span>
                                     {pConfig.startTime && pConfig.endTime && (
-                                      <span className="text-[9px] font-mono text-gray-500 whitespace-nowrap bg-gray-950 px-1.5 py-0.5 rounded border border-gray-800">
+                                      <span className="text-[9px] font-mono text-slate-500 whitespace-nowrap bg-white px-1.5 py-0.5 rounded border border-slate-200">
                                         {pConfig.startTime}-{pConfig.endTime}
                                       </span>
                                     )}
@@ -1264,12 +1264,12 @@ export default function TimetablePage() {
                                 
                                 {/* Cells */}
                                 {pConfig.isBreak ? (
-                                  <td colSpan={DAYS.length} className="bg-gray-900/40 border-b border-gray-800/50 p-2 relative overflow-hidden h-[72px]">
+                                  <td colSpan={DAYS.length} className="bg-white border-b border-slate-200 p-2 relative overflow-hidden h-[72px]">
                                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
                                       <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-gray-500 to-transparent"></div>
                                     </div>
                                     <div className="text-center w-full flex items-center justify-center relative z-10">
-                                      <span className="text-sm font-black text-gray-500 uppercase tracking-[0.4em] bg-[#0b0f19] px-6 py-1.5 rounded-full border border-gray-800 shadow-inner">
+                                      <span className="text-sm font-black text-slate-500 uppercase tracking-[0.4em] bg-white px-6 py-1.5 rounded-full border border-slate-200 shadow-inner">
                                         {pConfig.label || "BREAK"}
                                       </span>
                                     </div>
@@ -1289,7 +1289,7 @@ export default function TimetablePage() {
                                     return (
                                       <td
                                         key={cellKey}
-                                        className={`border-b border-r border-gray-800/50 p-1.5 relative h-[72px] ${isPickerOpen ? "z-50" : "z-10"}`}
+                                        className={`border-b border-r border-slate-200 p-1.5 relative h-[72px] ${isPickerOpen ? "z-50" : "z-10"}`}
                                         onDragOver={(e) => {
                                           e.preventDefault();
                                           e.dataTransfer.dropEffect = "move";
@@ -1305,11 +1305,11 @@ export default function TimetablePage() {
                                       >
                                         {cell ? (
                                           <div className={`${c?.light || ""} border ${c?.border || ""} rounded-lg px-2 py-2 text-center group relative h-full flex flex-col items-center justify-center shadow-sm`}>
-                                            <span className={`text-xs font-bold ${c?.text || "text-white"} truncate w-full`}>
+                                            <span className={`text-xs font-bold ${c?.text || "text-foreground"} truncate w-full`}>
                                               {cell.subject}
                                             </span>
                                             {cell.teacherName && (
-                                              <span className="text-[10px] text-gray-300 truncate w-full mt-0.5 font-medium">
+                                              <span className="text-[10px] text-slate-700 truncate w-full mt-0.5 font-medium">
                                                 {cell.teacherName.split(" ")[0]}
                                               </span>
                                             )}
@@ -1328,14 +1328,14 @@ export default function TimetablePage() {
                                           <button
                                             type="button"
                                             onClick={() => setActiveCellPicker(isPickerOpen ? null : cellKey)}
-                                            className="w-full h-full rounded-lg border border-dashed border-gray-800 hover:border-blue-500/40 hover:bg-blue-500/5 transition-all flex items-center justify-center group"
+                                            className="w-full h-full rounded-lg border border-dashed border-slate-200 hover:border-blue-500/40 hover:bg-blue-500/5 transition-all flex items-center justify-center group"
                                           >
-                                            <Plus className="w-4 h-4 text-gray-700 group-hover:text-blue-400 group-hover:scale-110 transition-all" />
+                                            <Plus className="w-4 h-4 text-gray-700 group-hover:text-blue-700 group-hover:scale-110 transition-all" />
                                           </button>
                                         )}
 
                                         {isPickerOpen && !cell && (
-                                          <div className={`absolute ${dropdownPos} left-0 w-48 bg-gray-900 border border-gray-700 rounded-xl shadow-2xl py-1 max-h-56 overflow-y-auto`}>
+                                          <div className={`absolute ${dropdownPos} left-0 w-48 bg-white border border-slate-300 rounded-xl shadow-2xl py-1 max-h-56 overflow-y-auto`}>
                                             {subjects.map((subj) => {
                                               const subjColor = SUBJECT_COLORS[subj.colorIndex];
                                               return (
@@ -1343,14 +1343,14 @@ export default function TimetablePage() {
                                                   key={subj.name}
                                                   type="button"
                                                   onClick={() => setGridCell(di, pi, subj.name)}
-                                                  className="w-full px-3 py-2.5 text-left text-xs hover:bg-gray-800 flex items-center gap-2 transition-colors border-b border-gray-800/50 last:border-0"
+                                                  className="w-full px-3 py-2.5 text-left text-xs hover:bg-slate-100 flex items-center gap-2 transition-colors border-b border-slate-200 last:border-0"
                                                 >
                                                   <div className={`w-2 h-2 rounded-full shrink-0 ${subjColor.bg}`} />
-                                                  <span className="text-white font-medium truncate flex-1">
+                                                  <span className="text-foreground font-medium truncate flex-1">
                                                     {subj.name}
                                                   </span>
                                                   {subj.teacherName && (
-                                                    <span className="text-gray-500 truncate text-[10px] shrink-0">
+                                                    <span className="text-slate-500 truncate text-[10px] shrink-0">
                                                       {subj.teacherName.split(" ")[0]}
                                                     </span>
                                                   )}
@@ -1360,7 +1360,7 @@ export default function TimetablePage() {
                                             <button
                                               type="button"
                                               onClick={() => setActiveCellPicker(null)}
-                                              className="w-full px-3 py-2.5 text-center text-xs text-gray-400 hover:bg-gray-800 hover:text-white mt-1 border-t border-gray-700 font-semibold"
+                                              className="w-full px-3 py-2.5 text-center text-xs text-slate-500 hover:bg-slate-100 hover:text-foreground mt-1 border-t border-slate-300 font-semibold"
                                             >
                                               Cancel
                                             </button>
@@ -1379,10 +1379,10 @@ export default function TimetablePage() {
                   )}
 
                   <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mt-6">
-                    <div className="flex flex-wrap gap-4 text-xs text-gray-400">
+                    <div className="flex flex-wrap gap-4 text-xs text-slate-500">
                       <span>
                         Filled:{" "}
-                        <span className="text-white font-bold">
+                        <span className="text-foreground font-bold">
                           {Object.values(gridSubjectCounts).reduce((a, b) => a + b, 0)}
                         </span>
                         /{totalSlots}
@@ -1391,7 +1391,7 @@ export default function TimetablePage() {
                         const placed = gridSubjectCounts[subj.name] || 0;
                         const done = placed >= subj.periodsPerWeek;
                         return (
-                          <span key={subj.name} className={done ? "text-green-400 font-medium" : "text-yellow-400"}>
+                          <span key={subj.name} className={done ? "text-green-700 font-medium" : "text-yellow-700"}>
                             {subj.name}: {placed}/{subj.periodsPerWeek} {done ? "✓" : ""}
                           </span>
                         );
@@ -1403,7 +1403,7 @@ export default function TimetablePage() {
                       <button
                         type="button"
                         onClick={() => setShowPeriodConfig(!showPeriodConfig)}
-                        className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center gap-2 border ${showPeriodConfig ? 'bg-blue-600/20 border-blue-500/50 text-blue-400' : 'bg-gray-800 hover:bg-gray-700 border-gray-700 text-gray-300'}`}
+                        className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center gap-2 border ${showPeriodConfig ? 'bg-blue-600/20 border-blue-500/50 text-blue-700' : 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700'}`}
                       >
                         <Settings className="w-4 h-4" />
                         Timings & Breaks
@@ -1412,7 +1412,7 @@ export default function TimetablePage() {
                       <button
                         type="button"
                         onClick={handleClearGrid}
-                        className="px-5 py-2.5 bg-red-900/20 hover:bg-red-900/40 border border-red-500/30 text-red-400 rounded-xl text-sm font-medium transition-colors flex items-center gap-2"
+                        className="px-5 py-2.5 bg-red-50 hover:bg-red-50 border border-red-500/30 text-red-700 rounded-xl text-sm font-medium transition-colors flex items-center gap-2"
                       >
                         <Trash2 className="w-4 h-4" />
                         Clear Grid
@@ -1422,7 +1422,7 @@ export default function TimetablePage() {
                         type="button"
                         onClick={() => saveMutation.mutate()}
                         disabled={saveMutation.isPending}
-                        className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:bg-blue-900 text-white rounded-xl text-sm font-bold transition-colors flex items-center gap-2 shadow-lg shadow-blue-500/20"
+                        className="px-6 py-2.5 bg-brand hover:brightness-110 disabled:opacity-50 text-white rounded-xl text-sm font-bold transition-colors flex items-center gap-2 shadow-sm"
                       >
                         {saveMutation.isPending ? (
                           <>

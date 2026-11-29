@@ -109,29 +109,29 @@ export default function NoticesPage() {
   const getNoticeBadgeClass = (type: string) => {
     switch (type) {
       case "urgent":
-        return "bg-red-500/15 text-red-400 border-red-500/30";
+        return "bg-red-500/15 text-red-700 border-red-500/30";
       case "event":
-        return "bg-violet-500/15 text-violet-400 border-violet-500/30";
+        return "bg-violet-500/15 text-violet-700 border-violet-500/30";
       case "holiday":
-        return "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
+        return "bg-emerald-500/15 text-emerald-700 border-emerald-500/30";
       default:
-        return "bg-blue-500/15 text-blue-400 border-blue-500/30";
+        return "bg-blue-500/15 text-blue-700 border-blue-500/30";
     }
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] p-6 lg:p-8 max-w-7xl mx-auto">
+    <div className="max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div className="flex items-start gap-4">
-          <div className="hidden sm:flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-500/15 border border-indigo-500/25">
-            <Bell className="h-6 w-6 text-indigo-400" />
+          <div className="hidden sm:flex h-12 w-12 items-center justify-center rounded-xl mod-tile">
+            <Bell className="h-6 w-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-white">
+            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">
               Communications
             </h1>
-            <p className="text-sm text-slate-400 mt-1">
+            <p className="text-sm text-slate-500 mt-1">
               Broadcast notices & events to staff, parents, and students
             </p>
           </div>
@@ -139,7 +139,7 @@ export default function NoticesPage() {
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 transition-all"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:brightness-110 transition-all"
         >
           <Plus className="w-4 h-4" />
           New Message
@@ -152,18 +152,18 @@ export default function NoticesPage() {
           <div className="h-9 w-9 animate-spin rounded-full border-2 border-indigo-500/30 border-t-indigo-500" />
         </div>
       ) : notices.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-slate-900/60 backdrop-blur-sm px-6 py-20 text-center">
+        <div className="rounded-2xl border border-slate-200 bg-white backdrop-blur-sm px-6 py-20 text-center">
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20">
-            <Megaphone className="h-8 w-8 text-indigo-400" />
+            <Megaphone className="h-8 w-8 text-indigo-700" />
           </div>
-          <h3 className="text-lg font-semibold text-white">No notices yet</h3>
-          <p className="mt-2 text-sm text-slate-400 max-w-md mx-auto">
+          <h3 className="text-lg font-semibold text-foreground">No notices yet</h3>
+          <p className="mt-2 text-sm text-slate-500 max-w-md mx-auto">
             Send your first school announcement. Teachers and parents will see it on their apps.
           </p>
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:brightness-110"
           >
             <Plus className="w-4 h-4" />
             Create Notice
@@ -174,7 +174,7 @@ export default function NoticesPage() {
           {notices.map((notice) => (
             <div
               key={notice.id}
-              className="group flex flex-col rounded-2xl border border-white/10 bg-slate-900/70 p-5 shadow-xl shadow-black/20 hover:border-indigo-500/40 hover:bg-slate-900 transition-all"
+              className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-xl shadow-black/20 hover:border-indigo-500/40 hover:bg-white transition-all"
             >
               <div className="flex items-start justify-between gap-3 mb-4">
                 <span
@@ -185,21 +185,21 @@ export default function NoticesPage() {
                   {getNoticeIcon(notice.notice_type)}
                   {notice.notice_type}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-lg bg-white/5 border border-white/10 px-2 py-1 text-[11px] font-medium text-slate-300">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-700">
                   <Users className="w-3 h-3" />
                   {notice.audience}
                 </span>
               </div>
 
-              <h3 className="text-base font-bold text-white leading-snug line-clamp-2 mb-2 group-hover:text-indigo-200 transition-colors">
+              <h3 className="text-base font-bold text-foreground leading-snug line-clamp-2 mb-2 group-hover:text-indigo-700 transition-colors">
                 {notice.title}
               </h3>
-              <p className="text-sm text-slate-400 leading-relaxed line-clamp-3 flex-1 mb-5">
+              <p className="text-sm text-slate-500 leading-relaxed line-clamp-3 flex-1 mb-5">
                 {notice.content}
               </p>
 
-              <div className="mt-auto flex items-center justify-between border-t border-white/10 pt-4 text-xs text-slate-500">
-                <span className="font-medium text-slate-400">{notice.creator_name || "Admin"}</span>
+              <div className="mt-auto flex items-center justify-between border-t border-slate-200 pt-4 text-xs text-slate-500">
+                <span className="font-medium text-slate-500">{notice.creator_name || "Admin"}</span>
                 <span>
                   {notice.publish_date
                     ? new Date(notice.publish_date).toLocaleDateString()
@@ -218,23 +218,23 @@ export default function NoticesPage() {
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => !submitting && setIsModalOpen(false)}
           />
-          <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-slate-950 shadow-2xl shadow-black/50">
+          <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-black/50">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-white/10 bg-gradient-to-r from-indigo-600/20 to-transparent px-5 py-4">
+            <div className="flex items-center justify-between border-b border-slate-200 bg-gradient-to-r from-indigo-50 to-transparent px-5 py-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 border border-indigo-500/30">
-                  <Send className="h-5 w-5 text-indigo-400" />
+                  <Send className="h-5 w-5 text-indigo-700" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-white">Broadcast Message</h2>
-                  <p className="text-xs text-slate-400">Send to school audience</p>
+                  <h2 className="text-base font-bold text-foreground">Broadcast Message</h2>
+                  <p className="text-xs text-slate-500">Send to school audience</p>
                 </div>
               </div>
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => setIsModalOpen(false)}
-                className="rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white transition-colors"
+                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-foreground transition-colors"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -244,13 +244,13 @@ export default function NoticesPage() {
               <div className="space-y-4 px-5 py-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                       Message Type
                     </label>
                     <select
                       value={noticeType}
                       onChange={(e) => setNoticeType(e.target.value)}
-                      className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-sm text-white outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-foreground outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
                     >
                       <option value="general">General Info</option>
                       <option value="urgent">Urgent Alert</option>
@@ -259,13 +259,13 @@ export default function NoticesPage() {
                     </select>
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                    <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                       Send To
                     </label>
                     <select
                       value={audience}
                       onChange={(e) => setAudience(e.target.value)}
-                      className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-sm text-white outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-foreground outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
                     >
                       <option value="all">Everyone</option>
                       <option value="staff">Only Staff & Teachers</option>
@@ -276,7 +276,7 @@ export default function NoticesPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                     Title / Subject
                   </label>
                   <input
@@ -285,12 +285,12 @@ export default function NoticesPage() {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g. Staff meeting tomorrow at 9 AM"
-                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-foreground placeholder:text-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                     Detailed Message
                   </label>
                   <textarea
@@ -299,28 +299,28 @@ export default function NoticesPage() {
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
                     placeholder="Write the full announcement..."
-                    className="w-full resize-none rounded-xl border border-white/10 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
+                    className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-foreground placeholder:text-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 border-t border-white/10 bg-slate-900/50 px-5 py-4">
+              <div className="flex items-center justify-end gap-3 border-t border-slate-200 bg-white px-5 py-4">
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-xl border border-white/10 bg-transparent px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/5"
+                  className="rounded-xl border border-slate-200 bg-transparent px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:brightness-110 disabled:opacity-60"
                 >
                   {submitting ? (
                     <>
-                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-white" />
                       Sending...
                     </>
                   ) : (

@@ -23,16 +23,16 @@ export function LoadingSpinner({
   if (fullPage) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-        <Loader2 className={cn("text-blue-400 animate-spin", sizeMap[size])} />
-        {message && <p className="text-slate-400 text-sm">{message}</p>}
+        <Loader2 className={cn("text-blue-700 animate-spin", sizeMap[size])} />
+        {message && <p className="text-slate-500 text-sm">{message}</p>}
       </div>
     );
   }
 
   return (
     <div className="flex items-center gap-2">
-      <Loader2 className={cn("text-blue-400 animate-spin", sizeMap[size])} />
-      {message && <span className="text-slate-400 text-sm">{message}</span>}
+      <Loader2 className={cn("text-blue-700 animate-spin", sizeMap[size])} />
+      {message && <span className="text-slate-500 text-sm">{message}</span>}
     </div>
   );
 }

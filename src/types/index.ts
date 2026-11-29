@@ -22,6 +22,7 @@ export interface LoginRequest {
     id: string;
     email: string;
     full_name: string;
+    first_name?: string;
     role: UserRole;
     tenant_id: string | null;
     is_active: boolean;

@@ -4,48 +4,27 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --radius: 0.75rem;
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  /* WeAI School design: soft aurora canvas, white cards, indigo-violet brand, colour per module */
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #eef2ff;
+  --accent-foreground: #4338ca;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #6366f1;
+  --radius: 0.625rem;
 }
 
 @theme inline {
@@ -85,26 +64,27 @@
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #1e293b;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #334155;
-  border-radius: 3px;
+  background: #cbd5e1;
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #94a3b8;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
-html body {
-  background-color: #020617;
-  color: #f8fafc;
+
+/* Native date/time pickers and selects follow the light theme */
+input, select, textarea {
+  color-scheme: light;
 }
 
 /* ═══════════════════════════════════════════════════════════ */
@@ -117,4 +97,38 @@ html body {
 
 .animation-delay-4000 {
   animation-delay: 4s;
+}
+/* ═══ Brand utilities ═══ */
+@utility bg-brand {
+  background-image: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+}
+@utility bg-sidebar {
+  background-image: linear-gradient(180deg, #1e1b4b 0%, #2e1065 100%);
+}
+/* Soft static "aurora" behind page content (no animation) */
+@utility bg-canvas {
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(900px 320px at 0% 0%, rgba(99, 102, 241, 0.10), transparent 70%),
+    radial-gradient(800px 300px at 100% 0%, rgba(236, 72, 153, 0.07), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+/* Page title icon becomes a tile in the current module's colours (set by the panel layout) */
+main h1 > svg:first-child {
+  box-sizing: content-box;
+  width: 20px !important;
+  height: 20px !important;
+  padding: 9px;
+  border-radius: 12px;
+  color: #fff !important;
+  flex-shrink: 0;
+  background-image: linear-gradient(135deg, var(--mod-from, #6366f1), var(--mod-to, #8b5cf6));
+  box-shadow: 0 6px 14px -6px var(--mod-from, #6366f1);
+}
+
+/* Header icon box in the current module's colours */
+@utility mod-tile {
+  background-image: linear-gradient(135deg, var(--mod-from, #6366f1), var(--mod-to, #8b5cf6));
+  box-shadow: 0 6px 14px -6px var(--mod-from, #6366f1);
 }

@@ -23,9 +23,9 @@ interface Result { student_id: string; student_name: string; roll_number: string
 interface SheetStudent { student_id: string; student_name: string; roll_number: string; theory_marks: number | null; practical_marks: number | null; total_marks: number | null; grade: string | null; is_absent: boolean; remarks: string }
 interface Sheet { subject_id: string; subject_name: string; section_name: string; locked: boolean; max_theory_marks: number; max_practical_marks: number; students: SheetStudent[] }
 
-const input = "rounded-lg bg-slate-950/60 border border-white/10 px-2 py-1.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500";
+const input = "rounded-lg bg-white border border-slate-200 px-2 py-1.5 text-sm text-foreground placeholder:text-slate-500 focus:outline-none focus:border-indigo-500";
 const btn = "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-40";
-const card = "rounded-2xl border border-white/10 bg-slate-900/70";
+const card = "rounded-2xl border border-slate-200 bg-white";
 const errMsg = (e: any, fb: string) => {
   const d = e?.response?.data?.detail;
   return typeof d === "string" ? d : d?.message || (Array.isArray(d) ? d[0]?.msg : null) || fb;
@@ -36,10 +36,10 @@ const list = (raw: any): any[] => {
   return Array.isArray(d) ? d : Array.isArray(d?.items) ? d.items : Array.isArray(raw?.items) ? raw.items : [];
 };
 const STATUS: Record<string, string> = {
-  draft: "bg-slate-500/15 text-slate-300 border-slate-500/30",
-  scheduled: "bg-blue-500/15 text-blue-400 border-blue-500/30",
-  completed: "bg-amber-500/15 text-amber-400 border-amber-500/30",
-  published: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  draft: "bg-slate-500/15 text-slate-700 border-slate-500/30",
+  scheduled: "bg-blue-500/15 text-blue-700 border-blue-500/30",
+  completed: "bg-amber-500/15 text-amber-700 border-amber-500/30",
+  published: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30",
 };
 
 export default function ExamsPage() {
@@ -77,18 +77,18 @@ export default function ExamsPage() {
   if (open) return <ExamDetail exam={open} onBack={() => { setOpen(null); load(); }} onChanged={load} />;
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] p-6 lg:p-8 max-w-7xl mx-auto">
+    <div className="max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div className="flex items-start gap-4">
-          <div className="hidden sm:flex h-12 w-12 items-center justify-center rounded-xl bg-pink-500/15 border border-pink-500/25">
-            <FileText className="h-6 w-6 text-pink-400" />
+          <div className="hidden sm:flex h-12 w-12 items-center justify-center rounded-xl mod-tile">
+            <FileText className="h-6 w-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-white">Exams & Results</h1>
-            <p className="text-sm text-slate-400 mt-1">Date sheet, marks entry progress and result publishing</p>
+            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">Exams & Results</h1>
+            <p className="text-sm text-slate-500 mt-1">Date sheet, marks entry progress and result publishing</p>
           </div>
         </div>
-        <button type="button" onClick={() => setCreating((c) => !c)} className={`${btn} bg-indigo-600 text-white hover:bg-indigo-500`}>
+        <button type="button" onClick={() => setCreating((c) => !c)} className={`${btn} bg-brand text-white hover:brightness-110`}>
           <Plus className="w-4 h-4" /> New exam
         </button>
       </div>
@@ -96,34 +96,34 @@ export default function ExamsPage() {
       {creating && <CreateExam onDone={() => { setCreating(false); load(); }} />}
 
       {loading ? (
-        <div className="flex justify-center py-24"><Loader2 className="h-8 w-8 animate-spin text-indigo-400" /></div>
+        <div className="flex justify-center py-24"><Loader2 className="h-8 w-8 animate-spin text-indigo-700" /></div>
       ) : exams.length === 0 ? (
         <div className={`${card} px-6 py-20 text-center`}>
-          <h3 className="text-lg font-semibold text-white">No exams yet</h3>
-          <p className="mt-2 text-sm text-slate-400">Click “New exam” to create one for one or more classes.</p>
+          <h3 className="text-lg font-semibold text-foreground">No exams yet</h3>
+          <p className="mt-2 text-sm text-slate-500">Click “New exam” to create one for one or more classes.</p>
         </div>
       ) : (
         <div className={`${card} overflow-x-auto`}>
           <table className="w-full text-sm">
-            <thead className="text-left text-xs uppercase text-slate-500 border-b border-white/10">
+            <thead className="text-left text-xs uppercase text-slate-500 border-b border-slate-200">
               <tr><th className="p-3">Exam</th><th className="p-3">Class</th><th className="p-3">Dates</th><th className="p-3">Date sheet</th><th className="p-3">Status</th><th className="p-3" /></tr>
             </thead>
             <tbody>
               {exams.map((x) => {
                 const st = x.is_result_published ? "published" : x.status;
                 return (
-                  <tr key={x.id} className="border-b border-white/5 hover:bg-white/5 cursor-pointer" onClick={() => setOpen(x)}>
-                    <td className="p-3"><p className="font-semibold text-white">{x.name}</p><p className="text-xs text-slate-500">{x.exam_type}</p></td>
-                    <td className="p-3 text-slate-300">{x.class_name}</td>
-                    <td className="p-3 text-slate-400">{fmtDate(x.start_date)} – {fmtDate(x.end_date)}</td>
-                    <td className="p-3 text-slate-300">{x.scheduled_subjects}/{x.subjects} scheduled</td>
+                  <tr key={x.id} className="border-b border-slate-200 hover:bg-slate-100 cursor-pointer" onClick={() => setOpen(x)}>
+                    <td className="p-3"><p className="font-semibold text-foreground">{x.name}</p><p className="text-xs text-slate-500">{x.exam_type}</p></td>
+                    <td className="p-3 text-slate-700">{x.class_name}</td>
+                    <td className="p-3 text-slate-500">{fmtDate(x.start_date)} – {fmtDate(x.end_date)}</td>
+                    <td className="p-3 text-slate-700">{x.scheduled_subjects}/{x.subjects} scheduled</td>
                     <td className="p-3">
                       <span className={`rounded-lg border px-2 py-1 text-[11px] font-bold uppercase ${STATUS[st] || STATUS.draft}`}>{st}</span>
                       {x.is_result_published && x.result_date ? <p className="text-[11px] text-slate-500 mt-1">Parents see from {fmtDate(x.result_date)}</p> : null}
                     </td>
                     <td className="p-3 text-right">
                       <button type="button" title="Delete" onClick={(e) => { e.stopPropagation(); remove(x); }} disabled={x.is_result_published}
-                        className="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 disabled:opacity-30">
+                        className="p-2 rounded-lg text-slate-500 hover:text-red-700 hover:bg-red-500/10 disabled:opacity-30">
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </td>
@@ -169,24 +169,24 @@ function CreateExam({ onDone }: { onDone: () => void }) {
   return (
     <div className={`${card} p-5 mb-6 space-y-4`}>
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <label className="text-xs text-slate-400">Exam name
+        <label className="text-xs text-slate-500">Exam name
           <input className={`${input} w-full mt-1`} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Half Yearly 2026" />
         </label>
-        <label className="text-xs text-slate-400">Exam type
+        <label className="text-xs text-slate-500">Exam type
           <input className={`${input} w-full mt-1`} list="exam-types" value={f.exam_type} onChange={(e) => setF({ ...f, exam_type: e.target.value })} />
           <datalist id="exam-types">{["Unit Test", "Periodic Test", "Half Yearly", "Annual", "Pre-Board"].map((t) => <option key={t} value={t} />)}</datalist>
         </label>
-        <label className="text-xs text-slate-400">Start date
+        <label className="text-xs text-slate-500">Start date
           <input type="date" className={`${input} w-full mt-1`} value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} />
         </label>
-        <label className="text-xs text-slate-400">End date
+        <label className="text-xs text-slate-500">End date
           <input type="date" className={`${input} w-full mt-1`} value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} />
         </label>
       </div>
       <div>
         <div className="flex items-center gap-3 mb-2">
-          <p className="text-xs text-slate-400">Classes ({picked.length} selected)</p>
-          <button type="button" className="text-xs text-indigo-400" onClick={() => setPicked(picked.length === classes.length ? [] : classes.map((c) => c.id))}>
+          <p className="text-xs text-slate-500">Classes ({picked.length} selected)</p>
+          <button type="button" className="text-xs text-indigo-700" onClick={() => setPicked(picked.length === classes.length ? [] : classes.map((c) => c.id))}>
             {picked.length === classes.length ? "Clear" : "Select all"}
           </button>
         </div>
@@ -195,7 +195,7 @@ function CreateExam({ onDone }: { onDone: () => void }) {
             const on = picked.includes(c.id);
             return (
               <button key={c.id} type="button" onClick={() => setPicked(on ? picked.filter((x) => x !== c.id) : [...picked, c.id])}
-                className={`rounded-lg px-3 py-1.5 text-sm border ${on ? "bg-indigo-600 border-indigo-500 text-white" : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"}`}>
+                className={`rounded-lg px-3 py-1.5 text-sm border ${on ? "bg-brand border-indigo-500 text-white" : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-100"}`}>
                 {c.name}
               </button>
             );
@@ -204,7 +204,7 @@ function CreateExam({ onDone }: { onDone: () => void }) {
       </div>
       <p className="text-xs text-slate-500">Each class gets its own exam with all its subjects added. You set dates, times and invigilators next.</p>
       <button type="button" disabled={saving || f.name.trim().length < 2 || !f.exam_type.trim() || !picked.length} onClick={submit}
-        className={`${btn} bg-indigo-600 text-white hover:bg-indigo-500`}>
+        className={`${btn} bg-brand text-white hover:brightness-110`}>
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Create exam
       </button>
     </div>
@@ -214,16 +214,16 @@ function CreateExam({ onDone }: { onDone: () => void }) {
 function ExamDetail({ exam, onBack, onChanged }: { exam: Exam; onBack: () => void; onChanged: () => void }) {
   const [tab, setTab] = useState<"sheet" | "marks" | "results">("sheet");
   return (
-    <div className="min-h-[calc(100vh-4rem)] p-6 lg:p-8 max-w-7xl mx-auto">
-      <button type="button" onClick={onBack} className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white mb-4">
+    <div className="max-w-7xl mx-auto">
+      <button type="button" onClick={onBack} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-foreground mb-4">
         <ArrowLeft className="w-4 h-4" /> All exams
       </button>
-      <h1 className="text-2xl font-bold text-white">{exam.name} · {exam.class_name}</h1>
-      <p className="text-sm text-slate-400 mt-1">{exam.exam_type} · {fmtDate(exam.start_date)} – {fmtDate(exam.end_date)}</p>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{exam.name} · {exam.class_name}</h1>
+      <p className="text-sm text-slate-500 mt-1">{exam.exam_type} · {fmtDate(exam.start_date)} – {fmtDate(exam.end_date)}</p>
       <div className="flex gap-2 my-5">
         {([["sheet", "Date sheet"], ["marks", "Marks entry"], ["results", "Results"]] as const).map(([k, l]) => (
           <button key={k} type="button" onClick={() => setTab(k)}
-            className={`rounded-lg px-4 py-2 text-sm font-medium border ${tab === k ? "bg-indigo-600 border-indigo-500 text-white" : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"}`}>
+            className={`rounded-lg px-4 py-2 text-sm font-medium border ${tab === k ? "bg-brand border-indigo-500 text-white" : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-100"}`}>
             {l}
           </button>
         ))}
@@ -274,12 +274,12 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
     }
   };
 
-  if (!rows) return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-indigo-400" /></div>;
+  if (!rows) return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-indigo-700" /></div>;
   const locked = exam.is_result_published;
 
   return (
     <div className={`${card} p-4`}>
-      {locked && <p className="text-sm text-amber-400 mb-3">Results are published. Unpublish them to change the date sheet.</p>}
+      {locked && <p className="text-sm text-amber-700 mb-3">Results are published. Unpublish them to change the date sheet.</p>}
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-left text-xs uppercase text-slate-500">
@@ -289,8 +289,8 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
           <tbody>
             {rows.map((r, i) => (
               <React.Fragment key={r.subject_id}>
-                <tr className={`border-t border-white/5 ${r.remove ? "opacity-40" : ""}`}>
-                  <td className="p-2 font-medium text-white whitespace-nowrap">{r.subject_name}</td>
+                <tr className={`border-t border-slate-200 ${r.remove ? "opacity-40" : ""}`}>
+                  <td className="p-2 font-medium text-foreground whitespace-nowrap">{r.subject_name}</td>
                   <td className="p-2"><input type="date" disabled={locked} className={input} value={r.exam_date || ""} onChange={(e) => set(i, { exam_date: e.target.value })} /></td>
                   <td className="p-2"><input type="time" disabled={locked} className={input} value={r.start_time?.slice(0, 5) || ""} onChange={(e) => set(i, { start_time: e.target.value })} /></td>
                   <td className="p-2"><input type="time" disabled={locked} className={input} value={r.end_time?.slice(0, 5) || ""} onChange={(e) => set(i, { end_time: e.target.value })} /></td>
@@ -307,15 +307,15 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
                   <td className="p-2 text-center"><input type="checkbox" disabled={locked} checked={!!r.remove} onChange={(e) => set(i, { remove: e.target.checked })} /></td>
                 </tr>
                 {r.warnings.map((w) => (
-                  <tr key={w}><td colSpan={10} className="px-2 pb-2 text-xs text-red-400"><AlertTriangle className="inline w-3 h-3 mr-1" />{r.subject_name}: {w}</td></tr>
+                  <tr key={w}><td colSpan={10} className="px-2 pb-2 text-xs text-red-700"><AlertTriangle className="inline w-3 h-3 mr-1" />{r.subject_name}: {w}</td></tr>
                 ))}
               </React.Fragment>
             ))}
           </tbody>
         </table>
       </div>
-      {!rows.length && <p className="text-sm text-slate-400 p-4">No subjects found for this class. Add subjects to the class first.</p>}
-      <button type="button" disabled={saving || locked} onClick={save} className={`${btn} mt-4 bg-indigo-600 text-white hover:bg-indigo-500`}>
+      {!rows.length && <p className="text-sm text-slate-500 p-4">No subjects found for this class. Add subjects to the class first.</p>}
+      <button type="button" disabled={saving || locked} onClick={save} className={`${btn} mt-4 bg-brand text-white hover:brightness-110`}>
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save date sheet
       </button>
     </div>
@@ -331,12 +331,12 @@ function MarksProgress({ exam }: { exam: Exam }) {
   useEffect(() => { load(); }, [exam.id]);
 
   if (sheet) return <MarksSheet exam={exam} p={sheet} onClose={() => { setSheet(null); load(); }} />;
-  if (!data) return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-indigo-400" /></div>;
+  if (!data) return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-indigo-700" /></div>;
 
   return (
     <div className={`${card} p-4`}>
-      <p className="text-sm text-slate-300 mb-3">
-        Teachers enter marks from their app. Overall: <b className="text-white">{data.total_entered}/{data.total_expected}</b> marks entered.
+      <p className="text-sm text-slate-700 mb-3">
+        Teachers enter marks from their app. Overall: <b className="text-foreground">{data.total_entered}/{data.total_expected}</b> marks entered.
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -345,22 +345,22 @@ function MarksProgress({ exam }: { exam: Exam }) {
           </thead>
           <tbody>
             {data.items.map((p) => (
-              <tr key={p.section_id + p.subject_id} className="border-t border-white/5">
-                <td className="p-2 text-white">{p.section_name}</td>
-                <td className="p-2 text-slate-300">{p.subject_name}</td>
-                <td className="p-2 text-slate-400">{p.teachers || "—"}</td>
+              <tr key={p.section_id + p.subject_id} className="border-t border-slate-200">
+                <td className="p-2 text-foreground">{p.section_name}</td>
+                <td className="p-2 text-slate-700">{p.subject_name}</td>
+                <td className="p-2 text-slate-500">{p.teachers || "—"}</td>
                 <td className="p-2">
-                  <span className={p.complete ? "text-emerald-400" : p.entered ? "text-amber-400" : "text-slate-500"}>{p.entered}/{p.students}</span>
+                  <span className={p.complete ? "text-emerald-700" : p.entered ? "text-amber-700" : "text-slate-500"}>{p.entered}/{p.students}</span>
                 </td>
                 <td className="p-2 text-right">
-                  <button type="button" onClick={() => setSheet(p)} className="text-xs text-indigo-400 hover:text-indigo-300">View / edit</button>
+                  <button type="button" onClick={() => setSheet(p)} className="text-xs text-indigo-700 hover:text-indigo-700">View / edit</button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {!data.items.length && <p className="text-sm text-slate-400 p-4">No students or subjects in this class yet.</p>}
+      {!data.items.length && <p className="text-sm text-slate-500 p-4">No students or subjects in this class yet.</p>}
     </div>
   );
 }
@@ -397,15 +397,15 @@ function MarksSheet({ exam, p, onClose }: { exam: Exam; p: Progress; onClose: ()
     }
   };
 
-  if (!s) return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-indigo-400" /></div>;
+  if (!s) return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-indigo-700" /></div>;
   const prac = s.max_practical_marks > 0;
 
   return (
     <div className={`${card} p-4`}>
-      <button type="button" onClick={onClose} className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white mb-3"><ArrowLeft className="w-4 h-4" /> Back to progress</button>
-      <h3 className="text-lg font-bold text-white">{s.subject_name} · Section {s.section_name}</h3>
-      <p className="text-xs text-slate-400 mb-3">Max theory {s.max_theory_marks}{prac ? ` · practical ${s.max_practical_marks}` : ""}. Clear a row to remove its marks.</p>
-      {s.locked && <p className="text-sm text-amber-400 mb-3">Results are published — marks are locked.</p>}
+      <button type="button" onClick={onClose} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-foreground mb-3"><ArrowLeft className="w-4 h-4" /> Back to progress</button>
+      <h3 className="text-lg font-bold text-foreground">{s.subject_name} · Section {s.section_name}</h3>
+      <p className="text-xs text-slate-500 mb-3">Max theory {s.max_theory_marks}{prac ? ` · practical ${s.max_practical_marks}` : ""}. Clear a row to remove its marks.</p>
+      {s.locked && <p className="text-sm text-amber-700 mb-3">Results are published — marks are locked.</p>}
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-left text-xs uppercase text-slate-500">
@@ -413,22 +413,22 @@ function MarksSheet({ exam, p, onClose }: { exam: Exam; p: Progress; onClose: ()
           </thead>
           <tbody>
             {s.students.map((st, i) => (
-              <tr key={st.student_id} className="border-t border-white/5">
-                <td className="p-2 text-slate-400">{st.roll_number}</td>
-                <td className="p-2 text-white">{st.student_name}</td>
+              <tr key={st.student_id} className="border-t border-slate-200">
+                <td className="p-2 text-slate-500">{st.roll_number}</td>
+                <td className="p-2 text-foreground">{st.student_name}</td>
                 <td className="p-2"><input type="number" min={0} max={s.max_theory_marks} step="0.5" disabled={s.locked || st.is_absent} className={`${input} w-20`}
                   value={st.theory_marks ?? ""} onChange={(e) => set(i, { theory_marks: num(e.target.value) })} /></td>
                 {prac && <td className="p-2"><input type="number" min={0} max={s.max_practical_marks} step="0.5" disabled={s.locked || st.is_absent} className={`${input} w-20`}
                   value={st.practical_marks ?? ""} onChange={(e) => set(i, { practical_marks: num(e.target.value) })} /></td>}
                 <td className="p-2"><input type="checkbox" disabled={s.locked} checked={st.is_absent} onChange={(e) => set(i, { is_absent: e.target.checked })} /></td>
-                <td className="p-2 text-slate-300">{st.total_marks ?? "—"}</td>
-                <td className="p-2 text-slate-300">{st.grade || "—"}</td>
+                <td className="p-2 text-slate-700">{st.total_marks ?? "—"}</td>
+                <td className="p-2 text-slate-700">{st.grade || "—"}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <button type="button" disabled={saving || s.locked || !s.students.length} onClick={save} className={`${btn} mt-4 bg-indigo-600 text-white hover:bg-indigo-500`}>
+      <button type="button" disabled={saving || s.locked || !s.students.length} onClick={save} className={`${btn} mt-4 bg-brand text-white hover:brightness-110`}>
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save marks
       </button>
     </div>
@@ -481,14 +481,14 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
       <div className={`${card} p-4`}>
         {exam.is_result_published ? (
           <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm text-emerald-400 flex-1">Published. Parents and students see results from <b>{fmtDate(exam.result_date)}</b>.</p>
-            <button type="button" disabled={busy} onClick={unpublish} className={`${btn} bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10`}>
+            <p className="text-sm text-emerald-700 flex-1">Published. Parents and students see results from <b>{fmtDate(exam.result_date)}</b>.</p>
+            <button type="button" disabled={busy} onClick={unpublish} className={`${btn} bg-slate-100 border border-slate-200 text-slate-800 hover:bg-slate-100`}>
               <EyeOff className="w-4 h-4" /> Unpublish
             </button>
           </div>
         ) : (
           <div className="flex flex-wrap items-end gap-3">
-            <label className="text-xs text-slate-400">Reveal results to parents on
+            <label className="text-xs text-slate-500">Reveal results to parents on
               <input type="date" min={today} className={`${input} block mt-1`} value={reveal} onChange={(e) => setReveal(e.target.value)} />
             </label>
             <button type="button" disabled={busy || !reveal} onClick={() => publish(false)} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-500`}>
@@ -499,8 +499,8 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
         )}
         {missing.length > 0 && (
           <div className="mt-4 rounded-xl bg-amber-500/10 border border-amber-500/20 p-3">
-            <p className="text-sm font-semibold text-amber-400">Some marks are not entered yet:</p>
-            <ul className="text-xs text-slate-300 mt-1 list-disc pl-5 max-h-40 overflow-y-auto">{missing.map((m) => <li key={m}>{m}</li>)}</ul>
+            <p className="text-sm font-semibold text-amber-700">Some marks are not entered yet:</p>
+            <ul className="text-xs text-slate-700 mt-1 list-disc pl-5 max-h-40 overflow-y-auto">{missing.map((m) => <li key={m}>{m}</li>)}</ul>
             <button type="button" disabled={busy} onClick={() => publish(true)} className={`${btn} mt-3 bg-amber-600 text-white hover:bg-amber-500`}>Publish anyway</button>
           </div>
         )}
@@ -508,9 +508,9 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
 
       <div className={`${card} p-4 overflow-x-auto`}>
         {!rows ? (
-          <div className="flex justify-center py-10"><Loader2 className="h-7 w-7 animate-spin text-indigo-400" /></div>
+          <div className="flex justify-center py-10"><Loader2 className="h-7 w-7 animate-spin text-indigo-700" /></div>
         ) : !rows.length ? (
-          <p className="text-sm text-slate-400 p-4">No results yet. They appear here after you publish.</p>
+          <p className="text-sm text-slate-500 p-4">No results yet. They appear here after you publish.</p>
         ) : (
           <table className="w-full text-sm">
             <thead className="text-left text-xs uppercase text-slate-500">
@@ -518,14 +518,14 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.student_id} className="border-t border-white/5">
-                  <td className="p-2 text-slate-300">{r.class_rank ?? "—"}</td>
-                  <td className="p-2 text-white">{r.student_name} <span className="text-xs text-slate-500">{r.roll_number}</span></td>
-                  <td className="p-2 text-slate-400">{r.section_name}</td>
-                  <td className="p-2 text-slate-300">{r.total_obtained}/{r.total_max}</td>
-                  <td className="p-2 text-slate-300">{r.percentage}</td>
-                  <td className="p-2 text-slate-300">{r.grade}</td>
-                  <td className={`p-2 font-semibold ${r.result_status === "PASS" ? "text-emerald-400" : "text-red-400"}`}>{r.result_status}</td>
+                <tr key={r.student_id} className="border-t border-slate-200">
+                  <td className="p-2 text-slate-700">{r.class_rank ?? "—"}</td>
+                  <td className="p-2 text-foreground">{r.student_name} <span className="text-xs text-slate-500">{r.roll_number}</span></td>
+                  <td className="p-2 text-slate-500">{r.section_name}</td>
+                  <td className="p-2 text-slate-700">{r.total_obtained}/{r.total_max}</td>
+                  <td className="p-2 text-slate-700">{r.percentage}</td>
+                  <td className="p-2 text-slate-700">{r.grade}</td>
+                  <td className={`p-2 font-semibold ${r.result_status === "PASS" ? "text-emerald-700" : "text-red-700"}`}>{r.result_status}</td>
                 </tr>
               ))}
             </tbody>

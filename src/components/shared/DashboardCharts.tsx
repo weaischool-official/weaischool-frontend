@@ -60,9 +60,9 @@ export function StatusDistributionChart({
 
   if (total === 0) {
     return (
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h3 className="text-white font-semibold flex items-center gap-2 mb-4">
-          <PieIcon className="w-5 h-5 text-purple-400" />
+      <div className="bg-white border border-slate-200 rounded-xl p-6">
+        <h3 className="text-foreground font-semibold flex items-center gap-2 mb-4">
+          <PieIcon className="w-5 h-5 text-purple-700" />
           School Status Distribution
         </h3>
         <div className="h-64 flex items-center justify-center text-slate-500 text-sm">
@@ -73,9 +73,9 @@ export function StatusDistributionChart({
   }
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-      <h3 className="text-white font-semibold flex items-center gap-2 mb-4">
-        <PieIcon className="w-5 h-5 text-purple-400" />
+    <div className="bg-white border border-slate-200 rounded-xl p-6">
+      <h3 className="text-foreground font-semibold flex items-center gap-2 mb-4">
+        <PieIcon className="w-5 h-5 text-purple-700" />
         School Status Distribution
       </h3>
 
@@ -102,10 +102,10 @@ export function StatusDistributionChart({
           </Pie>
           <Tooltip
             contentStyle={{
-              backgroundColor: "#1e293b",
-              border: "1px solid #334155",
+              backgroundColor: "#ffffff",
+              border: "1px solid #e2e8f0",
               borderRadius: "8px",
-              color: "#fff",
+              color: "#0f172a",
             }}
           />
           <Legend
@@ -113,7 +113,7 @@ export function StatusDistributionChart({
             iconType="circle"
             wrapperStyle={{
               paddingTop: "10px",
-              color: "#94a3b8",
+              color: "#475569",
               fontSize: "12px",
             }}
           />
@@ -140,9 +140,9 @@ export function PlanDistributionChart({ planBreakdown }: PlanBarProps) {
 
   if (data.length === 0) {
     return (
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h3 className="text-white font-semibold flex items-center gap-2 mb-4">
-          <BarChart3 className="w-5 h-5 text-blue-400" />
+      <div className="bg-white border border-slate-200 rounded-xl p-6">
+        <h3 className="text-foreground font-semibold flex items-center gap-2 mb-4">
+          <BarChart3 className="w-5 h-5 text-blue-700" />
           Plan Distribution
         </h3>
         <div className="h-64 flex items-center justify-center text-slate-500 text-sm">
@@ -153,9 +153,9 @@ export function PlanDistributionChart({ planBreakdown }: PlanBarProps) {
   }
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-      <h3 className="text-white font-semibold flex items-center gap-2 mb-4">
-        <BarChart3 className="w-5 h-5 text-blue-400" />
+    <div className="bg-white border border-slate-200 rounded-xl p-6">
+      <h3 className="text-foreground font-semibold flex items-center gap-2 mb-4">
+        <BarChart3 className="w-5 h-5 text-blue-700" />
         Plan Distribution
       </h3>
 
@@ -163,7 +163,7 @@ export function PlanDistributionChart({ planBreakdown }: PlanBarProps) {
         <BarChart data={data}>
           <CartesianGrid
             strokeDasharray="3 3"
-            stroke="#334155"
+            stroke="#e2e8f0"
             vertical={false}
           />
           <XAxis
@@ -178,10 +178,10 @@ export function PlanDistributionChart({ planBreakdown }: PlanBarProps) {
           />
           <Tooltip
             contentStyle={{
-              backgroundColor: "#1e293b",
-              border: "1px solid #334155",
+              backgroundColor: "#ffffff",
+              border: "1px solid #e2e8f0",
               borderRadius: "8px",
-              color: "#fff",
+              color: "#0f172a",
             }}
             cursor={{ fill: "rgba(148, 163, 184, 0.1)" }}
           />
@@ -221,9 +221,9 @@ export function PlatformComparisonChart({
 
   if (!hasData) {
     return (
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h3 className="text-white font-semibold flex items-center gap-2 mb-4">
-          <TrendingUp className="w-5 h-5 text-green-400" />
+      <div className="bg-white border border-slate-200 rounded-xl p-6">
+        <h3 className="text-foreground font-semibold flex items-center gap-2 mb-4">
+          <TrendingUp className="w-5 h-5 text-green-700" />
           Platform Overview
         </h3>
         <div className="h-64 flex items-center justify-center text-slate-500 text-sm">
@@ -234,9 +234,9 @@ export function PlatformComparisonChart({
   }
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-      <h3 className="text-white font-semibold flex items-center gap-2 mb-4">
-        <TrendingUp className="w-5 h-5 text-green-400" />
+    <div className="bg-white border border-slate-200 rounded-xl p-6">
+      <h3 className="text-foreground font-semibold flex items-center gap-2 mb-4">
+        <TrendingUp className="w-5 h-5 text-green-700" />
         Platform Overview
       </h3>
 
@@ -244,7 +244,7 @@ export function PlatformComparisonChart({
         <BarChart data={data} layout="vertical">
           <CartesianGrid
             strokeDasharray="3 3"
-            stroke="#334155"
+            stroke="#e2e8f0"
             horizontal={false}
           />
           <XAxis
@@ -262,10 +262,10 @@ export function PlatformComparisonChart({
           />
           <Tooltip
             contentStyle={{
-              backgroundColor: "#1e293b",
-              border: "1px solid #334155",
+              backgroundColor: "#ffffff",
+              border: "1px solid #e2e8f0",
               borderRadius: "8px",
-              color: "#fff",
+              color: "#0f172a",
             }}
             cursor={{ fill: "rgba(148, 163, 184, 0.1)" }}
           />

@@ -27,39 +27,39 @@ export default function UdiseStudentGrid({
   slug,
 }: UdiseStudentGridProps) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
+    <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
-            <tr className="border-b border-gray-800 bg-gray-800/50">
-              <th className="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase">
+            <tr className="border-b border-slate-200 bg-slate-100">
+              <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Student
               </th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase">
+              <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Admission #
               </th>
-              <th className="text-center px-3 py-3 text-xs font-semibold text-gray-400 uppercase">
+              <th className="text-center px-3 py-3 text-xs font-semibold text-slate-500 uppercase">
                 UDISE %
               </th>
-              <th className="text-center px-3 py-3 text-xs font-semibold text-gray-400 uppercase">
+              <th className="text-center px-3 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Basic
               </th>
-              <th className="text-center px-3 py-3 text-xs font-semibold text-gray-400 uppercase">
+              <th className="text-center px-3 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Family
               </th>
-              <th className="text-center px-3 py-3 text-xs font-semibold text-gray-400 uppercase">
+              <th className="text-center px-3 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Category
               </th>
-              <th className="text-center px-3 py-3 text-xs font-semibold text-gray-400 uppercase">
+              <th className="text-center px-3 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Address
               </th>
-              <th className="text-center px-3 py-3 text-xs font-semibold text-gray-400 uppercase">
+              <th className="text-center px-3 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Academic
               </th>
-              <th className="text-center px-3 py-3 text-xs font-semibold text-gray-400 uppercase">
+              <th className="text-center px-3 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Issues
               </th>
-              <th className="text-right px-4 py-3 text-xs font-semibold text-gray-400 uppercase">
+              <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Action
               </th>
             </tr>
@@ -70,7 +70,7 @@ export default function UdiseStudentGrid({
               return (
                 <tr
                   key={student.id}
-                  className="border-b border-gray-800 hover:bg-gray-800/30 transition-colors"
+                  className="border-b border-slate-200 hover:bg-slate-100 transition-colors"
                 >
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
@@ -89,14 +89,14 @@ export default function UdiseStudentGrid({
                           {getInitials(student.full_name)}
                         </div>
                       )}
-                      <p className="font-semibold text-white text-sm">
+                      <p className="font-semibold text-foreground text-sm">
                         {student.full_name}
                       </p>
                     </div>
                   </td>
 
                   <td className="px-4 py-3">
-                    <span className="text-xs text-gray-400 font-mono">
+                    <span className="text-xs text-slate-500 font-mono">
                       {student.admission_number}
                     </span>
                   </td>
@@ -105,12 +105,12 @@ export default function UdiseStudentGrid({
                     <span
                       className={`text-sm font-bold ${
                         compliance.percentage >= 90
-                          ? "text-green-400"
+                          ? "text-green-700"
                           : compliance.percentage >= 70
-                          ? "text-blue-400"
+                          ? "text-blue-700"
                           : compliance.percentage >= 40
-                          ? "text-yellow-400"
-                          : "text-red-400"
+                          ? "text-yellow-700"
+                          : "text-red-700"
                       }`}
                     >
                       {compliance.percentage}%
@@ -125,19 +125,19 @@ export default function UdiseStudentGrid({
 
                   <td className="px-3 py-3 text-center">
                     {compliance.validationErrors.length > 0 ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-500/10 text-red-400 rounded-full text-xs font-medium">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-500/10 text-red-700 rounded-full text-xs font-medium">
                         <AlertCircle className="w-3 h-3" />
                         {compliance.validationErrors.length}
                       </span>
                     ) : (
-                      <CheckCircle2 className="w-4 h-4 text-green-400 mx-auto" />
+                      <CheckCircle2 className="w-4 h-4 text-green-700 mx-auto" />
                     )}
                   </td>
 
                   <td className="px-4 py-3 text-right">
                     <Link
                       href={`/school/${slug}/students/${student.id}`}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 rounded-lg text-xs font-medium transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 rounded-lg text-xs font-medium transition-colors"
                     >
                       <Eye className="w-3 h-3" />
                       Manage
@@ -155,13 +155,13 @@ export default function UdiseStudentGrid({
 
 function CategoryDot({ percentage }: { percentage: number }) {
   if (percentage >= 90) {
-    return <CheckCircle2 className="w-4 h-4 text-green-400 mx-auto" />;
+    return <CheckCircle2 className="w-4 h-4 text-green-700 mx-auto" />;
   }
   if (percentage >= 70) {
     return <div className="w-3 h-3 rounded-full bg-blue-400 mx-auto" />;
   }
   if (percentage >= 40) {
-    return <Clock className="w-4 h-4 text-yellow-400 mx-auto" />;
+    return <Clock className="w-4 h-4 text-yellow-700 mx-auto" />;
   }
-  return <XCircle className="w-4 h-4 text-red-400 mx-auto" />;
+  return <XCircle className="w-4 h-4 text-red-700 mx-auto" />;
 }

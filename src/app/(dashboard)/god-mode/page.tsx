@@ -150,27 +150,27 @@ export default function GodModePage() {
       {/* ─── Header ─── */}
       <div className="flex items-center gap-3">
         <div className="w-12 h-12 rounded-xl bg-purple-600/20 flex items-center justify-center">
-          <Shield className="w-6 h-6 text-purple-400" />
+          <Shield className="w-6 h-6 text-purple-700" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-white">God Mode ⚡</h1>
-          <p className="text-slate-400 text-sm">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">God Mode ⚡</h1>
+          <p className="text-slate-500 text-sm">
             Platform internals — handle with care
           </p>
         </div>
       </div>
 
       {/* ─── Warning ─── */}
-      <div className="bg-yellow-900/20 border border-yellow-700/30 rounded-xl p-4 flex items-center gap-3">
-        <AlertTriangle className="w-5 h-5 text-yellow-400 flex-shrink-0" />
-        <p className="text-yellow-300 text-sm">
+      <div className="bg-yellow-50 border border-yellow-700/30 rounded-xl p-4 flex items-center gap-3">
+        <AlertTriangle className="w-5 h-5 text-yellow-700 flex-shrink-0" />
+        <p className="text-yellow-700 text-sm">
           <strong>Caution:</strong> These tools directly affect the platform.
           Use in development/debugging only.
         </p>
       </div>
 
       {/* ─── Tabs ─── */}
-      <div className="flex gap-2 border-b border-slate-800 overflow-x-auto">
+      <div className="flex gap-2 border-b border-slate-200 overflow-x-auto">
         {[
           { id: "overview", label: "Overview", icon: Activity },
           { id: "database", label: "Database", icon: Database },
@@ -189,8 +189,8 @@ export default function GodModePage() {
                 border-b-2 transition-all whitespace-nowrap
                 ${
                   isActive
-                    ? "border-purple-500 text-purple-400"
-                    : "border-transparent text-slate-400 hover:text-white hover:border-slate-700"
+                    ? "border-purple-500 text-purple-700"
+                    : "border-transparent text-slate-500 hover:text-foreground hover:border-slate-300"
                 }
               `}
             >
@@ -207,9 +207,9 @@ export default function GodModePage() {
       {activeTab === "overview" && (
         <div className="space-y-6">
           {/* System Health */}
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-            <h2 className="text-white font-semibold mb-4 flex items-center gap-2">
-              <Server className="w-5 h-5 text-blue-400" />
+          <div className="bg-white border border-slate-200 rounded-xl p-6">
+            <h2 className="text-foreground font-semibold mb-4 flex items-center gap-2">
+              <Server className="w-5 h-5 text-blue-700" />
               System Health
             </h2>
 
@@ -254,9 +254,9 @@ export default function GodModePage() {
 
           {/* Version Info */}
           {version && (
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-              <h2 className="text-white font-semibold mb-4 flex items-center gap-2">
-                <Server className="w-5 h-5 text-green-400" />
+            <div className="bg-white border border-slate-200 rounded-xl p-6">
+              <h2 className="text-foreground font-semibold mb-4 flex items-center gap-2">
+                <Server className="w-5 h-5 text-green-700" />
                 Version Info
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -274,9 +274,9 @@ export default function GodModePage() {
           )}
 
           {/* Quick Links */}
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-            <h2 className="text-white font-semibold mb-4 flex items-center gap-2">
-              <ExternalLink className="w-5 h-5 text-green-400" />
+          <div className="bg-white border border-slate-200 rounded-xl p-6">
+            <h2 className="text-foreground font-semibold mb-4 flex items-center gap-2">
+              <ExternalLink className="w-5 h-5 text-green-700" />
               Quick Debug Links
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -284,22 +284,22 @@ export default function GodModePage() {
                 {
                   label: "API Docs",
                   url: "http://127.0.0.1:8000/docs",
-                  color: "bg-blue-600 hover:bg-blue-500",
+                  color: "bg-brand hover:brightness-110",
                 },
                 {
                   label: "ReDoc",
                   url: "http://127.0.0.1:8000/redoc",
-                  color: "bg-purple-600 hover:bg-purple-500",
+                  color: "bg-purple-600 hover:bg-purple-700",
                 },
                 {
                   label: "Health Check",
                   url: "http://127.0.0.1:8000/health/detailed",
-                  color: "bg-green-600 hover:bg-green-500",
+                  color: "bg-green-600 hover:bg-green-700",
                 },
                 {
                   label: "Supabase",
                   url: "https://app.supabase.com",
-                  color: "bg-emerald-600 hover:bg-emerald-500",
+                  color: "bg-emerald-600 hover:bg-emerald-700",
                 },
                 {
                   label: "Upstash",
@@ -332,11 +332,11 @@ export default function GodModePage() {
       {/* DATABASE TAB */}
       {/* ═══════════════════════════════════════════════════ */}
       {activeTab === "database" && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl">
-          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800">
+        <div className="bg-white border border-slate-200 rounded-xl">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
             <div>
-              <h2 className="text-white font-semibold flex items-center gap-2">
-                <Database className="w-5 h-5 text-blue-400" />
+              <h2 className="text-foreground font-semibold flex items-center gap-2">
+                <Database className="w-5 h-5 text-blue-700" />
                 Database Tables
               </h2>
               <p className="text-slate-500 text-xs mt-0.5">
@@ -351,7 +351,7 @@ export default function GodModePage() {
                   queryKey: ["god-mode-db-tables"],
                 })
               }
-              className="bg-slate-800 hover:bg-slate-700 text-slate-300"
+              className="bg-slate-100 hover:bg-slate-200 text-slate-700"
             >
               <RefreshCw className="w-4 h-4 mr-2" />
               Refresh
@@ -368,11 +368,11 @@ export default function GodModePage() {
                 {dbTables?.map((table) => (
                   <div
                     key={table.table_name}
-                    className="bg-slate-800/50 hover:bg-slate-800 border border-slate-700 rounded-lg p-4 transition-colors cursor-pointer group"
+                    className="bg-slate-100 hover:bg-slate-100 border border-slate-300 rounded-lg p-4 transition-colors cursor-pointer group"
                   >
                     <div className="flex items-center justify-between">
                       <div className="min-w-0 flex-1">
-                        <p className="text-white font-mono text-sm truncate">
+                        <p className="text-foreground font-mono text-sm truncate">
                           {table.table_name}
                         </p>
                         <p className="text-slate-500 text-xs mt-1">
@@ -380,7 +380,7 @@ export default function GodModePage() {
                           {table.row_count !== 1 ? "s" : ""}
                         </p>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-slate-400" />
+                      <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-slate-500" />
                     </div>
                   </div>
                 ))}
@@ -394,11 +394,11 @@ export default function GodModePage() {
       {/* REDIS TAB */}
       {/* ═══════════════════════════════════════════════════ */}
       {activeTab === "redis" && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl">
-          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800">
+        <div className="bg-white border border-slate-200 rounded-xl">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
             <div>
-              <h2 className="text-white font-semibold flex items-center gap-2">
-                <Cpu className="w-5 h-5 text-cyan-400" />
+              <h2 className="text-foreground font-semibold flex items-center gap-2">
+                <Cpu className="w-5 h-5 text-cyan-700" />
                 Redis Keys
               </h2>
               <p className="text-slate-500 text-xs mt-0.5">
@@ -415,7 +415,7 @@ export default function GodModePage() {
                     queryKey: ["god-mode-redis-keys"],
                   })
                 }
-                className="bg-slate-800 hover:bg-slate-700 text-slate-300"
+                className="bg-slate-100 hover:bg-slate-200 text-slate-700"
               >
                 <RefreshCw className="w-4 h-4 mr-2" />
                 Refresh
@@ -428,7 +428,7 @@ export default function GodModePage() {
                   }
                 }}
                 disabled={flushCacheMutation.isPending}
-                className="bg-red-900/30 hover:bg-red-900/50 text-red-300 border border-red-800"
+                className="bg-red-50 hover:bg-red-50 text-red-700 border border-red-200"
               >
                 {flushCacheMutation.isPending ? (
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -445,7 +445,7 @@ export default function GodModePage() {
               <LoadingSpinner message="Loading Redis keys..." />
             </div>
           ) : (
-            <div className="max-h-[600px] overflow-y-auto divide-y divide-slate-800">
+            <div className="max-h-[600px] overflow-y-auto divide-y divide-slate-200">
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               {(redisKeys as any)?.keys?.length === 0 ? (
                 <div className="p-8 text-center text-slate-500">
@@ -457,12 +457,12 @@ export default function GodModePage() {
                 (redisKeys as any)?.keys?.map((key: any) => (
                   <div
                     key={key.key}
-                    className="flex items-center justify-between px-6 py-3 hover:bg-slate-800/50"
+                    className="flex items-center justify-between px-6 py-3 hover:bg-slate-100"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <Key className="w-4 h-4 text-cyan-400 flex-shrink-0" />
+                      <Key className="w-4 h-4 text-cyan-700 flex-shrink-0" />
                       <div className="min-w-0">
-                        <p className="text-white font-mono text-sm truncate">
+                        <p className="text-foreground font-mono text-sm truncate">
                           {key.key}
                         </p>
                         <p className="text-slate-500 text-xs mt-0.5">
@@ -483,10 +483,10 @@ export default function GodModePage() {
       {/* FILES TAB */}
       {/* ═══════════════════════════════════════════════════ */}
       {activeTab === "files" && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl">
-          <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-800">
-            <Folder className="w-5 h-5 text-yellow-400" />
-            <h2 className="text-white font-semibold">Uploaded Files</h2>
+        <div className="bg-white border border-slate-200 rounded-xl">
+          <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-200">
+            <Folder className="w-5 h-5 text-yellow-700" />
+            <h2 className="text-foreground font-semibold">Uploaded Files</h2>
             <span className="text-slate-500 text-xs">
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               {(files as any)?.total || 0} files
@@ -498,7 +498,7 @@ export default function GodModePage() {
               <LoadingSpinner message="Loading files..." />
             </div>
           ) : (
-            <div className="max-h-[600px] overflow-y-auto divide-y divide-slate-800">
+            <div className="max-h-[600px] overflow-y-auto divide-y divide-slate-200">
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               {(files as any)?.files?.length === 0 ? (
                 <div className="p-8 text-center text-slate-500">
@@ -510,12 +510,12 @@ export default function GodModePage() {
                 (files as any)?.files?.map((file: any) => (
                   <div
                     key={file.path}
-                    className="flex items-center justify-between px-6 py-3 hover:bg-slate-800/50"
+                    className="flex items-center justify-between px-6 py-3 hover:bg-slate-100"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <FileText className="w-4 h-4 text-yellow-400 flex-shrink-0" />
+                      <FileText className="w-4 h-4 text-yellow-700 flex-shrink-0" />
                       <div className="min-w-0">
-                        <p className="text-white text-sm truncate">
+                        <p className="text-foreground text-sm truncate">
                           {file.name}
                         </p>
                         <p className="text-slate-500 text-xs mt-0.5">
@@ -538,10 +538,10 @@ export default function GodModePage() {
       {/* AUDIT LOGS TAB */}
       {/* ═══════════════════════════════════════════════════ */}
       {activeTab === "audit" && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl">
-          <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-800">
-            <FileText className="w-5 h-5 text-slate-400" />
-            <h2 className="text-white font-semibold">Audit Logs</h2>
+        <div className="bg-white border border-slate-200 rounded-xl">
+          <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-200">
+            <FileText className="w-5 h-5 text-slate-500" />
+            <h2 className="text-foreground font-semibold">Audit Logs</h2>
             <span className="text-slate-500 text-xs">
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               {(auditData as any)?.total || 0} entries
@@ -553,7 +553,7 @@ export default function GodModePage() {
               <LoadingSpinner message="Loading audit logs..." />
             </div>
           ) : (
-            <div className="max-h-[600px] overflow-y-auto divide-y divide-slate-800">
+            <div className="max-h-[600px] overflow-y-auto divide-y divide-slate-200">
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               {(auditData as any)?.logs?.length === 0 ? (
                 <div className="p-8 text-center text-slate-500">
@@ -565,23 +565,23 @@ export default function GodModePage() {
                 (auditData as any)?.logs?.map((log: any, idx: number) => (
                   <div
                     key={log.id || idx}
-                    className="flex items-center justify-between px-6 py-3 hover:bg-slate-800/30"
+                    className="flex items-center justify-between px-6 py-3 hover:bg-slate-100"
                   >
                     <div className="flex items-center gap-3">
                       <Badge
                         className={
                           log.action?.includes("DELETE")
-                            ? "bg-red-900/30 text-red-400"
+                            ? "bg-red-50 text-red-700"
                             : log.action?.includes("CREATE")
-                            ? "bg-green-900/30 text-green-400"
+                            ? "bg-green-50 text-green-700"
                             : log.action?.includes("UPDATE")
-                            ? "bg-blue-900/30 text-blue-400"
-                            : "bg-slate-800 text-slate-400"
+                            ? "bg-blue-50 text-blue-700"
+                            : "bg-slate-100 text-slate-500"
                         }
                       >
                         {log.action || "ACTION"}
                       </Badge>
-                      <span className="text-slate-300 text-sm">
+                      <span className="text-slate-700 text-sm">
                         {log.resource_type}{" "}
                         {log.resource_id ? `#${log.resource_id.slice(0, 8)}` : ""}
                       </span>
@@ -620,41 +620,41 @@ function HealthCard({
   const isWarning = status === "warning";
 
   return (
-    <div className="bg-slate-800/50 rounded-lg p-4">
+    <div className="bg-slate-100 rounded-lg p-4">
       <div className="flex items-center gap-2 mb-2">
-        <Icon className="w-4 h-4 text-slate-400" />
-        <p className="text-slate-400 text-xs uppercase tracking-wider">{title}</p>
+        <Icon className="w-4 h-4 text-slate-500" />
+        <p className="text-slate-500 text-xs uppercase tracking-wider">{title}</p>
       </div>
       <div className="flex items-center gap-2">
         {isHealthy ? (
-          <CheckCircle2 className="w-5 h-5 text-green-400" />
+          <CheckCircle2 className="w-5 h-5 text-green-700" />
         ) : isWarning ? (
-          <AlertTriangle className="w-5 h-5 text-yellow-400" />
+          <AlertTriangle className="w-5 h-5 text-yellow-700" />
         ) : (
-          <XCircle className="w-5 h-5 text-red-400" />
+          <XCircle className="w-5 h-5 text-red-700" />
         )}
         <span
           className={`text-sm font-medium capitalize ${
             isHealthy
-              ? "text-green-400"
+              ? "text-green-700"
               : isWarning
-              ? "text-yellow-400"
-              : "text-red-400"
+              ? "text-yellow-700"
+              : "text-red-700"
           }`}
         >
           {status}
         </span>
       </div>
-      <p className="text-white text-lg font-semibold mt-1">{detail}</p>
+      <p className="text-foreground text-lg font-semibold mt-1">{detail}</p>
     </div>
   );
 }
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-slate-800/50 rounded-lg p-3">
+    <div className="bg-slate-100 rounded-lg p-3">
       <p className="text-slate-500 text-xs">{label}</p>
-      <p className="text-white font-mono text-sm mt-1 truncate">{value}</p>
+      <p className="text-foreground font-mono text-sm mt-1 truncate">{value}</p>
     </div>
   );
 }

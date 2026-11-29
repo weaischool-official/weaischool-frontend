@@ -27,9 +27,9 @@ const FILTERS = [
 ];
 
 const STATUS_CLASS: Record<string, string> = {
-  OPEN: "bg-amber-500/15 text-amber-400 border-amber-500/30",
-  IN_PROGRESS: "bg-blue-500/15 text-blue-400 border-blue-500/30",
-  RESOLVED: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  OPEN: "bg-amber-500/15 text-amber-700 border-amber-500/30",
+  IN_PROGRESS: "bg-blue-500/15 text-blue-700 border-blue-500/30",
+  RESOLVED: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30",
 };
 
 const fmt = (d?: string | null) =>
@@ -76,15 +76,15 @@ export default function ComplaintsPage() {
   const openCount = items.filter((c) => c.status === "OPEN").length;
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] p-6 lg:p-8 max-w-7xl mx-auto">
+    <div className="max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div className="flex items-start gap-4">
-          <div className="hidden sm:flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/25">
-            <MessageSquareWarning className="h-6 w-6 text-amber-400" />
+          <div className="hidden sm:flex h-12 w-12 items-center justify-center rounded-xl mod-tile">
+            <MessageSquareWarning className="h-6 w-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-white">Complaints</h1>
-            <p className="text-sm text-slate-400 mt-1">
+            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">Complaints</h1>
+            <p className="text-sm text-slate-500 mt-1">
               Raised by parents from the app{!filter && openCount ? ` · ${openCount} open` : ""}
             </p>
           </div>
@@ -97,8 +97,8 @@ export default function ComplaintsPage() {
               onClick={() => setFilter(f.value)}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium border transition-all ${
                 filter === f.value
-                  ? "bg-indigo-600 border-indigo-500 text-white"
-                  : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"
+                  ? "bg-brand border-indigo-500 text-white"
+                  : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-100"
               }`}
             >
               {f.label}
@@ -112,25 +112,25 @@ export default function ComplaintsPage() {
           <div className="h-9 w-9 animate-spin rounded-full border-2 border-indigo-500/30 border-t-indigo-500" />
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-slate-900/60 px-6 py-20 text-center">
-          <h3 className="text-lg font-semibold text-white">No complaints</h3>
-          <p className="mt-2 text-sm text-slate-400">Complaints parents send from the app will appear here.</p>
+        <div className="rounded-2xl border border-slate-200 bg-white px-6 py-20 text-center">
+          <h3 className="text-lg font-semibold text-foreground">No complaints</h3>
+          <p className="mt-2 text-sm text-slate-500">Complaints parents send from the app will appear here.</p>
         </div>
       ) : (
         <div className="space-y-4">
           {items.map((c) => (
-            <div key={c.id} className="rounded-2xl border border-white/10 bg-slate-900/70 p-5">
+            <div key={c.id} className="rounded-2xl border border-slate-200 bg-white p-5">
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 <span className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold uppercase ${STATUS_CLASS[c.status] || ""}`}>
                   {c.status.replace("_", " ")}
                 </span>
-                <span className="rounded-lg bg-white/5 border border-white/10 px-2 py-1 text-[11px] text-slate-300">
+                <span className="rounded-lg bg-slate-100 border border-slate-200 px-2 py-1 text-[11px] text-slate-700">
                   {c.category}
                 </span>
                 <span className="text-xs text-slate-500 ml-auto">{fmt(c.created_at)}</span>
               </div>
-              <h3 className="text-base font-bold text-white">{c.subject}</h3>
-              <p className="text-sm text-slate-300 mt-1 whitespace-pre-wrap">{c.body}</p>
+              <h3 className="text-base font-bold text-foreground">{c.subject}</h3>
+              <p className="text-sm text-slate-700 mt-1 whitespace-pre-wrap">{c.body}</p>
               <p className="text-xs text-slate-500 mt-2">
                 Student: {c.student_name || "—"}
                 {c.class_section ? ` (${c.class_section})` : ""} · From: {c.raised_by || "Parent"}
@@ -138,8 +138,8 @@ export default function ComplaintsPage() {
 
               {c.admin_reply ? (
                 <div className="mt-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-3">
-                  <p className="text-[11px] font-semibold text-emerald-400 uppercase">Your reply · {fmt(c.replied_at)}</p>
-                  <p className="text-sm text-slate-200 mt-1 whitespace-pre-wrap">{c.admin_reply}</p>
+                  <p className="text-[11px] font-semibold text-emerald-700 uppercase">Your reply · {fmt(c.replied_at)}</p>
+                  <p className="text-sm text-slate-800 mt-1 whitespace-pre-wrap">{c.admin_reply}</p>
                 </div>
               ) : null}
 
@@ -148,13 +148,13 @@ export default function ComplaintsPage() {
                   value={drafts[c.id] || ""}
                   onChange={(e) => setDrafts((d) => ({ ...d, [c.id]: e.target.value }))}
                   placeholder={c.admin_reply ? "Update your reply…" : "Write a reply to the parent…"}
-                  className="flex-1 rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
+                  className="flex-1 rounded-xl bg-white border border-slate-200 px-3 py-2 text-sm text-foreground placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
                 />
                 <button
                   type="button"
                   disabled={!drafts[c.id]?.trim() || saving === c.id}
                   onClick={() => update(c, { admin_reply: drafts[c.id].trim(), status: c.status === "OPEN" ? "IN_PROGRESS" : undefined })}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-40"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-40"
                 >
                   {saving === c.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                   Reply
@@ -163,7 +163,7 @@ export default function ComplaintsPage() {
                   value={c.status}
                   disabled={saving === c.id}
                   onChange={(e) => update(c, { status: e.target.value })}
-                  className="rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2 text-sm text-white focus:outline-none"
+                  className="rounded-xl bg-white border border-slate-200 px-3 py-2 text-sm text-foreground focus:outline-none"
                 >
                   <option value="OPEN">Open</option>
                   <option value="IN_PROGRESS">In progress</option>

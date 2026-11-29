@@ -717,7 +717,7 @@ export interface UdiseField {
     const map = {
       complete: {
         bg: "bg-green-500/10",
-        text: "text-green-400",
+        text: "text-green-700",
         border: "border-green-500/30",
         bar: "bg-green-500",
         label: "UDISE Ready",
@@ -725,7 +725,7 @@ export interface UdiseField {
       },
       good: {
         bg: "bg-blue-500/10",
-        text: "text-blue-400",
+        text: "text-blue-700",
         border: "border-blue-500/30",
         bar: "bg-blue-500",
         label: "Good",
@@ -733,7 +733,7 @@ export interface UdiseField {
       },
       partial: {
         bg: "bg-yellow-500/10",
-        text: "text-yellow-400",
+        text: "text-yellow-700",
         border: "border-yellow-500/30",
         bar: "bg-yellow-500",
         label: "Partial",
@@ -741,7 +741,7 @@ export interface UdiseField {
       },
       pending: {
         bg: "bg-red-500/10",
-        text: "text-red-400",
+        text: "text-red-700",
         border: "border-red-500/30",
         bar: "bg-red-500",
         label: "Pending",

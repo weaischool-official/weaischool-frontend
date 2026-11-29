@@ -30,10 +30,10 @@ export default function HomePage() {
   }, [router]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 text-foreground">
       <div className="flex flex-col items-center gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-        <p className="text-sm text-slate-400">Loading WeAISchool...</p>
+        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <p className="text-sm text-slate-500">Loading WeAISchool...</p>
       </div>
     </div>
   );

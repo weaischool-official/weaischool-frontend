@@ -194,11 +194,11 @@ export default function StudentsPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <Users className="w-7 h-7 text-blue-400" />
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-3">
+            <Users className="w-7 h-7 text-blue-700" />
             Students Management
           </h1>
-          <p className="text-gray-400 text-sm mt-1">
+          <p className="text-slate-500 text-sm mt-1">
             Manage students section-wise. Auto-generated mobile login active.
           </p>
         </div>
@@ -207,7 +207,7 @@ export default function StudentsPage() {
           <button
             onClick={() => refetch()}
             disabled={!selectedClassId}
-            className="flex items-center gap-2 px-4 py-2.5 bg-gray-800 hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed text-gray-300 rounded-xl text-sm"
+            className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 rounded-xl text-sm"
           >
             <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />
             Refresh
@@ -216,7 +216,7 @@ export default function StudentsPage() {
           <button
             onClick={handleExport}
             disabled={!selectedClassId || students.length === 0}
-            className="flex items-center gap-2 px-4 py-2.5 bg-green-500/10 hover:bg-green-500/20 disabled:opacity-40 disabled:cursor-not-allowed text-green-400 rounded-xl text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 bg-green-500/10 hover:bg-green-500/20 disabled:opacity-40 disabled:cursor-not-allowed text-green-700 rounded-xl text-sm font-medium"
           >
             <Download className="w-4 h-4" />
             Export CSV
@@ -228,7 +228,7 @@ export default function StudentsPage() {
                 ? `?class_id=${selectedClassId}&section_id=${selectedSectionId}`
                 : ""
             }`}
-            className="flex items-center gap-2 px-4 py-2.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 rounded-xl text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 rounded-xl text-sm font-medium"
           >
             <Upload className="w-4 h-4" />
             Bulk Import
@@ -240,7 +240,7 @@ export default function StudentsPage() {
                 ? `?class_id=${selectedClassId}&section_id=${selectedSectionId}`
                 : ""
             }`}
-            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 bg-brand hover:brightness-110 text-white rounded-xl text-sm font-medium"
           >
             <Plus className="w-4 h-4" />
             Add Student
@@ -257,12 +257,12 @@ export default function StudentsPage() {
       />
 
       {!selectedClassId && (
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-12 text-center">
+        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center">
           <Users className="w-16 h-16 text-gray-700 mx-auto mb-4" />
-          <h3 className="text-xl font-bold text-white mb-2">
+          <h3 className="text-xl font-bold text-foreground mb-2">
             Select a Class to View Students
           </h3>
-          <p className="text-gray-400">
+          <p className="text-slate-500">
             Choose a class and section from above to see students.
           </p>
         </div>
@@ -299,10 +299,10 @@ export default function StudentsPage() {
           </div>
 
           {/* Filters */}
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
             <div className="flex flex-wrap gap-3 items-center">
               <div className="flex-1 min-w-[200px] relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <input
                   type="text"
                   value={search}
@@ -311,12 +311,12 @@ export default function StudentsPage() {
                     setPage(1);
                   }}
                   placeholder="Search by name or admission number..."
-                  className="w-full pl-10 pr-4 py-2.5 bg-gray-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
                 />
                 {search && (
                   <button
                     onClick={() => setSearch("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-foreground"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -329,7 +329,7 @@ export default function StudentsPage() {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
-                className="px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 <option value="">All Status</option>
                 <option value="active">Active</option>
@@ -342,9 +342,9 @@ export default function StudentsPage() {
 
           {/* Table */}
           {isLoading ? (
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-16 text-center">
-              <Loader2 className="w-10 h-10 animate-spin text-blue-500 mx-auto mb-3" />
-              <p className="text-gray-400">Loading students...</p>
+            <div className="bg-white border border-slate-200 rounded-2xl p-16 text-center">
+              <Loader2 className="w-10 h-10 animate-spin text-blue-600 mx-auto mb-3" />
+              <p className="text-slate-500">Loading students...</p>
             </div>
           ) : filteredStudents.length === 0 ? (
             <EmptyState
@@ -379,54 +379,54 @@ export default function StudentsPage() {
       {/* CREDENTIAL MODAL */}
       {credStudent && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 max-w-md w-full space-y-4">
-            <div className="flex items-center justify-between border-b border-gray-800 pb-3">
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-md w-full space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2">
-                <Key className="w-5 h-5 text-yellow-400" />
-                <h3 className="font-bold text-white text-lg">Student Login Key</h3>
+                <Key className="w-5 h-5 text-yellow-700" />
+                <h3 className="font-bold text-foreground text-lg">Student Login Key</h3>
               </div>
               <button
                 onClick={() => setCredStudent(null)}
-                className="text-gray-400 hover:text-white"
+                className="text-slate-500 hover:text-foreground"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-slate-500">
               Parent or student can use these auto-generated credentials to log in to the Mobile App.
             </p>
 
-            <div className="bg-gray-800/60 rounded-xl p-4 space-y-3 font-mono text-sm">
+            <div className="bg-slate-100 rounded-xl p-4 space-y-3 font-mono text-sm">
               <div>
-                <span className="text-xs text-gray-500 block uppercase">Student Name</span>
-                <span className="text-white font-semibold">{credStudent.full_name}</span>
+                <span className="text-xs text-slate-500 block uppercase">Student Name</span>
+                <span className="text-foreground font-semibold">{credStudent.full_name}</span>
               </div>
               <div>
-                <span className="text-xs text-gray-500 block uppercase">Admission #</span>
-                <span className="text-blue-400">{credStudent.admission_number}</span>
+                <span className="text-xs text-slate-500 block uppercase">Admission #</span>
+                <span className="text-blue-700">{credStudent.admission_number}</span>
               </div>
               <div>
-                <span className="text-xs text-gray-500 block uppercase">Mobile App Email / Login</span>
-                <span className="text-green-400 select-all">{getStudentEmail(credStudent.admission_number)}</span>
+                <span className="text-xs text-slate-500 block uppercase">Mobile App Email / Login</span>
+                <span className="text-green-700 select-all">{getStudentEmail(credStudent.admission_number)}</span>
               </div>
               <div>
-                <span className="text-xs text-gray-500 block uppercase">Default Password</span>
-                <span className="text-yellow-400 font-bold select-all">School@123</span>
+                <span className="text-xs text-slate-500 block uppercase">Default Password</span>
+                <span className="text-yellow-700 font-bold select-all">School@123</span>
               </div>
             </div>
 
             <div className="flex gap-2 pt-2">
               <button
                 onClick={() => copyCredentials(credStudent)}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-medium"
+                className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-brand hover:brightness-110 text-white rounded-xl text-sm font-medium"
               >
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 {copied ? "Copied!" : "Copy Login Info"}
               </button>
               <button
                 onClick={() => setCredStudent(null)}
-                className="px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl text-sm"
+                className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm"
               >
                 Close
               </button>
@@ -440,19 +440,19 @@ export default function StudentsPage() {
 
 function StatCard({ icon: Icon, label, value, color }: any) {
   const colorMap = {
-    blue: "bg-blue-500/10 text-blue-400",
-    green: "bg-green-500/10 text-green-400",
-    yellow: "bg-yellow-500/10 text-yellow-400",
-    red: "bg-red-500/10 text-red-400",
+    blue: "bg-blue-500/10 text-blue-700",
+    green: "bg-green-500/10 text-green-700",
+    yellow: "bg-yellow-500/10 text-yellow-700",
+    red: "bg-red-500/10 text-red-700",
   };
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 flex items-center gap-3">
-      <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${colorMap[color]}`}>
+    <div className="bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-3">
+      <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${colorMap[color as keyof typeof colorMap]}`}>
         <Icon className="w-5 h-5" />
       </div>
       <div>
-        <p className="text-2xl font-bold text-white">{value}</p>
-        <p className="text-xs text-gray-500">{label}</p>
+        <p className="text-2xl font-semibold tracking-tight text-slate-900">{value}</p>
+        <p className="text-xs text-slate-500">{label}</p>
       </div>
     </div>
   );
@@ -472,33 +472,33 @@ function StudentsTable({
   deletingId: string | undefined;
 }) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
+    <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
-            <tr className="border-b border-gray-800 bg-gray-800/50">
-              <th className="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase">
+            <tr className="border-b border-slate-200 bg-slate-100">
+              <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Student
               </th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase">
+              <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Admission #
               </th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase">
+              <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Roll
               </th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase">
+              <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Age
               </th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase">
+              <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Gender
               </th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase">
+              <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Status
               </th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-gray-400 uppercase">
+              <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">
                 UDISE
               </th>
-              <th className="text-right px-4 py-3 text-xs font-semibold text-gray-400 uppercase">
+              <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Actions
               </th>
             </tr>
@@ -539,7 +539,7 @@ function StudentRow({
 
   return (
     <tr
-      className={`border-b border-gray-800 hover:bg-gray-800/30 transition-colors ${
+      className={`border-b border-slate-200 hover:bg-slate-100 transition-colors ${
         isDeleting ? "opacity-40" : ""
       }`}
     >
@@ -564,10 +564,10 @@ function StudentRow({
             </div>
           )}
           <div>
-            <p className="font-semibold text-white text-sm group-hover:text-blue-400">
+            <p className="font-semibold text-foreground text-sm group-hover:text-blue-700">
               {student.full_name}
             </p>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-slate-500">
               DOB: {formatDate(student.date_of_birth)}
             </p>
           </div>
@@ -575,25 +575,25 @@ function StudentRow({
       </td>
 
       <td className="px-4 py-3">
-        <span className="text-sm text-gray-300 font-mono">
+        <span className="text-sm text-slate-700 font-mono">
           {student.admission_number}
         </span>
       </td>
 
       <td className="px-4 py-3">
-        <span className="text-sm text-gray-300">
-          {student.roll_number || <span className="text-gray-600">—</span>}
+        <span className="text-sm text-slate-700">
+          {student.roll_number || <span className="text-slate-500">—</span>}
         </span>
       </td>
 
       <td className="px-4 py-3">
-        <span className="text-sm text-gray-300">
+        <span className="text-sm text-slate-700">
           {student.age ? `${student.age} yrs` : "—"}
         </span>
       </td>
 
       <td className="px-4 py-3">
-        <span className="text-sm text-gray-300">
+        <span className="text-sm text-slate-700">
           {formatGender(student.gender)}
         </span>
       </td>
@@ -614,7 +614,7 @@ function StudentRow({
         <div className="flex items-center justify-end gap-1">
           <button
             onClick={() => onShowCreds(student)}
-            className="p-2 text-yellow-400 hover:bg-yellow-400/10 rounded-lg"
+            className="p-2 text-yellow-700 hover:bg-yellow-400/10 rounded-lg"
             title="View Mobile App Login Credentials"
           >
             <Key className="w-4 h-4" />
@@ -622,7 +622,7 @@ function StudentRow({
 
           <Link
             href={`/school/${slug}/students/${student.id}`}
-            className="p-2 text-gray-500 hover:text-blue-400 hover:bg-gray-800 rounded-lg"
+            className="p-2 text-slate-500 hover:text-blue-700 hover:bg-slate-100 rounded-lg"
             title="View Details"
           >
             <Eye className="w-4 h-4" />
@@ -631,7 +631,7 @@ function StudentRow({
           <button
             onClick={() => onDelete(student.id, student.full_name)}
             disabled={isDeleting}
-            className="p-2 text-gray-500 hover:text-red-400 hover:bg-gray-800 rounded-lg disabled:opacity-40"
+            className="p-2 text-slate-500 hover:text-red-700 hover:bg-slate-100 rounded-lg disabled:opacity-40"
             title="Delete"
           >
             {isDeleting ? (
@@ -648,10 +648,10 @@ function StudentRow({
 
 function EmptyState({ slug, hasStudents, complianceFilter, selectedClassId, selectedSectionId }: any) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-2xl p-12 text-center">
+    <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center">
       <Users className="w-16 h-16 text-gray-700 mx-auto mb-4" />
-      <h3 className="text-xl font-bold text-white mb-2">No Students Found</h3>
-      <p className="text-gray-400 mb-6">Add or import students to this class.</p>
+      <h3 className="text-xl font-bold text-foreground mb-2">No Students Found</h3>
+      <p className="text-slate-500 mb-6">Add or import students to this class.</p>
     </div>
   );
 }

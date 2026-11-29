@@ -77,8 +77,8 @@ export default function SchoolDetailPage() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center h-96">
-        <Loader2 className="w-10 h-10 animate-spin text-blue-500" />
-        <p className="mt-4 text-gray-400">Loading school details...</p>
+        <Loader2 className="w-10 h-10 animate-spin text-blue-600" />
+        <p className="mt-4 text-slate-500">Loading school details...</p>
       </div>
     );
   }
@@ -87,12 +87,12 @@ export default function SchoolDetailPage() {
     return (
       <div className="max-w-2xl mx-auto mt-20 text-center">
         <div className="p-8 bg-red-500/10 border border-red-500/30 rounded-2xl">
-          <p className="text-red-400 text-lg font-semibold mb-4">
+          <p className="text-red-700 text-lg font-semibold mb-4">
             School not found!
           </p>
           <Link
             href="/schools"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-brand text-white rounded-xl"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Schools
@@ -109,17 +109,17 @@ export default function SchoolDetailPage() {
   const adminPanelUrl = `/school/${school.slug}/dashboard`;
 
   const statusColors: Record<string, string> = {
-    ACTIVE: "bg-green-500/10 text-green-400 border-green-500/30",
-    TRIAL: "bg-yellow-500/10 text-yellow-400 border-yellow-500/30",
-    SUSPENDED: "bg-red-500/10 text-red-400 border-red-500/30",
-    EXPIRED: "bg-gray-500/10 text-gray-400 border-gray-500/30",
+    ACTIVE: "bg-green-500/10 text-green-700 border-green-500/30",
+    TRIAL: "bg-yellow-500/10 text-yellow-700 border-yellow-500/30",
+    SUSPENDED: "bg-red-500/10 text-red-700 border-red-500/30",
+    EXPIRED: "bg-gray-500/10 text-slate-500 border-gray-500/30",
   };
 
   const planColors: Record<string, string> = {
-    TRIAL: "bg-yellow-500/10 text-yellow-400",
-    STARTER: "bg-blue-500/10 text-blue-400",
-    GROWTH: "bg-purple-500/10 text-purple-400",
-    ENTERPRISE: "bg-orange-500/10 text-orange-400",
+    TRIAL: "bg-yellow-500/10 text-yellow-700",
+    STARTER: "bg-blue-500/10 text-blue-700",
+    GROWTH: "bg-purple-500/10 text-purple-700",
+    ENTERPRISE: "bg-orange-500/10 text-orange-700",
   };
 
   return (
@@ -127,25 +127,25 @@ export default function SchoolDetailPage() {
       {/* Back */}
       <Link
         href="/schools"
-        className="inline-flex items-center gap-2 text-gray-400 hover:text-white transition-colors"
+        className="inline-flex items-center gap-2 text-slate-500 hover:text-foreground transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Schools
       </Link>
 
       {/* Header Card */}
-      <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+      <div className="bg-white border border-slate-200 rounded-2xl p-6">
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
           {/* Left */}
           <div className="flex items-start gap-4">
             <div className="p-4 bg-blue-500/10 rounded-2xl">
-              <Building2 className="w-8 h-8 text-blue-400" />
+              <Building2 className="w-8 h-8 text-blue-700" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">
+              <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
                 {school.school_name}
               </h1>
-              <p className="text-gray-400 text-sm mt-1">
+              <p className="text-slate-500 text-sm mt-1">
                 {school.school_code} • {school.slug}
               </p>
               <div className="flex items-center gap-3 mt-3">
@@ -173,7 +173,7 @@ export default function SchoolDetailPage() {
             {/* ⭐ VISIT SCHOOL — Main Action */}
             <Link
               href={adminPanelUrl}
-              className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl transition-all shadow-lg shadow-blue-500/20"
+              className="flex items-center gap-2 px-5 py-2.5 bg-brand hover:brightness-110 text-white font-semibold rounded-xl transition-all shadow-sm"
             >
               <ExternalLink className="w-4 h-4" />
               Visit School Panel
@@ -182,7 +182,7 @@ export default function SchoolDetailPage() {
             {/* Edit */}
             <Link
               href={`/schools/${schoolId}/edit`}
-              className="flex items-center gap-2 px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-xl transition-all"
+              className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-foreground rounded-xl transition-all"
             >
               <Edit className="w-4 h-4" />
               Edit
@@ -197,7 +197,7 @@ export default function SchoolDetailPage() {
                   }
                 }}
                 disabled={suspendMutation.isPending}
-                className="flex items-center gap-2 px-4 py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-xl transition-all"
+                className="flex items-center gap-2 px-4 py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-700 rounded-xl transition-all"
               >
                 <ShieldAlert className="w-4 h-4" />
                 Suspend
@@ -206,7 +206,7 @@ export default function SchoolDetailPage() {
               <button
                 onClick={() => activateMutation.mutate()}
                 disabled={activateMutation.isPending}
-                className="flex items-center gap-2 px-4 py-2.5 bg-green-500/10 hover:bg-green-500/20 text-green-400 rounded-xl transition-all"
+                className="flex items-center gap-2 px-4 py-2.5 bg-green-500/10 hover:bg-green-500/20 text-green-700 rounded-xl transition-all"
               >
                 <ShieldCheck className="w-4 h-4" />
                 Activate
@@ -218,55 +218,55 @@ export default function SchoolDetailPage() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-500/10 rounded-lg">
-              <GraduationCap className="w-5 h-5 text-blue-400" />
+              <GraduationCap className="w-5 h-5 text-blue-700" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-white">0</p>
-              <p className="text-xs text-gray-400">Students</p>
+              <p className="text-2xl font-semibold tracking-tight text-slate-900">0</p>
+              <p className="text-xs text-slate-500">Students</p>
             </div>
           </div>
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-slate-500 mt-2">
             Max: {school.max_students || 500}
           </p>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-green-500/10 rounded-lg">
-              <Users className="w-5 h-5 text-green-400" />
+              <Users className="w-5 h-5 text-green-700" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-white">0</p>
-              <p className="text-xs text-gray-400">Staff</p>
+              <p className="text-2xl font-semibold tracking-tight text-slate-900">0</p>
+              <p className="text-xs text-slate-500">Staff</p>
             </div>
           </div>
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-slate-500 mt-2">
             Max: {school.max_staff || 50}
           </p>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-purple-500/10 rounded-lg">
-              <Crown className="w-5 h-5 text-purple-400" />
+              <Crown className="w-5 h-5 text-purple-700" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-white">{plan}</p>
-              <p className="text-xs text-gray-400">Plan</p>
+              <p className="text-2xl font-semibold tracking-tight text-slate-900">{plan}</p>
+              <p className="text-xs text-slate-500">Plan</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-orange-500/10 rounded-lg">
-              <Calendar className="w-5 h-5 text-orange-400" />
+              <Calendar className="w-5 h-5 text-orange-700" />
             </div>
             <div>
-              <p className="text-sm font-bold text-white">
+              <p className="text-sm font-bold text-foreground">
                 {school.created_at
                   ? new Date(school.created_at).toLocaleDateString("en-IN", {
                       day: "2-digit",
@@ -275,7 +275,7 @@ export default function SchoolDetailPage() {
                     })
                   : "N/A"}
               </p>
-              <p className="text-xs text-gray-400">Registered</p>
+              <p className="text-xs text-slate-500">Registered</p>
             </div>
           </div>
         </div>
@@ -284,63 +284,63 @@ export default function SchoolDetailPage() {
       {/* Details Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Contact Info */}
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
-          <h3 className="text-lg font-semibold text-white mb-4">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6">
+          <h3 className="text-lg font-semibold text-foreground mb-4">
             📞 Contact Info
           </h3>
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <Mail className="w-4 h-4 text-gray-400" />
-              <span className="text-gray-300">{school.email || "N/A"}</span>
+              <Mail className="w-4 h-4 text-slate-500" />
+              <span className="text-slate-700">{school.email || "N/A"}</span>
             </div>
             <div className="flex items-center gap-3">
-              <Phone className="w-4 h-4 text-gray-400" />
-              <span className="text-gray-300">{school.phone || "N/A"}</span>
+              <Phone className="w-4 h-4 text-slate-500" />
+              <span className="text-slate-700">{school.phone || "N/A"}</span>
             </div>
             <div className="flex items-center gap-3">
-              <MapPin className="w-4 h-4 text-gray-400" />
-              <span className="text-gray-300">
+              <MapPin className="w-4 h-4 text-slate-500" />
+              <span className="text-slate-700">
                 {[school.city, school.state].filter(Boolean).join(", ") ||
                   "N/A"}
               </span>
             </div>
             {school.address && (
               <div className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-gray-400 mt-1" />
-                <span className="text-gray-300">{school.address}</span>
+                <MapPin className="w-4 h-4 text-slate-500 mt-1" />
+                <span className="text-slate-700">{school.address}</span>
               </div>
             )}
           </div>
         </div>
 
         {/* URLs */}
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
-          <h3 className="text-lg font-semibold text-white mb-4">🔗 URLs</h3>
+        <div className="bg-white border border-slate-200 rounded-2xl p-6">
+          <h3 className="text-lg font-semibold text-foreground mb-4">🔗 URLs</h3>
           <div className="space-y-4">
             <div>
-              <p className="text-xs text-gray-500 mb-1">School Panel URL</p>
+              <p className="text-xs text-slate-500 mb-1">School Panel URL</p>
               <div className="flex items-center gap-2">
-                <code className="flex-1 px-3 py-2 bg-gray-800 rounded-lg text-blue-400 text-sm">
+                <code className="flex-1 px-3 py-2 bg-slate-100 rounded-lg text-blue-700 text-sm">
                   {schoolUrl}
                 </code>
                 <button
                   onClick={() => copyToClipboard(schoolUrl)}
-                  className="p-2 bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors"
+                  className="p-2 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
                 >
-                  <Copy className="w-4 h-4 text-gray-400" />
+                  <Copy className="w-4 h-4 text-slate-500" />
                 </button>
               </div>
             </div>
             <div>
-              <p className="text-xs text-gray-500 mb-1">Board Type</p>
-              <p className="text-gray-300 font-semibold">
+              <p className="text-xs text-slate-500 mb-1">Board Type</p>
+              <p className="text-slate-700 font-semibold">
                 {school.board_type || "CBSE"}
               </p>
             </div>
             {school.pincode && (
               <div>
-                <p className="text-xs text-gray-500 mb-1">Pincode</p>
-                <p className="text-gray-300 font-semibold">{school.pincode}</p>
+                <p className="text-xs text-slate-500 mb-1">Pincode</p>
+                <p className="text-slate-700 font-semibold">{school.pincode}</p>
               </div>
             )}
           </div>
@@ -348,16 +348,16 @@ export default function SchoolDetailPage() {
       </div>
 
       {/* Visit School — Big CTA */}
-      <div className="bg-gradient-to-r from-blue-600/20 to-purple-600/20 border border-blue-500/30 rounded-2xl p-8 text-center">
-        <h3 className="text-xl font-bold text-white mb-2">
+      <div className="bg-gradient-to-r from-blue-50 to-white border border-blue-500/30 rounded-2xl p-8 text-center">
+        <h3 className="text-xl font-bold text-foreground mb-2">
           🏫 School Admin Panel
         </h3>
-        <p className="text-gray-400 mb-6">
+        <p className="text-slate-500 mb-6">
           Yahan se students, staff, fees, attendance — sab manage karo
         </p>
         <Link
           href={adminPanelUrl}
-          className="inline-flex items-center gap-2 px-8 py-3 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl transition-all shadow-lg shadow-blue-500/20 text-lg"
+          className="inline-flex items-center gap-2 px-8 py-3 bg-brand hover:brightness-110 text-white font-semibold rounded-xl transition-all shadow-sm text-lg"
         >
           <ExternalLink className="w-5 h-5" />
           Open School Admin Panel
@@ -366,10 +366,10 @@ export default function SchoolDetailPage() {
 
       {/* Danger Zone */}
       <div className="bg-red-500/5 border border-red-500/20 rounded-2xl p-6">
-        <h3 className="text-lg font-semibold text-red-400 mb-4">
+        <h3 className="text-lg font-semibold text-red-700 mb-4">
           ⚠️ Danger Zone
         </h3>
-        <p className="text-gray-400 text-sm mb-4">
+        <p className="text-slate-500 text-sm mb-4">
           School delete karne se saara data permanently remove ho jayega.
         </p>
         <button
@@ -383,7 +383,7 @@ export default function SchoolDetailPage() {
             }
           }}
           disabled={deleteMutation.isPending}
-          className="flex items-center gap-2 px-6 py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 rounded-xl transition-all"
+          className="flex items-center gap-2 px-6 py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-700 border border-red-500/30 rounded-xl transition-all"
         >
           <Trash2 className="w-4 h-4" />
           {deleteMutation.isPending ? "Deleting..." : "Delete School"}

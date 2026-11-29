@@ -97,8 +97,8 @@ export default function StaffListPage() {
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-white">
-            <Users className="w-6 h-6 text-blue-500" />
+          <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
+            <Users className="w-6 h-6 text-blue-600" />
             Staff Management
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -106,7 +106,7 @@ export default function StaffListPage() {
           </p>
         </div>
         <Link href={`/school/${slug}/staff/new`}>
-          <Button className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto">
+          <Button className="bg-brand hover:brightness-110 w-full sm:w-auto">
             <Plus className="w-4 h-4 mr-2" /> Add Teacher / Staff
           </Button>
         </Link>
@@ -120,7 +120,7 @@ export default function StaffListPage() {
             placeholder="Search by name, phone, or designation..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-10 bg-gray-900 border-gray-800"
+            className="pl-10 bg-white border-slate-200"
           />
         </div>
       </div>
@@ -128,13 +128,13 @@ export default function StaffListPage() {
       {/* LIST */}
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
           <span className="mt-3 text-muted-foreground text-sm">Loading staff list...</span>
         </div>
       ) : filteredStaff.length === 0 ? (
-        <div className="border border-dashed border-gray-800 rounded-xl p-12 text-center bg-card">
+        <div className="border border-dashed border-slate-200 rounded-xl p-12 text-center bg-card">
           <Users className="w-16 h-16 text-muted-foreground/30 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-white mb-2">
+          <h3 className="text-lg font-semibold text-foreground mb-2">
             {allStaff.length === 0 ? "No Staff Yet" : "No Results Found"}
           </h3>
           <p className="text-sm text-muted-foreground mb-6">
@@ -144,7 +144,7 @@ export default function StaffListPage() {
           </p>
           {allStaff.length === 0 && (
             <Link href={`/school/${slug}/staff/new`}>
-              <Button className="gap-2 bg-blue-600 hover:bg-blue-700">
+              <Button className="gap-2 bg-brand hover:brightness-110">
                 <Plus className="w-4 h-4" />
                 Add First Teacher
               </Button>
@@ -207,7 +207,7 @@ function StaffCard({
         )}
 
         <div className="flex-1 min-w-0">
-          <h4 className="font-semibold text-white text-base truncate group-hover:text-blue-400 transition-colors">
+          <h4 className="font-semibold text-foreground text-base truncate group-hover:text-blue-700 transition-colors">
             {fullName}
           </h4>
           {staff.employee_id && (
@@ -216,7 +216,7 @@ function StaffCard({
             </p>
           )}
           <div className="mt-1.5">
-            <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20">
+            <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-700 border border-blue-500/20">
               <Briefcase className="w-3 h-3" />
               {designation}
             </span>
@@ -231,7 +231,7 @@ function StaffCard({
             <BookOpen className="w-4 h-4 text-muted-foreground shrink-0" />
             <span className="text-xs">
               <span className="text-muted-foreground">Subject:</span>{" "}
-              <span className="text-white font-medium">{subject}</span>
+              <span className="text-foreground font-medium">{subject}</span>
             </span>
           </div>
         )}
@@ -239,22 +239,22 @@ function StaffCard({
         {staff.phone && (
           <div className="flex items-center gap-2 text-sm">
             <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
-            <span className="text-gray-300 text-xs">{String(staff.phone)}</span>
+            <span className="text-slate-700 text-xs">{String(staff.phone)}</span>
           </div>
         )}
         
         {staff.email && (
           <div className="flex items-center gap-2 text-sm">
             <Mail className="w-4 h-4 text-muted-foreground shrink-0" />
-            <span className="text-gray-300 text-xs truncate">{String(staff.email)}</span>
+            <span className="text-slate-700 text-xs truncate">{String(staff.email)}</span>
           </div>
         )}
       </div>
 
       {/* View arrow */}
       <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
-        <span className="text-xs text-muted-foreground group-hover:text-blue-400 transition-colors">View Profile</span>
-        <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-blue-400 transition-colors" />
+        <span className="text-xs text-muted-foreground group-hover:text-blue-700 transition-colors">View Profile</span>
+        <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-blue-700 transition-colors" />
       </div>
     </div>
   );

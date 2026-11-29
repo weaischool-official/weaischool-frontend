@@ -56,7 +56,7 @@ export default function ImportPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
         </div>
       }
     >
@@ -225,26 +225,26 @@ function BulkImportContent() {
         <div>
           <Link
             href={`/school/${slug}/students`}
-            className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white mb-2"
+            className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-foreground mb-2"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Students
           </Link>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <Upload className="w-7 h-7 text-blue-400" />
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-3">
+            <Upload className="w-7 h-7 text-blue-700" />
             Bulk Import Students
           </h1>
-          <p className="text-gray-400 text-sm mt-1">
+          <p className="text-slate-500 text-sm mt-1">
             {classInfo && sectionInfo && (
               <>
                 Importing to:{" "}
-                <span className="text-white font-medium">
+                <span className="text-foreground font-medium">
                   {classInfo.name}
                 </span>{" "}
                 {sectionInfo.name ? (
                   <>
                     — Section{" "}
-                    <span className="text-white font-medium">{sectionInfo.name}</span>
+                    <span className="text-foreground font-medium">{sectionInfo.name}</span>
                   </>
                 ) : (
                   "(whole class)"
@@ -254,10 +254,10 @@ function BulkImportContent() {
             {classInfo && !sectionInfo && (
               <>
                 Importing to:{" "}
-                <span className="text-white font-medium">
+                <span className="text-foreground font-medium">
                   {classInfo.name}
                 </span>{" "}
-                <span className="text-yellow-400">(no section — directly to class)</span>
+                <span className="text-yellow-700">(no section — directly to class)</span>
               </>
             )}
             {!classInfo && "General import — students will be added without class"}
@@ -266,7 +266,7 @@ function BulkImportContent() {
       </div>
 
       {/* ─── PROGRESS INDICATOR ─── */}
-      <div className="flex items-center justify-between bg-gray-900 border border-gray-800 rounded-2xl p-4">
+      <div className="flex items-center justify-between bg-white border border-slate-200 rounded-2xl p-4">
         <StepIndicator
           number={1}
           label="Select File"
@@ -295,10 +295,10 @@ function BulkImportContent() {
           {/* Instructions */}
           <div className="bg-blue-500/10 border border-blue-500/30 rounded-2xl p-5">
             <div className="flex gap-3">
-              <Info className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
+              <Info className="w-5 h-5 text-blue-700 flex-shrink-0 mt-0.5" />
               <div className="space-y-3">
-                <h3 className="font-bold text-white">How to Import Students</h3>
-                <ol className="text-sm text-gray-300 space-y-2 list-decimal list-inside">
+                <h3 className="font-bold text-foreground">How to Import Students</h3>
+                <ol className="text-sm text-slate-700 space-y-2 list-decimal list-inside">
                   <li>
                     <strong>Download</strong> the CSV template below (has all required columns)
                   </li>
@@ -320,22 +320,22 @@ function BulkImportContent() {
           </div>
 
           {/* Template Download */}
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+          <div className="bg-white border border-slate-200 rounded-2xl p-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 bg-green-500/10 rounded-xl flex items-center justify-center">
-                  <FileSpreadsheet className="w-6 h-6 text-green-400" />
+                  <FileSpreadsheet className="w-6 h-6 text-green-700" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-white">CSV Template</h3>
-                  <p className="text-sm text-gray-400">
+                  <h3 className="font-bold text-foreground">CSV Template</h3>
+                  <p className="text-sm text-slate-500">
                     Download the template with all fields and example data
                   </p>
                 </div>
               </div>
               <button
                 onClick={handleDownloadTemplate}
-                className="flex items-center gap-2 px-4 py-2.5 bg-green-600 hover:bg-green-500 text-white rounded-xl transition-colors text-sm font-medium"
+                className="flex items-center gap-2 px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-xl transition-colors text-sm font-medium"
               >
                 <Download className="w-4 h-4" />
                 Download Template
@@ -344,20 +344,20 @@ function BulkImportContent() {
           </div>
 
           {/* File Upload */}
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8">
+          <div className="bg-white border border-slate-200 rounded-2xl p-8">
             <div className="text-center">
               {!file ? (
                 <>
                   <div className="w-16 h-16 bg-blue-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                    <Upload className="w-8 h-8 text-blue-400" />
+                    <Upload className="w-8 h-8 text-blue-700" />
                   </div>
-                  <h3 className="text-lg font-bold text-white mb-2">
+                  <h3 className="text-lg font-bold text-foreground mb-2">
                     Upload CSV/Excel File
                   </h3>
-                  <p className="text-sm text-gray-400 mb-6">
+                  <p className="text-sm text-slate-500 mb-6">
                     Select the filled template file from your computer
                   </p>
-                  <label className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl transition-colors font-medium cursor-pointer">
+                  <label className="inline-flex items-center gap-2 px-6 py-3 bg-brand hover:brightness-110 text-white rounded-xl transition-colors font-medium cursor-pointer">
                     <FileText className="w-4 h-4" />
                     Choose File
                     <input
@@ -367,25 +367,25 @@ function BulkImportContent() {
                       className="hidden"
                     />
                   </label>
-                  <p className="text-xs text-gray-500 mt-3">
+                  <p className="text-xs text-slate-500 mt-3">
                     Supports CSV, XLSX, XLS · Max 10MB
                   </p>
                 </>
               ) : (
                 <div className="text-center">
                   <div className="w-16 h-16 bg-green-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                    <FileText className="w-8 h-8 text-green-400" />
+                    <FileText className="w-8 h-8 text-green-700" />
                   </div>
-                  <h3 className="text-lg font-bold text-white mb-1">
+                  <h3 className="text-lg font-bold text-foreground mb-1">
                     {file.name}
                   </h3>
-                  <p className="text-sm text-gray-400 mb-6">
+                  <p className="text-sm text-slate-500 mb-6">
                     {(file.size / 1024).toFixed(2)} KB
                   </p>
                   <div className="flex gap-3 justify-center">
                     <button
                       onClick={() => setFile(null)}
-                      className="flex items-center gap-2 px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl transition-colors text-sm"
+                      className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors text-sm"
                     >
                       <Trash2 className="w-4 h-4" />
                       Remove
@@ -393,7 +393,7 @@ function BulkImportContent() {
                     <button
                       onClick={handlePreview}
                       disabled={previewMutation.isPending}
-                      className="flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:bg-blue-900 text-white rounded-xl transition-colors font-medium"
+                      className="flex items-center gap-2 px-6 py-2.5 bg-brand hover:brightness-110 disabled:opacity-50 text-white rounded-xl transition-colors font-medium"
                     >
                       {previewMutation.isPending ? (
                         <>
@@ -444,10 +444,10 @@ function BulkImportContent() {
           {preview.file_errors.length > 0 && (
             <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-5">
               <div className="flex gap-3">
-                <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+                <AlertCircle className="w-5 h-5 text-red-700 flex-shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-bold text-red-400 mb-2">File Errors</h3>
-                  <ul className="text-sm text-gray-300 space-y-1 list-disc list-inside">
+                  <h3 className="font-bold text-red-700 mb-2">File Errors</h3>
+                  <ul className="text-sm text-slate-700 space-y-1 list-disc list-inside">
                     {preview.file_errors.map((err, i) => (
                       <li key={i}>{err}</li>
                     ))}
@@ -459,13 +459,13 @@ function BulkImportContent() {
 
           {/* Row errors */}
           {preview.error_rows.length > 0 && (
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-gray-800 bg-red-500/5">
-                <h3 className="font-bold text-red-400 flex items-center gap-2">
+            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-slate-200 bg-red-500/5">
+                <h3 className="font-bold text-red-700 flex items-center gap-2">
                   <XCircle className="w-5 h-5" />
                   Row Errors ({preview.error_rows.length})
                 </h3>
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                   Fix these rows in your file and re-upload
                 </p>
               </div>
@@ -473,19 +473,19 @@ function BulkImportContent() {
                 {preview.error_rows.slice(0, 20).map((errRow) => (
                   <div
                     key={errRow.row}
-                    className="px-5 py-3 border-b border-gray-800 hover:bg-gray-800/30"
+                    className="px-5 py-3 border-b border-slate-200 hover:bg-slate-100"
                   >
                     <div className="flex items-start gap-3">
-                      <span className="text-xs font-mono bg-red-500/20 text-red-400 px-2 py-1 rounded">
+                      <span className="text-xs font-mono bg-red-500/20 text-red-700 px-2 py-1 rounded">
                         Row {errRow.row}
                       </span>
                       <div className="flex-1">
-                        <ul className="text-sm text-red-300 space-y-0.5">
+                        <ul className="text-sm text-red-700 space-y-0.5">
                           {errRow.errors.map((e, i) => (
                             <li key={i}>• {e}</li>
                           ))}
                         </ul>
-                        <div className="mt-1 text-xs text-gray-500 truncate">
+                        <div className="mt-1 text-xs text-slate-500 truncate">
                           Data:{" "}
                           {Object.entries(errRow.data)
                             .filter(([, v]) => v)
@@ -498,7 +498,7 @@ function BulkImportContent() {
                   </div>
                 ))}
                 {preview.error_rows.length > 20 && (
-                  <div className="px-5 py-3 text-center text-sm text-gray-500 bg-gray-800/30">
+                  <div className="px-5 py-3 text-center text-sm text-slate-500 bg-slate-100">
                     +{preview.error_rows.length - 20} more errors...
                   </div>
                 )}
@@ -508,9 +508,9 @@ function BulkImportContent() {
 
           {/* Valid rows preview */}
           {preview.preview_rows.length > 0 && (
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-gray-800 bg-green-500/5">
-                <h3 className="font-bold text-green-400 flex items-center gap-2">
+            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-slate-200 bg-green-500/5">
+                <h3 className="font-bold text-green-700 flex items-center gap-2">
                   <CheckCircle2 className="w-5 h-5" />
                   Preview of Valid Rows (First 10)
                 </h3>
@@ -518,14 +518,14 @@ function BulkImportContent() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-gray-800/50">
+                    <tr className="bg-slate-100">
                       {preview.preview_rows[0] &&
                         Object.keys(preview.preview_rows[0])
                           .slice(0, 6)
                           .map((key) => (
                             <th
                               key={key}
-                              className="text-left px-4 py-2 text-xs font-semibold text-gray-400 uppercase"
+                              className="text-left px-4 py-2 text-xs font-semibold text-slate-500 uppercase"
                             >
                               {key}
                             </th>
@@ -536,14 +536,14 @@ function BulkImportContent() {
                     {preview.preview_rows.slice(0, 10).map((row, i) => (
                       <tr
                         key={i}
-                        className="border-b border-gray-800 hover:bg-gray-800/30"
+                        className="border-b border-slate-200 hover:bg-slate-100"
                       >
                         {Object.values(row)
                           .slice(0, 6)
                           .map((val, j) => (
                             <td
                               key={j}
-                              className="px-4 py-2 text-gray-300 text-xs"
+                              className="px-4 py-2 text-slate-700 text-xs"
                             >
                               {String(val || "—")}
                             </td>
@@ -560,7 +560,7 @@ function BulkImportContent() {
           <div className="flex gap-3 justify-end">
             <button
               onClick={handleReset}
-              className="flex items-center gap-2 px-6 py-3 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl transition-colors font-medium"
+              className="flex items-center gap-2 px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors font-medium"
             >
               <RefreshCw className="w-4 h-4" />
               Upload Different File
@@ -569,7 +569,7 @@ function BulkImportContent() {
               <button
                 onClick={handleConfirm}
                 disabled={confirmMutation.isPending}
-                className="flex items-center gap-2 px-8 py-3 bg-green-600 hover:bg-green-500 disabled:bg-green-900 text-white rounded-xl transition-colors font-bold shadow-lg"
+                className="flex items-center gap-2 px-8 py-3 bg-green-600 hover:bg-green-700 disabled:bg-green-50 text-white rounded-xl transition-colors font-bold shadow-lg"
               >
                 {confirmMutation.isPending ? (
                   <>
@@ -590,12 +590,12 @@ function BulkImportContent() {
 
       {/* ─── STEP 3: IMPORTING ─── */}
       {step === "importing" && (
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-12 text-center">
-          <Loader2 className="w-16 h-16 animate-spin text-blue-500 mx-auto mb-4" />
-          <h3 className="text-xl font-bold text-white mb-2">
+        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center">
+          <Loader2 className="w-16 h-16 animate-spin text-blue-600 mx-auto mb-4" />
+          <h3 className="text-xl font-bold text-foreground mb-2">
             Importing Students...
           </h3>
-          <p className="text-gray-400">Please wait. Do not close this page.</p>
+          <p className="text-slate-500">Please wait. Do not close this page.</p>
         </div>
       )}
 
@@ -604,7 +604,7 @@ function BulkImportContent() {
         <div className="space-y-6">
           {/* Success Card */}
           <div
-            className={`bg-gray-900 border rounded-2xl p-8 text-center ${
+            className={`bg-white border rounded-2xl p-8 text-center ${
               importResult.successfully_imported > 0
                 ? "border-green-500/30"
                 : "border-red-500/30"
@@ -613,22 +613,22 @@ function BulkImportContent() {
             {importResult.successfully_imported > 0 ? (
               <>
                 <div className="w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <CheckCircle2 className="w-10 h-10 text-green-400" />
+                  <CheckCircle2 className="w-10 h-10 text-green-700" />
                 </div>
-                <h2 className="text-2xl font-bold text-white mb-2">
+                <h2 className="text-2xl font-semibold tracking-tight text-slate-900 mb-2">
                   Import Complete! 🎉
                 </h2>
-                <p className="text-gray-400 mb-6">{importResult.message}</p>
+                <p className="text-slate-500 mb-6">{importResult.message}</p>
               </>
             ) : (
               <>
                 <div className="w-20 h-20 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <XCircle className="w-10 h-10 text-red-400" />
+                  <XCircle className="w-10 h-10 text-red-700" />
                 </div>
-                <h2 className="text-2xl font-bold text-white mb-2">
+                <h2 className="text-2xl font-semibold tracking-tight text-slate-900 mb-2">
                   Import Failed
                 </h2>
-                <p className="text-gray-400 mb-6">{importResult.message}</p>
+                <p className="text-slate-500 mb-6">{importResult.message}</p>
               </>
             )}
 
@@ -658,9 +658,9 @@ function BulkImportContent() {
 
           {/* Errors during import */}
           {importResult.errors.length > 0 && (
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-gray-800 bg-red-500/5">
-                <h3 className="font-bold text-red-400 flex items-center gap-2">
+            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-slate-200 bg-red-500/5">
+                <h3 className="font-bold text-red-700 flex items-center gap-2">
                   <AlertCircle className="w-5 h-5" />
                   Import Errors ({importResult.errors.length})
                 </h3>
@@ -669,13 +669,13 @@ function BulkImportContent() {
                 {importResult.errors.map((err) => (
                   <div
                     key={err.row}
-                    className="px-5 py-3 border-b border-gray-800"
+                    className="px-5 py-3 border-b border-slate-200"
                   >
                     <div className="flex items-start gap-3">
-                      <span className="text-xs font-mono bg-red-500/20 text-red-400 px-2 py-1 rounded">
+                      <span className="text-xs font-mono bg-red-500/20 text-red-700 px-2 py-1 rounded">
                         Row {err.row}
                       </span>
-                      <ul className="text-sm text-red-300 space-y-0.5 flex-1">
+                      <ul className="text-sm text-red-700 space-y-0.5 flex-1">
                         {err.errors.map((e, i) => (
                           <li key={i}>• {e}</li>
                         ))}
@@ -691,14 +691,14 @@ function BulkImportContent() {
           <div className="flex gap-3 justify-center">
             <button
               onClick={handleReset}
-              className="flex items-center gap-2 px-6 py-3 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl transition-colors font-medium"
+              className="flex items-center gap-2 px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors font-medium"
             >
               <Upload className="w-4 h-4" />
               Import More
             </button>
             <button
               onClick={handleDone}
-              className="flex items-center gap-2 px-8 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl transition-colors font-bold"
+              className="flex items-center gap-2 px-8 py-3 bg-brand hover:brightness-110 text-white rounded-xl transition-colors font-bold"
             >
               <CheckCircle2 className="w-4 h-4" />
               View Students
@@ -731,7 +731,7 @@ function StepIndicator({
             ? "bg-green-500 text-white"
             : active
             ? "bg-blue-500 text-white ring-4 ring-blue-500/20"
-            : "bg-gray-800 text-gray-500"
+            : "bg-slate-100 text-slate-500"
         }`}
       >
         {completed ? <CheckCircle2 className="w-5 h-5" /> : number}
@@ -739,7 +739,7 @@ function StepIndicator({
       <div>
         <p
           className={`text-sm font-semibold ${
-            active || completed ? "text-white" : "text-gray-500"
+            active || completed ? "text-foreground" : "text-slate-500"
           }`}
         >
           {label}
@@ -753,7 +753,7 @@ function StepDivider({ completed }: { completed: boolean }) {
   return (
     <div
       className={`flex-1 h-1 mx-4 rounded-full transition-colors ${
-        completed ? "bg-green-500" : "bg-gray-800"
+        completed ? "bg-green-500" : "bg-slate-100"
       }`}
     />
   );
@@ -771,19 +771,19 @@ function SummaryCard({
   color: "blue" | "green" | "red";
 }) {
   const colorMap = {
-    blue: "bg-blue-500/10 text-blue-400 border-blue-500/30",
-    green: "bg-green-500/10 text-green-400 border-green-500/30",
-    red: "bg-red-500/10 text-red-400 border-red-500/30",
+    blue: "bg-blue-500/10 text-blue-700 border-blue-500/30",
+    green: "bg-green-500/10 text-green-700 border-green-500/30",
+    red: "bg-red-500/10 text-red-700 border-red-500/30",
   };
   return (
     <div
-      className={`bg-gray-900 border rounded-2xl p-5 ${colorMap[color]}`}
+      className={`bg-white border rounded-2xl p-5 ${colorMap[color]}`}
     >
       <div className="flex items-center gap-3">
         <Icon className="w-8 h-8" />
         <div>
-          <p className="text-3xl font-bold text-white">{value}</p>
-          <p className="text-xs text-gray-400 uppercase font-semibold">
+          <p className="text-2xl font-semibold tracking-tight text-slate-900">{value}</p>
+          <p className="text-xs text-slate-500 uppercase font-semibold">
             {label}
           </p>
         </div>
@@ -802,15 +802,15 @@ function StatBox({
   color: "blue" | "green" | "red" | "yellow";
 }) {
   const colorMap = {
-    blue: "text-blue-400",
-    green: "text-green-400",
-    red: "text-red-400",
-    yellow: "text-yellow-400",
+    blue: "text-blue-700",
+    green: "text-green-700",
+    red: "text-red-700",
+    yellow: "text-yellow-700",
   };
   return (
-    <div className="bg-gray-800 rounded-xl p-3">
+    <div className="bg-slate-100 rounded-xl p-3">
       <p className={`text-2xl font-bold ${colorMap[color]}`}>{value}</p>
-      <p className="text-xs text-gray-500 uppercase font-semibold">{label}</p>
+      <p className="text-xs text-slate-500 uppercase font-semibold">{label}</p>
     </div>
   );
 }

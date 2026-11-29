@@ -169,27 +169,27 @@ export function formatStatus(s?: string): { label: string; color: string } {
   const map: Record<string, { label: string; color: string }> = {
     active: {
       label: "Active",
-      color: "bg-green-500/10 text-green-400 border-green-500/30",
+      color: "bg-green-500/10 text-green-700 border-green-500/30",
     },
     inactive: {
       label: "Inactive",
-      color: "bg-gray-500/10 text-gray-400 border-gray-500/30",
+      color: "bg-gray-500/10 text-slate-500 border-gray-500/30",
     },
     transferred: {
       label: "Transferred",
-      color: "bg-blue-500/10 text-blue-400 border-blue-500/30",
+      color: "bg-blue-500/10 text-blue-700 border-blue-500/30",
     },
     graduated: {
       label: "Graduated",
-      color: "bg-purple-500/10 text-purple-400 border-purple-500/30",
+      color: "bg-purple-500/10 text-purple-700 border-purple-500/30",
     },
     dropped: {
       label: "Dropped",
-      color: "bg-orange-500/10 text-orange-400 border-orange-500/30",
+      color: "bg-orange-500/10 text-orange-700 border-orange-500/30",
     },
     suspended: {
       label: "Suspended",
-      color: "bg-red-500/10 text-red-400 border-red-500/30",
+      color: "bg-red-500/10 text-red-700 border-red-500/30",
     },
   };
   return map[s || "active"] || map.active;
@@ -204,7 +204,7 @@ export function getInitials(name?: string | null): string {
 }
 
 export function getAvatarColor(name?: string | null): string {
-  if (!name) return "bg-gray-600";
+  if (!name) return "bg-slate-500";
   const colors = [
     "bg-red-600",
     "bg-orange-600",

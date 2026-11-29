@@ -299,7 +299,7 @@ export default function StaffDetailPage() {
   if (isLoading) {
     return (
       <div className="flex justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-400" />
+        <Loader2 className="w-8 h-8 animate-spin text-blue-700" />
       </div>
     );
   }
@@ -308,7 +308,7 @@ export default function StaffDetailPage() {
     return (
       <div className="text-center py-20">
         <p className="text-muted-foreground">Staff member not found</p>
-        <Link href={`/school/${slug}/staff`} className="text-blue-400 text-sm mt-2 inline-block hover:underline">
+        <Link href={`/school/${slug}/staff`} className="text-blue-700 text-sm mt-2 inline-block hover:underline">
           ← Back to Staff
         </Link>
       </div>
@@ -323,9 +323,9 @@ export default function StaffDetailPage() {
   const viewIsSupport = viewCategory === "support";
 
   const categoryColors: Record<string, string> = {
-    teaching: "from-green-500/20 to-green-600/10 border-green-500/30",
-    administrative: "from-purple-500/20 to-purple-600/10 border-purple-500/30",
-    support: "from-orange-500/20 to-orange-600/10 border-orange-500/30",
+    teaching: "from-green-50 to-white border-green-500/30",
+    administrative: "from-purple-50 to-white border-purple-500/30",
+    support: "from-orange-50 to-white border-orange-500/30",
   };
 
   const tabs = [
@@ -338,25 +338,25 @@ export default function StaffDetailPage() {
   ];
 
   return (
-    <div className="space-y-6 text-slate-200">
+    <div className="space-y-6 text-slate-800">
       {/* HEADER */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-4">
           <Link href={`/school/${slug}/staff`}>
-            <Button variant="outline" size="sm" className="gap-2 border-slate-700 hover:bg-slate-800 text-slate-300">
+            <Button variant="outline" size="sm" className="gap-2 border-slate-300 hover:bg-slate-100 text-slate-700">
               <ArrowLeft className="w-4 h-4" />
               Back
             </Button>
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-white">{fullName}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{fullName}</h1>
             <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <span className="text-sm text-blue-400 font-medium">{designation}</span>
+              <span className="text-sm text-blue-700 font-medium">{designation}</span>
               {staff.employee_id ? (
-                <span className="text-sm text-slate-400">• ID: {String(staff.employee_id)}</span>
+                <span className="text-sm text-slate-500">• ID: {String(staff.employee_id)}</span>
               ) : null}
               {viewExtras.is_class_teacher ? (
-                <span className="text-xs bg-yellow-900/30 text-yellow-400 border border-yellow-700/50 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                <span className="text-xs bg-yellow-50 text-yellow-700 border border-yellow-700/50 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
                   <Star className="w-3 h-3 fill-yellow-400" />
                   Class Teacher
                 </span>
@@ -374,7 +374,7 @@ export default function StaffDetailPage() {
                   setSubjectInput("");
                 }}
                 disabled={updateMutation.isPending}
-                className="border-slate-700 text-slate-300 hover:bg-slate-800"
+                className="border-slate-300 text-slate-700 hover:bg-slate-100"
               >
                 <X className="w-4 h-4 mr-2" />
                 Cancel
@@ -400,7 +400,7 @@ export default function StaffDetailPage() {
                   if (confirm("Remove this staff member?")) deleteMutation.mutate();
                 }}
                 disabled={deleteMutation.isPending}
-                className="gap-2 text-red-400 hover:text-red-300 border-red-900/50 hover:bg-red-950/30"
+                className="gap-2 text-red-700 hover:text-red-700 border-red-200 hover:bg-red-50"
               >
                 {deleteMutation.isPending ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -409,7 +409,7 @@ export default function StaffDetailPage() {
                 )}
                 Remove
               </Button>
-              <Button onClick={startEditing} className="gap-2 bg-blue-600 hover:bg-blue-700 text-white">
+              <Button onClick={startEditing} className="gap-2 bg-brand hover:brightness-110 text-white">
                 <Edit className="w-4 h-4" />
                 Edit
               </Button>
@@ -442,7 +442,7 @@ export default function StaffDetailPage() {
       </div>
 
       {/* TABS */}
-      <div className="border-b border-slate-800">
+      <div className="border-b border-slate-200">
         <div className="flex gap-0 overflow-x-auto">
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -451,7 +451,7 @@ export default function StaffDetailPage() {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-all whitespace-nowrap
-                  ${activeTab === tab.id ? "border-blue-500 text-blue-400 bg-blue-500/5" : "border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-700"}`}
+                  ${activeTab === tab.id ? "border-blue-500 text-blue-700 bg-blue-500/5" : "border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300"}`}
               >
                 <Icon className="w-4 h-4" />
                 {tab.label}
@@ -462,7 +462,7 @@ export default function StaffDetailPage() {
       </div>
 
       {/* CONTENT */}
-      <div className="bg-[#111827] border border-slate-800 rounded-xl p-6 shadow-sm">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
         {/* ===== BASIC INFO ===== */}
         {activeTab === "basic" && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
@@ -506,8 +506,8 @@ export default function StaffDetailPage() {
         {activeTab === "teaching" && (
           <div className="space-y-5">
             {/* 1. MASTER SUBJECTS ADDER */}
-            <div className="bg-emerald-900/10 border border-emerald-800/30 rounded-xl p-5">
-              <p className="text-sm font-bold mb-4 flex items-center gap-2 text-emerald-400">
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-5">
+              <p className="text-sm font-bold mb-4 flex items-center gap-2 text-emerald-700">
                 <BookOpen className="w-4 h-4" /> Subjects Configured for Teacher
               </p>
 
@@ -518,9 +518,9 @@ export default function StaffDetailPage() {
                       <p className="text-xs text-slate-500 italic">No subjects added yet.</p>
                     )}
                     {subjectsList.map((s) => (
-                      <span key={s} className="inline-flex items-center gap-1.5 text-sm bg-emerald-900/40 border border-emerald-700/50 text-emerald-300 pl-3 pr-1.5 py-1.5 rounded-lg shadow-sm">
+                      <span key={s} className="inline-flex items-center gap-1.5 text-sm bg-emerald-50 border border-emerald-700/50 text-emerald-700 pl-3 pr-1.5 py-1.5 rounded-lg shadow-sm">
                         {s}
-                        <button type="button" onClick={() => removeSubject(s)} className="w-5 h-5 rounded-md hover:bg-red-900/50 flex items-center justify-center text-emerald-300 hover:text-red-400 transition-colors">
+                        <button type="button" onClick={() => removeSubject(s)} className="w-5 h-5 rounded-md hover:bg-red-50 flex items-center justify-center text-emerald-700 hover:text-red-700 transition-colors">
                           <X className="w-3.5 h-3.5" />
                         </button>
                       </span>
@@ -541,7 +541,7 @@ export default function StaffDetailPage() {
                             }
                           }}
                           placeholder="Search any subject to assign..."
-                          className="bg-[#0f172a] border-slate-700 text-white pl-9 w-full"
+                          className="bg-white border-slate-300 text-foreground pl-9 w-full"
                         />
                       </div>
                       <Button
@@ -556,7 +556,7 @@ export default function StaffDetailPage() {
 
                     {/* Suggestions Box */}
                     {subjectInput.trim() && displayedSubjectChips.length > 0 && (
-                      <div className="absolute z-20 mt-2 w-full bg-[#1e293b] border border-slate-700 rounded-xl shadow-2xl overflow-hidden p-2">
+                      <div className="absolute z-20 mt-2 w-full bg-white border border-slate-300 rounded-xl shadow-2xl overflow-hidden p-2">
                         <p className="text-[10px] uppercase font-bold text-slate-500 mb-2 px-2 tracking-wider">Suggestions</p>
                         <div className="flex flex-col gap-1 max-h-48 overflow-y-auto">
                           {displayedSubjectChips.map((s) => (
@@ -564,7 +564,7 @@ export default function StaffDetailPage() {
                               key={s}
                               type="button"
                               onClick={() => addSubject(s)}
-                              className="text-left px-3 py-2 text-sm text-slate-300 hover:bg-blue-600/20 hover:text-blue-400 rounded-lg transition-colors flex items-center justify-between group"
+                              className="text-left px-3 py-2 text-sm text-slate-700 hover:bg-blue-600/20 hover:text-blue-700 rounded-lg transition-colors flex items-center justify-between group"
                             >
                               {s}
                               <Plus className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100" />
@@ -574,9 +574,9 @@ export default function StaffDetailPage() {
                       </div>
                     )}
                     {subjectInput.trim() && displayedSubjectChips.length === 0 && !exactMatchExists && (
-                      <div className="absolute z-20 mt-2 w-full bg-[#1e293b] border border-slate-700 rounded-xl shadow-2xl p-3 flex justify-between items-center">
-                        <span className="text-sm text-slate-300">"{subjectInput}"</span>
-                        <Button type="button" size="sm" onClick={() => addSubject(subjectInput)} className="bg-slate-700 hover:bg-slate-600 h-7 text-xs">
+                      <div className="absolute z-20 mt-2 w-full bg-white border border-slate-300 rounded-xl shadow-2xl p-3 flex justify-between items-center">
+                        <span className="text-sm text-slate-700">"{subjectInput}"</span>
+                        <Button type="button" size="sm" onClick={() => addSubject(subjectInput)} className="bg-slate-200 hover:bg-slate-300 text-slate-800 h-7 text-xs">
                           Add Custom
                         </Button>
                       </div>
@@ -588,7 +588,7 @@ export default function StaffDetailPage() {
                   {String(viewExtras.subjects || "")
                     .split(",").map((s) => s.trim()).filter(Boolean)
                     .map((s, i) => (
-                      <span key={i} className="text-sm bg-emerald-900/30 border border-emerald-800/50 text-emerald-300 px-3 py-1.5 rounded-lg shadow-sm">
+                      <span key={i} className="text-sm bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-1.5 rounded-lg shadow-sm">
                         {s}
                       </span>
                     ))}
@@ -598,12 +598,12 @@ export default function StaffDetailPage() {
             </div>
 
             {/* 2. AUTO-SYNC CLASSES TAUGHT */}
-            <div className="bg-blue-900/10 border border-blue-800/30 rounded-xl p-5">
-              <p className="text-sm font-bold mb-1 flex items-center gap-2 text-blue-400">
+            <div className="bg-blue-50 border border-blue-200 rounded-xl p-5">
+              <p className="text-sm font-bold mb-1 flex items-center gap-2 text-blue-700">
                 <Users className="w-4 h-4" /> Classes Currently Teaching
               </p>
-              <p className="text-xs text-slate-400 mb-4">
-                <CheckCircle2 className="w-3.5 h-3.5 inline mr-1 text-blue-500" />
+              <p className="text-xs text-slate-500 mb-4">
+                <CheckCircle2 className="w-3.5 h-3.5 inline mr-1 text-blue-600" />
                 This is automatically updated when you assign this teacher in the Timetable Grid.
               </p>
               
@@ -611,12 +611,12 @@ export default function StaffDetailPage() {
                 {String(viewExtras.classes_taught || "")
                   .split(",").map((c) => c.trim()).filter(Boolean)
                   .map((c, i) => (
-                    <span key={i} className="text-sm bg-blue-900/30 border border-blue-800/50 text-blue-300 px-3 py-1.5 rounded-lg shadow-sm">
+                    <span key={i} className="text-sm bg-blue-50 border border-blue-200 text-blue-700 px-3 py-1.5 rounded-lg shadow-sm">
                       {c}
                     </span>
                   ))}
                 {!viewExtras.classes_taught && (
-                  <p className="text-sm text-slate-500 border border-dashed border-slate-700 px-4 py-2 rounded-lg bg-slate-800/30">
+                  <p className="text-sm text-slate-500 border border-dashed border-slate-300 px-4 py-2 rounded-lg bg-slate-100">
                     Not assigned to any classes yet
                   </p>
                 )}
@@ -624,13 +624,13 @@ export default function StaffDetailPage() {
             </div>
 
             {/* 3. CLASS TEACHER SETUP */}
-            <div className="bg-yellow-900/10 border border-yellow-800/30 rounded-xl p-5">
-              <p className="text-sm font-bold mb-4 flex items-center gap-2 text-yellow-400">
+            <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-5">
+              <p className="text-sm font-bold mb-4 flex items-center gap-2 text-yellow-700">
                 <Star className="w-4 h-4 fill-yellow-500" /> Class Teacher Setup
               </p>
               
               {isEditing ? (
-                <div className="space-y-5 bg-[#0f172a] p-4 rounded-xl border border-slate-800">
+                <div className="space-y-5 bg-slate-50 p-4 rounded-xl border border-slate-200">
                   <div className="flex items-center gap-3">
                     <input
                       type="checkbox"
@@ -640,29 +640,29 @@ export default function StaffDetailPage() {
                         setField("is_class_teacher", e.target.checked);
                         if (!e.target.checked) setField("assigned_class", "");
                       }}
-                      className="w-5 h-5 rounded border-slate-600 bg-slate-800 text-yellow-500 focus:ring-yellow-500"
+                      className="w-5 h-5 rounded border-slate-300 bg-white text-yellow-600 focus:ring-yellow-500"
                     />
-                    <Label htmlFor="is_class_teacher" className="text-sm font-semibold text-slate-200 cursor-pointer">
+                    <Label htmlFor="is_class_teacher" className="text-sm font-semibold text-slate-800 cursor-pointer">
                       Make this staff member a Class Teacher
                     </Label>
                   </div>
                   
                   {Boolean(editForm.is_class_teacher) && (
                     <div className="max-w-sm ml-8">
-                      <Label className="text-xs text-slate-400 uppercase tracking-wider mb-2 block">Assign to Class & Section</Label>
+                      <Label className="text-xs text-slate-500 uppercase tracking-wider mb-2 block">Assign to Class & Section</Label>
                       
                       <select
                         value={String(editForm.assigned_class || "")}
                         onChange={(e) => setField("assigned_class", e.target.value)}
-                        className="w-full bg-slate-900 border border-slate-700 text-white rounded-lg px-3 py-2.5 outline-none focus:border-yellow-500 shadow-inner"
+                        className="w-full bg-white border border-slate-300 text-foreground rounded-lg px-3 py-2.5 outline-none focus:border-yellow-500 shadow-inner"
                       >
                         <option value="">-- Choose Class & Section --</option>
                         {classesData?.map((cls: any) => {
                           if (cls.sections && cls.sections.length > 0) {
                             return (
-                              <optgroup key={cls.id} label={`📂 ${cls.name}`} className="bg-slate-800 text-slate-300 font-bold">
+                              <optgroup key={cls.id} label={`📂 ${cls.name}`} className="bg-slate-100 text-slate-700 font-bold">
                                 {cls.sections.map((sec: any) => (
-                                  <option key={sec.id} value={sec.name ? `${cls.name} - ${sec.name}` : cls.name} className="text-white font-normal bg-slate-900">
+                                  <option key={sec.id} value={sec.name ? `${cls.name} - ${sec.name}` : cls.name} className="text-foreground font-normal bg-white">
                                     ↳ {cls.name} ({sec.name ? `Section ${sec.name}` : "Whole class"})
                                   </option>
                                 ))}
@@ -670,7 +670,7 @@ export default function StaffDetailPage() {
                             );
                           } else {
                             return (
-                              <option key={cls.id} value={cls.name} className="text-white bg-slate-900">
+                              <option key={cls.id} value={cls.name} className="text-foreground bg-white">
                                 {cls.name} (No Sections)
                               </option>
                             );
@@ -682,9 +682,9 @@ export default function StaffDetailPage() {
                   )}
                 </div>
               ) : viewExtras.is_class_teacher ? (
-                <div className="flex flex-col bg-[#0f172a] p-4 rounded-xl border border-slate-800 w-max">
-                  <span className="text-xs text-slate-400 uppercase tracking-wider mb-1">Assigned To</span>
-                  <p className="text-lg font-bold text-yellow-400">
+                <div className="flex flex-col bg-slate-50 p-4 rounded-xl border border-slate-200 w-max">
+                  <span className="text-xs text-slate-500 uppercase tracking-wider mb-1">Assigned To</span>
+                  <p className="text-lg font-bold text-yellow-700">
                     {String(viewExtras.assigned_class || "Class not specified")}
                   </p>
                 </div>
@@ -730,7 +730,7 @@ function InfoItem({ icon: Icon, label, value }: { icon: React.ElementType; label
       <Icon className="w-4 h-4 text-slate-500 mt-0.5 shrink-0" />
       <div className="min-w-0">
         <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-500">{label}</p>
-        <p className="text-sm font-medium text-slate-200 truncate">{value}</p>
+        <p className="text-sm font-medium text-slate-800 truncate">{value}</p>
       </div>
     </div>
   );
@@ -756,14 +756,14 @@ function EditField({
   return (
     <div className="space-y-1.5">
       {label ? (
-        <Label className="text-xs text-slate-400 uppercase tracking-wider">{label}</Label>
+        <Label className="text-xs text-slate-500 uppercase tracking-wider">{label}</Label>
       ) : null}
       {editing ? (
         options ? (
           <select
             value={value === "-" ? "" : value}
             onChange={(e) => onChange(e.target.value)}
-            className="w-full h-10 rounded-lg border border-slate-700 bg-slate-900 px-3 text-sm text-white outline-none focus:border-blue-500"
+            className="w-full h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-foreground outline-none focus:border-indigo-500"
           >
             <option value="">-- Select --</option>
             {options.map((o) => (
@@ -778,11 +778,11 @@ function EditField({
             value={value === "-" ? "" : value}
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder || `Enter ${label.toLowerCase()}`}
-            className="bg-slate-900 border-slate-700 text-white focus:border-blue-500"
+            className="bg-white border-slate-300 text-foreground focus:border-indigo-500"
           />
         )
       ) : (
-        <p className="text-base text-slate-200 min-h-[28px] py-1 border-b border-transparent">{value || "—"}</p>
+        <p className="text-base text-slate-800 min-h-[28px] py-1 border-b border-transparent">{value || "—"}</p>
       )}
     </div>
   );

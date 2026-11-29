@@ -46,17 +46,17 @@ export default function DashboardLayout({
   // Loading spinner while rehydrating session from disk
   if (isChecking) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-foreground">
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-          <p className="text-sm text-slate-400">Verifying session...</p>
+          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+          <p className="text-sm text-slate-500">Verifying session...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen bg-slate-950 overflow-hidden">
+    <div className="flex h-screen bg-canvas overflow-hidden">
       {/* Super Admin Sidebar Navigation */}
       <Sidebar />
 
@@ -66,7 +66,7 @@ export default function DashboardLayout({
         <Header />
 
         {/* Dynamic Page Content */}
-        <main className="flex-1 overflow-y-auto bg-slate-950 p-6">
+        <main className="flex-1 overflow-y-auto bg-canvas p-4 sm:p-6 lg:p-8">
           {children}
         </main>
       </div>

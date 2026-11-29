@@ -109,8 +109,8 @@ export default function StudentFormTabs({
   return (
     <div className="space-y-6">
       {/* ─── TABS ─── */}
-      <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
-        <div className="flex overflow-x-auto border-b border-gray-800">
+      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+        <div className="flex overflow-x-auto border-b border-slate-200">
           {categories.map((cat) => {
             const compliance = getCategoryCompliance(cat.id);
             const isActive = activeTab === cat.id;
@@ -132,15 +132,15 @@ export default function StudentFormTabs({
                 onClick={() => setActiveTab(cat.id)}
                 className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors border-b-2 ${
                   isActive
-                    ? "border-blue-500 text-white bg-gray-800/50"
-                    : "border-transparent text-gray-400 hover:text-white hover:bg-gray-800/30"
+                    ? "border-blue-500 text-foreground bg-slate-100"
+                    : "border-transparent text-slate-500 hover:text-foreground hover:bg-slate-100"
                 }`}
               >
                 <span className="text-lg">{cat.icon}</span>
                 <span>{cat.name}</span>
                 {compliance && colors && (
                   <span
-                    className={`text-xs font-bold ${colors.text} bg-gray-900 px-1.5 py-0.5 rounded-full`}
+                    className={`text-xs font-bold ${colors.text} bg-white px-1.5 py-0.5 rounded-full`}
                   >
                     {compliance.percentage}%
                   </span>
@@ -157,11 +157,11 @@ export default function StudentFormTabs({
             <div className="mb-6">
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                     <span className="text-2xl">{currentCategory.icon}</span>
                     {currentCategory.name}
                   </h3>
-                  <p className="text-sm text-gray-400 mt-1">
+                  <p className="text-sm text-slate-500 mt-1">
                     {currentCategory.description}
                   </p>
                 </div>
@@ -185,7 +185,7 @@ export default function StudentFormTabs({
                       <p className={`text-2xl font-bold ${colors.text}`}>
                         {compliance.percentage}%
                       </p>
-                      <p className="text-xs text-gray-400">
+                      <p className="text-xs text-slate-500">
                         {compliance.filledFields}/{compliance.totalFields} filled
                       </p>
                     </div>
@@ -199,7 +199,7 @@ export default function StudentFormTabs({
                 if (!compliance) return null;
                 return (
                   <div className="mt-3">
-                    <div className="w-full bg-gray-800 rounded-full h-2">
+                    <div className="w-full bg-slate-100 rounded-full h-2">
                       <div
                         className={`h-2 rounded-full transition-all ${
                           compliance.percentage >= 90
@@ -214,7 +214,7 @@ export default function StudentFormTabs({
                       />
                     </div>
                     {compliance.missingFields.length > 0 && (
-                      <p className="text-xs text-yellow-400 mt-2 flex items-center gap-1">
+                      <p className="text-xs text-yellow-700 mt-2 flex items-center gap-1">
                         <AlertCircle className="w-3 h-3" />
                         Missing: {compliance.missingFields.slice(0, 3).join(", ")}
                         {compliance.missingFields.length > 3 &&
@@ -239,11 +239,11 @@ export default function StudentFormTabs({
             </div>
 
             {/* Save button */}
-            <div className="mt-6 pt-4 border-t border-gray-800 flex justify-end">
+            <div className="mt-6 pt-4 border-t border-slate-200 flex justify-end">
               <button
                 onClick={handleSaveSection}
                 disabled={isSaving || Object.keys(formData).length === 0}
-                className="flex items-center gap-2 px-6 py-2.5 bg-green-600 hover:bg-green-500 disabled:bg-green-900 disabled:cursor-not-allowed text-white rounded-xl font-bold transition-colors"
+                className="flex items-center gap-2 px-6 py-2.5 bg-green-600 hover:bg-green-700 disabled:bg-green-50 disabled:cursor-not-allowed text-white rounded-xl font-bold transition-colors"
               >
                 {isSaving ? (
                   <>
@@ -277,13 +277,13 @@ function FormField({
   onChange: (value: unknown) => void;
 }) {
   const commonClasses =
-    "w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors";
+    "w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors";
 
   return (
     <div>
-      <label className="text-sm font-medium text-gray-300 mb-1.5 block">
+      <label className="text-sm font-medium text-slate-700 mb-1.5 block">
         {field.label}
-        {field.required && <span className="text-red-400 ml-1">*</span>}
+        {field.required && <span className="text-red-700 ml-1">*</span>}
       </label>
 
       {field.type === "select" && field.options ? (
@@ -305,7 +305,7 @@ function FormField({
             type="button"
             onClick={() => onChange(!value)}
             className={`relative w-12 h-6 rounded-full transition-colors ${
-              value ? "bg-blue-600" : "bg-gray-700"
+              value ? "bg-blue-600" : "bg-slate-200"
             }`}
           >
             <div
@@ -314,7 +314,7 @@ function FormField({
               }`}
             />
           </button>
-          <span className="ml-3 text-sm text-gray-400">
+          <span className="ml-3 text-sm text-slate-500">
             {value ? "Yes" : "No"}
           </span>
         </div>

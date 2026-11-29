@@ -29,9 +29,9 @@ const FILTERS = [
 ];
 
 const STATUS_CLASS: Record<string, string> = {
-  pending: "bg-amber-500/15 text-amber-400 border-amber-500/30",
-  approved: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
-  rejected: "bg-rose-500/15 text-rose-400 border-rose-500/30",
+  pending: "bg-amber-500/15 text-amber-700 border-amber-500/30",
+  approved: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30",
+  rejected: "bg-rose-500/15 text-rose-700 border-rose-500/30",
 };
 
 const day = (d?: string | null) =>
@@ -80,15 +80,15 @@ export default function StaffLeavesPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] p-6 lg:p-8 max-w-7xl mx-auto">
+    <div className="max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div className="flex items-start gap-4">
-          <div className="hidden sm:flex h-12 w-12 items-center justify-center rounded-xl bg-rose-500/15 border border-rose-500/25">
-            <CalendarOff className="h-6 w-6 text-rose-400" />
+          <div className="hidden sm:flex h-12 w-12 items-center justify-center rounded-xl mod-tile">
+            <CalendarOff className="h-6 w-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-white">Staff Leaves</h1>
-            <p className="text-sm text-slate-400 mt-1">Leave applied by teachers from the app</p>
+            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">Staff Leaves</h1>
+            <p className="text-sm text-slate-500 mt-1">Leave applied by teachers from the app</p>
           </div>
         </div>
         <div className="flex gap-2 flex-wrap">
@@ -99,8 +99,8 @@ export default function StaffLeavesPage() {
               onClick={() => setFilter(f.value)}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium border transition-all ${
                 filter === f.value
-                  ? "bg-indigo-600 border-indigo-500 text-white"
-                  : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"
+                  ? "bg-brand border-indigo-500 text-white"
+                  : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-100"
               }`}
             >
               {f.label}
@@ -114,33 +114,33 @@ export default function StaffLeavesPage() {
           <div className="h-9 w-9 animate-spin rounded-full border-2 border-indigo-500/30 border-t-indigo-500" />
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-slate-900/60 px-6 py-20 text-center">
-          <h3 className="text-lg font-semibold text-white">No {filter || ""} leave requests</h3>
-          <p className="mt-2 text-sm text-slate-400">Leave that teachers apply for in the app will appear here.</p>
+        <div className="rounded-2xl border border-slate-200 bg-white px-6 py-20 text-center">
+          <h3 className="text-lg font-semibold text-foreground">No {filter || ""} leave requests</h3>
+          <p className="mt-2 text-sm text-slate-500">Leave that teachers apply for in the app will appear here.</p>
         </div>
       ) : (
         <div className="space-y-4">
           {items.map((l) => (
-            <div key={l.id} className="rounded-2xl border border-white/10 bg-slate-900/70 p-5">
+            <div key={l.id} className="rounded-2xl border border-slate-200 bg-white p-5">
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 <span className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold uppercase ${STATUS_CLASS[l.status] || ""}`}>
                   {l.status}
                 </span>
-                <span className="rounded-lg bg-white/5 border border-white/10 px-2 py-1 text-[11px] text-slate-300 capitalize">
+                <span className="rounded-lg bg-slate-100 border border-slate-200 px-2 py-1 text-[11px] text-slate-700 capitalize">
                   {l.leave_type}
                 </span>
                 <span className="text-xs text-slate-500 ml-auto">
                   {day(l.from_date)}{l.to_date !== l.from_date ? ` – ${day(l.to_date)}` : ""} · {l.total_days} day{l.total_days === 1 ? "" : "s"}
                 </span>
               </div>
-              <h3 className="text-base font-bold text-white">{l.staff_name || "Staff"}</h3>
-              <p className="text-sm text-slate-300 mt-1 whitespace-pre-wrap">{l.reason}</p>
+              <h3 className="text-base font-bold text-foreground">{l.staff_name || "Staff"}</h3>
+              <p className="text-sm text-slate-700 mt-1 whitespace-pre-wrap">{l.reason}</p>
               <p className="text-xs text-slate-500 mt-2">
                 Balance left — Casual {l.casual_leave_balance ?? "–"} · Sick {l.sick_leave_balance ?? "–"} · Earned{" "}
                 {l.earned_leave_balance ?? "–"} (approving casual/sick/earned uses it up; other types don&apos;t)
               </p>
               {l.status === "rejected" && l.reject_reason ? (
-                <p className="text-xs text-rose-300 mt-2">Rejected: {l.reject_reason}</p>
+                <p className="text-xs text-rose-700 mt-2">Rejected: {l.reject_reason}</p>
               ) : null}
 
               {l.status === "pending" ? (
@@ -150,7 +150,7 @@ export default function StaffLeavesPage() {
                     onChange={(e) => setReasons((r) => ({ ...r, [l.id]: e.target.value }))}
                     placeholder="Reason (needed only to reject)…"
                     aria-label={`Reject reason for ${l.staff_name}`}
-                    className="flex-1 rounded-xl bg-slate-950/60 border border-white/10 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
+                    className="flex-1 rounded-xl bg-white border border-slate-200 px-3 py-2 text-sm text-foreground placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
                   />
                   <button
                     type="button"

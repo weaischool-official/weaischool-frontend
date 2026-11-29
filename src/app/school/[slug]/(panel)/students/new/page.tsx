@@ -313,9 +313,9 @@ function FormField({
 }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-sm font-medium text-gray-300">
+      <Label className="text-sm font-medium text-slate-700">
         {label}
-        {required && <span className="text-red-400 ml-1">*</span>}
+        {required && <span className="text-red-700 ml-1">*</span>}
       </Label>
       {children}
     </div>
@@ -334,7 +334,7 @@ function ToggleSwitch({
       type="button"
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-        checked ? "bg-green-600" : "bg-gray-600"
+        checked ? "bg-green-600" : "bg-slate-300"
       }`}
     >
       <span
@@ -634,7 +634,7 @@ export default function AddStudentPage() {
           </Link>
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
-              <UserPlus className="w-6 h-6 text-blue-400" />
+              <UserPlus className="w-6 h-6 text-blue-700" />
               New Student Admission
             </h1>
             <p className="text-sm text-muted-foreground mt-0.5">
@@ -645,7 +645,7 @@ export default function AddStudentPage() {
 
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <div className={`text-2xl font-bold ${overallCompletion === 100 ? "text-green-400" : overallCompletion > 50 ? "text-yellow-400" : "text-red-400"}`}>
+            <div className={`text-2xl font-bold ${overallCompletion === 100 ? "text-green-700" : overallCompletion > 50 ? "text-yellow-700" : "text-red-700"}`}>
               {overallCompletion}%
             </div>
             <div className="text-xs text-muted-foreground">Overall Complete</div>
@@ -685,8 +685,8 @@ export default function AddStudentPage() {
                   flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-all
                   whitespace-nowrap
                   ${isActive
-                    ? "border-blue-500 text-blue-400"
-                    : "border-transparent text-muted-foreground hover:text-foreground hover:border-gray-600"
+                    ? "border-blue-500 text-blue-700"
+                    : "border-transparent text-muted-foreground hover:text-foreground hover:border-slate-300"
                   }
                 `}
               >
@@ -694,7 +694,7 @@ export default function AddStudentPage() {
                 {tab.label}
                 <span
                   className={`text-xs font-bold ml-1 ${
-                    pct === 100 ? "text-green-400" : pct > 0 ? "text-yellow-400" : "text-red-400"
+                    pct === 100 ? "text-green-700" : pct > 0 ? "text-yellow-700" : "text-red-700"
                   }`}
                 >
                   {pct}%
@@ -714,7 +714,7 @@ export default function AddStudentPage() {
               <h2 className="text-xl font-semibold flex items-center gap-2">
                 {(() => {
                   const Icon = currentTabData.icon;
-                  return <Icon className="w-5 h-5 text-blue-400" />;
+                  return <Icon className="w-5 h-5 text-blue-700" />;
                 })()}
                 {currentTabData.label}
               </h2>
@@ -730,10 +730,10 @@ export default function AddStudentPage() {
               <div
                 className={`text-2xl font-bold ${
                   currentTabData.completion.percent === 100
-                    ? "text-green-400"
+                    ? "text-green-700"
                     : currentTabData.completion.percent > 0
-                    ? "text-yellow-400"
-                    : "text-red-400"
+                    ? "text-yellow-700"
+                    : "text-red-700"
                 }`}
               >
                 {currentTabData.completion.percent}%
@@ -744,7 +744,7 @@ export default function AddStudentPage() {
             </div>
           </div>
 
-          <div className="w-full bg-gray-700 rounded-full h-2">
+          <div className="w-full bg-slate-200 rounded-full h-2">
             <div
               className={`h-2 rounded-full transition-all duration-500 ${
                 currentTabData.completion.percent === 100
@@ -758,7 +758,7 @@ export default function AddStudentPage() {
           </div>
 
           {currentTabData.missingRequired.length > 0 && (
-            <div className="mt-3 flex items-start gap-2 text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+            <div className="mt-3 flex items-start gap-2 text-sm text-red-700 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
               <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
               <span>Missing: {currentTabData.missingRequired.join(", ")}</span>
             </div>
@@ -777,7 +777,7 @@ export default function AddStudentPage() {
                   onChange={(e) => updateField("first_name", e.target.value)}
                   className={errors.first_name ? "border-red-500" : ""}
                 />
-                {errors.first_name && <p className="text-xs text-red-400 mt-1">{errors.first_name}</p>}
+                {errors.first_name && <p className="text-xs text-red-700 mt-1">{errors.first_name}</p>}
               </FormField>
 
               <FormField label="Last Name" required>
@@ -787,7 +787,7 @@ export default function AddStudentPage() {
                   onChange={(e) => updateField("last_name", e.target.value)}
                   className={errors.last_name ? "border-red-500" : ""}
                 />
-                {errors.last_name && <p className="text-xs text-red-400 mt-1">{errors.last_name}</p>}
+                {errors.last_name && <p className="text-xs text-red-700 mt-1">{errors.last_name}</p>}
               </FormField>
 
               <FormField label="Date of Birth" required>
@@ -798,13 +798,13 @@ export default function AddStudentPage() {
                   onChange={(e) => updateField("date_of_birth", e.target.value)}
                   className={errors.date_of_birth ? "border-red-500" : ""}
                 />
-                {errors.date_of_birth && <p className="text-xs text-red-400 mt-1">{errors.date_of_birth}</p>}
+                {errors.date_of_birth && <p className="text-xs text-red-700 mt-1">{errors.date_of_birth}</p>}
               </FormField>
 
               <FormField label="Gender" required>
                 <Select
                   value={form.gender}
-                  onValueChange={(val) => updateField("gender", val)}
+                  onValueChange={(val) => updateField("gender", val ?? "")}
                 >
                   <SelectTrigger className={errors.gender ? "border-red-500" : ""}>
                     <SelectValue placeholder="Select gender" />
@@ -815,7 +815,7 @@ export default function AddStudentPage() {
                     ))}
                   </SelectContent>
                 </Select>
-                {errors.gender && <p className="text-xs text-red-400 mt-1">{errors.gender}</p>}
+                {errors.gender && <p className="text-xs text-red-700 mt-1">{errors.gender}</p>}
               </FormField>
 
               <FormField label="Aadhaar Number">
@@ -826,7 +826,7 @@ export default function AddStudentPage() {
                   onChange={(e) => updateField("aadhaar_number", e.target.value.replace(/\D/g, ""))}
                   className={errors.aadhaar_number ? "border-red-500" : ""}
                 />
-                {errors.aadhaar_number && <p className="text-xs text-red-400 mt-1">{errors.aadhaar_number}</p>}
+                {errors.aadhaar_number && <p className="text-xs text-red-700 mt-1">{errors.aadhaar_number}</p>}
               </FormField>
 
               <FormField label="APAAR ID">
@@ -840,7 +840,7 @@ export default function AddStudentPage() {
               <FormField label="Blood Group">
                 <Select
                   value={form.blood_group}
-                  onValueChange={(val) => updateField("blood_group", val)}
+                  onValueChange={(val) => updateField("blood_group", val ?? "")}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="-- Select --" />
@@ -865,7 +865,7 @@ export default function AddStudentPage() {
                   onChange={(e) => updateField("father_name", e.target.value)}
                   className={errors.father_name ? "border-red-500" : ""}
                 />
-                {errors.father_name && <p className="text-xs text-red-400 mt-1">{errors.father_name}</p>}
+                {errors.father_name && <p className="text-xs text-red-700 mt-1">{errors.father_name}</p>}
               </FormField>
 
               <FormField label="Father's Occupation">
@@ -877,7 +877,7 @@ export default function AddStudentPage() {
               </FormField>
 
               <FormField label="Father's Education">
-                <Select value={form.father_education} onValueChange={(val) => updateField("father_education", val)}>
+                <Select value={form.father_education} onValueChange={(val) => updateField("father_education", val ?? "")}>
                   <SelectTrigger>
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
@@ -897,7 +897,7 @@ export default function AddStudentPage() {
                   onChange={(e) => updateField("father_mobile", e.target.value.replace(/\D/g, ""))}
                   className={errors.father_mobile ? "border-red-500" : ""}
                 />
-                {errors.father_mobile && <p className="text-xs text-red-400 mt-1">{errors.father_mobile}</p>}
+                {errors.father_mobile && <p className="text-xs text-red-700 mt-1">{errors.father_mobile}</p>}
               </FormField>
 
               <FormField label="Mother's Name" required>
@@ -907,7 +907,7 @@ export default function AddStudentPage() {
                   onChange={(e) => updateField("mother_name", e.target.value)}
                   className={errors.mother_name ? "border-red-500" : ""}
                 />
-                {errors.mother_name && <p className="text-xs text-red-400 mt-1">{errors.mother_name}</p>}
+                {errors.mother_name && <p className="text-xs text-red-700 mt-1">{errors.mother_name}</p>}
               </FormField>
 
               <FormField label="Mother's Occupation">
@@ -919,7 +919,7 @@ export default function AddStudentPage() {
               </FormField>
 
               <FormField label="Mother's Education">
-                <Select value={form.mother_education} onValueChange={(val) => updateField("mother_education", val)}>
+                <Select value={form.mother_education} onValueChange={(val) => updateField("mother_education", val ?? "")}>
                   <SelectTrigger>
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
@@ -939,7 +939,7 @@ export default function AddStudentPage() {
                   onChange={(e) => updateField("mother_mobile", e.target.value.replace(/\D/g, ""))}
                   className={errors.mother_mobile ? "border-red-500" : ""}
                 />
-                {errors.mother_mobile && <p className="text-xs text-red-400 mt-1">{errors.mother_mobile}</p>}
+                {errors.mother_mobile && <p className="text-xs text-red-700 mt-1">{errors.mother_mobile}</p>}
               </FormField>
 
               <div className="col-span-2 border-t border-border my-1" />
@@ -953,7 +953,7 @@ export default function AddStudentPage() {
               </FormField>
 
               <FormField label="Guardian Relation">
-                <Select value={form.guardian_relation} onValueChange={(val) => updateField("guardian_relation", val)}>
+                <Select value={form.guardian_relation} onValueChange={(val) => updateField("guardian_relation", val ?? "")}>
                   <SelectTrigger>
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
@@ -966,7 +966,7 @@ export default function AddStudentPage() {
               </FormField>
 
               <FormField label="Annual Family Income">
-                <Select value={form.family_income} onValueChange={(val) => updateField("family_income", val)}>
+                <Select value={form.family_income} onValueChange={(val) => updateField("family_income", val ?? "")}>
                   <SelectTrigger>
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
@@ -986,7 +986,7 @@ export default function AddStudentPage() {
                   onChange={(e) => updateField("family_email", e.target.value)}
                   className={errors.family_email ? "border-red-500" : ""}
                 />
-                {errors.family_email && <p className="text-xs text-red-400 mt-1">{errors.family_email}</p>}
+                {errors.family_email && <p className="text-xs text-red-700 mt-1">{errors.family_email}</p>}
               </FormField>
             </div>
           )}
@@ -995,7 +995,7 @@ export default function AddStudentPage() {
           {activeTab === "social" && (
             <div className="grid grid-cols-2 gap-x-6 gap-y-5">
               <FormField label="Social Category" required>
-                <Select value={form.category} onValueChange={(val) => updateField("category", val)}>
+                <Select value={form.category} onValueChange={(val) => updateField("category", val ?? "")}>
                   <SelectTrigger className={errors.category ? "border-red-500" : ""}>
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
@@ -1005,11 +1005,11 @@ export default function AddStudentPage() {
                     ))}
                   </SelectContent>
                 </Select>
-                {errors.category && <p className="text-xs text-red-400 mt-1">{errors.category}</p>}
+                {errors.category && <p className="text-xs text-red-700 mt-1">{errors.category}</p>}
               </FormField>
 
               <FormField label="Religion">
-                <Select value={form.religion} onValueChange={(val) => updateField("religion", val)}>
+                <Select value={form.religion} onValueChange={(val) => updateField("religion", val ?? "")}>
                   <SelectTrigger>
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
@@ -1077,7 +1077,7 @@ export default function AddStudentPage() {
 
               {form.is_cwsn && (
                 <FormField label="Type of Disability (if CWSN)">
-                  <Select value={form.disability_type} onValueChange={(val) => updateField("disability_type", val)}>
+                  <Select value={form.disability_type} onValueChange={(val) => updateField("disability_type", val ?? "")}>
                     <SelectTrigger>
                       <SelectValue placeholder="-- Select --" />
                     </SelectTrigger>
@@ -1102,7 +1102,7 @@ export default function AddStudentPage() {
                   onChange={(e) => updateField("address", e.target.value)}
                   className={errors.address ? "border-red-500" : ""}
                 />
-                {errors.address && <p className="text-xs text-red-400 mt-1">{errors.address}</p>}
+                {errors.address && <p className="text-xs text-red-700 mt-1">{errors.address}</p>}
               </FormField>
 
               <FormField label="Area / Landmark">
@@ -1120,7 +1120,7 @@ export default function AddStudentPage() {
                   onChange={(e) => updateField("city", e.target.value)}
                   className={errors.city ? "border-red-500" : ""}
                 />
-                {errors.city && <p className="text-xs text-red-400 mt-1">{errors.city}</p>}
+                {errors.city && <p className="text-xs text-red-700 mt-1">{errors.city}</p>}
               </FormField>
 
               <FormField label="District">
@@ -1132,7 +1132,7 @@ export default function AddStudentPage() {
               </FormField>
 
               <FormField label="State" required>
-                <Select value={form.state} onValueChange={(val) => updateField("state", val)}>
+                <Select value={form.state} onValueChange={(val) => updateField("state", val ?? "")}>
                   <SelectTrigger className={errors.state ? "border-red-500" : ""}>
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
@@ -1142,7 +1142,7 @@ export default function AddStudentPage() {
                     ))}
                   </SelectContent>
                 </Select>
-                {errors.state && <p className="text-xs text-red-400 mt-1">{errors.state}</p>}
+                {errors.state && <p className="text-xs text-red-700 mt-1">{errors.state}</p>}
               </FormField>
 
               <FormField label="Pincode" required>
@@ -1153,7 +1153,7 @@ export default function AddStudentPage() {
                   onChange={(e) => updateField("pincode", e.target.value.replace(/\D/g, ""))}
                   className={errors.pincode ? "border-red-500" : ""}
                 />
-                {errors.pincode && <p className="text-xs text-red-400 mt-1">{errors.pincode}</p>}
+                {errors.pincode && <p className="text-xs text-red-700 mt-1">{errors.pincode}</p>}
               </FormField>
 
               <FormField label="Distance from School (km)">
@@ -1165,7 +1165,7 @@ export default function AddStudentPage() {
               </FormField>
 
               <FormField label="Mode of Transport to School">
-                <Select value={form.transport_mode} onValueChange={(val) => updateField("transport_mode", val)}>
+                <Select value={form.transport_mode} onValueChange={(val) => updateField("transport_mode", val ?? "")}>
                   <SelectTrigger>
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
@@ -1184,7 +1184,7 @@ export default function AddStudentPage() {
             <div className="grid grid-cols-2 gap-x-6 gap-y-5">
               <FormField label="Class" required>
                 {!tenantId ? (
-                  <div className="text-sm text-red-400 bg-red-500/10 rounded-md px-3 py-2.5 border border-red-500/20">
+                  <div className="text-sm text-red-700 bg-red-500/10 rounded-md px-3 py-2.5 border border-red-500/20">
                     ❌ Tenant ID not found. Please refresh page.
                   </div>
                 ) : classesLoading ? (
@@ -1193,11 +1193,11 @@ export default function AddStudentPage() {
                     Loading classes...
                   </div>
                 ) : classesError ? (
-                  <div className="text-sm text-red-400 bg-red-500/10 rounded-md px-3 py-2.5 border border-red-500/20">
+                  <div className="text-sm text-red-700 bg-red-500/10 rounded-md px-3 py-2.5 border border-red-500/20">
                     ❌ Error: {(classesError as Error).message}
                   </div>
                 ) : classes.length === 0 ? (
-                  <div className="text-sm text-yellow-400 bg-yellow-500/10 rounded-md px-3 py-2.5 border border-yellow-500/20">
+                  <div className="text-sm text-yellow-700 bg-yellow-500/10 rounded-md px-3 py-2.5 border border-yellow-500/20">
                     ⚠️ No classes found. Create classes first.
                   </div>
                 ) : (
@@ -1208,7 +1208,7 @@ export default function AddStudentPage() {
                       updateField("section_id", "");
                     }}
                     className={`flex h-11 w-full rounded-md border bg-background px-3 py-2 text-sm 
-                      focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+                      focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent
                       ${errors.class_id ? "border-red-500" : "border-input"}`}
                   >
                     <option value="">-- Select Class --</option>
@@ -1219,9 +1219,9 @@ export default function AddStudentPage() {
                     ))}
                   </select>
                 )}
-                {errors.class_id && <p className="text-xs text-red-400 mt-1">{errors.class_id}</p>}
+                {errors.class_id && <p className="text-xs text-red-700 mt-1">{errors.class_id}</p>}
                 {classes.length > 0 && (
-                  <p className="text-xs text-green-400 mt-1">✓ {classes.length} classes loaded</p>
+                  <p className="text-xs text-green-700 mt-1">✓ {classes.length} classes loaded</p>
                 )}
               </FormField>
 
@@ -1236,7 +1236,7 @@ export default function AddStudentPage() {
                     Loading sections...
                   </div>
                 ) : sections.length === 0 ? (
-                  <div className="text-sm text-yellow-400 bg-yellow-500/10 rounded-md px-3 py-2.5 border border-yellow-500/20">
+                  <div className="text-sm text-yellow-700 bg-yellow-500/10 rounded-md px-3 py-2.5 border border-yellow-500/20">
                     No sections for this class
                   </div>
                 ) : (
@@ -1244,7 +1244,7 @@ export default function AddStudentPage() {
                     value={form.section_id}
                     onChange={(e) => updateField("section_id", e.target.value)}
                     className="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm 
-                      focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                   >
                     <option value="">-- Select Section --</option>
                     {sections.map((sec) => (
@@ -1255,7 +1255,7 @@ export default function AddStudentPage() {
                   </select>
                 )}
                 {sections.length > 0 && (
-                  <p className="text-xs text-green-400 mt-1">✓ {sections.length} sections available</p>
+                  <p className="text-xs text-green-700 mt-1">✓ {sections.length} sections available</p>
                 )}
               </FormField>
 
@@ -1268,7 +1268,7 @@ export default function AddStudentPage() {
               </FormField>
 
               <FormField label="Medium of Instruction">
-                <Select value={form.medium_of_instruction} onValueChange={(val) => updateField("medium_of_instruction", val)}>
+                <Select value={form.medium_of_instruction} onValueChange={(val) => updateField("medium_of_instruction", val ?? "")}>
                   <SelectTrigger>
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
@@ -1281,7 +1281,7 @@ export default function AddStudentPage() {
               </FormField>
 
               <FormField label="Board">
-                <Select value={form.board} onValueChange={(val) => updateField("board", val)}>
+                <Select value={form.board} onValueChange={(val) => updateField("board", val ?? "")}>
                   <SelectTrigger>
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
@@ -1325,13 +1325,13 @@ export default function AddStudentPage() {
           <div className="flex items-center gap-2 text-sm">
             {allRequiredFilled ? (
               <>
-                <CheckCircle2 className="w-4 h-4 text-green-400" />
-                <span className="text-green-400 font-medium">All required fields filled — ready to create!</span>
+                <CheckCircle2 className="w-4 h-4 text-green-700" />
+                <span className="text-green-700 font-medium">All required fields filled — ready to create!</span>
               </>
             ) : (
               <>
-                <AlertCircle className="w-4 h-4 text-yellow-400" />
-                <span className="text-yellow-400">
+                <AlertCircle className="w-4 h-4 text-yellow-700" />
+                <span className="text-yellow-700">
                   Fill required fields in:{" "}
                   {tabCompletions
                     .filter((t) => t.missingRequired.length > 0)

@@ -209,7 +209,7 @@ export default function AttendanceReportsPage() {
           </Link>
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
-              <BarChart3 className="w-6 h-6 text-blue-400" />
+              <BarChart3 className="w-6 h-6 text-blue-700" />
               Attendance Reports
             </h1>
             <p className="text-sm text-muted-foreground mt-0.5">
@@ -281,7 +281,7 @@ export default function AttendanceReportsPage() {
       <div className="bg-card border border-border rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-border">
           <h3 className="font-semibold flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-blue-400" />
+            <BarChart3 className="w-5 h-5 text-blue-700" />
             Section-wise Attendance
           </h3>
         </div>
@@ -298,7 +298,7 @@ export default function AttendanceReportsPage() {
               Start marking daily attendance to see reports here
             </p>
             <Link href={`/school/${slug}/attendance`}>
-              <Button className="bg-blue-600 hover:bg-blue-700">
+              <Button className="bg-brand hover:brightness-110">
                 Go to Attendance
               </Button>
             </Link>
@@ -311,8 +311,8 @@ export default function AttendanceReportsPage() {
                   <th className="text-left px-6 py-3 font-medium text-muted-foreground">Section</th>
                   <th className="text-center px-4 py-3 font-medium text-muted-foreground">Students</th>
                   <th className="text-center px-4 py-3 font-medium text-muted-foreground">Days</th>
-                  <th className="text-center px-4 py-3 font-medium text-green-400">Present</th>
-                  <th className="text-center px-4 py-3 font-medium text-red-400">Absent</th>
+                  <th className="text-center px-4 py-3 font-medium text-green-700">Present</th>
+                  <th className="text-center px-4 py-3 font-medium text-red-700">Absent</th>
                   <th className="text-center px-4 py-3 font-medium text-muted-foreground">Attendance %</th>
                 </tr>
               </thead>
@@ -322,18 +322,18 @@ export default function AttendanceReportsPage() {
                     <td className="px-6 py-3 font-medium">{stat.sectionName}</td>
                     <td className="text-center px-4 py-3">{stat.totalStudents}</td>
                     <td className="text-center px-4 py-3">{stat.totalDays}</td>
-                    <td className="text-center px-4 py-3 text-green-400">{stat.presentCount}</td>
-                    <td className="text-center px-4 py-3 text-red-400">{stat.absentCount}</td>
+                    <td className="text-center px-4 py-3 text-green-700">{stat.presentCount}</td>
+                    <td className="text-center px-4 py-3 text-red-700">{stat.absentCount}</td>
                     <td className="text-center px-4 py-3">
                       <div className="inline-flex items-center gap-2">
                         <span className={`font-bold ${
-                          stat.attendancePercent >= 75 ? "text-green-400" :
-                          stat.attendancePercent >= 50 ? "text-yellow-400" :
-                          "text-red-400"
+                          stat.attendancePercent >= 75 ? "text-green-700" :
+                          stat.attendancePercent >= 50 ? "text-yellow-700" :
+                          "text-red-700"
                         }`}>
                           {stat.attendancePercent}%
                         </span>
-                        <div className="w-16 bg-gray-700 rounded-full h-1.5">
+                        <div className="w-16 bg-slate-200 rounded-full h-1.5">
                           <div
                             className={`h-1.5 rounded-full ${
                               stat.attendancePercent >= 75 ? "bg-green-500" :
@@ -355,7 +355,7 @@ export default function AttendanceReportsPage() {
 
       {/* NOTE */}
       <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4 text-sm">
-        <p className="text-blue-300">
+        <p className="text-blue-700">
           💡 <strong>Note:</strong> Currently attendance is stored in your browser locally.
           Backend integration will sync data across devices. Reports show data from the selected date range.
         </p>
@@ -376,11 +376,11 @@ function StatCard({
   color: string;
 }) {
   const colors: Record<string, string> = {
-    blue: "from-blue-500/20 to-blue-600/10 border-blue-500/30 text-blue-400",
-    green: "from-green-500/20 to-green-600/10 border-green-500/30 text-green-400",
-    yellow: "from-yellow-500/20 to-yellow-600/10 border-yellow-500/30 text-yellow-400",
-    red: "from-red-500/20 to-red-600/10 border-red-500/30 text-red-400",
-    purple: "from-purple-500/20 to-purple-600/10 border-purple-500/30 text-purple-400",
+    blue: "from-blue-50 to-white border-blue-500/30 text-blue-700",
+    green: "from-green-50 to-white border-green-500/30 text-green-700",
+    yellow: "from-yellow-50 to-white border-yellow-500/30 text-yellow-700",
+    red: "from-red-50 to-white border-red-500/30 text-red-700",
+    purple: "from-purple-50 to-white border-purple-500/30 text-purple-700",
   };
   return (
     <div className={`bg-gradient-to-br ${colors[color]} border rounded-xl p-5`}>
