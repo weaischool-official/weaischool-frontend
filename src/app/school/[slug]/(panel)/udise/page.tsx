@@ -173,7 +173,7 @@ export default function UdiseDashboardPage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-3">
-            <div className="p-2 bg-purple-500/10 rounded-xl">
+            <div className="p-2 bg-indigo-500/10 rounded-xl">
               <Landmark className="w-7 h-7 text-indigo-600" />
             </div>
             UDISE+ Compliance Manager
@@ -195,7 +195,7 @@ export default function UdiseDashboardPage() {
           <button
             onClick={handleExport}
             disabled={!selectedClassId || allStudents.length === 0}
-            className="flex items-center gap-2 px-4 py-2.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-40 text-white rounded-xl text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-xl text-sm font-medium"
           >
             <Download className="w-4 h-4" />
             Export UDISE Report
@@ -203,12 +203,12 @@ export default function UdiseDashboardPage() {
         </div>
       </div>
 
-      <div className="bg-purple-500/10 border border-purple-500/30 rounded-2xl p-4">
+      <div className="bg-indigo-500/10 border border-indigo-500/30 rounded-2xl p-4">
         <div className="flex items-start gap-3">
           <Landmark className="w-5 h-5 text-indigo-600 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-semibold text-purple-700">What is UDISE+?</p>
-            <p className="text-xs text-purple-800/80 mt-1">
+            <p className="text-sm font-semibold text-indigo-700">What is UDISE+?</p>
+            <p className="text-xs text-indigo-800/80 mt-1">
               UDISE+ (Unified District Information System for Education Plus) is
               India&apos;s official student database. All schools must maintain
               student records as per UDISE+ standards.
@@ -271,7 +271,7 @@ export default function UdiseDashboardPage() {
               <div className="bg-white border border-slate-200 rounded-2xl p-6">
                 <div className="flex items-center justify-between flex-wrap gap-4">
                   <div>
-                    <p className="text-sm text-purple-700 font-semibold uppercase mb-1">
+                    <p className="text-sm text-indigo-700 font-semibold uppercase mb-1">
                       Overall School Compliance
                     </p>
                     <h2 className="text-5xl font-bold text-foreground">
@@ -284,7 +284,7 @@ export default function UdiseDashboardPage() {
                   </div>
                   <TrendingUp className="w-16 h-16 text-indigo-600 opacity-50" />
                 </div>
-                <div className="w-full bg-purple-50 rounded-full h-3 mt-4">
+                <div className="w-full bg-indigo-50 rounded-full h-3 mt-4">
                   <div
                     className="h-3 rounded-full bg-indigo-600 transition-all"
                     style={{ width: `${stats.overallCompliance}%` }}
@@ -375,7 +375,7 @@ export default function UdiseDashboardPage() {
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Search students..."
-                      className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                     {search && (
                       <button
@@ -407,7 +407,7 @@ export default function UdiseDashboardPage() {
                       onClick={() => setComplianceFilter(filter.key)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                         complianceFilter === filter.key
-                          ? "bg-purple-600 text-white"
+                          ? "bg-indigo-600 text-white"
                           : "bg-slate-100 text-slate-500 hover:bg-slate-200"
                       }`}
                     >
@@ -452,7 +452,7 @@ export default function UdiseDashboardPage() {
                     onClick={handleExport}
                     className="flex items-center gap-3 p-4 bg-slate-100 hover:bg-slate-200 rounded-xl text-left"
                   >
-                    <div className="w-10 h-10 bg-purple-500/10 rounded-lg flex items-center justify-center">
+                    <div className="w-10 h-10 bg-indigo-500/10 rounded-lg flex items-center justify-center">
                       <Download className="w-5 h-5 text-indigo-600" />
                     </div>
                     <div>

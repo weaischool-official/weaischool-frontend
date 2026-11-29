@@ -221,7 +221,7 @@ function BulkImportContent() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       {/* ─── HEADER ─── */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link
             href={`/school/${slug}/students`}
@@ -266,7 +266,7 @@ function BulkImportContent() {
       </div>
 
       {/* ─── PROGRESS INDICATOR ─── */}
-      <div className="flex items-center justify-between bg-white border border-slate-200 rounded-2xl p-4">
+      <div className="flex items-center justify-between bg-white border border-slate-200 rounded-2xl p-3 sm:p-4">
         <StepIndicator
           number={1}
           label="Select File"
@@ -321,7 +321,7 @@ function BulkImportContent() {
 
           {/* Template Download */}
           <div className="bg-white border border-slate-200 rounded-2xl p-5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 bg-green-500/10 rounded-xl flex items-center justify-center">
                   <FileSpreadsheet className="w-6 h-6 text-green-700" />
@@ -335,7 +335,7 @@ function BulkImportContent() {
               </div>
               <button
                 onClick={handleDownloadTemplate}
-                className="flex items-center gap-2 px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-xl transition-colors text-sm font-medium"
+                className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition-colors text-sm font-medium"
               >
                 <Download className="w-4 h-4" />
                 Download Template
@@ -569,7 +569,7 @@ function BulkImportContent() {
               <button
                 onClick={handleConfirm}
                 disabled={confirmMutation.isPending}
-                className="flex items-center gap-2 px-8 py-3 bg-green-600 hover:bg-green-700 disabled:bg-green-50 text-white rounded-xl transition-colors font-bold shadow-lg"
+                className="flex items-center gap-2 px-8 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl transition-colors font-bold shadow-lg"
               >
                 {confirmMutation.isPending ? (
                   <>
@@ -724,9 +724,9 @@ function StepIndicator({
   completed: boolean;
 }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
       <div
-        className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all ${
+        className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all ${
           completed
             ? "bg-green-500 text-white"
             : active
@@ -736,7 +736,8 @@ function StepIndicator({
       >
         {completed ? <CheckCircle2 className="w-5 h-5" /> : number}
       </div>
-      <div>
+      {/* On phones only the current step shows its name, so the row fits */}
+      <div className={active ? "" : "hidden sm:block"}>
         <p
           className={`text-sm font-semibold ${
             active || completed ? "text-foreground" : "text-slate-500"
@@ -752,7 +753,7 @@ function StepIndicator({
 function StepDivider({ completed }: { completed: boolean }) {
   return (
     <div
-      className={`flex-1 h-1 mx-4 rounded-full transition-colors ${
+      className={`flex-1 h-1 mx-2 sm:mx-4 rounded-full transition-colors ${
         completed ? "bg-green-500" : "bg-slate-100"
       }`}
     />

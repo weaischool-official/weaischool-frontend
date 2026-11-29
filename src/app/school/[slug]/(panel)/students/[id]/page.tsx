@@ -286,7 +286,7 @@ export default function StudentDetailPage() {
         <div
           className={`mt-6 p-4 rounded-xl border ${complianceColors.bg} ${complianceColors.border}`}
         >
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
             <div className="flex items-center gap-3">
               {compliance.status === "complete" ? (
                 <CheckCircle2 className={`w-6 h-6 ${complianceColors.text}`} />

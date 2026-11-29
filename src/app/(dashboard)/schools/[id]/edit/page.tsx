@@ -124,7 +124,7 @@ export default function EditSchoolPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 min-w-0">
         <Link
           href={`/schools/${schoolId}`}
           className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-foreground transition-colors"
@@ -360,7 +360,7 @@ export default function EditSchoolPage() {
         {/* Plan & Limits */}
         <div className="bg-white border border-slate-200 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-6">
-            <div className="p-2 bg-purple-500/10 rounded-lg">
+            <div className="p-2 bg-indigo-500/10 rounded-lg">
               <Settings className="w-5 h-5 text-indigo-600" />
             </div>
             <h2 className="text-lg font-semibold text-foreground">

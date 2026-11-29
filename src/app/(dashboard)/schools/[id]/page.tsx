@@ -118,7 +118,7 @@ export default function SchoolDetailPage() {
   const planColors: Record<string, string> = {
     TRIAL: "bg-yellow-500/10 text-yellow-700",
     STARTER: "bg-indigo-500/10 text-indigo-700",
-    GROWTH: "bg-purple-500/10 text-purple-700",
+    GROWTH: "bg-indigo-500/10 text-indigo-700",
     ENTERPRISE: "bg-orange-500/10 text-orange-700",
   };
 
@@ -250,7 +250,7 @@ export default function SchoolDetailPage() {
 
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-purple-500/10 rounded-lg">
+            <div className="p-2 bg-indigo-500/10 rounded-lg">
               <Crown className="w-5 h-5 text-indigo-600" />
             </div>
             <div>
@@ -320,7 +320,7 @@ export default function SchoolDetailPage() {
             <div>
               <p className="text-xs text-slate-500 mb-1">School Panel URL</p>
               <div className="flex items-center gap-2">
-                <code className="flex-1 px-3 py-2 bg-slate-100 rounded-lg text-indigo-700 text-sm">
+                <code className="flex-1 min-w-0 break-all px-3 py-2 bg-slate-100 rounded-lg text-indigo-700 text-sm">
                   {schoolUrl}
                 </code>
                 <button

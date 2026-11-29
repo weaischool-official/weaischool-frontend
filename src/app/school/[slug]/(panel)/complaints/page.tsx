@@ -148,7 +148,7 @@ export default function ComplaintsPage() {
                   value={drafts[c.id] || ""}
                   onChange={(e) => setDrafts((d) => ({ ...d, [c.id]: e.target.value }))}
                   placeholder={c.admin_reply ? "Update your reply…" : "Write a reply to the parent…"}
-                  className="flex-1 rounded-xl bg-white border border-slate-200 px-3 py-2 text-sm text-foreground placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
+                  className="flex-1 min-w-0 rounded-xl bg-white border border-slate-200 px-3 py-2 text-sm text-foreground placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
                 />
                 <button
                   type="button"

@@ -199,8 +199,8 @@ export default function AttendanceReportsPage() {
   return (
     <div className="space-y-6">
       {/* HEADER */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-4 min-w-0">
           <Link href={`/school/${slug}/attendance`}>
             <Button variant="outline" size="sm" className="gap-2">
               <ArrowLeft className="w-4 h-4" />
@@ -305,7 +305,7 @@ export default function AttendanceReportsPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full min-w-[640px] whitespace-nowrap">
               <thead className="bg-muted/30 text-sm">
                 <tr>
                   <th className="text-left px-6 py-3 font-medium text-muted-foreground">Section</th>
@@ -380,11 +380,11 @@ function StatCard({
     green: "bg-white border-slate-200 text-green-700",
     yellow: "bg-white border-slate-200 text-yellow-700",
     red: "bg-white border-slate-200 text-red-700",
-    purple: "bg-white border-slate-200 text-purple-700",
+    purple: "bg-white border-slate-200 text-indigo-700",
   };
   return (
     <div className={`${colors[color]} border rounded-xl p-5`}>
-      <div className="flex items-center justify-between mb-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
         <Icon className="w-6 h-6 opacity-70" />
         <span className="text-2xl font-bold">{value}</span>
       </div>

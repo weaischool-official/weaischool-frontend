@@ -142,7 +142,7 @@ export default function ClassSectionSelector({
                   const cls = sortedClasses.find((c) => c.id === e.target.value);
                   onClassChange(e.target.value, cls?.name || "");
                 }}
-                className="w-full px-4 py-3 pr-10 bg-white border border-slate-300 rounded-xl text-foreground appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="w-full px-4 py-3 pr-10 bg-white border border-slate-300 rounded-xl text-foreground appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               >
                 <option value="">-- Choose Class --</option>
                 {sortedClasses.map((cls) => (

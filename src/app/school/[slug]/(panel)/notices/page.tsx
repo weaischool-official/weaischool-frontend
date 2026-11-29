@@ -111,7 +111,7 @@ export default function NoticesPage() {
       case "urgent":
         return "bg-red-500/15 text-red-700 border-red-500/30";
       case "event":
-        return "bg-violet-500/15 text-violet-700 border-violet-500/30";
+        return "bg-indigo-500/15 text-indigo-700 border-indigo-500/30";
       case "holiday":
         return "bg-emerald-500/15 text-emerald-700 border-emerald-500/30";
       default:

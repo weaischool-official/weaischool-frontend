@@ -193,7 +193,7 @@ export default function NewSchoolPage() {
                   onChange={handleChange}
                   required
                   placeholder="STM001"
-                  className="flex-1 px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+                  className="flex-1 min-w-0 px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
                 />
                 <button
                   type="button"
@@ -338,7 +338,7 @@ export default function NewSchoolPage() {
         {/* Admin Info */}
         <div className="bg-white border border-slate-200 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-6">
-            <div className="p-2 bg-purple-500/10 rounded-lg">
+            <div className="p-2 bg-indigo-500/10 rounded-lg">
               <User className="w-5 h-5 text-indigo-600" />
             </div>
             <div>

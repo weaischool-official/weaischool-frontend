@@ -286,7 +286,7 @@ function StatCard({
       href={href}
       className="group block bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:border-indigo-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
     >
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm text-slate-500">{label}</p>
           <p className="text-3xl font-semibold text-slate-900 mt-2">{value}</p>

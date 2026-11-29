@@ -624,8 +624,8 @@ export default function AddStudentPage() {
   return (
     <div className="space-y-6">
       {/* HEADER */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-4 min-w-0">
           <Link href={`/school/${slug}/students`}>
             <Button variant="outline" size="sm" className="gap-2">
               <ArrowLeft className="w-4 h-4" />
@@ -653,7 +653,7 @@ export default function AddStudentPage() {
           <Button
             onClick={handleSubmit}
             disabled={!allRequiredFilled || createMutation.isPending}
-            className="gap-2 bg-green-600 hover:bg-green-700 px-6 h-11"
+            className="gap-2 bg-indigo-600 hover:bg-indigo-700 px-6 h-11"
           >
             {createMutation.isPending ? (
               <>
@@ -709,7 +709,7 @@ export default function AddStudentPage() {
       <div className="bg-card border border-border rounded-xl shadow-sm">
         {/* Tab Header */}
         <div className="px-6 pt-6 pb-4">
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
             <div>
               <h2 className="text-xl font-semibold flex items-center gap-2">
                 {(() => {
@@ -769,7 +769,7 @@ export default function AddStudentPage() {
         <div className="px-6 pb-6">
           {/* ═══ BASIC INFORMATION ═══ */}
           {activeTab === "basic" && (
-            <div className="grid grid-cols-2 gap-x-6 gap-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
               <FormField label="First Name" required>
                 <Input
                   placeholder="e.g. Rahul"
@@ -857,7 +857,7 @@ export default function AddStudentPage() {
 
           {/* ═══ FAMILY DETAILS ═══ */}
           {activeTab === "family" && (
-            <div className="grid grid-cols-2 gap-x-6 gap-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
               <FormField label="Father's Name" required>
                 <Input
                   placeholder="Full name"
@@ -942,7 +942,7 @@ export default function AddStudentPage() {
                 {errors.mother_mobile && <p className="text-xs text-red-700 mt-1">{errors.mother_mobile}</p>}
               </FormField>
 
-              <div className="col-span-2 border-t border-border my-1" />
+              <div className="sm:col-span-2 border-t border-border my-1" />
 
               <FormField label="Guardian Name (if applicable)">
                 <Input
@@ -993,7 +993,7 @@ export default function AddStudentPage() {
 
           {/* ═══ SOCIAL CATEGORY ═══ */}
           {activeTab === "social" && (
-            <div className="grid grid-cols-2 gap-x-6 gap-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
               <FormField label="Social Category" required>
                 <Select value={form.category} onValueChange={(val) => updateField("category", val ?? "")}>
                   <SelectTrigger className={errors.category ? "border-red-500" : ""}>
@@ -1031,7 +1031,7 @@ export default function AddStudentPage() {
 
               <div />
 
-              <div className="col-span-2 grid grid-cols-2 gap-x-6 gap-y-4">
+              <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
                 <div className="flex items-center justify-between bg-card border border-border rounded-lg px-4 py-3">
                   <p className="text-sm font-medium">BPL (Below Poverty Line)</p>
                   <div className="flex items-center gap-2">
@@ -1094,7 +1094,7 @@ export default function AddStudentPage() {
 
           {/* ═══ ADDRESS & TRANSPORT ═══ */}
           {activeTab === "address" && (
-            <div className="grid grid-cols-2 gap-x-6 gap-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
               <FormField label="House No. / Street / Locality" required>
                 <Input
                   placeholder="e.g. 123 MG Road"
@@ -1181,7 +1181,7 @@ export default function AddStudentPage() {
 
           {/* ═══ ACADEMIC DETAILS ═══ */}
           {activeTab === "academic" && (
-            <div className="grid grid-cols-2 gap-x-6 gap-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
               <FormField label="Class" required>
                 {!tenantId ? (
                   <div className="text-sm text-red-700 bg-red-500/10 rounded-md px-3 py-2.5 border border-red-500/20">
@@ -1344,7 +1344,7 @@ export default function AddStudentPage() {
           <Button
             onClick={handleSubmit}
             disabled={!allRequiredFilled || createMutation.isPending}
-            className="gap-2 bg-green-600 hover:bg-green-700 px-8"
+            className="gap-2 bg-indigo-600 hover:bg-indigo-700 px-8"
           >
             {createMutation.isPending ? (
               <>

@@ -341,7 +341,7 @@ export default function StaffDetailPage() {
     <div className="space-y-6 text-slate-800">
       {/* HEADER */}
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 min-w-0">
           <Link href={`/school/${slug}/staff`}>
             <Button variant="outline" size="sm" className="gap-2 border-slate-300 hover:bg-slate-100 text-slate-700">
               <ArrowLeft className="w-4 h-4" />
@@ -382,7 +382,7 @@ export default function StaffDetailPage() {
               <Button
                 onClick={() => updateMutation.mutate(editForm)}
                 disabled={updateMutation.isPending}
-                className="gap-2 bg-green-600 hover:bg-green-700 text-white"
+                className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white"
               >
                 {updateMutation.isPending ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -548,7 +548,7 @@ export default function StaffDetailPage() {
                         type="button"
                         onClick={() => addSubject(subjectInput)}
                         disabled={!subjectInput.trim()}
-                        className="gap-1 bg-emerald-600 hover:bg-emerald-700 text-white shrink-0"
+                        className="gap-1 bg-indigo-600 hover:bg-indigo-700 text-white shrink-0"
                       >
                         <Plus className="w-4 h-4" /> Add
                       </Button>

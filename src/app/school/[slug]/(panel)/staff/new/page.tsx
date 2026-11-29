@@ -155,8 +155,8 @@ export default function AddTeacherSmartPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6 mt-4 pb-12">
       {/* HEADER */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-4 min-w-0">
           <Link href={`/school/${slug}/staff`}>
             <Button variant="outline" size="icon" className="h-9 w-9 bg-white border-slate-300">
               <ArrowLeft className="w-4 h-4 text-foreground" />

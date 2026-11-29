@@ -271,15 +271,15 @@ export default function AttendancePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 max-w-2xl mx-auto mb-8 text-sm">
             <div className="bg-card border border-border rounded-lg p-3">
-              <GraduationCap className="w-6 h-6 text-indigo-700 mx-auto mb-2" />
+              <GraduationCap className="w-6 h-6 text-indigo-600 mx-auto mb-2" />
               <p className="font-medium">Students</p>
             </div>
             <div className="bg-card border border-border rounded-lg p-3">
-              <Users className="w-6 h-6 text-green-700 mx-auto mb-2" />
+              <Users className="w-6 h-6 text-indigo-600 mx-auto mb-2" />
               <p className="font-medium">Teachers</p>
             </div>
             <div className="bg-card border border-border rounded-lg p-3">
-              <Briefcase className="w-6 h-6 text-orange-700 mx-auto mb-2" />
+              <Briefcase className="w-6 h-6 text-indigo-600 mx-auto mb-2" />
               <p className="font-medium">Staff</p>
             </div>
           </div>
@@ -310,7 +310,7 @@ export default function AttendancePage() {
   return (
     <div className="space-y-6">
       {/* HEADER */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <Calendar className="w-6 h-6 text-indigo-700" />
@@ -484,7 +484,7 @@ export default function AttendancePage() {
               <Sparkles className="w-4 h-4" />
               Mark All Present
             </Button>
-            <Button onClick={saveAttendance} disabled={!hasChanges} className="gap-2 bg-green-600 hover:bg-green-700">
+            <Button onClick={saveAttendance} disabled={!hasChanges} className="gap-2 bg-indigo-600 hover:bg-indigo-700">
               <Save className="w-4 h-4" />
               Save
             </Button>

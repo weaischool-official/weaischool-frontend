@@ -14,6 +14,7 @@ import {
   Settings,
   LogOut,
   ShieldAlert,
+  X,
 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { authApi } from "@/lib/api";
@@ -42,7 +43,7 @@ const mainNavItems = [
   },
 ];
 
-export function Sidebar() {
+export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: () => void } = {}) {
   const pathname = usePathname();
   const router = useRouter();
   const { logout } = useAuthStore();
@@ -68,16 +69,25 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="w-64 bg-sidebar text-white flex flex-col h-screen flex-shrink-0">
+    <>
+    {open && <div className="fixed inset-0 bg-black/50 z-40 md:hidden" onClick={onClose} aria-hidden="true" />}
+    <aside
+      className={`fixed md:static inset-y-0 left-0 z-50 w-64 bg-sidebar text-white flex flex-col h-screen flex-shrink-0 transform transition-transform duration-200 md:translate-x-0 ${
+        open ? "translate-x-0" : "-translate-x-full"
+      }`}
+    >
       {/* Platform branding */}
       <div className="h-16 flex items-center gap-3 px-5 border-b border-white/10">
         <div className="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center">
           <ShieldAlert className="w-5 h-5 text-white" aria-hidden="true" />
         </div>
-        <div>
+        <div className="flex-1">
           <p className="font-semibold text-white text-sm leading-tight">WeAISchool</p>
           <p className="text-xs text-slate-400">Super admin</p>
         </div>
+        <button type="button" onClick={onClose} className="md:hidden p-1 text-slate-400 hover:text-white" aria-label="Close menu">
+          <X className="w-5 h-5" />
+        </button>
       </div>
 
       {/* Main navigation */}
@@ -91,6 +101,7 @@ export function Sidebar() {
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={onClose}
                 aria-current={isActive ? "page" : undefined}
                 className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   isActive ? "bg-indigo-600 text-white" : "text-slate-300 hover:text-white hover:bg-white/5"
@@ -120,5 +131,6 @@ export function Sidebar() {
         </button>
       </div>
     </aside>
+    </>
   );
 }

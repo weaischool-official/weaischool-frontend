@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
-import { Loader2 } from "lucide-react";
+import { Loader2, Menu } from "lucide-react";
 
 export default function DashboardLayout({
   children,
@@ -20,6 +20,7 @@ export default function DashboardLayout({
   const router = useRouter();
   const { isAuthenticated, user, _hasHydrated, checkAuth } = useAuthStore();
   const [isChecking, setIsChecking] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -58,12 +59,23 @@ export default function DashboardLayout({
   return (
     <div className="flex h-screen bg-canvas overflow-hidden">
       {/* Super Admin Sidebar Navigation */}
-      <Sidebar />
+      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
         {/* Top Header Bar */}
-        <Header />
+        <Header
+          leading={
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              className="md:hidden p-2 -ml-2 text-slate-500 hover:text-slate-900"
+              aria-label="Open menu"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+          }
+        />
 
         {/* Dynamic Page Content */}
         <main className="flex-1 overflow-y-auto bg-canvas p-4 sm:p-6 lg:p-8">

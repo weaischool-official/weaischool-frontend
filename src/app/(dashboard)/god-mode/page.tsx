@@ -149,7 +149,7 @@ export default function GodModePage() {
     <div className="space-y-6">
       {/* ─── Header ─── */}
       <div className="flex items-center gap-3">
-        <div className="w-12 h-12 rounded-xl bg-purple-600/20 flex items-center justify-center">
+        <div className="w-12 h-12 rounded-xl bg-indigo-600/20 flex items-center justify-center">
           <Shield className="w-6 h-6 text-indigo-600" />
         </div>
         <div>
@@ -189,7 +189,7 @@ export default function GodModePage() {
                 border-b-2 transition-all whitespace-nowrap
                 ${
                   isActive
-                    ? "border-purple-500 text-purple-700"
+                    ? "border-indigo-500 text-indigo-700"
                     : "border-transparent text-slate-500 hover:text-foreground hover:border-slate-300"
                 }
               `}
@@ -284,32 +284,26 @@ export default function GodModePage() {
                 {
                   label: "API Docs",
                   url: "http://127.0.0.1:8000/docs",
-                  color: "bg-indigo-600 hover:bg-indigo-700",
                 },
                 {
                   label: "ReDoc",
                   url: "http://127.0.0.1:8000/redoc",
-                  color: "bg-purple-600 hover:bg-purple-700",
                 },
                 {
                   label: "Health Check",
                   url: "http://127.0.0.1:8000/health/detailed",
-                  color: "bg-green-600 hover:bg-green-700",
                 },
                 {
                   label: "Supabase",
                   url: "https://app.supabase.com",
-                  color: "bg-emerald-600 hover:bg-emerald-700",
                 },
                 {
                   label: "Upstash",
                   url: "https://console.upstash.com",
-                  color: "bg-rose-600 hover:bg-rose-500",
                 },
                 {
                   label: "DB Test",
                   url: "http://127.0.0.1:8000/db-test",
-                  color: "bg-orange-600 hover:bg-orange-500",
                 },
               ].map((link) => (
                 <a
@@ -317,7 +311,7 @@ export default function GodModePage() {
                   href={link.url}
                   target="_blank"
                   rel="noreferrer"
-                  className={`${link.color} text-white text-sm font-medium px-4 py-3 rounded-lg transition-all text-center flex items-center justify-center gap-2`}
+                  className="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-medium px-4 py-3 rounded-lg transition-colors text-center flex items-center justify-center gap-2"
                 >
                   {link.label}
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -370,7 +364,7 @@ export default function GodModePage() {
                     key={table.table_name}
                     className="bg-slate-100 hover:bg-slate-100 border border-slate-300 rounded-lg p-4 transition-colors cursor-pointer group"
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <p className="text-foreground font-mono text-sm truncate">
                           {table.table_name}

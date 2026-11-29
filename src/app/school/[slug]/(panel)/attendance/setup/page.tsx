@@ -250,7 +250,7 @@ export default function AttendanceSetupWizard() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* HEADER */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 min-w-0">
         <Link href={`/school/${slug}/attendance`}>
           <Button variant="outline" size="sm" className="gap-2">
             <ArrowLeft className="w-4 h-4" />
@@ -270,7 +270,7 @@ export default function AttendanceSetupWizard() {
 
       {/* PROGRESS BAR */}
       <div className="bg-card border border-border rounded-xl p-4">
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
           <span className="text-sm font-medium">Step {step} of {totalSteps}</span>
           <span className="text-sm text-muted-foreground">{Math.round(progress)}% Complete</span>
         </div>
@@ -711,7 +711,7 @@ export default function AttendanceSetupWizard() {
       </div>
 
       {/* NAVIGATION */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Button
           variant="outline"
           onClick={prevStep}
@@ -732,7 +732,7 @@ export default function AttendanceSetupWizard() {
             <ArrowRight className="w-4 h-4" />
           </Button>
         ) : (
-          <Button onClick={completeSetup} className="gap-2 bg-green-600 hover:bg-green-700">
+          <Button onClick={completeSetup} className="gap-2 bg-indigo-600 hover:bg-indigo-700">
             <CheckCircle2 className="w-4 h-4" />
             Complete Setup
           </Button>
@@ -914,7 +914,7 @@ function DeviceConfigCard({
 
       {showForm && (
         <div className="border-t border-border p-4 space-y-4 bg-muted/10">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label>Device Name *</Label>
               <Input
@@ -1017,7 +1017,7 @@ function DeviceConfigCard({
             </div>
           </div>
 
-          <Button onClick={handleSave} className="w-full bg-green-600 hover:bg-green-700">
+          <Button onClick={handleSave} className="w-full bg-indigo-600 hover:bg-indigo-700">
             <CheckCircle2 className="w-4 h-4 mr-2" />
             Save Device
           </Button>

@@ -354,7 +354,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full min-w-[640px] whitespace-nowrap">
               <thead>
                 <tr className="text-slate-500 text-xs uppercase tracking-wider">
                   <th className="text-left px-6 py-3 font-medium">School</th>

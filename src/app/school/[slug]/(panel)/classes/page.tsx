@@ -344,7 +344,7 @@ function BulkSectionsModal({
               <div className="space-y-2">
                 <p className="text-sm font-medium text-slate-700">
                   Sections per class:{" "}
-                  <span className="text-purple-700 font-bold">
+                  <span className="text-indigo-700 font-bold">
                     {sectionNames.slice(0, count).join(", ")}
                   </span>
                 </p>
@@ -356,7 +356,7 @@ function BulkSectionsModal({
                       onClick={() => setCount(n)}
                       className={`flex-1 py-2 rounded-xl font-bold text-sm transition-all ${
                         count === n
-                          ? "bg-purple-600 text-white shadow-md"
+                          ? "bg-indigo-600 text-white shadow-md"
                           : "bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-foreground"
                       }`}
                     >
@@ -369,7 +369,7 @@ function BulkSectionsModal({
               <div className="space-y-2">
                 <label htmlFor="bulk-section-max" className="text-sm font-medium text-slate-700">
                   Max students per section:{" "}
-                  <span className="text-purple-700 font-bold">{maxStudents}</span>
+                  <span className="text-indigo-700 font-bold">{maxStudents}</span>
                 </label>
                 <input
                   id="bulk-section-max"
@@ -379,18 +379,18 @@ function BulkSectionsModal({
                   step={5}
                   value={maxStudents}
                   onChange={(e) => setMaxStudents(Number(e.target.value))}
-                  className="w-full accent-purple-500"
+                  className="w-full accent-indigo-500"
                 />
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-sm font-medium text-slate-700">Select classes:</p>
                   <div className="flex gap-3 text-xs">
                     <button
                       type="button"
                       onClick={() => setSelectedIds(classes.map((c) => c.id))}
-                      className="text-purple-700 font-medium hover:underline"
+                      className="text-indigo-700 font-medium hover:underline"
                     >
                       Select All
                     </button>
@@ -418,7 +418,7 @@ function BulkSectionsModal({
                       aria-pressed={selectedIds.includes(cls.id)}
                       className={`px-2 py-2 rounded-xl text-xs font-semibold transition-all text-left ${
                         selectedIds.includes(cls.id)
-                          ? "bg-purple-500/20 text-purple-700 border border-purple-500/50"
+                          ? "bg-indigo-500/20 text-indigo-700 border border-indigo-500/50"
                           : "bg-slate-100 text-slate-500 border border-transparent hover:border-slate-300"
                       }`}
                     >
@@ -428,8 +428,8 @@ function BulkSectionsModal({
                 </div>
               </div>
 
-              <div className="bg-purple-500/10 border border-purple-500/20 rounded-xl p-3">
-                <p className="text-sm text-purple-700 font-medium">
+              <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-3">
+                <p className="text-sm text-indigo-700 font-medium">
                   {selectedIds.length} classes × {count} sections ={" "}
                   <span className="font-bold">
                     {selectedIds.length * count} total sections
@@ -451,7 +451,7 @@ function BulkSectionsModal({
                     aria-valuemax={100}
                   >
                     <div
-                      className="bg-purple-500 h-2.5 rounded-full transition-all duration-200"
+                      className="bg-indigo-500 h-2.5 rounded-full transition-all duration-200"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
@@ -475,7 +475,7 @@ function BulkSectionsModal({
               type="button"
               onClick={handleCreate}
               disabled={loading || selectedIds.length === 0}
-              className="flex-1 py-2.5 bg-purple-600 hover:bg-purple-700 disabled:bg-purple-50 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
+              className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-50 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
             >
               {loading ? (
                 <>
@@ -548,9 +548,9 @@ function SectionCard({
 
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-5 hover:border-indigo-500/40 transition-all flex flex-col">
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 bg-purple-500/10 rounded-xl flex items-center justify-center text-purple-700 font-bold text-lg">
+          <div className="w-12 h-12 bg-indigo-500/10 rounded-xl flex items-center justify-center text-indigo-700 font-bold text-lg">
             {isMain ? <BookOpen className="w-6 h-6 text-indigo-600" /> : sec.name}
           </div>
           <div>
@@ -590,7 +590,7 @@ function SectionCard({
       </div>
 
       <div className="mt-4 pt-3 border-t border-slate-200">
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
           <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
             <UserCheck className="w-3.5 h-3.5" />
             Class Teacher
@@ -701,7 +701,7 @@ function ClassGroup({
     <section aria-labelledby={`class-${cls.id}`} className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-purple-500/10 rounded-xl flex items-center justify-center">
+          <div className="w-10 h-10 bg-indigo-500/10 rounded-xl flex items-center justify-center">
             <BookOpen className="w-5 h-5 text-indigo-600" />
           </div>
           <div>
@@ -1019,7 +1019,7 @@ export default function ClassesPage() {
             <button
               type="button"
               onClick={() => setShowBulkClassForm(true)}
-              className="flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl transition-colors font-medium"
+              className="flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition-colors font-medium"
             >
               <Zap className="w-4 h-4" />
               Auto Create Classes 1-12
@@ -1178,7 +1178,7 @@ export default function ClassesPage() {
                     aria-valuemax={bulkProgress.total}
                   >
                     <div
-                      className="h-full bg-purple-500 rounded-full transition-all"
+                      className="h-full bg-indigo-500 rounded-full transition-all"
                       style={{
                         width: `${(bulkProgress.current / bulkProgress.total) * 100}%`,
                       }}
@@ -1246,7 +1246,7 @@ export default function ClassesPage() {
                     <button
                       type="button"
                       onClick={handleBulkCreate}
-                      className="flex-1 flex items-center justify-center gap-2 py-3 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl transition-colors"
+                      className="flex-1 flex items-center justify-center gap-2 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-colors"
                     >
                       <Zap className="w-4 h-4" />
                       Create All

@@ -150,7 +150,7 @@ export default function StaffLeavesPage() {
                     onChange={(e) => setReasons((r) => ({ ...r, [l.id]: e.target.value }))}
                     placeholder="Reason (needed only to reject)…"
                     aria-label={`Reject reason for ${l.staff_name}`}
-                    className="flex-1 rounded-xl bg-white border border-slate-200 px-3 py-2 text-sm text-foreground placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
+                    className="flex-1 min-w-0 rounded-xl bg-white border border-slate-200 px-3 py-2 text-sm text-foreground placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
                   />
                   <button
                     type="button"

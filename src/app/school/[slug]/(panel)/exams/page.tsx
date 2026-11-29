@@ -104,7 +104,7 @@ export default function ExamsPage() {
         </div>
       ) : (
         <div className={`${card} overflow-x-auto`}>
-          <table className="w-full text-sm">
+          <table className="w-full text-sm min-w-[640px] whitespace-nowrap">
             <thead className="text-left text-xs uppercase text-slate-500 border-b border-slate-200">
               <tr><th className="p-3">Exam</th><th className="p-3">Class</th><th className="p-3">Dates</th><th className="p-3">Date sheet</th><th className="p-3">Status</th><th className="p-3" /></tr>
             </thead>
@@ -281,7 +281,7 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
     <div className={`${card} p-4`}>
       {locked && <p className="text-sm text-amber-700 mb-3">Results are published. Unpublish them to change the date sheet.</p>}
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full text-sm min-w-[640px] whitespace-nowrap">
           <thead className="text-left text-xs uppercase text-slate-500">
             <tr><th className="p-2">Subject</th><th className="p-2">Date</th><th className="p-2">Start</th><th className="p-2">End</th>
               <th className="p-2">Theory</th><th className="p-2">Practical</th><th className="p-2">Pass</th><th className="p-2">Invigilator</th><th className="p-2">Room</th><th className="p-2">Remove</th></tr>
@@ -339,7 +339,7 @@ function MarksProgress({ exam }: { exam: Exam }) {
         Teachers enter marks from their app. Overall: <b className="text-foreground">{data.total_entered}/{data.total_expected}</b> marks entered.
       </p>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full text-sm min-w-[640px] whitespace-nowrap">
           <thead className="text-left text-xs uppercase text-slate-500">
             <tr><th className="p-2">Section</th><th className="p-2">Subject</th><th className="p-2">Teacher</th><th className="p-2">Entered</th><th className="p-2" /></tr>
           </thead>
@@ -407,7 +407,7 @@ function MarksSheet({ exam, p, onClose }: { exam: Exam; p: Progress; onClose: ()
       <p className="text-xs text-slate-500 mb-3">Max theory {s.max_theory_marks}{prac ? ` · practical ${s.max_practical_marks}` : ""}. Clear a row to remove its marks.</p>
       {s.locked && <p className="text-sm text-amber-700 mb-3">Results are published — marks are locked.</p>}
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full text-sm min-w-[640px] whitespace-nowrap">
           <thead className="text-left text-xs uppercase text-slate-500">
             <tr><th className="p-2">Roll</th><th className="p-2">Student</th><th className="p-2">Theory</th>{prac && <th className="p-2">Practical</th>}<th className="p-2">Absent</th><th className="p-2">Total</th><th className="p-2">Grade</th></tr>
           </thead>
@@ -512,7 +512,7 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
         ) : !rows.length ? (
           <p className="text-sm text-slate-500 p-4">No results yet. They appear here after you publish.</p>
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full text-sm min-w-[640px] whitespace-nowrap">
             <thead className="text-left text-xs uppercase text-slate-500">
               <tr><th className="p-2">Rank</th><th className="p-2">Student</th><th className="p-2">Section</th><th className="p-2">Marks</th><th className="p-2">%</th><th className="p-2">Grade</th><th className="p-2">Result</th></tr>
             </thead>

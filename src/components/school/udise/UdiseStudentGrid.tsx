@@ -29,7 +29,7 @@ export default function UdiseStudentGrid({
   return (
     <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full">
+        <table className="w-full min-w-[640px] whitespace-nowrap">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-100">
               <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">

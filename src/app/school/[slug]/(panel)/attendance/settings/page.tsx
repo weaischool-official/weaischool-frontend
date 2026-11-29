@@ -81,7 +81,7 @@ export default function AttendanceSettingsPage() {
   if (!config) {
     return (
       <div className="max-w-4xl mx-auto space-y-6">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 min-w-0">
           <Link href={`/school/${slug}/attendance`}>
             <Button variant="outline" size="sm" className="gap-2">
               <ArrowLeft className="w-4 h-4" />
@@ -114,8 +114,8 @@ export default function AttendanceSettingsPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       {/* HEADER */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-4 min-w-0">
           <Link href={`/school/${slug}/attendance`}>
             <Button variant="outline" size="sm" className="gap-2">
               <ArrowLeft className="w-4 h-4" />
@@ -245,7 +245,7 @@ function ConfigSection({
 
   return (
     <div className={`bg-card border-2 rounded-xl p-6 ${colors[color]}`}>
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 className="text-lg font-semibold">{title}</h2>
           <p className="text-sm text-muted-foreground mt-0.5">
