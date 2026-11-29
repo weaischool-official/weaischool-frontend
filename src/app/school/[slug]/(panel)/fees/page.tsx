@@ -56,7 +56,10 @@ export default function FeesPage() {
 
   const loadSetup = useCallback(async () => {
     try {
-      setSetup((await api.get("/fees/setup")).data.data);
+      const d: Setup = (await api.get("/fees/setup")).data.data;
+      // "Class 2" before "Class 10"
+      d.classes.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      setSetup(d);
     } catch (e) {
       toast.error(err(e, "Could not load fee settings"));
     }
