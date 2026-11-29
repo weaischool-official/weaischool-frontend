@@ -141,8 +141,8 @@ export default function NewSchoolPage() {
           Back to Schools
         </Link>
         <div className="flex items-center gap-4">
-          <div className="p-3 bg-blue-500/10 rounded-xl">
-            <School className="w-6 h-6 text-blue-700" />
+          <div className="p-3 bg-indigo-500/10 rounded-xl">
+            <School className="w-6 h-6 text-indigo-700" />
           </div>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Add New School</h1>
@@ -157,8 +157,8 @@ export default function NewSchoolPage() {
         {/* School Info */}
         <div className="bg-white border border-slate-200 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-6">
-            <div className="p-2 bg-blue-500/10 rounded-lg">
-              <School className="w-5 h-5 text-blue-700" />
+            <div className="p-2 bg-indigo-500/10 rounded-lg">
+              <School className="w-5 h-5 text-indigo-700" />
             </div>
             <h2 className="text-lg font-semibold text-foreground">
               School Information
@@ -198,7 +198,7 @@ export default function NewSchoolPage() {
                 <button
                   type="button"
                   onClick={generateSchoolCode}
-                  className="px-4 py-3 bg-blue-600/20 hover:bg-blue-600/30 text-blue-700 rounded-xl text-sm font-medium transition-all"
+                  className="px-4 py-3 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-700 rounded-xl text-sm font-medium transition-all"
                 >
                   Auto
                 </button>
@@ -339,7 +339,7 @@ export default function NewSchoolPage() {
         <div className="bg-white border border-slate-200 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-2 bg-purple-500/10 rounded-lg">
-              <User className="w-5 h-5 text-purple-700" />
+              <User className="w-5 h-5 text-indigo-600" />
             </div>
             <div>
               <h2 className="text-lg font-semibold text-foreground">
@@ -443,7 +443,7 @@ export default function NewSchoolPage() {
           <button
             type="submit"
             disabled={createMutation.isPending}
-            className="flex items-center gap-2 px-8 py-3 bg-brand hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all shadow-sm"
+            className="flex items-center gap-2 px-8 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all shadow-sm"
           >
             {createMutation.isPending ? (
               <>

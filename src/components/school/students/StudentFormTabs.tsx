@@ -132,7 +132,7 @@ export default function StudentFormTabs({
                 onClick={() => setActiveTab(cat.id)}
                 className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors border-b-2 ${
                   isActive
-                    ? "border-blue-500 text-foreground bg-slate-100"
+                    ? "border-indigo-500 text-foreground bg-slate-100"
                     : "border-transparent text-slate-500 hover:text-foreground hover:bg-slate-100"
                 }`}
               >
@@ -205,7 +205,7 @@ export default function StudentFormTabs({
                           compliance.percentage >= 90
                             ? "bg-green-500"
                             : compliance.percentage >= 70
-                            ? "bg-blue-500"
+                            ? "bg-indigo-500"
                             : compliance.percentage >= 40
                             ? "bg-yellow-500"
                             : "bg-red-500"
@@ -305,7 +305,7 @@ function FormField({
             type="button"
             onClick={() => onChange(!value)}
             className={`relative w-12 h-6 rounded-full transition-colors ${
-              value ? "bg-blue-600" : "bg-slate-200"
+              value ? "bg-indigo-600" : "bg-slate-200"
             }`}
           >
             <div

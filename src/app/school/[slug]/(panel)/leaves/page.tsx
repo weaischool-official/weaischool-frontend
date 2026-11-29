@@ -84,7 +84,7 @@ export default function StaffLeavesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div className="flex items-start gap-4">
           <div className="hidden sm:flex h-12 w-12 items-center justify-center rounded-xl mod-tile">
-            <CalendarOff className="h-6 w-6 text-white" />
+            <CalendarOff className="h-6 w-6 text-indigo-600" />
           </div>
           <div>
             <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">Staff Leaves</h1>
@@ -99,7 +99,7 @@ export default function StaffLeavesPage() {
               onClick={() => setFilter(f.value)}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium border transition-all ${
                 filter === f.value
-                  ? "bg-brand border-indigo-500 text-white"
+                  ? "bg-indigo-600 border-indigo-500 text-white"
                   : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-100"
               }`}
             >

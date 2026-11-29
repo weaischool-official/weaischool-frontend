@@ -174,7 +174,7 @@ export default function UdiseDashboardPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-3">
             <div className="p-2 bg-purple-500/10 rounded-xl">
-              <Landmark className="w-7 h-7 text-purple-700" />
+              <Landmark className="w-7 h-7 text-indigo-600" />
             </div>
             UDISE+ Compliance Manager
           </h1>
@@ -205,7 +205,7 @@ export default function UdiseDashboardPage() {
 
       <div className="bg-purple-500/10 border border-purple-500/30 rounded-2xl p-4">
         <div className="flex items-start gap-3">
-          <Landmark className="w-5 h-5 text-purple-700 flex-shrink-0 mt-0.5" />
+          <Landmark className="w-5 h-5 text-indigo-600 flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-semibold text-purple-700">What is UDISE+?</p>
             <p className="text-xs text-purple-800/80 mt-1">
@@ -236,7 +236,7 @@ export default function UdiseDashboardPage() {
           </p>
           <Link
             href={`/school/${slug}/students`}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-brand hover:brightness-110 text-white rounded-xl font-medium"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium"
           >
             <Users className="w-4 h-4" />
             Go to Students Module
@@ -248,7 +248,7 @@ export default function UdiseDashboardPage() {
         <>
           {isLoading ? (
             <div className="bg-white border border-slate-200 rounded-2xl p-16 text-center">
-              <Loader2 className="w-10 h-10 animate-spin text-purple-600 mx-auto mb-3" />
+              <Loader2 className="w-10 h-10 animate-spin text-indigo-600 mx-auto mb-3" />
               <p className="text-slate-500">Loading UDISE data...</p>
             </div>
           ) : allStudents.length === 0 ? (
@@ -260,7 +260,7 @@ export default function UdiseDashboardPage() {
               </p>
               <Link
                 href={`/school/${slug}/students`}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-brand hover:brightness-110 text-white rounded-xl font-medium"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium"
               >
                 <Users className="w-4 h-4" />
                 Manage Students
@@ -268,7 +268,7 @@ export default function UdiseDashboardPage() {
             </div>
           ) : (
             <>
-              <div className="bg-gradient-to-br from-purple-50 to-white border border-purple-500/30 rounded-2xl p-6">
+              <div className="bg-white border border-slate-200 rounded-2xl p-6">
                 <div className="flex items-center justify-between flex-wrap gap-4">
                   <div>
                     <p className="text-sm text-purple-700 font-semibold uppercase mb-1">
@@ -282,11 +282,11 @@ export default function UdiseDashboardPage() {
                       {selectedSectionName ? ` - Section ${selectedSectionName}` : ""}
                     </p>
                   </div>
-                  <TrendingUp className="w-16 h-16 text-purple-700 opacity-50" />
+                  <TrendingUp className="w-16 h-16 text-indigo-600 opacity-50" />
                 </div>
                 <div className="w-full bg-purple-50 rounded-full h-3 mt-4">
                   <div
-                    className="h-3 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 transition-all"
+                    className="h-3 rounded-full bg-indigo-600 transition-all"
                     style={{ width: `${stats.overallCompliance}%` }}
                   />
                 </div>
@@ -326,7 +326,7 @@ export default function UdiseDashboardPage() {
 
               <div className="bg-white border border-slate-200 rounded-2xl p-6">
                 <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-purple-700" />
+                  <FileText className="w-5 h-5 text-indigo-600" />
                   Category-wise Compliance
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
@@ -339,7 +339,7 @@ export default function UdiseDashboardPage() {
                           cat.percentage >= 90
                             ? "text-green-700"
                             : cat.percentage >= 70
-                            ? "text-blue-700"
+                            ? "text-indigo-700"
                             : cat.percentage >= 40
                             ? "text-yellow-700"
                             : "text-red-700"
@@ -353,7 +353,7 @@ export default function UdiseDashboardPage() {
                             cat.percentage >= 90
                               ? "bg-green-500"
                               : cat.percentage >= 70
-                              ? "bg-blue-500"
+                              ? "bg-indigo-500"
                               : cat.percentage >= 40
                               ? "bg-yellow-500"
                               : "bg-red-500"
@@ -431,7 +431,7 @@ export default function UdiseDashboardPage() {
 
               <div className="bg-white border border-slate-200 rounded-2xl p-5">
                 <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-purple-700" />
+                  <TrendingUp className="w-5 h-5 text-indigo-600" />
                   Quick Actions
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -439,8 +439,8 @@ export default function UdiseDashboardPage() {
                     href={`/school/${slug}/students`}
                     className="flex items-center gap-3 p-4 bg-slate-100 hover:bg-slate-200 rounded-xl"
                   >
-                    <div className="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center">
-                      <Users className="w-5 h-5 text-blue-700" />
+                    <div className="w-10 h-10 bg-indigo-500/10 rounded-lg flex items-center justify-center">
+                      <Users className="w-5 h-5 text-indigo-700" />
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-foreground">Manage Students</p>
@@ -453,7 +453,7 @@ export default function UdiseDashboardPage() {
                     className="flex items-center gap-3 p-4 bg-slate-100 hover:bg-slate-200 rounded-xl text-left"
                   >
                     <div className="w-10 h-10 bg-purple-500/10 rounded-lg flex items-center justify-center">
-                      <Download className="w-5 h-5 text-purple-700" />
+                      <Download className="w-5 h-5 text-indigo-600" />
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-foreground">Export UDISE CSV</p>
@@ -497,7 +497,7 @@ function StatCard({
   subtitle?: string;
 }) {
   const colorMap = {
-    blue: "bg-blue-500/10 text-blue-700",
+    blue: "bg-indigo-500/10 text-indigo-700",
     green: "bg-green-500/10 text-green-700",
     "blue-light": "bg-cyan-500/10 text-cyan-700",
     yellow: "bg-yellow-500/10 text-yellow-700",

@@ -115,7 +115,7 @@ export default function EditSchoolPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
         <span className="ml-3 text-slate-500">Loading school data...</span>
       </div>
     );
@@ -143,8 +143,8 @@ export default function EditSchoolPage() {
         {/* Basic Info */}
         <div className="bg-white border border-slate-200 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-6">
-            <div className="p-2 bg-blue-500/10 rounded-lg">
-              <School className="w-5 h-5 text-blue-700" />
+            <div className="p-2 bg-indigo-500/10 rounded-lg">
+              <School className="w-5 h-5 text-indigo-700" />
             </div>
             <h2 className="text-lg font-semibold text-foreground">
               Basic Information
@@ -361,7 +361,7 @@ export default function EditSchoolPage() {
         <div className="bg-white border border-slate-200 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-2 bg-purple-500/10 rounded-lg">
-              <Settings className="w-5 h-5 text-purple-700" />
+              <Settings className="w-5 h-5 text-indigo-600" />
             </div>
             <h2 className="text-lg font-semibold text-foreground">
               Plan & Settings
@@ -446,7 +446,7 @@ export default function EditSchoolPage() {
           <button
             type="submit"
             disabled={updateMutation.isPending}
-            className="flex items-center gap-2 px-8 py-3 bg-brand hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all shadow-sm"
+            className="flex items-center gap-2 px-8 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all shadow-sm"
           >
             {updateMutation.isPending ? (
               <>

@@ -62,7 +62,7 @@ export function Header({ leading }: { leading?: React.ReactNode } = {}) {
   const name = user?.first_name || user?.full_name || "Admin";
 
   return (
-    <header className="h-16 bg-white/80 backdrop-blur-md border-b border-slate-200/70 flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+    <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
       <div className="flex items-center gap-2 min-w-0">
         {leading}
         <p className="text-sm text-slate-500 truncate">
@@ -73,7 +73,7 @@ export function Header({ leading }: { leading?: React.ReactNode } = {}) {
       <DropdownMenu>
         <DropdownMenuTrigger className="flex items-center gap-2 text-slate-700 hover:bg-slate-100 h-9 pl-1.5 pr-2.5 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
           <Avatar className="w-7 h-7">
-            <AvatarFallback className="bg-brand text-white text-xs font-semibold">
+            <AvatarFallback className="bg-indigo-100 text-indigo-700 text-xs font-semibold">
               {user?.first_name ? getInitials(user.first_name) : "A"}
             </AvatarFallback>
           </Avatar>

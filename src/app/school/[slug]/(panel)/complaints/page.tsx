@@ -28,7 +28,7 @@ const FILTERS = [
 
 const STATUS_CLASS: Record<string, string> = {
   OPEN: "bg-amber-500/15 text-amber-700 border-amber-500/30",
-  IN_PROGRESS: "bg-blue-500/15 text-blue-700 border-blue-500/30",
+  IN_PROGRESS: "bg-indigo-500/15 text-indigo-700 border-indigo-500/30",
   RESOLVED: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30",
 };
 
@@ -80,7 +80,7 @@ export default function ComplaintsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div className="flex items-start gap-4">
           <div className="hidden sm:flex h-12 w-12 items-center justify-center rounded-xl mod-tile">
-            <MessageSquareWarning className="h-6 w-6 text-white" />
+            <MessageSquareWarning className="h-6 w-6 text-indigo-600" />
           </div>
           <div>
             <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">Complaints</h1>
@@ -97,7 +97,7 @@ export default function ComplaintsPage() {
               onClick={() => setFilter(f.value)}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium border transition-all ${
                 filter === f.value
-                  ? "bg-brand border-indigo-500 text-white"
+                  ? "bg-indigo-600 border-indigo-500 text-white"
                   : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-100"
               }`}
             >
@@ -154,7 +154,7 @@ export default function ComplaintsPage() {
                   type="button"
                   disabled={!drafts[c.id]?.trim() || saving === c.id}
                   onClick={() => update(c, { admin_reply: drafts[c.id].trim(), status: c.status === "OPEN" ? "IN_PROGRESS" : undefined })}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-40"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40"
                 >
                   {saving === c.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                   Reply

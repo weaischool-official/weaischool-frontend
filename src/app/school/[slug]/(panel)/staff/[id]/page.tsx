@@ -299,7 +299,7 @@ export default function StaffDetailPage() {
   if (isLoading) {
     return (
       <div className="flex justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-700" />
+        <Loader2 className="w-8 h-8 animate-spin text-indigo-700" />
       </div>
     );
   }
@@ -308,7 +308,7 @@ export default function StaffDetailPage() {
     return (
       <div className="text-center py-20">
         <p className="text-muted-foreground">Staff member not found</p>
-        <Link href={`/school/${slug}/staff`} className="text-blue-700 text-sm mt-2 inline-block hover:underline">
+        <Link href={`/school/${slug}/staff`} className="text-indigo-700 text-sm mt-2 inline-block hover:underline">
           ← Back to Staff
         </Link>
       </div>
@@ -323,9 +323,9 @@ export default function StaffDetailPage() {
   const viewIsSupport = viewCategory === "support";
 
   const categoryColors: Record<string, string> = {
-    teaching: "from-green-50 to-white border-green-500/30",
-    administrative: "from-purple-50 to-white border-purple-500/30",
-    support: "from-orange-50 to-white border-orange-500/30",
+    teaching: "bg-white border-slate-200",
+    administrative: "bg-white border-slate-200",
+    support: "bg-white border-slate-200",
   };
 
   const tabs = [
@@ -351,7 +351,7 @@ export default function StaffDetailPage() {
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{fullName}</h1>
             <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <span className="text-sm text-blue-700 font-medium">{designation}</span>
+              <span className="text-sm text-indigo-700 font-medium">{designation}</span>
               {staff.employee_id ? (
                 <span className="text-sm text-slate-500">• ID: {String(staff.employee_id)}</span>
               ) : null}
@@ -409,7 +409,7 @@ export default function StaffDetailPage() {
                 )}
                 Remove
               </Button>
-              <Button onClick={startEditing} className="gap-2 bg-brand hover:brightness-110 text-white">
+              <Button onClick={startEditing} className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white">
                 <Edit className="w-4 h-4" />
                 Edit
               </Button>
@@ -419,8 +419,8 @@ export default function StaffDetailPage() {
       </div>
 
       {/* PROFILE CARD */}
-      <div className={`bg-gradient-to-br ${categoryColors[viewCategory] || categoryColors.administrative} border rounded-xl p-6 flex items-center gap-6 flex-wrap`}>
-        <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center text-white font-bold text-3xl shrink-0 shadow-lg">
+      <div className={`${categoryColors[viewCategory] || categoryColors.administrative} border rounded-xl p-6 flex items-center gap-6 flex-wrap`}>
+        <div className="w-24 h-24 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-3xl shrink-0 shadow-lg">
           {initials}
         </div>
         <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -451,7 +451,7 @@ export default function StaffDetailPage() {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-all whitespace-nowrap
-                  ${activeTab === tab.id ? "border-blue-500 text-blue-700 bg-blue-500/5" : "border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300"}`}
+                  ${activeTab === tab.id ? "border-indigo-500 text-indigo-700 bg-indigo-500/5" : "border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300"}`}
               >
                 <Icon className="w-4 h-4" />
                 {tab.label}
@@ -564,7 +564,7 @@ export default function StaffDetailPage() {
                               key={s}
                               type="button"
                               onClick={() => addSubject(s)}
-                              className="text-left px-3 py-2 text-sm text-slate-700 hover:bg-blue-600/20 hover:text-blue-700 rounded-lg transition-colors flex items-center justify-between group"
+                              className="text-left px-3 py-2 text-sm text-slate-700 hover:bg-indigo-600/20 hover:text-indigo-700 rounded-lg transition-colors flex items-center justify-between group"
                             >
                               {s}
                               <Plus className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100" />
@@ -598,12 +598,12 @@ export default function StaffDetailPage() {
             </div>
 
             {/* 2. AUTO-SYNC CLASSES TAUGHT */}
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-5">
-              <p className="text-sm font-bold mb-1 flex items-center gap-2 text-blue-700">
+            <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-5">
+              <p className="text-sm font-bold mb-1 flex items-center gap-2 text-indigo-700">
                 <Users className="w-4 h-4" /> Classes Currently Teaching
               </p>
               <p className="text-xs text-slate-500 mb-4">
-                <CheckCircle2 className="w-3.5 h-3.5 inline mr-1 text-blue-600" />
+                <CheckCircle2 className="w-3.5 h-3.5 inline mr-1 text-indigo-600" />
                 This is automatically updated when you assign this teacher in the Timetable Grid.
               </p>
               
@@ -611,7 +611,7 @@ export default function StaffDetailPage() {
                 {String(viewExtras.classes_taught || "")
                   .split(",").map((c) => c.trim()).filter(Boolean)
                   .map((c, i) => (
-                    <span key={i} className="text-sm bg-blue-50 border border-blue-200 text-blue-700 px-3 py-1.5 rounded-lg shadow-sm">
+                    <span key={i} className="text-sm bg-indigo-50 border border-indigo-200 text-indigo-700 px-3 py-1.5 rounded-lg shadow-sm">
                       {c}
                     </span>
                   ))}

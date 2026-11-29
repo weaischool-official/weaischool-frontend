@@ -117,7 +117,7 @@ export default function StudentDetailPage() {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
-          <Loader2 className="w-10 h-10 animate-spin text-blue-600 mx-auto mb-3" />
+          <Loader2 className="w-10 h-10 animate-spin text-indigo-600 mx-auto mb-3" />
           <p className="text-slate-500">Loading student details...</p>
         </div>
       </div>
@@ -138,7 +138,7 @@ export default function StudentDetailPage() {
           </p>
           <Link
             href={`/school/${slug}/students`}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-brand hover:brightness-110 text-white rounded-xl text-sm font-medium"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Students
@@ -252,7 +252,7 @@ export default function StudentDetailPage() {
                   }
                 }}
                 disabled={deletePhotoMutation.isPending}
-                className="flex items-center gap-2 px-3 py-2 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 rounded-xl text-sm transition-colors disabled:opacity-40"
+                className="flex items-center gap-2 px-3 py-2 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs text-slate-700 rounded-xl text-sm transition-colors disabled:opacity-40"
               >
                 {deletePhotoMutation.isPending ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -348,7 +348,7 @@ export default function StudentDetailPage() {
                     cat.percentage >= 90
                       ? "text-green-700"
                       : cat.percentage >= 70
-                      ? "text-blue-700"
+                      ? "text-indigo-700"
                       : cat.percentage >= 40
                       ? "text-yellow-700"
                       : "text-red-700"

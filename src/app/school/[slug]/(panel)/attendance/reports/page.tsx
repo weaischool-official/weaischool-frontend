@@ -209,7 +209,7 @@ export default function AttendanceReportsPage() {
           </Link>
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
-              <BarChart3 className="w-6 h-6 text-blue-700" />
+              <BarChart3 className="w-6 h-6 text-indigo-700" />
               Attendance Reports
             </h1>
             <p className="text-sm text-muted-foreground mt-0.5">
@@ -281,7 +281,7 @@ export default function AttendanceReportsPage() {
       <div className="bg-card border border-border rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-border">
           <h3 className="font-semibold flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-blue-700" />
+            <BarChart3 className="w-5 h-5 text-indigo-700" />
             Section-wise Attendance
           </h3>
         </div>
@@ -298,7 +298,7 @@ export default function AttendanceReportsPage() {
               Start marking daily attendance to see reports here
             </p>
             <Link href={`/school/${slug}/attendance`}>
-              <Button className="bg-brand hover:brightness-110">
+              <Button className="bg-indigo-600 hover:bg-indigo-700">
                 Go to Attendance
               </Button>
             </Link>
@@ -354,8 +354,8 @@ export default function AttendanceReportsPage() {
       </div>
 
       {/* NOTE */}
-      <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4 text-sm">
-        <p className="text-blue-700">
+      <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-lg p-4 text-sm">
+        <p className="text-indigo-700">
           💡 <strong>Note:</strong> Currently attendance is stored in your browser locally.
           Backend integration will sync data across devices. Reports show data from the selected date range.
         </p>
@@ -376,14 +376,14 @@ function StatCard({
   color: string;
 }) {
   const colors: Record<string, string> = {
-    blue: "from-blue-50 to-white border-blue-500/30 text-blue-700",
-    green: "from-green-50 to-white border-green-500/30 text-green-700",
-    yellow: "from-yellow-50 to-white border-yellow-500/30 text-yellow-700",
-    red: "from-red-50 to-white border-red-500/30 text-red-700",
-    purple: "from-purple-50 to-white border-purple-500/30 text-purple-700",
+    blue: "bg-white border-slate-200 text-indigo-700",
+    green: "bg-white border-slate-200 text-green-700",
+    yellow: "bg-white border-slate-200 text-yellow-700",
+    red: "bg-white border-slate-200 text-red-700",
+    purple: "bg-white border-slate-200 text-purple-700",
   };
   return (
-    <div className={`bg-gradient-to-br ${colors[color]} border rounded-xl p-5`}>
+    <div className={`${colors[color]} border rounded-xl p-5`}>
       <div className="flex items-center justify-between mb-2">
         <Icon className="w-6 h-6 opacity-70" />
         <span className="text-2xl font-bold">{value}</span>

@@ -195,7 +195,7 @@ export default function StudentsPage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-3">
-            <Users className="w-7 h-7 text-blue-700" />
+            <Users className="w-7 h-7 text-indigo-700" />
             Students Management
           </h1>
           <p className="text-slate-500 text-sm mt-1">
@@ -216,7 +216,7 @@ export default function StudentsPage() {
           <button
             onClick={handleExport}
             disabled={!selectedClassId || students.length === 0}
-            className="flex items-center gap-2 px-4 py-2.5 bg-green-500/10 hover:bg-green-500/20 disabled:opacity-40 disabled:cursor-not-allowed text-green-700 rounded-xl text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 rounded-xl text-sm font-medium"
           >
             <Download className="w-4 h-4" />
             Export CSV
@@ -228,7 +228,7 @@ export default function StudentsPage() {
                 ? `?class_id=${selectedClassId}&section_id=${selectedSectionId}`
                 : ""
             }`}
-            className="flex items-center gap-2 px-4 py-2.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 rounded-xl text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs text-slate-700 rounded-xl text-sm font-medium"
           >
             <Upload className="w-4 h-4" />
             Bulk Import
@@ -240,7 +240,7 @@ export default function StudentsPage() {
                 ? `?class_id=${selectedClassId}&section_id=${selectedSectionId}`
                 : ""
             }`}
-            className="flex items-center gap-2 px-4 py-2.5 bg-brand hover:brightness-110 text-white rounded-xl text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium"
           >
             <Plus className="w-4 h-4" />
             Add Student
@@ -343,7 +343,7 @@ export default function StudentsPage() {
           {/* Table */}
           {isLoading ? (
             <div className="bg-white border border-slate-200 rounded-2xl p-16 text-center">
-              <Loader2 className="w-10 h-10 animate-spin text-blue-600 mx-auto mb-3" />
+              <Loader2 className="w-10 h-10 animate-spin text-indigo-600 mx-auto mb-3" />
               <p className="text-slate-500">Loading students...</p>
             </div>
           ) : filteredStudents.length === 0 ? (
@@ -404,7 +404,7 @@ export default function StudentsPage() {
               </div>
               <div>
                 <span className="text-xs text-slate-500 block uppercase">Admission #</span>
-                <span className="text-blue-700">{credStudent.admission_number}</span>
+                <span className="text-indigo-700">{credStudent.admission_number}</span>
               </div>
               <div>
                 <span className="text-xs text-slate-500 block uppercase">Mobile App Email / Login</span>
@@ -419,7 +419,7 @@ export default function StudentsPage() {
             <div className="flex gap-2 pt-2">
               <button
                 onClick={() => copyCredentials(credStudent)}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-brand hover:brightness-110 text-white rounded-xl text-sm font-medium"
+                className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium"
               >
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 {copied ? "Copied!" : "Copy Login Info"}
@@ -440,7 +440,7 @@ export default function StudentsPage() {
 
 function StatCard({ icon: Icon, label, value, color }: any) {
   const colorMap = {
-    blue: "bg-blue-500/10 text-blue-700",
+    blue: "bg-indigo-500/10 text-indigo-700",
     green: "bg-green-500/10 text-green-700",
     yellow: "bg-yellow-500/10 text-yellow-700",
     red: "bg-red-500/10 text-red-700",
@@ -564,7 +564,7 @@ function StudentRow({
             </div>
           )}
           <div>
-            <p className="font-semibold text-foreground text-sm group-hover:text-blue-700">
+            <p className="font-semibold text-foreground text-sm group-hover:text-indigo-700">
               {student.full_name}
             </p>
             <p className="text-xs text-slate-500">
@@ -622,7 +622,7 @@ function StudentRow({
 
           <Link
             href={`/school/${slug}/students/${student.id}`}
-            className="p-2 text-slate-500 hover:text-blue-700 hover:bg-slate-100 rounded-lg"
+            className="p-2 text-slate-500 hover:text-indigo-700 hover:bg-slate-100 rounded-lg"
             title="View Details"
           >
             <Eye className="w-4 h-4" />

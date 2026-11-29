@@ -76,7 +76,7 @@ export default function SchoolLoginPage() {
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center text-center mb-6">
-          <div className="w-12 h-12 rounded-xl bg-brand grid place-items-center mb-3 shadow-md shadow-indigo-500/30">
+          <div className="w-12 h-12 rounded-xl bg-indigo-600 grid place-items-center mb-3">
             <School className="w-6 h-6 text-white" aria-hidden="true" />
           </div>
           <h1 className="text-xl font-semibold text-slate-900 capitalize">{slug.replace(/-/g, " ")}</h1>
@@ -121,7 +121,7 @@ export default function SchoolLoginPage() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full h-10 bg-brand hover:brightness-110 text-white font-medium gap-2"
+              className="w-full h-10 bg-indigo-600 hover:bg-indigo-700 text-white font-medium gap-2"
             >
               {loading ? (
                 <>

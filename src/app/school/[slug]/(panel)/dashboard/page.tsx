@@ -130,42 +130,36 @@ export default function SchoolDashboardPage() {
       description: "Manage student records",
       href: `/school/${slug}/students`,
       icon: Users,
-      color: "from-sky-500 to-blue-600",
     },
     {
       title: "Staff",
       description: "Teachers & support staff",
       href: `/school/${slug}/staff`,
       icon: UserCog,
-      color: "from-violet-500 to-purple-600",
     },
     {
       title: "Classes",
       description: "Classes & sections",
       href: `/school/${slug}/classes`,
       icon: GraduationCap,
-      color: "from-teal-400 to-emerald-600",
     },
     {
       title: "Attendance",
       description: "Mark daily attendance",
       href: `/school/${slug}/attendance`,
       icon: Calendar,
-      color: "from-amber-400 to-orange-500",
     },
     {
       title: "Fees",
       description: "Fee collection",
       href: `/school/${slug}/fees`,
       icon: IndianRupee,
-      color: "from-emerald-400 to-green-600",
     },
     {
       title: "UDISE+",
       description: "Government compliance",
       href: `/school/${slug}/udise`,
       icon: ClipboardList,
-      color: "from-fuchsia-500 to-purple-600",
     },
   ];
 
@@ -175,8 +169,8 @@ export default function SchoolDashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Dashboard</h1>
-          <p className="text-sm text-slate-500 mt-1 capitalize">
-            {slug.replace(/-/g, " ")} at a glance
+          <p className="text-sm text-slate-500 mt-1">
+            Today at a glance
           </p>
         </div>
         <div className="text-sm text-muted-foreground">
@@ -231,9 +225,9 @@ export default function SchoolDashboardPage() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="group flex items-center gap-4 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:border-indigo-300 hover:shadow-md hover:-translate-y-0.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                className="group flex items-center gap-4 bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:border-indigo-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
               >
-                <div className={`w-11 h-11 rounded-xl grid place-items-center flex-shrink-0 bg-gradient-to-br text-white shadow-sm ${link.color}`}>
+                <div className="w-10 h-10 rounded-lg grid place-items-center flex-shrink-0 bg-indigo-50 text-indigo-600">
                   <Icon className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -250,7 +244,7 @@ export default function SchoolDashboardPage() {
       {/* Setup Progress */}
       <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
         <h2 className="text-base font-semibold text-slate-900 mb-4 flex items-center gap-2">
-          <TrendingUp className="w-5 h-5 text-blue-600" aria-hidden="true" />
+          <TrendingUp className="w-5 h-5 text-indigo-600" aria-hidden="true" />
           Setup progress
         </h2>
         <div className="space-y-3">
@@ -263,8 +257,8 @@ export default function SchoolDashboardPage() {
       </div>
 
       {/* Tip */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm">
-        <p className="text-blue-800">
+      <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-4 text-sm">
+        <p className="text-indigo-900">
           <strong>Tip:</strong> Start by creating Classes → Add Students → Add Staff → Mark Attendance.
           Use the sidebar to navigate between modules.
         </p>
@@ -286,27 +280,22 @@ function StatCard({
   color: string;
   href: string;
 }) {
-  const grads: Record<string, string> = {
-    blue: "from-sky-500 to-blue-600",
-    purple: "from-violet-500 to-purple-600",
-    green: "from-emerald-500 to-teal-600",
-  };
+  void color; // all tiles share the indigo accent
   return (
     <Link
       href={href}
-      className={`relative block overflow-hidden rounded-2xl p-5 text-white bg-gradient-to-br ${grads[color] || grads.blue} shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500`}
+      className="group block bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:border-indigo-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
     >
-      <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10" aria-hidden="true" />
-      <div className="absolute -right-2 -bottom-10 w-24 h-24 rounded-full bg-white/10" aria-hidden="true" />
-      <div className="relative flex items-start justify-between">
+      <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-white/85">{label}</p>
-          <p className="text-4xl font-bold mt-2 tabular-nums">{value}</p>
+          <p className="text-sm text-slate-500">{label}</p>
+          <p className="text-3xl font-semibold text-slate-900 mt-2">{value}</p>
         </div>
-        <div className="w-11 h-11 rounded-xl grid place-items-center bg-white/20 ring-1 ring-white/25">
+        <div className="w-10 h-10 rounded-lg grid place-items-center bg-indigo-50 text-indigo-600">
           <Icon className="w-5 h-5" aria-hidden="true" />
         </div>
       </div>
+      <p className="text-xs font-medium text-indigo-600 mt-3 opacity-0 group-hover:opacity-100 transition-opacity">View all →</p>
     </Link>
   );
 }

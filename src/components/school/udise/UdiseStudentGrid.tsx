@@ -107,7 +107,7 @@ export default function UdiseStudentGrid({
                         compliance.percentage >= 90
                           ? "text-green-700"
                           : compliance.percentage >= 70
-                          ? "text-blue-700"
+                          ? "text-indigo-700"
                           : compliance.percentage >= 40
                           ? "text-yellow-700"
                           : "text-red-700"
@@ -137,7 +137,7 @@ export default function UdiseStudentGrid({
                   <td className="px-4 py-3 text-right">
                     <Link
                       href={`/school/${slug}/students/${student.id}`}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 rounded-lg text-xs font-medium transition-colors"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs text-slate-700 rounded-lg text-xs font-medium transition-colors"
                     >
                       <Eye className="w-3 h-3" />
                       Manage
@@ -158,7 +158,7 @@ function CategoryDot({ percentage }: { percentage: number }) {
     return <CheckCircle2 className="w-4 h-4 text-green-700 mx-auto" />;
   }
   if (percentage >= 70) {
-    return <div className="w-3 h-3 rounded-full bg-blue-400 mx-auto" />;
+    return <div className="w-3 h-3 rounded-full bg-indigo-400 mx-auto" />;
   }
   if (percentage >= 40) {
     return <Clock className="w-4 h-4 text-yellow-700 mx-auto" />;

@@ -150,7 +150,7 @@ export default function GodModePage() {
       {/* ─── Header ─── */}
       <div className="flex items-center gap-3">
         <div className="w-12 h-12 rounded-xl bg-purple-600/20 flex items-center justify-center">
-          <Shield className="w-6 h-6 text-purple-700" />
+          <Shield className="w-6 h-6 text-indigo-600" />
         </div>
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">God Mode ⚡</h1>
@@ -209,7 +209,7 @@ export default function GodModePage() {
           {/* System Health */}
           <div className="bg-white border border-slate-200 rounded-xl p-6">
             <h2 className="text-foreground font-semibold mb-4 flex items-center gap-2">
-              <Server className="w-5 h-5 text-blue-700" />
+              <Server className="w-5 h-5 text-indigo-700" />
               System Health
             </h2>
 
@@ -284,7 +284,7 @@ export default function GodModePage() {
                 {
                   label: "API Docs",
                   url: "http://127.0.0.1:8000/docs",
-                  color: "bg-brand hover:brightness-110",
+                  color: "bg-indigo-600 hover:bg-indigo-700",
                 },
                 {
                   label: "ReDoc",
@@ -336,7 +336,7 @@ export default function GodModePage() {
           <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
             <div>
               <h2 className="text-foreground font-semibold flex items-center gap-2">
-                <Database className="w-5 h-5 text-blue-700" />
+                <Database className="w-5 h-5 text-indigo-700" />
                 Database Tables
               </h2>
               <p className="text-slate-500 text-xs mt-0.5">
@@ -398,7 +398,7 @@ export default function GodModePage() {
           <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
             <div>
               <h2 className="text-foreground font-semibold flex items-center gap-2">
-                <Cpu className="w-5 h-5 text-cyan-700" />
+                <Cpu className="w-5 h-5 text-indigo-600" />
                 Redis Keys
               </h2>
               <p className="text-slate-500 text-xs mt-0.5">
@@ -460,7 +460,7 @@ export default function GodModePage() {
                     className="flex items-center justify-between px-6 py-3 hover:bg-slate-100"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <Key className="w-4 h-4 text-cyan-700 flex-shrink-0" />
+                      <Key className="w-4 h-4 text-indigo-600 flex-shrink-0" />
                       <div className="min-w-0">
                         <p className="text-foreground font-mono text-sm truncate">
                           {key.key}
@@ -575,7 +575,7 @@ export default function GodModePage() {
                             : log.action?.includes("CREATE")
                             ? "bg-green-50 text-green-700"
                             : log.action?.includes("UPDATE")
-                            ? "bg-blue-50 text-blue-700"
+                            ? "bg-indigo-50 text-indigo-700"
                             : "bg-slate-100 text-slate-500"
                         }
                       >

@@ -98,7 +98,7 @@ export default function StaffListPage() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2 text-foreground">
-            <Users className="w-6 h-6 text-blue-600" />
+            <Users className="w-6 h-6 text-indigo-600" />
             Staff Management
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -106,7 +106,7 @@ export default function StaffListPage() {
           </p>
         </div>
         <Link href={`/school/${slug}/staff/new`}>
-          <Button className="bg-brand hover:brightness-110 w-full sm:w-auto">
+          <Button className="bg-indigo-600 hover:bg-indigo-700 w-full sm:w-auto">
             <Plus className="w-4 h-4 mr-2" /> Add Teacher / Staff
           </Button>
         </Link>
@@ -128,7 +128,7 @@ export default function StaffListPage() {
       {/* LIST */}
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
           <span className="mt-3 text-muted-foreground text-sm">Loading staff list...</span>
         </div>
       ) : filteredStaff.length === 0 ? (
@@ -144,7 +144,7 @@ export default function StaffListPage() {
           </p>
           {allStaff.length === 0 && (
             <Link href={`/school/${slug}/staff/new`}>
-              <Button className="gap-2 bg-brand hover:brightness-110">
+              <Button className="gap-2 bg-indigo-600 hover:bg-indigo-700">
                 <Plus className="w-4 h-4" />
                 Add First Teacher
               </Button>
@@ -190,7 +190,7 @@ function StaffCard({
   return (
     <div
       onClick={onClick}
-      className="bg-card border border-border rounded-xl p-5 cursor-pointer hover:border-blue-500/50 hover:shadow-lg transition-all group"
+      className="bg-card border border-border rounded-xl p-5 cursor-pointer hover:border-indigo-500/50 hover:shadow-lg transition-all group"
     >
       {/* Header */}
       <div className="flex items-start gap-4 mb-4">
@@ -198,16 +198,16 @@ function StaffCard({
           <img
             src={staff.profile_photo_url}
             alt={fullName}
-            className="w-14 h-14 rounded-full object-cover border-2 border-blue-500/30"
+            className="w-14 h-14 rounded-full object-cover border-2 border-indigo-500/30"
           />
         ) : (
-          <div className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold text-lg shrink-0">
+          <div className="w-14 h-14 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shrink-0">
             {initials}
           </div>
         )}
 
         <div className="flex-1 min-w-0">
-          <h4 className="font-semibold text-foreground text-base truncate group-hover:text-blue-700 transition-colors">
+          <h4 className="font-semibold text-foreground text-base truncate group-hover:text-indigo-700 transition-colors">
             {fullName}
           </h4>
           {staff.employee_id && (
@@ -216,7 +216,7 @@ function StaffCard({
             </p>
           )}
           <div className="mt-1.5">
-            <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-700 border border-blue-500/20">
+            <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-700 border border-indigo-500/20">
               <Briefcase className="w-3 h-3" />
               {designation}
             </span>
@@ -253,8 +253,8 @@ function StaffCard({
 
       {/* View arrow */}
       <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
-        <span className="text-xs text-muted-foreground group-hover:text-blue-700 transition-colors">View Profile</span>
-        <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-blue-700 transition-colors" />
+        <span className="text-xs text-muted-foreground group-hover:text-indigo-700 transition-colors">View Profile</span>
+        <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-indigo-700 transition-colors" />
       </div>
     </div>
   );

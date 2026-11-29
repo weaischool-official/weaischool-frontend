@@ -73,7 +73,7 @@ export default function HolidaysPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div className="flex items-start gap-4">
           <div className="hidden sm:flex h-12 w-12 items-center justify-center rounded-xl mod-tile">
-            <CalendarDays className="h-6 w-6 text-white" />
+            <CalendarDays className="h-6 w-6 text-indigo-600" />
           </div>
           <div>
             <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">Holidays</h1>
@@ -100,7 +100,7 @@ export default function HolidaysPage() {
             onChange={(e) => setForm({ ...form, end_date: e.target.value })} className={inputCls} />
         </label>
         <button type="submit" disabled={saving}
-          className="self-end inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-40">
+          className="self-end inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Add
         </button>
         <input maxLength={500} placeholder="Note (optional)" value={form.description}

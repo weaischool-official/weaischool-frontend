@@ -77,7 +77,7 @@ export default function SchoolDetailPage() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center h-96">
-        <Loader2 className="w-10 h-10 animate-spin text-blue-600" />
+        <Loader2 className="w-10 h-10 animate-spin text-indigo-600" />
         <p className="mt-4 text-slate-500">Loading school details...</p>
       </div>
     );
@@ -92,7 +92,7 @@ export default function SchoolDetailPage() {
           </p>
           <Link
             href="/schools"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-brand text-white rounded-xl"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-xl"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Schools
@@ -117,7 +117,7 @@ export default function SchoolDetailPage() {
 
   const planColors: Record<string, string> = {
     TRIAL: "bg-yellow-500/10 text-yellow-700",
-    STARTER: "bg-blue-500/10 text-blue-700",
+    STARTER: "bg-indigo-500/10 text-indigo-700",
     GROWTH: "bg-purple-500/10 text-purple-700",
     ENTERPRISE: "bg-orange-500/10 text-orange-700",
   };
@@ -138,8 +138,8 @@ export default function SchoolDetailPage() {
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
           {/* Left */}
           <div className="flex items-start gap-4">
-            <div className="p-4 bg-blue-500/10 rounded-2xl">
-              <Building2 className="w-8 h-8 text-blue-700" />
+            <div className="p-4 bg-indigo-500/10 rounded-2xl">
+              <Building2 className="w-8 h-8 text-indigo-700" />
             </div>
             <div>
               <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
@@ -173,7 +173,7 @@ export default function SchoolDetailPage() {
             {/* ⭐ VISIT SCHOOL — Main Action */}
             <Link
               href={adminPanelUrl}
-              className="flex items-center gap-2 px-5 py-2.5 bg-brand hover:brightness-110 text-white font-semibold rounded-xl transition-all shadow-sm"
+              className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-all shadow-sm"
             >
               <ExternalLink className="w-4 h-4" />
               Visit School Panel
@@ -206,7 +206,7 @@ export default function SchoolDetailPage() {
               <button
                 onClick={() => activateMutation.mutate()}
                 disabled={activateMutation.isPending}
-                className="flex items-center gap-2 px-4 py-2.5 bg-green-500/10 hover:bg-green-500/20 text-green-700 rounded-xl transition-all"
+                className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs text-slate-700 rounded-xl transition-all"
               >
                 <ShieldCheck className="w-4 h-4" />
                 Activate
@@ -220,8 +220,8 @@ export default function SchoolDetailPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-500/10 rounded-lg">
-              <GraduationCap className="w-5 h-5 text-blue-700" />
+            <div className="p-2 bg-indigo-500/10 rounded-lg">
+              <GraduationCap className="w-5 h-5 text-indigo-700" />
             </div>
             <div>
               <p className="text-2xl font-semibold tracking-tight text-slate-900">0</p>
@@ -251,7 +251,7 @@ export default function SchoolDetailPage() {
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-purple-500/10 rounded-lg">
-              <Crown className="w-5 h-5 text-purple-700" />
+              <Crown className="w-5 h-5 text-indigo-600" />
             </div>
             <div>
               <p className="text-2xl font-semibold tracking-tight text-slate-900">{plan}</p>
@@ -320,7 +320,7 @@ export default function SchoolDetailPage() {
             <div>
               <p className="text-xs text-slate-500 mb-1">School Panel URL</p>
               <div className="flex items-center gap-2">
-                <code className="flex-1 px-3 py-2 bg-slate-100 rounded-lg text-blue-700 text-sm">
+                <code className="flex-1 px-3 py-2 bg-slate-100 rounded-lg text-indigo-700 text-sm">
                   {schoolUrl}
                 </code>
                 <button
@@ -348,7 +348,7 @@ export default function SchoolDetailPage() {
       </div>
 
       {/* Visit School — Big CTA */}
-      <div className="bg-gradient-to-r from-blue-50 to-white border border-blue-500/30 rounded-2xl p-8 text-center">
+      <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center">
         <h3 className="text-xl font-bold text-foreground mb-2">
           🏫 School Admin Panel
         </h3>
@@ -357,7 +357,7 @@ export default function SchoolDetailPage() {
         </p>
         <Link
           href={adminPanelUrl}
-          className="inline-flex items-center gap-2 px-8 py-3 bg-brand hover:brightness-110 text-white font-semibold rounded-xl transition-all shadow-sm text-lg"
+          className="inline-flex items-center gap-2 px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-all shadow-sm text-lg"
         >
           <ExternalLink className="w-5 h-5" />
           Open School Admin Panel

@@ -122,7 +122,7 @@ export default function ClassSectionSelector({
         {/* ── CLASS DROPDOWN ── */}
         <div>
           <label className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-purple-700" />
+            <BookOpen className="w-4 h-4 text-indigo-600" />
             Select Class <span className="text-red-700">*</span>
           </label>
           {classesLoading ? (
@@ -162,7 +162,7 @@ export default function ClassSectionSelector({
         {/* ── SECTION DROPDOWN ── */}
         <div>
           <label className="text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
-            <Users className="w-4 h-4 text-blue-700" />
+            <Users className="w-4 h-4 text-indigo-700" />
             Select Section
             {selectedClassId && hasSections && (
               <span className="text-xs text-slate-500 font-normal">
@@ -181,7 +181,7 @@ export default function ClassSectionSelector({
               Loading sections...
             </div>
           ) : !hasSections ? (
-            <div className="w-full px-4 py-3 bg-blue-500/10 border border-blue-500/30 rounded-xl text-blue-700 text-sm flex items-center gap-2">
+            <div className="w-full px-4 py-3 bg-indigo-500/10 border border-indigo-500/30 rounded-xl text-indigo-700 text-sm flex items-center gap-2">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>No sections — showing all students of this class</span>
             </div>
@@ -224,7 +224,7 @@ export default function ClassSectionSelector({
               </span>
             )}
             {hasSections && !selectedSectionId && (
-              <span className="text-blue-700">All sections</span>
+              <span className="text-indigo-700">All sections</span>
             )}
             {!hasSections && (
               <span className="text-yellow-700">Direct class (no sections)</span>

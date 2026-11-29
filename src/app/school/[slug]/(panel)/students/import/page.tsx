@@ -56,7 +56,7 @@ export default function ImportPage() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
         </div>
       }
     >
@@ -231,7 +231,7 @@ function BulkImportContent() {
             Back to Students
           </Link>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-3">
-            <Upload className="w-7 h-7 text-blue-700" />
+            <Upload className="w-7 h-7 text-indigo-700" />
             Bulk Import Students
           </h1>
           <p className="text-slate-500 text-sm mt-1">
@@ -293,9 +293,9 @@ function BulkImportContent() {
       {step === "select" && (
         <div className="space-y-6">
           {/* Instructions */}
-          <div className="bg-blue-500/10 border border-blue-500/30 rounded-2xl p-5">
+          <div className="bg-indigo-500/10 border border-indigo-500/30 rounded-2xl p-5">
             <div className="flex gap-3">
-              <Info className="w-5 h-5 text-blue-700 flex-shrink-0 mt-0.5" />
+              <Info className="w-5 h-5 text-indigo-700 flex-shrink-0 mt-0.5" />
               <div className="space-y-3">
                 <h3 className="font-bold text-foreground">How to Import Students</h3>
                 <ol className="text-sm text-slate-700 space-y-2 list-decimal list-inside">
@@ -348,8 +348,8 @@ function BulkImportContent() {
             <div className="text-center">
               {!file ? (
                 <>
-                  <div className="w-16 h-16 bg-blue-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                    <Upload className="w-8 h-8 text-blue-700" />
+                  <div className="w-16 h-16 bg-indigo-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <Upload className="w-8 h-8 text-indigo-700" />
                   </div>
                   <h3 className="text-lg font-bold text-foreground mb-2">
                     Upload CSV/Excel File
@@ -357,7 +357,7 @@ function BulkImportContent() {
                   <p className="text-sm text-slate-500 mb-6">
                     Select the filled template file from your computer
                   </p>
-                  <label className="inline-flex items-center gap-2 px-6 py-3 bg-brand hover:brightness-110 text-white rounded-xl transition-colors font-medium cursor-pointer">
+                  <label className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition-colors font-medium cursor-pointer">
                     <FileText className="w-4 h-4" />
                     Choose File
                     <input
@@ -393,7 +393,7 @@ function BulkImportContent() {
                     <button
                       onClick={handlePreview}
                       disabled={previewMutation.isPending}
-                      className="flex items-center gap-2 px-6 py-2.5 bg-brand hover:brightness-110 disabled:opacity-50 text-white rounded-xl transition-colors font-medium"
+                      className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl transition-colors font-medium"
                     >
                       {previewMutation.isPending ? (
                         <>
@@ -591,7 +591,7 @@ function BulkImportContent() {
       {/* ─── STEP 3: IMPORTING ─── */}
       {step === "importing" && (
         <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center">
-          <Loader2 className="w-16 h-16 animate-spin text-blue-600 mx-auto mb-4" />
+          <Loader2 className="w-16 h-16 animate-spin text-indigo-600 mx-auto mb-4" />
           <h3 className="text-xl font-bold text-foreground mb-2">
             Importing Students...
           </h3>
@@ -698,7 +698,7 @@ function BulkImportContent() {
             </button>
             <button
               onClick={handleDone}
-              className="flex items-center gap-2 px-8 py-3 bg-brand hover:brightness-110 text-white rounded-xl transition-colors font-bold"
+              className="flex items-center gap-2 px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition-colors font-bold"
             >
               <CheckCircle2 className="w-4 h-4" />
               View Students
@@ -730,7 +730,7 @@ function StepIndicator({
           completed
             ? "bg-green-500 text-white"
             : active
-            ? "bg-blue-500 text-white ring-4 ring-blue-500/20"
+            ? "bg-indigo-500 text-white ring-4 ring-indigo-500/20"
             : "bg-slate-100 text-slate-500"
         }`}
       >
@@ -771,7 +771,7 @@ function SummaryCard({
   color: "blue" | "green" | "red";
 }) {
   const colorMap = {
-    blue: "bg-blue-500/10 text-blue-700 border-blue-500/30",
+    blue: "bg-indigo-500/10 text-indigo-700 border-indigo-500/30",
     green: "bg-green-500/10 text-green-700 border-green-500/30",
     red: "bg-red-500/10 text-red-700 border-red-500/30",
   };
@@ -802,7 +802,7 @@ function StatBox({
   color: "blue" | "green" | "red" | "yellow";
 }) {
   const colorMap = {
-    blue: "text-blue-700",
+    blue: "text-indigo-700",
     green: "text-green-700",
     red: "text-red-700",
     yellow: "text-yellow-700",

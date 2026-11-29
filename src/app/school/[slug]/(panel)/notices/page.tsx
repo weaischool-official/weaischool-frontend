@@ -115,7 +115,7 @@ export default function NoticesPage() {
       case "holiday":
         return "bg-emerald-500/15 text-emerald-700 border-emerald-500/30";
       default:
-        return "bg-blue-500/15 text-blue-700 border-blue-500/30";
+        return "bg-indigo-500/15 text-indigo-700 border-indigo-500/30";
     }
   };
 
@@ -125,7 +125,7 @@ export default function NoticesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div className="flex items-start gap-4">
           <div className="hidden sm:flex h-12 w-12 items-center justify-center rounded-xl mod-tile">
-            <Bell className="h-6 w-6 text-white" />
+            <Bell className="h-6 w-6 text-indigo-600" />
           </div>
           <div>
             <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">
@@ -139,7 +139,7 @@ export default function NoticesPage() {
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:brightness-110 transition-all"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition-all"
         >
           <Plus className="w-4 h-4" />
           New Message
@@ -163,7 +163,7 @@ export default function NoticesPage() {
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:brightness-110"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
           >
             <Plus className="w-4 h-4" />
             Create Notice
@@ -220,7 +220,7 @@ export default function NoticesPage() {
           />
           <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-black/50">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-200 bg-gradient-to-r from-indigo-50 to-transparent px-5 py-4">
+            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 border border-indigo-500/30">
                   <Send className="h-5 w-5 text-indigo-700" />
@@ -316,7 +316,7 @@ export default function NoticesPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:brightness-110 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
                 >
                   {submitting ? (
                     <>

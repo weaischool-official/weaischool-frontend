@@ -164,7 +164,7 @@ export default function AddTeacherSmartPage() {
           </Link>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-2">
-              <UserPlus className="w-6 h-6 text-blue-600" />
+              <UserPlus className="w-6 h-6 text-indigo-600" />
               Add New Teacher
             </h1>
             <p className="text-sm text-slate-500 mt-1">
@@ -278,9 +278,9 @@ export default function AddTeacherSmartPage() {
             {subjects.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {subjects.map((sub, idx) => (
-                  <span key={idx} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600/20 border border-blue-500/30 text-blue-700 text-sm font-medium rounded-lg">
+                  <span key={idx} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600/20 border border-indigo-500/30 text-indigo-700 text-sm font-medium rounded-lg">
                     {sub}
-                    <button onClick={() => handleRemoveSubject(sub)} className="hover:bg-blue-600/40 p-0.5 rounded-full transition-colors">
+                    <button onClick={() => handleRemoveSubject(sub)} className="hover:bg-indigo-600/40 p-0.5 rounded-full transition-colors">
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </span>
@@ -315,7 +315,7 @@ export default function AddTeacherSmartPage() {
                   <button
                     key={idx}
                     onClick={() => handleAddSubject(sub)}
-                    className="text-xs px-3 py-1.5 bg-slate-100 border border-slate-300 rounded-full text-slate-300 hover:bg-blue-600 hover:text-white hover:border-blue-500 transition-colors"
+                    className="text-xs px-3 py-1.5 bg-slate-100 border border-slate-300 rounded-full text-slate-300 hover:bg-indigo-600 hover:text-white hover:border-indigo-500 transition-colors"
                   >
                     + {sub}
                   </button>
@@ -381,7 +381,7 @@ export default function AddTeacherSmartPage() {
           <Button
             onClick={handleSubmit}
             disabled={createMutation.isPending}
-            className="bg-brand hover:brightness-110 text-white min-w-[150px] shadow-sm"
+            className="bg-indigo-600 hover:bg-indigo-700 text-white min-w-[150px] shadow-sm"
           >
             {createMutation.isPending ? (
               <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Saving...</>

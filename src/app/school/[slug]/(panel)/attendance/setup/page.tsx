@@ -259,7 +259,7 @@ export default function AttendanceSetupWizard() {
         </Link>
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Sparkles className="w-6 h-6 text-blue-700" />
+            <Sparkles className="w-6 h-6 text-indigo-700" />
             Attendance Setup Wizard
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -276,16 +276,16 @@ export default function AttendanceSetupWizard() {
         </div>
         <div className="w-full bg-slate-200 rounded-full h-2">
           <div
-            className="bg-blue-500 h-2 rounded-full transition-all duration-500"
+            className="bg-indigo-500 h-2 rounded-full transition-all duration-500"
             style={{ width: `${progress}%` }}
           />
         </div>
         <div className="flex justify-between mt-3 text-xs text-muted-foreground">
-          <span className={step >= 1 ? "text-blue-700 font-medium" : ""}>1. People</span>
-          <span className={step >= 2 ? "text-blue-700 font-medium" : ""}>2. Methods</span>
-          <span className={step >= 3 ? "text-blue-700 font-medium" : ""}>3. Devices</span>
-          <span className={step >= 4 ? "text-blue-700 font-medium" : ""}>4. Rules</span>
-          <span className={step >= 5 ? "text-blue-700 font-medium" : ""}>5. Review</span>
+          <span className={step >= 1 ? "text-indigo-700 font-medium" : ""}>1. People</span>
+          <span className={step >= 2 ? "text-indigo-700 font-medium" : ""}>2. Methods</span>
+          <span className={step >= 3 ? "text-indigo-700 font-medium" : ""}>3. Devices</span>
+          <span className={step >= 4 ? "text-indigo-700 font-medium" : ""}>4. Rules</span>
+          <span className={step >= 5 ? "text-indigo-700 font-medium" : ""}>5. Review</span>
         </div>
       </div>
 
@@ -328,7 +328,7 @@ export default function AttendanceSetupWizard() {
               />
             </div>
 
-            <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3 text-sm text-blue-700">
+            <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-lg p-3 text-sm text-indigo-700">
               💡 <strong>Tip:</strong> You can enable more categories later from Settings
             </div>
           </div>
@@ -420,8 +420,8 @@ export default function AttendanceSetupWizard() {
             ) : (
               <>
                 {/* Device Configuration Info */}
-                <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
-                  <p className="text-sm text-blue-700">
+                <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-lg p-4">
+                  <p className="text-sm text-indigo-700">
                     🔧 <strong>Device Setup:</strong> Configure each device below. Auto-generated webhook URLs and API keys will be shown for device integration.
                   </p>
                 </div>
@@ -499,7 +499,7 @@ export default function AttendanceSetupWizard() {
             {/* Working Hours */}
             <div className="space-y-3">
               <h3 className="font-medium flex items-center gap-2">
-                <Clock className="w-4 h-4 text-blue-700" />
+                <Clock className="w-4 h-4 text-indigo-700" />
                 Working Hours
               </h3>
               <div className="grid grid-cols-2 gap-4">
@@ -570,7 +570,7 @@ export default function AttendanceSetupWizard() {
             {/* Notifications */}
             <div className="space-y-3">
               <h3 className="font-medium flex items-center gap-2">
-                <Bell className="w-4 h-4 text-blue-700" />
+                <Bell className="w-4 h-4 text-indigo-700" />
                 Parent Notifications
               </h3>
               <div className="flex items-center justify-between bg-muted/30 rounded-lg p-4">
@@ -727,7 +727,7 @@ export default function AttendanceSetupWizard() {
         </div>
 
         {step < totalSteps ? (
-          <Button onClick={nextStep} className="gap-2 bg-brand hover:brightness-110">
+          <Button onClick={nextStep} className="gap-2 bg-indigo-600 hover:bg-indigo-700">
             Next
             <ArrowRight className="w-4 h-4" />
           </Button>
@@ -762,7 +762,7 @@ function PeopleCard({
   color: string;
 }) {
   const colors: Record<string, string> = {
-    blue: selected ? "border-blue-500 bg-blue-500/20" : "border-border hover:border-blue-500/50",
+    blue: selected ? "border-indigo-500 bg-indigo-500/20" : "border-border hover:border-indigo-500/50",
     green: selected ? "border-green-500 bg-green-500/20" : "border-border hover:border-green-500/50",
     orange: selected ? "border-orange-500 bg-orange-500/20" : "border-border hover:border-orange-500/50",
   };
@@ -798,7 +798,7 @@ function RoleTab({
     <button
       onClick={onClick}
       className={`px-4 py-2 border-b-2 transition-colors font-medium text-sm
-        ${active ? "border-blue-500 text-blue-700" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+        ${active ? "border-indigo-500 text-indigo-700" : "border-transparent text-muted-foreground hover:text-foreground"}`}
     >
       {label} <span className="ml-1 text-xs bg-muted px-1.5 py-0.5 rounded">{count}</span>
     </button>
@@ -820,11 +820,11 @@ function MethodCard({
       onClick={onClick}
       disabled={method.disabled}
       className={`p-4 border-2 rounded-xl transition-all text-left relative
-        ${selected ? "border-blue-500 bg-blue-500/10" : "border-border hover:border-blue-500/50"}
+        ${selected ? "border-indigo-500 bg-indigo-500/10" : "border-border hover:border-indigo-500/50"}
         ${method.disabled ? "opacity-50 cursor-not-allowed" : ""}`}
     >
       {selected && (
-        <div className="absolute top-2 right-2 w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
+        <div className="absolute top-2 right-2 w-5 h-5 bg-indigo-500 rounded-full flex items-center justify-center">
           <Check className="w-3 h-3 text-white" />
         </div>
       )}
@@ -834,7 +834,7 @@ function MethodCard({
         </span>
       )}
       <div className="flex items-start gap-3">
-        <Icon className={`w-6 h-6 mt-1 shrink-0 ${selected ? "text-blue-700" : "text-muted-foreground"}`} />
+        <Icon className={`w-6 h-6 mt-1 shrink-0 ${selected ? "text-indigo-700" : "text-muted-foreground"}`} />
         <div className="flex-1">
           <h4 className="font-semibold text-sm">{method.label}</h4>
           <p className="text-xs text-muted-foreground mt-0.5">{method.description}</p>
@@ -897,7 +897,7 @@ function DeviceConfigCard({
     <div className="border border-border rounded-xl overflow-hidden">
       <div className="p-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Icon className="w-5 h-5 text-blue-700" />
+          <Icon className="w-5 h-5 text-indigo-700" />
           <div>
             <h4 className="font-semibold text-sm">{method.label}</h4>
             <p className="text-xs text-muted-foreground">Click to configure device</p>
@@ -978,16 +978,16 @@ function DeviceConfigCard({
           </div>
 
           {/* Auto-generated credentials */}
-          <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3 space-y-2">
-            <p className="text-xs font-medium text-blue-700">🔐 Auto-Generated Credentials</p>
+          <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-lg p-3 space-y-2">
+            <p className="text-xs font-medium text-indigo-700">🔐 Auto-Generated Credentials</p>
             <div className="text-xs space-y-1">
               <div>
                 <span className="text-muted-foreground">API Key:</span>{" "}
-                <code className="text-blue-700">{device.apiKey}</code>
+                <code className="text-indigo-700">{device.apiKey}</code>
               </div>
               <div>
                 <span className="text-muted-foreground">Webhook URL:</span>{" "}
-                <code className="text-blue-700 break-all">{device.webhookUrl}</code>
+                <code className="text-indigo-700 break-all">{device.webhookUrl}</code>
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
@@ -1040,7 +1040,7 @@ function ToggleButton({
     <button
       onClick={onClick}
       className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors border
-        ${active ? "bg-blue-500/20 border-blue-500 text-blue-700" : "border-border text-muted-foreground hover:border-blue-500/50"}`}
+        ${active ? "bg-indigo-500/20 border-indigo-500 text-indigo-700" : "border-border text-muted-foreground hover:border-indigo-500/50"}`}
     >
       {active ? "✓ " : ""}{label}
     </button>
@@ -1064,7 +1064,7 @@ function ReviewSection({
 
 function Badge({ children, color }: { children: React.ReactNode; color: string }) {
   const colors: Record<string, string> = {
-    blue: "bg-blue-500/20 text-blue-700 border-blue-500/30",
+    blue: "bg-indigo-500/20 text-indigo-700 border-indigo-500/30",
     green: "bg-green-500/20 text-green-700 border-green-500/30",
     orange: "bg-orange-500/20 text-orange-700 border-orange-500/30",
   };

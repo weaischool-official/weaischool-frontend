@@ -128,7 +128,7 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-2">
             Platform Dashboard
             {isFetching && (
-              <RefreshCw className="w-4 h-4 text-blue-700 animate-spin" />
+              <RefreshCw className="w-4 h-4 text-indigo-700 animate-spin" />
             )}
           </h1>
           <p className="text-slate-500 text-sm mt-1">
@@ -149,7 +149,7 @@ export default function DashboardPage() {
             Refresh
           </Button>
           <Link href="/schools/new">
-            <Button className="bg-brand hover:brightness-110 text-white shadow-sm">
+            <Button className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
               <Plus className="w-4 h-4 mr-2" />
               Add School
             </Button>
@@ -205,8 +205,8 @@ export default function DashboardPage() {
         {/* Trial Schools */}
         <div className="bg-white border border-slate-200 rounded-xl p-5 hover:border-slate-300 transition-colors">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-yellow-500/10 flex items-center justify-center">
-              <Clock className="w-5 h-5 text-yellow-700" />
+            <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
+              <Clock className="w-5 h-5 text-amber-700" />
             </div>
             <div>
               <p className="text-slate-500 text-xs uppercase tracking-wider">
@@ -239,8 +239,8 @@ export default function DashboardPage() {
         {/* Total Users */}
         <div className="bg-white border border-slate-200 rounded-xl p-5 hover:border-slate-300 transition-colors">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center">
-              <UserCircle className="w-5 h-5 text-cyan-700" />
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
+              <UserCircle className="w-5 h-5 text-indigo-600" />
             </div>
             <div>
               <p className="text-slate-500 text-xs uppercase tracking-wider">
@@ -254,9 +254,9 @@ export default function DashboardPage() {
         </div>
 
         {/* Total Revenue */}
-        <div className="bg-gradient-to-br from-green-50 to-white border border-green-200 rounded-xl p-5 hover:border-green-700 transition-colors">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 hover:border-slate-300 transition-colors">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-green-500/20 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
               <TrendingUp className="w-5 h-5 text-green-700" />
             </div>
             <div>
@@ -298,10 +298,10 @@ export default function DashboardPage() {
       {/* ─── Quick Actions ─── */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Link href="/schools" className="group">
-          <div className="bg-white border border-slate-200 rounded-xl p-5 hover:border-blue-600 hover:bg-white transition-all cursor-pointer">
+          <div className="bg-white border border-slate-200 rounded-xl p-5 hover:border-indigo-300 transition-all cursor-pointer">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-500/10 group-hover:bg-blue-500/20 flex items-center justify-center transition-colors">
-                <Building2 className="w-5 h-5 text-blue-700" />
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center transition-colors">
+                <Building2 className="w-5 h-5 text-indigo-600" />
               </div>
               <div>
                 <p className="text-foreground font-medium">Manage Schools</p>
@@ -312,10 +312,10 @@ export default function DashboardPage() {
         </Link>
 
         <Link href="/god-mode" className="group">
-          <div className="bg-white border border-slate-200 rounded-xl p-5 hover:border-purple-600 hover:bg-white transition-all cursor-pointer">
+          <div className="bg-white border border-slate-200 rounded-xl p-5 hover:border-indigo-300 transition-all cursor-pointer">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-purple-500/10 group-hover:bg-purple-500/20 flex items-center justify-center transition-colors">
-                <Database className="w-5 h-5 text-purple-700" />
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center transition-colors">
+                <Database className="w-5 h-5 text-indigo-600" />
               </div>
               <div>
                 <p className="text-foreground font-medium">God Mode</p>
@@ -331,10 +331,10 @@ export default function DashboardPage() {
           rel="noreferrer"
           className="group"
         >
-          <div className="bg-white border border-slate-200 rounded-xl p-5 hover:border-green-600 hover:bg-white transition-all cursor-pointer">
+          <div className="bg-white border border-slate-200 rounded-xl p-5 hover:border-indigo-300 transition-all cursor-pointer">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-green-500/10 group-hover:bg-green-500/20 flex items-center justify-center transition-colors">
-                <Server className="w-5 h-5 text-green-700" />
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center transition-colors">
+                <Server className="w-5 h-5 text-indigo-600" />
               </div>
               <div>
                 <p className="text-foreground font-medium">API Docs</p>
@@ -349,7 +349,7 @@ export default function DashboardPage() {
       {tenantStats && tenantStats.length > 0 && (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
           <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-200">
-            <Activity className="w-5 h-5 text-cyan-700" />
+            <Activity className="w-5 h-5 text-indigo-600" />
             <h2 className="text-foreground font-semibold">School-wise Statistics</h2>
           </div>
 
@@ -376,7 +376,7 @@ export default function DashboardPage() {
                         href={`/schools/${school.tenant_id}`}
                         className="block"
                       >
-                        <p className="text-foreground font-medium text-sm hover:text-blue-700 transition-colors">
+                        <p className="text-foreground font-medium text-sm hover:text-indigo-700 transition-colors">
                           {school.school_name}
                         </p>
                         <p className="text-slate-500 text-xs">{school.slug}</p>
@@ -416,7 +416,7 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
           <div>
             <h2 className="text-foreground font-semibold flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-blue-700" />
+              <Building2 className="w-5 h-5 text-indigo-700" />
               Recent Schools
             </h2>
             <p className="text-slate-500 text-xs mt-0.5">
@@ -455,7 +455,7 @@ export default function DashboardPage() {
               Get started by adding your first school
             </p>
             <Link href="/schools/new">
-              <Button className="bg-brand hover:brightness-110">
+              <Button className="bg-indigo-600 hover:bg-indigo-700">
                 <Plus className="w-4 h-4 mr-2" />
                 Add First School
               </Button>
@@ -469,8 +469,8 @@ export default function DashboardPage() {
                 className="flex items-center justify-between px-6 py-4 hover:bg-slate-100 transition-colors group"
               >
                 <div className="flex items-center gap-4 flex-1 min-w-0">
-                  <div className="w-11 h-11 rounded-xl bg-blue-600/20 flex items-center justify-center flex-shrink-0">
-                    <Building2 className="w-5 h-5 text-blue-700" />
+                  <div className="w-11 h-11 rounded-xl bg-indigo-600/20 flex items-center justify-center flex-shrink-0">
+                    <Building2 className="w-5 h-5 text-indigo-700" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-foreground font-medium truncate">

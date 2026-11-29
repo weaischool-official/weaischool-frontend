@@ -37,7 +37,7 @@ const list = (raw: any): any[] => {
 };
 const STATUS: Record<string, string> = {
   draft: "bg-slate-500/15 text-slate-700 border-slate-500/30",
-  scheduled: "bg-blue-500/15 text-blue-700 border-blue-500/30",
+  scheduled: "bg-indigo-500/15 text-indigo-700 border-indigo-500/30",
   completed: "bg-amber-500/15 text-amber-700 border-amber-500/30",
   published: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30",
 };
@@ -81,14 +81,14 @@ export default function ExamsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div className="flex items-start gap-4">
           <div className="hidden sm:flex h-12 w-12 items-center justify-center rounded-xl mod-tile">
-            <FileText className="h-6 w-6 text-white" />
+            <FileText className="h-6 w-6 text-indigo-600" />
           </div>
           <div>
             <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">Exams & Results</h1>
             <p className="text-sm text-slate-500 mt-1">Date sheet, marks entry progress and result publishing</p>
           </div>
         </div>
-        <button type="button" onClick={() => setCreating((c) => !c)} className={`${btn} bg-brand text-white hover:brightness-110`}>
+        <button type="button" onClick={() => setCreating((c) => !c)} className={`${btn} bg-indigo-600 text-white hover:bg-indigo-700`}>
           <Plus className="w-4 h-4" /> New exam
         </button>
       </div>
@@ -195,7 +195,7 @@ function CreateExam({ onDone }: { onDone: () => void }) {
             const on = picked.includes(c.id);
             return (
               <button key={c.id} type="button" onClick={() => setPicked(on ? picked.filter((x) => x !== c.id) : [...picked, c.id])}
-                className={`rounded-lg px-3 py-1.5 text-sm border ${on ? "bg-brand border-indigo-500 text-white" : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-100"}`}>
+                className={`rounded-lg px-3 py-1.5 text-sm border ${on ? "bg-indigo-600 border-indigo-500 text-white" : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-100"}`}>
                 {c.name}
               </button>
             );
@@ -204,7 +204,7 @@ function CreateExam({ onDone }: { onDone: () => void }) {
       </div>
       <p className="text-xs text-slate-500">Each class gets its own exam with all its subjects added. You set dates, times and invigilators next.</p>
       <button type="button" disabled={saving || f.name.trim().length < 2 || !f.exam_type.trim() || !picked.length} onClick={submit}
-        className={`${btn} bg-brand text-white hover:brightness-110`}>
+        className={`${btn} bg-indigo-600 text-white hover:bg-indigo-700`}>
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Create exam
       </button>
     </div>
@@ -223,7 +223,7 @@ function ExamDetail({ exam, onBack, onChanged }: { exam: Exam; onBack: () => voi
       <div className="flex gap-2 my-5">
         {([["sheet", "Date sheet"], ["marks", "Marks entry"], ["results", "Results"]] as const).map(([k, l]) => (
           <button key={k} type="button" onClick={() => setTab(k)}
-            className={`rounded-lg px-4 py-2 text-sm font-medium border ${tab === k ? "bg-brand border-indigo-500 text-white" : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-100"}`}>
+            className={`rounded-lg px-4 py-2 text-sm font-medium border ${tab === k ? "bg-indigo-600 border-indigo-500 text-white" : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-100"}`}>
             {l}
           </button>
         ))}
@@ -315,7 +315,7 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
         </table>
       </div>
       {!rows.length && <p className="text-sm text-slate-500 p-4">No subjects found for this class. Add subjects to the class first.</p>}
-      <button type="button" disabled={saving || locked} onClick={save} className={`${btn} mt-4 bg-brand text-white hover:brightness-110`}>
+      <button type="button" disabled={saving || locked} onClick={save} className={`${btn} mt-4 bg-indigo-600 text-white hover:bg-indigo-700`}>
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save date sheet
       </button>
     </div>
@@ -428,7 +428,7 @@ function MarksSheet({ exam, p, onClose }: { exam: Exam; p: Progress; onClose: ()
           </tbody>
         </table>
       </div>
-      <button type="button" disabled={saving || s.locked || !s.students.length} onClick={save} className={`${btn} mt-4 bg-brand text-white hover:brightness-110`}>
+      <button type="button" disabled={saving || s.locked || !s.students.length} onClick={save} className={`${btn} mt-4 bg-indigo-600 text-white hover:bg-indigo-700`}>
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save marks
       </button>
     </div>

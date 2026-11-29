@@ -26,10 +26,11 @@ import {
 
 // ─── COLOR PALETTE ──────────────────────────────────────────
 const PLAN_COLORS: Record<string, string> = {
-  TRIAL: "#eab308",       // yellow
-  STARTER: "#3b82f6",     // blue
-  GROWTH: "#a855f7",      // purple
-  ENTERPRISE: "#22c55e",  // green
+  // Plans are ordered, so one hue from light to dark (indigo 200 -> 800)
+  TRIAL: "#c7d2fe",
+  STARTER: "#818cf8",
+  GROWTH: "#4f46e5",
+  ENTERPRISE: "#3730a3",
 };
 
 // ═══════════════════════════════════════════════════════════
@@ -51,7 +52,7 @@ export function StatusDistributionChart({
 }: StatusPieProps) {
   const data = [
     { name: "Active", value: active, color: "#22c55e" },
-    { name: "Trial", value: trial, color: "#eab308" },
+    { name: "Trial", value: trial, color: "#f59e0b" },
     { name: "Suspended", value: suspended, color: "#ef4444" },
     { name: "Expired", value: expired, color: "#64748b" },
   ].filter((d) => d.value > 0);
@@ -62,7 +63,7 @@ export function StatusDistributionChart({
     return (
       <div className="bg-white border border-slate-200 rounded-xl p-6">
         <h3 className="text-foreground font-semibold flex items-center gap-2 mb-4">
-          <PieIcon className="w-5 h-5 text-purple-700" />
+          <PieIcon className="w-5 h-5 text-slate-400" />
           School Status Distribution
         </h3>
         <div className="h-64 flex items-center justify-center text-slate-500 text-sm">
@@ -75,7 +76,7 @@ export function StatusDistributionChart({
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-6">
       <h3 className="text-foreground font-semibold flex items-center gap-2 mb-4">
-        <PieIcon className="w-5 h-5 text-purple-700" />
+        <PieIcon className="w-5 h-5 text-slate-400" />
         School Status Distribution
       </h3>
 
@@ -142,7 +143,7 @@ export function PlanDistributionChart({ planBreakdown }: PlanBarProps) {
     return (
       <div className="bg-white border border-slate-200 rounded-xl p-6">
         <h3 className="text-foreground font-semibold flex items-center gap-2 mb-4">
-          <BarChart3 className="w-5 h-5 text-blue-700" />
+          <BarChart3 className="w-5 h-5 text-slate-400" />
           Plan Distribution
         </h3>
         <div className="h-64 flex items-center justify-center text-slate-500 text-sm">
@@ -155,7 +156,7 @@ export function PlanDistributionChart({ planBreakdown }: PlanBarProps) {
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-6">
       <h3 className="text-foreground font-semibold flex items-center gap-2 mb-4">
-        <BarChart3 className="w-5 h-5 text-blue-700" />
+        <BarChart3 className="w-5 h-5 text-slate-400" />
         Plan Distribution
       </h3>
 
@@ -212,9 +213,9 @@ export function PlatformComparisonChart({
   users,
 }: ComparisonProps) {
   const data = [
-    { category: "Students", count: students, color: "#a855f7" },
-    { category: "Staff", count: staff, color: "#f97316" },
-    { category: "Users", count: users, color: "#06b6d4" },
+    { category: "Students", count: students, color: "#4f46e5" },
+    { category: "Staff", count: staff, color: "#4f46e5" },
+    { category: "Users", count: users, color: "#4f46e5" },
   ];
 
   const hasData = students > 0 || staff > 0 || users > 0;
@@ -223,7 +224,7 @@ export function PlatformComparisonChart({
     return (
       <div className="bg-white border border-slate-200 rounded-xl p-6">
         <h3 className="text-foreground font-semibold flex items-center gap-2 mb-4">
-          <TrendingUp className="w-5 h-5 text-green-700" />
+          <TrendingUp className="w-5 h-5 text-slate-400" />
           Platform Overview
         </h3>
         <div className="h-64 flex items-center justify-center text-slate-500 text-sm">
@@ -236,7 +237,7 @@ export function PlatformComparisonChart({
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-6">
       <h3 className="text-foreground font-semibold flex items-center gap-2 mb-4">
-        <TrendingUp className="w-5 h-5 text-green-700" />
+        <TrendingUp className="w-5 h-5 text-slate-400" />
         Platform Overview
       </h3>
 

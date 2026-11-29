@@ -153,7 +153,7 @@ function AddSectionModal({
                   onClick={() => setName(n)}
                   className={`flex-1 h-10 rounded-xl font-bold text-sm transition-all ${
                     name === n
-                      ? "bg-brand text-white shadow-lg"
+                      ? "bg-indigo-600 text-white shadow-lg"
                       : "bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-foreground"
                   }`}
                 >
@@ -175,7 +175,7 @@ function AddSectionModal({
           <div className="space-y-2">
             <label htmlFor="section-max" className="text-sm font-medium text-slate-700">
               Max Students:{" "}
-              <span className="text-blue-700 font-bold">{maxStudents}</span>
+              <span className="text-indigo-700 font-bold">{maxStudents}</span>
             </label>
             <input
               id="section-max"
@@ -185,7 +185,7 @@ function AddSectionModal({
               step={5}
               value={maxStudents}
               onChange={(e) => setMaxStudents(Number(e.target.value))}
-              className="w-full accent-blue-500"
+              className="w-full accent-indigo-500"
             />
             <div className="flex justify-between text-xs text-slate-500">
               <span>10</span>
@@ -194,8 +194,8 @@ function AddSectionModal({
             </div>
           </div>
 
-          <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-3 flex items-center gap-3">
-            <div className="w-10 h-10 bg-brand rounded-xl flex items-center justify-center text-white font-bold text-lg">
+          <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-3 flex items-center gap-3">
+            <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-bold text-lg">
               {name || "?"}
             </div>
             <div>
@@ -218,7 +218,7 @@ function AddSectionModal({
               type="button"
               onClick={() => mutation.mutate()}
               disabled={mutation.isPending || !name.trim()}
-              className="flex-1 py-2.5 bg-brand hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
+              className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
             >
               {mutation.isPending ? (
                 <>
@@ -334,7 +334,7 @@ function BulkSectionsModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-6 px-8 py-2.5 bg-brand hover:brightness-110 text-white rounded-xl font-bold transition-colors"
+                className="mt-6 px-8 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition-colors"
               >
                 Close
               </button>
@@ -547,11 +547,11 @@ function SectionCard({
   });
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-5 hover:border-blue-500/40 transition-all flex flex-col">
+    <div className="bg-white border border-slate-200 rounded-2xl p-5 hover:border-indigo-500/40 transition-all flex flex-col">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 bg-purple-500/10 rounded-xl flex items-center justify-center text-purple-700 font-bold text-lg">
-            {isMain ? <BookOpen className="w-6 h-6 text-purple-700" /> : sec.name}
+            {isMain ? <BookOpen className="w-6 h-6 text-indigo-600" /> : sec.name}
           </div>
           <div>
             <h3 className="text-lg font-bold text-foreground">{title}</h3>
@@ -585,7 +585,7 @@ function SectionCard({
           </span>
         </div>
         <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden" aria-hidden="true">
-          <div className="h-full bg-blue-500 rounded-full" style={{ width: `${fill}%` }} />
+          <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${fill}%` }} />
         </div>
       </div>
 
@@ -602,7 +602,7 @@ function SectionCard({
                 setChoice(ct?.staff_id ?? "");
                 setEditing(true);
               }}
-              className="flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-700"
+              className="flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:text-indigo-700"
             >
               <Pencil className="w-3 h-3" />
               Edit
@@ -652,7 +652,7 @@ function SectionCard({
                 type="button"
                 disabled={!choice || teacherMutation.isPending}
                 onClick={() => teacherMutation.mutate(choice)}
-                className="flex-1 px-3 py-2 bg-brand hover:brightness-110 text-white rounded-xl text-xs font-semibold disabled:opacity-40"
+                className="flex-1 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold disabled:opacity-40"
               >
                 {teacherMutation.isPending ? "Saving..." : "Save"}
               </button>
@@ -702,7 +702,7 @@ function ClassGroup({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-purple-500/10 rounded-xl flex items-center justify-center">
-            <BookOpen className="w-5 h-5 text-purple-700" />
+            <BookOpen className="w-5 h-5 text-indigo-600" />
           </div>
           <div>
             <h2 id={`class-${cls.id}`} className="text-lg font-bold text-foreground">
@@ -717,7 +717,7 @@ function ClassGroup({
           <button
             type="button"
             onClick={() => onAddSection(cls)}
-            className="flex items-center gap-1.5 px-3 py-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 rounded-xl text-xs font-semibold transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs text-slate-700 rounded-xl text-xs font-semibold transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
             Add Section
@@ -737,7 +737,7 @@ function ClassGroup({
         <button
           type="button"
           onClick={() => onAddSection(cls)}
-          className="w-full border border-dashed border-slate-300 hover:border-blue-500/50 rounded-2xl py-6 text-sm text-slate-500 hover:text-blue-700 transition-colors"
+          className="w-full border border-dashed border-slate-300 hover:border-indigo-500/50 rounded-2xl py-6 text-sm text-slate-500 hover:text-indigo-700 transition-colors"
         >
           No sections yet — click to add the first section
         </button>
@@ -926,7 +926,7 @@ export default function ClassesPage() {
             type="button"
             onClick={() => createYearMutation.mutate()}
             disabled={createYearMutation.isPending}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-brand hover:brightness-110 text-white font-semibold rounded-xl transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-colors"
           >
             {createYearMutation.isPending ? (
               <>
@@ -950,14 +950,14 @@ export default function ClassesPage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-3">
-            <BookOpen className="w-7 h-7 text-purple-700" />
+            <BookOpen className="w-7 h-7 text-indigo-600" />
             Classes & Sections
           </h1>
           <p className="text-slate-500 text-sm mt-1">
             {currentYear && (
               <>
                 Academic Year:{" "}
-                <span className="text-blue-700 font-medium">{currentYear.name}</span> ·{" "}
+                <span className="text-indigo-700 font-medium">{currentYear.name}</span> ·{" "}
                 {sortedClasses.length} classes
               </>
             )}
@@ -977,7 +977,7 @@ export default function ClassesPage() {
             <button
               type="button"
               onClick={() => setShowBulkSections(true)}
-              className="flex items-center gap-2 px-4 py-2.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 rounded-xl transition-colors text-sm font-medium"
+              className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs text-slate-700 rounded-xl transition-colors text-sm font-medium"
             >
               <Zap className="w-4 h-4" />
               Bulk Add Sections
@@ -986,7 +986,7 @@ export default function ClassesPage() {
           <button
             type="button"
             onClick={() => setShowBulkClassForm(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 rounded-xl transition-colors text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs text-slate-700 rounded-xl transition-colors text-sm font-medium"
           >
             <Zap className="w-4 h-4" />
             Auto Create (1-12)
@@ -994,7 +994,7 @@ export default function ClassesPage() {
           <button
             type="button"
             onClick={() => setShowAddForm(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-brand hover:brightness-110 text-white rounded-xl transition-colors text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition-colors text-sm font-medium"
           >
             <Plus className="w-4 h-4" />
             Add Class
@@ -1004,7 +1004,7 @@ export default function ClassesPage() {
 
       {isLoading && (
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
         </div>
       )}
 
@@ -1027,7 +1027,7 @@ export default function ClassesPage() {
             <button
               type="button"
               onClick={() => setShowAddForm(true)}
-              className="flex items-center gap-2 px-6 py-3 bg-brand hover:brightness-110 text-white rounded-xl transition-colors font-medium"
+              className="flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition-colors font-medium"
             >
               <Plus className="w-4 h-4" />
               Add Class Manually
@@ -1116,7 +1116,7 @@ export default function ClassesPage() {
                   type="button"
                   onClick={() => createMutation.mutate(newClass)}
                   disabled={!newClass.name || createMutation.isPending}
-                  className="flex-1 flex items-center justify-center gap-2 py-3 bg-brand hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors"
+                  className="flex-1 flex items-center justify-center gap-2 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors"
                 >
                   {createMutation.isPending ? (
                     <>
@@ -1165,7 +1165,7 @@ export default function ClassesPage() {
             <div className="p-6">
               {bulkProgress.running ? (
                 <div className="py-8 text-center">
-                  <Loader2 className="w-12 h-12 animate-spin text-purple-700 mx-auto mb-4" />
+                  <Loader2 className="w-12 h-12 animate-spin text-indigo-600 mx-auto mb-4" />
                   <p className="text-foreground font-semibold mb-2">Creating classes...</p>
                   <p className="text-slate-500 text-sm mb-4">
                     {bulkProgress.current} / {bulkProgress.total}
@@ -1187,8 +1187,8 @@ export default function ClassesPage() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-3">
-                    <p className="text-sm text-blue-700">
+                  <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-3">
+                    <p className="text-sm text-indigo-700">
                       Already existing classes will be automatically skipped.
                     </p>
                   </div>

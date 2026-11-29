@@ -655,14 +655,14 @@ export default function TimetablePage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-3">
-            <Calendar className="w-7 h-7 text-blue-700" />
+            <Calendar className="w-7 h-7 text-indigo-700" />
             Smart Timetable Builder
           </h1>
           <p className="text-slate-500 text-sm mt-1">
             {currentYear && (
               <>
                 Academic Year:{" "}
-                <span className="text-blue-700 font-medium">
+                <span className="text-indigo-700 font-medium">
                   {currentYear.name}
                 </span>
               </>
@@ -736,7 +736,7 @@ export default function TimetablePage() {
                 Loading sections...
               </div>
             ) : sections.length === 0 ? (
-              <div className="px-4 py-3 bg-white border border-blue-500/30 rounded-xl text-blue-700 text-sm flex items-center gap-2">
+              <div className="px-4 py-3 bg-white border border-indigo-500/30 rounded-xl text-indigo-700 text-sm flex items-center gap-2">
                 <Check className="w-4 h-4" />
                 No sections needed. Proceeding with Class level.
               </div>
@@ -785,7 +785,7 @@ export default function TimetablePage() {
                 onClick={() => setActiveTab(tab.n)}
                 className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
                   activeTab === tab.n
-                    ? "bg-brand text-white shadow-sm"
+                    ? "bg-indigo-600 text-white shadow-sm"
                     : "bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-foreground"
                 }`}
               >
@@ -799,7 +799,7 @@ export default function TimetablePage() {
             <div className="space-y-5">
               <div className="bg-white border border-slate-200 rounded-xl p-5">
                 <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                  <Plus className="w-5 h-5 text-blue-700" />
+                  <Plus className="w-5 h-5 text-indigo-700" />
                   Add Subject
                 </h3>
                 
@@ -829,7 +829,7 @@ export default function TimetablePage() {
                             className="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 hover:text-foreground transition-colors flex items-center justify-between group"
                           >
                             <span>{s}</span>
-                            <span className="text-[10px] text-blue-700 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span className="text-[10px] text-indigo-700 opacity-0 group-hover:opacity-100 transition-opacity">
                               Click to Add
                             </span>
                           </button>
@@ -854,7 +854,7 @@ export default function TimetablePage() {
                     type="button"
                     onClick={() => addSubject()}
                     disabled={!newSubjName.trim()}
-                    className="px-6 py-3 bg-brand hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
+                    className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
                   >
                     <Plus className="w-4 h-4" />
                     Add
@@ -922,7 +922,7 @@ export default function TimetablePage() {
                   <button
                     type="button"
                     onClick={() => setActiveTab(2)}
-                    className="px-6 py-3 bg-brand hover:brightness-110 text-white rounded-xl text-sm font-bold transition-colors"
+                    className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-colors"
                   >
                     Next: Assign Teachers →
                   </button>
@@ -945,14 +945,14 @@ export default function TimetablePage() {
                   <button
                     type="button"
                     onClick={() => setActiveTab(1)}
-                    className="px-6 py-2.5 bg-brand hover:brightness-110 text-white rounded-xl text-sm font-bold transition-colors"
+                    className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-colors"
                   >
                     ← Go to Subjects Setup
                   </button>
                 </div>
               ) : staffLoading ? (
                 <div className="flex items-center justify-center py-16">
-                  <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+                  <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
                   <span className="ml-3 text-slate-500">
                     Loading teachers from database...
                   </span>
@@ -1046,7 +1046,7 @@ export default function TimetablePage() {
                     <button
                       type="button"
                       onClick={() => setActiveTab(3)}
-                      className="px-6 py-3 bg-brand hover:brightness-110 text-white rounded-xl text-sm font-bold transition-colors"
+                      className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-colors"
                     >
                       Next: Build Grid →
                     </button>
@@ -1070,7 +1070,7 @@ export default function TimetablePage() {
                   <button
                     type="button"
                     onClick={() => setActiveTab(1)}
-                    className="px-6 py-2.5 bg-brand hover:brightness-110 text-white rounded-xl text-sm font-bold transition-colors"
+                    className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-colors"
                   >
                     ← Go to Subjects Setup
                   </button>
@@ -1079,16 +1079,16 @@ export default function TimetablePage() {
                 <>
                   {/* TIMINGS CONFIGURATION PANEL */}
                   {showPeriodConfig && (
-                    <div className="bg-white border border-blue-500/30 rounded-xl p-5 shadow-2xl animate-in fade-in slide-in-from-top-4 mb-6">
+                    <div className="bg-white border border-indigo-500/30 rounded-xl p-5 shadow-2xl animate-in fade-in slide-in-from-top-4 mb-6">
                       <div className="flex justify-between items-center mb-5 border-b border-slate-200 pb-3">
                         <h3 className="text-foreground font-bold flex items-center gap-2">
-                          <Settings className="w-5 h-5 text-blue-700" />
+                          <Settings className="w-5 h-5 text-indigo-700" />
                           Configure Period Timings & Breaks
                         </h3>
                         <div className="flex items-center gap-3">
                           <button 
                             onClick={() => setIsCopyingTimings(!isCopyingTimings)} 
-                            className={`text-sm px-3 py-1.5 rounded-lg transition-colors flex items-center gap-2 border ${isCopyingTimings ? 'bg-blue-600/20 text-blue-700 border-blue-500/30' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300'}`}
+                            className={`text-sm px-3 py-1.5 rounded-lg transition-colors flex items-center gap-2 border ${isCopyingTimings ? 'bg-indigo-600/20 text-indigo-700 border-indigo-500/30' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300'}`}
                           >
                             <Copy className="w-4 h-4" />
                             Copy to other classes
@@ -1101,14 +1101,14 @@ export default function TimetablePage() {
 
                       {/* Copy Timings Options */}
                       {isCopyingTimings && (
-                        <div className="mb-6 p-4 bg-white border border-blue-500/30 rounded-xl animate-in fade-in zoom-in-95">
+                        <div className="mb-6 p-4 bg-white border border-indigo-500/30 rounded-xl animate-in fade-in zoom-in-95">
                           <h4 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
                             Select classes to copy these timings & breaks to:
                             <span className="text-xs text-slate-500 font-normal">(Subjects will NOT be copied)</span>
                           </h4>
                           <div className="flex flex-wrap gap-3 mb-4">
                             {classes.filter(c => c.id !== selectedClassId).map(c => (
-                              <label key={c.id} className={`flex items-center gap-2 text-sm cursor-pointer px-3 py-2 rounded-lg border transition-colors ${targetClasses.includes(c.id) ? 'bg-blue-600/10 border-blue-500 text-blue-700' : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'}`}>
+                              <label key={c.id} className={`flex items-center gap-2 text-sm cursor-pointer px-3 py-2 rounded-lg border transition-colors ${targetClasses.includes(c.id) ? 'bg-indigo-600/10 border-indigo-500 text-indigo-700' : 'bg-white border-slate-200 text-slate-500 hover:border-slate-300'}`}>
                                 <input 
                                   type="checkbox" 
                                   checked={targetClasses.includes(c.id)}
@@ -1116,7 +1116,7 @@ export default function TimetablePage() {
                                     if (e.target.checked) setTargetClasses(prev => [...prev, c.id]);
                                     else setTargetClasses(prev => prev.filter(id => id !== c.id));
                                   }}
-                                  className="w-4 h-4 rounded bg-white border-slate-300 text-blue-600 focus:ring-indigo-500 focus:ring-offset-white"
+                                  className="w-4 h-4 rounded bg-white border-slate-300 text-indigo-600 focus:ring-indigo-500 focus:ring-offset-white"
                                 />
                                 {c.name}
                               </label>
@@ -1126,7 +1126,7 @@ export default function TimetablePage() {
                             )}
                           </div>
                           <div className="flex gap-2">
-                            <button onClick={handleCopyTimings} className="px-4 py-2 bg-brand hover:brightness-110 text-white text-sm font-bold rounded-lg transition-colors">
+                            <button onClick={handleCopyTimings} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg transition-colors">
                               Confirm & Copy
                             </button>
                             <button onClick={() => setIsCopyingTimings(false)} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-lg transition-colors">
@@ -1221,7 +1221,7 @@ export default function TimetablePage() {
 
                   {timetableFetching ? (
                     <div className="flex items-center justify-center py-16">
-                      <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+                      <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
                       <span className="ml-3 text-slate-500">
                         Loading timetable for this section...
                       </span>
@@ -1328,9 +1328,9 @@ export default function TimetablePage() {
                                           <button
                                             type="button"
                                             onClick={() => setActiveCellPicker(isPickerOpen ? null : cellKey)}
-                                            className="w-full h-full rounded-lg border border-dashed border-slate-200 hover:border-blue-500/40 hover:bg-blue-500/5 transition-all flex items-center justify-center group"
+                                            className="w-full h-full rounded-lg border border-dashed border-slate-200 hover:border-indigo-500/40 hover:bg-indigo-500/5 transition-all flex items-center justify-center group"
                                           >
-                                            <Plus className="w-4 h-4 text-gray-700 group-hover:text-blue-700 group-hover:scale-110 transition-all" />
+                                            <Plus className="w-4 h-4 text-gray-700 group-hover:text-indigo-700 group-hover:scale-110 transition-all" />
                                           </button>
                                         )}
 
@@ -1403,7 +1403,7 @@ export default function TimetablePage() {
                       <button
                         type="button"
                         onClick={() => setShowPeriodConfig(!showPeriodConfig)}
-                        className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center gap-2 border ${showPeriodConfig ? 'bg-blue-600/20 border-blue-500/50 text-blue-700' : 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700'}`}
+                        className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center gap-2 border ${showPeriodConfig ? 'bg-indigo-600/20 border-indigo-500/50 text-indigo-700' : 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700'}`}
                       >
                         <Settings className="w-4 h-4" />
                         Timings & Breaks
@@ -1422,7 +1422,7 @@ export default function TimetablePage() {
                         type="button"
                         onClick={() => saveMutation.mutate()}
                         disabled={saveMutation.isPending}
-                        className="px-6 py-2.5 bg-brand hover:brightness-110 disabled:opacity-50 text-white rounded-xl text-sm font-bold transition-colors flex items-center gap-2 shadow-sm"
+                        className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl text-sm font-bold transition-colors flex items-center gap-2 shadow-sm"
                       >
                         {saveMutation.isPending ? (
                           <>

@@ -634,7 +634,7 @@ export default function AddStudentPage() {
           </Link>
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
-              <UserPlus className="w-6 h-6 text-blue-700" />
+              <UserPlus className="w-6 h-6 text-indigo-700" />
               New Student Admission
             </h1>
             <p className="text-sm text-muted-foreground mt-0.5">
@@ -685,7 +685,7 @@ export default function AddStudentPage() {
                   flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-all
                   whitespace-nowrap
                   ${isActive
-                    ? "border-blue-500 text-blue-700"
+                    ? "border-indigo-500 text-indigo-700"
                     : "border-transparent text-muted-foreground hover:text-foreground hover:border-slate-300"
                   }
                 `}
@@ -714,7 +714,7 @@ export default function AddStudentPage() {
               <h2 className="text-xl font-semibold flex items-center gap-2">
                 {(() => {
                   const Icon = currentTabData.icon;
-                  return <Icon className="w-5 h-5 text-blue-700" />;
+                  return <Icon className="w-5 h-5 text-indigo-700" />;
                 })()}
                 {currentTabData.label}
               </h2>

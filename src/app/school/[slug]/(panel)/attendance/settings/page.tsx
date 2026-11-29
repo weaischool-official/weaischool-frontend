@@ -89,7 +89,7 @@ export default function AttendanceSettingsPage() {
             </Button>
           </Link>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <SettingsIcon className="w-6 h-6 text-blue-700" />
+            <SettingsIcon className="w-6 h-6 text-indigo-700" />
             Attendance Settings
           </h1>
         </div>
@@ -101,7 +101,7 @@ export default function AttendanceSettingsPage() {
             Run the setup wizard to configure attendance system
           </p>
           <Link href={`/school/${slug}/attendance/setup`}>
-            <Button className="gap-2 bg-brand hover:brightness-110">
+            <Button className="gap-2 bg-indigo-600 hover:bg-indigo-700">
               <Sparkles className="w-4 h-4" />
               Start Setup Wizard
             </Button>
@@ -124,7 +124,7 @@ export default function AttendanceSettingsPage() {
           </Link>
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
-              <SettingsIcon className="w-6 h-6 text-blue-700" />
+              <SettingsIcon className="w-6 h-6 text-indigo-700" />
               Attendance Settings
             </h1>
             <p className="text-sm text-muted-foreground mt-0.5">
@@ -238,7 +238,7 @@ function ConfigSection({
   color: string;
 }) {
   const colors: Record<string, string> = {
-    blue: "border-blue-500/30 bg-blue-500/5",
+    blue: "border-indigo-500/30 bg-indigo-500/5",
     green: "border-green-500/30 bg-green-500/5",
     orange: "border-orange-500/30 bg-orange-500/5",
   };

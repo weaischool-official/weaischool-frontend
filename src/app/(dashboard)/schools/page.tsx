@@ -163,7 +163,7 @@ export default function SchoolsPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-2">
             Schools
             {isFetching && (
-              <RefreshCw className="w-4 h-4 text-blue-700 animate-spin" />
+              <RefreshCw className="w-4 h-4 text-indigo-700 animate-spin" />
             )}
           </h1>
           <p className="text-slate-500 text-sm mt-1">
@@ -187,7 +187,7 @@ export default function SchoolsPage() {
             Refresh
           </Button>
           <Link href="/schools/new">
-            <Button className="bg-brand hover:brightness-110 shadow-sm">
+            <Button className="bg-indigo-600 hover:bg-indigo-700 shadow-sm">
               <Plus className="w-4 h-4 mr-2" />
               Add School
             </Button>
@@ -265,7 +265,7 @@ export default function SchoolsPage() {
             </p>
             <Button
               onClick={() => refetch()}
-              className="mt-4 bg-brand hover:brightness-110"
+              className="mt-4 bg-indigo-600 hover:bg-indigo-700"
             >
               Retry
             </Button>
@@ -282,7 +282,7 @@ export default function SchoolsPage() {
             action={
               !search ? (
                 <Link href="/schools/new">
-                  <Button className="bg-brand hover:brightness-110">
+                  <Button className="bg-indigo-600 hover:bg-indigo-700">
                     <Plus className="w-4 h-4 mr-2" />
                     Add First School
                   </Button>
@@ -321,11 +321,11 @@ export default function SchoolsPage() {
                         href={`/schools/${school.id}`}
                         className="flex items-center gap-3 group"
                       >
-                        <div className="w-10 h-10 rounded-lg bg-blue-600/20 flex items-center justify-center flex-shrink-0">
-                          <Building2 className="w-5 h-5 text-blue-700" />
+                        <div className="w-10 h-10 rounded-lg bg-indigo-600/20 flex items-center justify-center flex-shrink-0">
+                          <Building2 className="w-5 h-5 text-indigo-700" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-foreground font-medium text-sm group-hover:text-blue-700 transition-colors truncate">
+                          <p className="text-foreground font-medium text-sm group-hover:text-indigo-700 transition-colors truncate">
                             {school.school_name}
                           </p>
                           <p className="text-slate-500 text-xs mt-0.5 truncate">
