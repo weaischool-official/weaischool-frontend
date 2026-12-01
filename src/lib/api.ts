@@ -417,25 +417,28 @@ export const studentApi = {
   downloadTemplate: () =>
     api.get("/students/template", { responseType: "blob" }),
 
-  bulkPreview: (file: File) => {
+  bulkPreview: (file: File, sectionId?: string) => {
     const formData = new FormData();
     formData.append("file", file);
+    if (sectionId) formData.append("section_id", sectionId);
     return api.post("/students/bulk-preview", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },
 
-  bulkConfirm: (file: File) => {
+  bulkConfirm: (file: File, sectionId?: string) => {
     const formData = new FormData();
     formData.append("file", file);
+    if (sectionId) formData.append("section_id", sectionId);
     return api.post("/students/bulk-confirm", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },
 
-  exportCsv: (params?: { section_id?: string; status?: string }) =>
+  exportCsv: (params?: { class_id?: string; section_id?: string; status?: string }) =>
     api.get("/students/export", {
       params: {
+        class_id: params?.class_id || undefined,
         section_id: params?.section_id || undefined,
         status: params?.status || undefined,
       },

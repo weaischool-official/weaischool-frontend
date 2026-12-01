@@ -100,8 +100,12 @@ function BulkImportContent() {
     async function loadInfo() {
       if (classIdFromUrl) {
         try {
-          const cls = await classApi.get(classIdFromUrl);
-          setClassInfo({ name: cls.data.name, id: cls.data.id });
+          // no GET /classes/{id} in the backend; pick the class from the list
+          const res = await classApi.list();
+          const list = Array.isArray(res.data) ? res.data : res.data?.items || [];
+          const cls = list.find((c: { id: string }) => c.id === classIdFromUrl);
+          if (!cls) throw new Error("class not found");
+          setClassInfo({ name: cls.name, id: cls.id });
         } catch {
           toast.error("Failed to load class info");
         }
@@ -126,7 +130,7 @@ function BulkImportContent() {
 
   // Preview mutation
   const previewMutation = useMutation({
-    mutationFn: (f: File) => studentApi.bulkPreview(f),
+    mutationFn: (f: File) => studentApi.bulkPreview(f, sectionIdFromUrl || undefined),
     onSuccess: (response) => {
       setPreview(response.data);
       setStep("preview");
@@ -145,7 +149,7 @@ function BulkImportContent() {
 
   // Confirm import mutation
   const confirmMutation = useMutation({
-    mutationFn: (f: File) => studentApi.bulkConfirm(f),
+    mutationFn: (f: File) => studentApi.bulkConfirm(f, sectionIdFromUrl || undefined),
     onSuccess: (response) => {
       setImportResult(response.data);
       setStep("done");
@@ -304,6 +308,9 @@ function BulkImportContent() {
                   </li>
                   <li>
                     <strong>Fill in</strong> student data in Excel or any spreadsheet tool
+                  </li>
+                  <li>
+                    <strong>class</strong> and <strong>section</strong> use the names from Classes (e.g. Class 1, A). Leave <strong>admission_number</strong> blank to get one automatically.
                   </li>
                   <li>
                     <strong>Save as CSV</strong> and upload it here

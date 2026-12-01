@@ -64,7 +64,7 @@ export default function UdiseDashboardPage() {
     queryFn: () =>
       studentApi
         .list({
-          per_page: 200,
+          per_page: 100,
           class_id: selectedClassId || undefined,
           section_id: selectedSectionId || undefined,
           search: search || undefined,
@@ -142,6 +142,7 @@ export default function UdiseDashboardPage() {
     try {
       toast.loading("Preparing UDISE report...", { id: "udise-export" });
       const response = await studentApi.exportCsv({
+        class_id: selectedClassId || undefined,
         section_id: selectedSectionId || undefined,
         status: "active",
       });

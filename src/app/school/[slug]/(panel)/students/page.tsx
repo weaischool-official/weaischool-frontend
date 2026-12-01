@@ -147,6 +147,7 @@ export default function StudentsPage() {
     try {
       toast.loading("Preparing export...", { id: "export" });
       const response = await studentApi.exportCsv({
+        class_id: selectedClassId || undefined,
         section_id: selectedSectionId || undefined,
         status: statusFilter || undefined,
       });
