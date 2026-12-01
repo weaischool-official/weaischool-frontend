@@ -551,4 +551,25 @@ export const healthApi = {
     axios.get(`${API_BASE_URL.replace("/api/v1", "")}/health/detailed`),
 };
 
+export const udiseApi = {
+  students: (params: { class_id?: string; section_id?: string; search?: string }) =>
+    api.get("/udise/students", { params }),
+  downloadSheet: (params: { class_id?: string; section_id?: string }) =>
+    api.get("/udise/sheet", { params, responseType: "blob" }),
+  previewSheet: (file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return api.post("/udise/sheet/preview", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+  applySheet: (file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return api.post("/udise/sheet/apply", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+};
+
 export default api;

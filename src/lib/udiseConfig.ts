@@ -83,6 +83,15 @@ export interface UdiseField {
       validation: { pattern: "^\\d{12}$", message: "Aadhaar must be 12 digits" },
     },
     {
+      key: "pen",
+      label: "PEN (UDISE+)",
+      type: "text",
+      required: false,
+      source: "direct",
+      placeholder: "11-digit PEN from UDISE+ portal",
+      validation: { pattern: "^\\d{11}$", message: "PEN must be 11 digits" },
+    },
+    {
       key: "apaar_id",
       label: "APAAR ID",
       type: "text",

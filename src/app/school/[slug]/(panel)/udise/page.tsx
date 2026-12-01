@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { studentApi } from "@/lib/api";
+import { studentApi, udiseApi } from "@/lib/api";
 import { toast } from "sonner";
 import Link from "next/link";
 import {
@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import ClassSectionSelector from "@/components/school/students/ClassSectionSelector";
 import UdiseStudentGrid from "@/components/school/udise/UdiseStudentGrid";
+import UdiseSheetPanel from "@/components/school/udise/UdiseSheetPanel";
 import {
   getUdiseCompliance,
   downloadBlob,
@@ -61,14 +62,13 @@ export default function UdiseDashboardPage() {
     refetch,
   } = useQuery({
     queryKey: ["udise-students", selectedClassId, selectedSectionId, search],
+    // all UDISE fields of the class (the plain student list has no extras/Aadhaar/etc.)
     queryFn: () =>
-      studentApi
-        .list({
-          per_page: 100,
+      udiseApi
+        .students({
           class_id: selectedClassId || undefined,
           section_id: selectedSectionId || undefined,
           search: search || undefined,
-          status: "active",
         })
         .then((r) => r.data),
     enabled: !!selectedClassId,
@@ -247,6 +247,12 @@ export default function UdiseDashboardPage() {
 
       {selectedClassId && (
         <>
+          <UdiseSheetPanel
+            classId={selectedClassId}
+            sectionId={selectedSectionId}
+            label={`${selectedClassName}${selectedSectionName ? ` ${selectedSectionName}` : ""}`}
+            onApplied={() => refetch()}
+          />
           {isLoading ? (
             <div className="bg-white border border-slate-200 rounded-2xl p-16 text-center">
               <Loader2 className="w-10 h-10 animate-spin text-indigo-600 mx-auto mb-3" />
