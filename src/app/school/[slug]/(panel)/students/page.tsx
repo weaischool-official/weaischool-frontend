@@ -117,21 +117,14 @@ export default function StudentsPage() {
     return compliance.status === complianceFilter;
   });
 
-  // Stats
+  // Stats from the server UDISE+ check (the list itself has no Aadhaar/parent details)
+  const errorsOf = (s: StudentBrief) => Number((s as Record<string, unknown>).error_count ?? 0);
+  const warningsOf = (s: StudentBrief) => Number((s as Record<string, unknown>).warning_count ?? 0);
   const stats = {
     total: totalStudents,
-    complete: students.filter((s) => {
-      const c = getUdiseCompliance(s as StudentData);
-      return c.status === "complete";
-    }).length,
-    partial: students.filter((s) => {
-      const c = getUdiseCompliance(s as StudentData);
-      return c.status === "partial" || c.status === "good";
-    }).length,
-    pending: students.filter((s) => {
-      const c = getUdiseCompliance(s as StudentData);
-      return c.status === "pending";
-    }).length,
+    complete: students.filter((s) => errorsOf(s) === 0 && warningsOf(s) === 0).length,
+    partial: students.filter((s) => errorsOf(s) === 0 && warningsOf(s) > 0).length,
+    pending: students.filter((s) => errorsOf(s) > 0).length,
   };
 
   const deleteMutation = useMutation({
@@ -281,19 +274,19 @@ export default function StudentsPage() {
             />
             <StatCard
               icon={CheckCircle2}
-              label="UDISE Complete"
+              label="UDISE Ready"
               value={stats.complete}
               color="green"
             />
             <StatCard
               icon={AlertCircle}
-              label="Partial Data"
+              label="Only checks left"
               value={stats.partial}
               color="yellow"
             />
             <StatCard
               icon={UserPlus}
-              label="Pending"
+              label="Need fixing"
               value={stats.pending}
               color="red"
             />
@@ -608,7 +601,21 @@ function StudentRow({
       </td>
 
       <td className="px-4 py-3">
-        <ComplianceBadge percentage={compliance.percentage} size="sm" />
+        {Number(student.error_count) > 0 ? (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">
+            {String(student.error_count)} to fix
+          </span>
+        ) : Number(student.warning_count) > 0 ? (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+            {String(student.warning_count)} to check
+          </span>
+        ) : student.error_count === 0 ? (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-800">
+            Ready
+          </span>
+        ) : (
+          <ComplianceBadge percentage={compliance.percentage} size="sm" />
+        )}
       </td>
 
       <td className="px-4 py-3">

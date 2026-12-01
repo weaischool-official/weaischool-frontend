@@ -17,6 +17,9 @@ interface UdiseStudentGridProps {
     last_name: string | null;
     full_name: string;
     photo_url: string | null;
+    issues?: Array<{ field: string; label: string; level: "error" | "warning"; message: string }>;
+    error_count?: number;
+    warning_count?: number;
     [key: string]: unknown;
   }>;
   slug: string;
@@ -57,7 +60,7 @@ export default function UdiseStudentGrid({
                 Academic
               </th>
               <th className="text-center px-3 py-3 text-xs font-semibold text-slate-500 uppercase">
-                Issues
+                UDISE+ problems
               </th>
               <th className="text-right px-4 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Action
@@ -67,10 +70,11 @@ export default function UdiseStudentGrid({
           <tbody>
             {students.map((student) => {
               const compliance = getUdiseCompliance(student as StudentData);
+              const errs = (student.issues || []).filter((i) => i.level === "error");
               return (
                 <tr
                   key={student.id}
-                  className="border-b border-slate-200 hover:bg-slate-100 transition-colors"
+                  className={`border-b border-slate-200 transition-colors ${errs.length ? "bg-red-50/60 hover:bg-red-50" : "hover:bg-slate-100"}`}
                 >
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
@@ -89,9 +93,17 @@ export default function UdiseStudentGrid({
                           {getInitials(student.full_name)}
                         </div>
                       )}
-                      <p className="font-semibold text-foreground text-sm">
-                        {student.full_name}
-                      </p>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-foreground text-sm">
+                          {student.full_name}
+                        </p>
+                        {errs.length > 0 && (
+                          <p className="text-xs text-red-700 truncate max-w-[260px]" title={errs.map((e) => e.message).join("; ")}>
+                            {errs.slice(0, 2).map((e) => e.label).join(", ")}
+                            {errs.length > 2 ? ` +${errs.length - 2} more` : ""}
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </td>
 
@@ -124,10 +136,17 @@ export default function UdiseStudentGrid({
                   ))}
 
                   <td className="px-3 py-3 text-center">
-                    {compliance.validationErrors.length > 0 ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-500/10 text-red-700 rounded-full text-xs font-medium">
+                    {errs.length > 0 ? (
+                      <span
+                        className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-500/10 text-red-700 rounded-full text-xs font-medium"
+                        title={(student.issues || []).map((e) => e.message).join("; ")}
+                      >
                         <AlertCircle className="w-3 h-3" />
-                        {compliance.validationErrors.length}
+                        {errs.length} to fix
+                      </span>
+                    ) : student.warning_count ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-amber-500/10 text-amber-700 rounded-full text-xs font-medium">
+                        {student.warning_count} to check
                       </span>
                     ) : (
                       <CheckCircle2 className="w-4 h-4 text-green-700 mx-auto" />

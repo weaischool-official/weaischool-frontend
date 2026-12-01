@@ -13,12 +13,14 @@ import { Save, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 interface StudentFormTabsProps {
   student: Record<string, unknown>;
   onSave: (updates: Record<string, unknown>) => Promise<void>;
+  issues?: Record<string, { level: "error" | "warning"; message: string }>; // from the server UDISE+ check
   isSaving?: boolean;
 }
 
 export default function StudentFormTabs({
   student,
   onSave,
+  issues = {},
   isSaving = false,
 }: StudentFormTabsProps) {
   const [activeTab, setActiveTab] = useState("basic");
@@ -138,6 +140,9 @@ export default function StudentFormTabs({
               >
                 <span className="text-lg">{cat.icon}</span>
                 <span>{cat.name}</span>
+                {cat.fields.some((f) => issues[f.key]?.level === "error") && (
+                  <span className="w-2 h-2 rounded-full bg-red-600" aria-label="has problems" />
+                )}
                 {compliance && colors && (
                   <span
                     className={`text-xs font-bold ${colors.text} bg-white px-1.5 py-0.5 rounded-full`}
@@ -234,6 +239,7 @@ export default function StudentFormTabs({
                   field={field}
                   value={getValue(field)}
                   onChange={(val) => updateField(field, val)}
+                  problem={issues[field.key]}
                 />
               ))}
             </div>
@@ -271,13 +277,16 @@ function FormField({
   field,
   value,
   onChange,
+  problem,
 }: {
   field: UdiseField;
   value: unknown;
   onChange: (value: unknown) => void;
+  problem?: { level: "error" | "warning"; message: string };
 }) {
+  const border = problem?.level === "error" ? "border-red-500 bg-red-50" : problem ? "border-amber-400" : "border-slate-300";
   const commonClasses =
-    "w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors";
+    `w-full px-4 py-2.5 bg-white border ${border} rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors`;
 
   return (
     <div>
@@ -334,6 +343,9 @@ function FormField({
           placeholder={field.placeholder}
           className={commonClasses}
         />
+      )}
+      {problem && (
+        <p className={`text-xs mt-1 ${problem.level === "error" ? "text-red-700" : "text-amber-700"}`}>{problem.message}</p>
       )}
     </div>
   );

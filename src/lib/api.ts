@@ -459,20 +459,28 @@ export const studentApi = {
   getParents: (studentId: string) =>
     api.get(`/students/${studentId}/parents`),
 
-  addDocument: (
-    studentId: string,
-    data: {
-      document_type: string;
-      file_name: string;
-      file_url: string;
-      file_size_kb?: number;
-      mime_type?: string;
-      notes?: string;
-    }
-  ) => api.post(`/students/${studentId}/documents`, data),
-
   listDocuments: (studentId: string) =>
     api.get(`/students/${studentId}/documents`),
+
+  uploadDocument: (studentId: string, documentType: string, file: File) => {
+    const formData = new FormData();
+    formData.append("document_type", documentType);
+    formData.append("file", file);
+    return api.post(`/students/${studentId}/documents`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+
+  markPaperDocument: (studentId: string, documentType: string) => {
+    const formData = new FormData();
+    formData.append("document_type", documentType);
+    return api.post(`/students/${studentId}/documents/paper`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+
+  documentFile: (studentId: string, documentId: string) =>
+    api.get(`/students/${studentId}/documents/${documentId}/file`, { responseType: "blob" }),
 
   deleteDocument: (studentId: string, documentId: string) =>
     api.delete(`/students/${studentId}/documents/${documentId}`),
@@ -563,6 +571,9 @@ export const udiseApi = {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },
+  studentCheck: (studentId: string) => api.get(`/udise/student/${studentId}/check`),
+  downloadReport: (params: { class_id?: string; section_id?: string }) =>
+    api.get("/udise/report", { params, responseType: "blob" }),
   applySheet: (file: File) => {
     const formData = new FormData();
     formData.append("file", file);

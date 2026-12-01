@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { studentApi } from "@/lib/api";
+import { studentApi, udiseApi } from "@/lib/api";
 import { toast } from "sonner";
 import Link from "next/link";
 import {
@@ -25,7 +25,15 @@ import {
   getAvatarColor,
 } from "@/lib/studentHelpers";
 import { getComplianceColors } from "@/lib/udiseConfig";
+
+interface UdiseIssue {
+  field: string;
+  label: string;
+  level: "error" | "warning";
+  message: string;
+}
 import StudentFormTabs from "@/components/school/students/StudentFormTabs";
+import StudentDocuments from "@/components/school/students/StudentDocuments";
 
 export default function StudentDetailPage() {
   const params = useParams();
@@ -47,6 +55,20 @@ export default function StudentDetailPage() {
     enabled: !!studentId,
   });
 
+  // ── UDISE+ check (server): missing / wrong details and documents ──
+  const { data: check } = useQuery({
+    queryKey: ["udise-check", studentId],
+    queryFn: () =>
+      udiseApi.studentCheck(studentId).then(
+        (r) => r.data as { issues: UdiseIssue[]; error_count: number; warning_count: number }
+      ),
+    enabled: !!studentId,
+  });
+  const issueMap: Record<string, UdiseIssue> = {};
+  (check?.issues || []).forEach((i) => {
+    if (!issueMap[i.field] || i.level === "error") issueMap[i.field] = i;
+  });
+
   // ── Update mutation ──
   const updateMutation = useMutation({
     mutationFn: (data: Record<string, unknown>) =>
@@ -54,6 +76,7 @@ export default function StudentDetailPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["student", studentId] });
       queryClient.invalidateQueries({ queryKey: ["students"] });
+      queryClient.invalidateQueries({ queryKey: ["udise-check", studentId] });
     },
     onError: (err: Error) => {
       toast.error(err.message || "Failed to update");
@@ -77,6 +100,8 @@ export default function StudentDetailPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["student", studentId] });
       queryClient.invalidateQueries({ queryKey: ["students"] });
+      queryClient.invalidateQueries({ queryKey: ["udise-check", studentId] });
+      queryClient.invalidateQueries({ queryKey: ["student-docs", studentId] });
       toast.success("Photo uploaded!");
     },
     onError: () => toast.error("Photo upload failed"),
@@ -295,7 +320,7 @@ export default function StudentDetailPage() {
               )}
               <div>
                 <h3 className={`text-lg font-bold ${complianceColors.text}`}>
-                  UDISE Compliance: {complianceColors.label}
+                  UDISE Compliance: {check && check.error_count > 0 ? "Needs fixing" : complianceColors.label}
                 </h3>
                 <p className="text-xs text-slate-500">
                   {compliance.filledFields} of {compliance.totalFields}{" "}
@@ -333,6 +358,29 @@ export default function StudentDetailPage() {
             </div>
           )}
 
+          {/* UDISE+ check from the server (same rules as the UDISE report) */}
+          {check && check.issues.length > 0 && (
+            <div className="mt-4 pt-4 border-t border-slate-200">
+              <p className="text-sm font-semibold mb-2 flex flex-wrap items-center gap-2">
+                <span className="text-red-700">{check.error_count} to fix</span>
+                {check.warning_count > 0 && <span className="text-amber-700">{check.warning_count} to check</span>}
+                <span className="text-slate-500 font-normal">for UDISE+ (red fields and documents below)</span>
+              </p>
+              <ul className="text-xs space-y-0.5">
+                {check.issues.map((i, n) => (
+                  <li key={n} className={i.level === "error" ? "text-red-700" : "text-amber-700"}>
+                    • {i.message}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {check && check.issues.length === 0 && (
+            <p className="mt-4 pt-4 border-t border-slate-200 text-sm font-semibold text-green-700 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4" /> Ready for UDISE+: no problems found
+            </p>
+          )}
+
           {/* Category-wise quick preview */}
           <div className="mt-4 pt-4 border-t border-slate-200 grid grid-cols-2 md:grid-cols-5 gap-2">
             {compliance.categoryResults.map((cat) => (
@@ -367,7 +415,11 @@ export default function StudentDetailPage() {
         student={student}
         onSave={handleSave}
         isSaving={updateMutation.isPending}
+        issues={issueMap}
       />
+
+      {/* ─── DOCUMENTS ─── */}
+      <StudentDocuments studentId={studentId} />
 
       {/* ─── ADMISSION & TIMELINE INFO ─── */}
       <div className="bg-white border border-slate-200 rounded-2xl p-5">

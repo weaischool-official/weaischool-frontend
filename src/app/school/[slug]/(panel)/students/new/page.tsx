@@ -21,6 +21,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { UDISE_CATEGORIES } from "@/lib/udiseConfig";
 import {
   Select,
   SelectContent,
@@ -39,26 +40,6 @@ const GENDERS = ["Male", "Female", "Other"];
 const CATEGORIES = ["General", "OBC", "SC", "ST", "EWS"];
 // Backend accepts: hindu, muslim, christian, sikh, buddhist, jain, parsi, jewish, other, not_specified
 const RELIGIONS = ["Hindu", "Muslim", "Christian", "Sikh", "Buddhist", "Jain", "Parsi", "Jewish", "Other", "Not Specified"];
-const EDUCATION_LEVELS = [
-  "Illiterate", "Primary", "Middle", "High School", "Intermediate",
-  "Graduate", "Post Graduate", "Doctorate", "Professional",
-];
-const GUARDIAN_RELATIONS = ["Uncle", "Aunt", "Grandparent", "Sibling", "Other Relative", "Legal Guardian"];
-const INCOME_RANGES = [
-  "Below ₹1 Lakh", "₹1-3 Lakh", "₹3-5 Lakh", "₹5-8 Lakh",
-  "₹8-12 Lakh", "₹12-20 Lakh", "Above ₹20 Lakh",
-];
-const DISABILITY_TYPES = [
-  "Visual Impairment", "Hearing Impairment", "Speech Impairment",
-  "Locomotor Disability", "Intellectual Disability", "Learning Disability",
-  "Cerebral Palsy", "Autism Spectrum", "Multiple Disabilities", "Other",
-];
-const TRANSPORT_MODES = [
-  "Walk", "Bicycle", "School Bus", "Public Bus", "Auto Rickshaw",
-  "Private Vehicle", "Van/Pool", "Other",
-];
-const MEDIUMS = ["Hindi", "English", "Urdu", "Regional Language", "Other"];
-const BOARDS = ["CBSE", "ICSE", "State Board", "IB", "IGCSE", "Other"];
 const INDIAN_STATES = [
   "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
   "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka",
@@ -68,6 +49,10 @@ const INDIAN_STATES = [
   "Delhi", "Jammu & Kashmir", "Ladakh", "Puducherry", "Chandigarh",
   "Andaman & Nicobar", "Dadra & Nagar Haveli", "Daman & Diu", "Lakshadweep",
 ];
+
+// Same option values as the student form and UDISE sheet (udiseConfig.ts)
+const udiseOptions = (key: string) =>
+  UDISE_CATEGORIES.flatMap((c) => c.fields).find((f) => f.key === key)?.options?.filter((o) => o.value) ?? [];
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
 
@@ -134,7 +119,7 @@ const TABS: TabConfig[] = [
     label: "Basic Information",
     icon: User,
     requiredFields: ["first_name", "last_name", "date_of_birth", "gender"],
-    totalFields: ["first_name", "last_name", "date_of_birth", "gender", "aadhaar_number", "apaar_id", "blood_group"],
+    totalFields: ["first_name", "last_name", "date_of_birth", "gender", "aadhaar_number", "pen", "apaar_id", "blood_group"],
   },
   {
     id: "family",
@@ -190,6 +175,7 @@ interface FormData {
   gender: string;
   aadhaar_number: string;
   apaar_id: string;
+  pen: string;
   blood_group: string;
   father_name: string;
   father_occupation: string;
@@ -232,7 +218,7 @@ interface FormData {
 
 const INITIAL_FORM: FormData = {
   first_name: "", last_name: "", date_of_birth: "", gender: "",
-  aadhaar_number: "", apaar_id: "", blood_group: "",
+  aadhaar_number: "", apaar_id: "", pen: "", blood_group: "",
   father_name: "", father_occupation: "", father_education: "", father_mobile: "",
   mother_name: "", mother_occupation: "", mother_education: "", mother_mobile: "",
   guardian_name: "", guardian_relation: "", family_income: "", family_email: "",
@@ -521,11 +507,17 @@ export default function AddStudentPage() {
     if (form.aadhaar_number && !/^\d{12}$/.test(form.aadhaar_number)) {
       newErrors.aadhaar_number = "Aadhaar must be 12 digits";
     }
-    if (form.father_mobile && !/^\d{10}$/.test(form.father_mobile)) {
-      newErrors.father_mobile = "Must be 10 digits";
+    if (form.pen && !/^\d{11}$/.test(form.pen)) {
+      newErrors.pen = "PEN must be 11 digits";
     }
-    if (form.mother_mobile && !/^\d{10}$/.test(form.mother_mobile)) {
-      newErrors.mother_mobile = "Must be 10 digits";
+    if (form.apaar_id && !/^\d{12}$/.test(form.apaar_id)) {
+      newErrors.apaar_id = "APAAR ID must be 12 digits";
+    }
+    if (form.father_mobile && !/^[6-9]\d{9}$/.test(form.father_mobile)) {
+      newErrors.father_mobile = "Must be 10 digits starting 6-9";
+    }
+    if (form.mother_mobile && !/^[6-9]\d{9}$/.test(form.mother_mobile)) {
+      newErrors.mother_mobile = "Must be 10 digits starting 6-9";
     }
     if (form.pincode && !/^\d{6}$/.test(form.pincode)) {
       newErrors.pincode = "Must be 6 digits";
@@ -552,16 +544,15 @@ export default function AddStudentPage() {
     const extras: Record<string, string | boolean> = {};
     if (form.father_name) extras.father_name = form.father_name;
     if (form.father_occupation) extras.father_occupation = form.father_occupation;
-    if (form.father_education) extras.father_education = form.father_education;
+    if (form.father_education) extras.father_qualification = form.father_education;
     if (form.father_mobile) extras.father_mobile = form.father_mobile;
     if (form.mother_name) extras.mother_name = form.mother_name;
     if (form.mother_occupation) extras.mother_occupation = form.mother_occupation;
-    if (form.mother_education) extras.mother_education = form.mother_education;
+    if (form.mother_education) extras.mother_qualification = form.mother_education;
     if (form.mother_mobile) extras.mother_mobile = form.mother_mobile;
     if (form.guardian_name) extras.guardian_name = form.guardian_name;
     if (form.guardian_relation) extras.guardian_relation = form.guardian_relation;
     if (form.family_income) extras.family_income = form.family_income;
-    if (form.family_email) extras.family_email = form.family_email;
     extras.is_bpl = form.is_bpl;
     if (form.bpl_number) extras.bpl_number = form.bpl_number;
     extras.is_rte = form.is_rte;
@@ -569,14 +560,11 @@ export default function AddStudentPage() {
     extras.is_cwsn = form.is_cwsn;
     if (form.disability_type) extras.disability_type = form.disability_type;
     if (form.mother_tongue) extras.mother_tongue = form.mother_tongue;
-    if (form.area_landmark) extras.area_landmark = form.area_landmark;
     if (form.district) extras.district = form.district;
     if (form.distance_from_school) extras.distance_from_school = form.distance_from_school;
     if (form.transport_mode) extras.transport_mode = form.transport_mode;
     if (form.medium_of_instruction) extras.medium_of_instruction = form.medium_of_instruction;
     if (form.board) extras.board = form.board;
-    if (form.previous_class) extras.previous_class = form.previous_class;
-    if (form.apaar_id) extras.apaar_id = form.apaar_id;
 
     // 🔥 BACKEND-COMPATIBLE PAYLOAD
     // Required fields always sent, optional enum fields OMITTED when empty
@@ -591,7 +579,11 @@ export default function AddStudentPage() {
     // Optional text fields — only send if filled
     if (form.last_name?.trim()) payload.last_name = form.last_name.trim();
     if (form.aadhaar_number) payload.aadhaar_number = form.aadhaar_number;
-    if (form.address) payload.address = form.address;
+    if (form.address) payload.address_line1 = form.address;
+    if (form.area_landmark) payload.address_line2 = form.area_landmark;
+    if (form.previous_class) payload.previous_class = form.previous_class;
+    if (form.apaar_id) payload.apaar_id = form.apaar_id;
+    if (form.pen) payload.pen = form.pen;
     if (form.city) payload.city = form.city;
     if (form.state) payload.state = form.state;
     if (form.pincode) payload.pincode = form.pincode;
@@ -829,6 +821,17 @@ export default function AddStudentPage() {
                 {errors.aadhaar_number && <p className="text-xs text-red-700 mt-1">{errors.aadhaar_number}</p>}
               </FormField>
 
+              <FormField label="PEN (UDISE+)">
+                <Input
+                  placeholder="11-digit PEN, if the child already has one"
+                  maxLength={11}
+                  value={form.pen}
+                  onChange={(e) => updateField("pen", e.target.value.replace(/\D/g, ""))}
+                  className={errors.pen ? "border-red-500" : ""}
+                />
+                {errors.pen && <p className="text-xs text-red-700 mt-1">{errors.pen}</p>}
+              </FormField>
+
               <FormField label="APAAR ID">
                 <Input
                   placeholder="Auto-generated by UDISE"
@@ -882,8 +885,8 @@ export default function AddStudentPage() {
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
                   <SelectContent>
-                    {EDUCATION_LEVELS.map((e) => (
-                      <SelectItem key={e} value={e}>{e}</SelectItem>
+                    {udiseOptions("father_qualification").map((o) => (
+                      <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -924,8 +927,8 @@ export default function AddStudentPage() {
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
                   <SelectContent>
-                    {EDUCATION_LEVELS.map((e) => (
-                      <SelectItem key={e} value={e}>{e}</SelectItem>
+                    {udiseOptions("mother_qualification").map((o) => (
+                      <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -958,8 +961,8 @@ export default function AddStudentPage() {
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
                   <SelectContent>
-                    {GUARDIAN_RELATIONS.map((r) => (
-                      <SelectItem key={r} value={r}>{r}</SelectItem>
+                    {udiseOptions("guardian_relation").map((o) => (
+                      <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -971,8 +974,8 @@ export default function AddStudentPage() {
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
                   <SelectContent>
-                    {INCOME_RANGES.map((i) => (
-                      <SelectItem key={i} value={i}>{i}</SelectItem>
+                    {udiseOptions("family_income").map((o) => (
+                      <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -1082,8 +1085,8 @@ export default function AddStudentPage() {
                       <SelectValue placeholder="-- Select --" />
                     </SelectTrigger>
                     <SelectContent>
-                      {DISABILITY_TYPES.map((d) => (
-                        <SelectItem key={d} value={d}>{d}</SelectItem>
+                      {udiseOptions("disability_type").map((o) => (
+                        <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -1170,8 +1173,8 @@ export default function AddStudentPage() {
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
                   <SelectContent>
-                    {TRANSPORT_MODES.map((t) => (
-                      <SelectItem key={t} value={t}>{t}</SelectItem>
+                    {udiseOptions("transport_mode").map((o) => (
+                      <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -1273,8 +1276,8 @@ export default function AddStudentPage() {
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
                   <SelectContent>
-                    {MEDIUMS.map((m) => (
-                      <SelectItem key={m} value={m}>{m}</SelectItem>
+                    {udiseOptions("medium_of_instruction").map((o) => (
+                      <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -1286,8 +1289,8 @@ export default function AddStudentPage() {
                     <SelectValue placeholder="-- Select --" />
                   </SelectTrigger>
                   <SelectContent>
-                    {BOARDS.map((b) => (
-                      <SelectItem key={b} value={b}>{b}</SelectItem>
+                    {udiseOptions("board").map((o) => (
+                      <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>

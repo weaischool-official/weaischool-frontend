@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { studentApi, udiseApi } from "@/lib/api";
+import { udiseApi } from "@/lib/api";
 import { toast } from "sonner";
 import Link from "next/link";
 import {
@@ -32,7 +32,7 @@ import {
 } from "@/lib/studentHelpers";
 import { UDISE_CATEGORIES } from "@/lib/udiseConfig";
 
-type ComplianceFilter = "all" | "complete" | "good" | "partial" | "pending";
+type ComplianceFilter = "all" | "complete" | "good" | "partial" | "pending" | "problems";
 
 interface StudentBrief {
   id: string;
@@ -76,8 +76,10 @@ export default function UdiseDashboardPage() {
 
   const allStudents: StudentBrief[] = studentsData?.items || [];
 
+  const problemCount = allStudents.filter((s) => Number(s.error_count) > 0).length;
   const filteredStudents = allStudents.filter((s) => {
     if (complianceFilter === "all") return true;
+    if (complianceFilter === "problems") return Number(s.error_count) > 0;
     const compliance = getUdiseCompliance(s as StudentData);
     return compliance.status === complianceFilter;
   });
@@ -141,14 +143,13 @@ export default function UdiseDashboardPage() {
   async function handleExport() {
     try {
       toast.loading("Preparing UDISE report...", { id: "udise-export" });
-      const response = await studentApi.exportCsv({
+      const response = await udiseApi.downloadReport({
         class_id: selectedClassId || undefined,
         section_id: selectedSectionId || undefined,
-        status: "active",
       });
       const filename = `UDISE_Report_${selectedClassName || "All"}_${
         selectedSectionName || "All"
-      }_${new Date().toISOString().split("T")[0]}.csv`;
+      }_${new Date().toISOString().split("T")[0]}.xlsx`;
       downloadBlob(response.data, filename);
       toast.success("UDISE report exported!", { id: "udise-export" });
     } catch {
@@ -304,9 +305,9 @@ export default function UdiseDashboardPage() {
                 <StatCard
                   icon={CheckCircle2}
                   label="UDISE Ready"
-                  value={stats.complete}
+                  value={stats.total - problemCount}
                   color="green"
-                  subtitle={`${Math.round((stats.complete / stats.total) * 100) || 0}%`}
+                  subtitle={`${Math.round(((stats.total - problemCount) / stats.total) * 100) || 0}% · nothing to fix`}
                 />
                 <StatCard
                   icon={Clock}
@@ -403,6 +404,7 @@ export default function UdiseDashboardPage() {
                   {(
                     [
                       { key: "all", label: `All (${stats.total})` },
+                      { key: "problems", label: `Need fixing (${problemCount})` },
                       { key: "complete", label: `🟢 Complete (${stats.complete})` },
                       { key: "good", label: `🔵 Good (${stats.good})` },
                       { key: "partial", label: `🟡 Partial (${stats.partial})` },
