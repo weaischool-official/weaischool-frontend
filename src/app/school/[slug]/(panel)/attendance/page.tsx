@@ -3,7 +3,7 @@
 import { authFetch } from "@/lib/api";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useParams } from "next/navigation";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
@@ -17,16 +17,11 @@ import {
   Save,
   BarChart3,
   Search,
-  AlertCircle,
-  CheckCircle2,
   Sparkles,
   Settings,
   GraduationCap,
   Briefcase,
-  Camera,
-  Fingerprint,
   CreditCard,
-  QrCode,
   Hand,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,16 +30,21 @@ import { Label } from "@/components/ui/label";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
 
-type AttendanceStatus = "present" | "absent" | "late" | "leave" | "unmarked";
+// "leave" is excused (students) / on_leave (staff) in the database; other saved values (e.g. half_day) pass through
+type AttendanceStatus = string;
 type RoleType = "students" | "teachers" | "staff";
+type Meta = { remarks?: string | null; check_in_time?: string | null; check_out_time?: string | null; by_card?: boolean };
 
-const METHOD_ICONS: Record<string, React.ElementType> = {
-  manual: Hand,
-  rfid: CreditCard,
-  biometric: Fingerprint,
-  face: Camera,
-  qr: QrCode,
+const fromDb = (s: string) => {
+  const v = String(s || "").toLowerCase().replace(/^.*\./, "");
+  return v === "excused" || v === "on_leave" ? "leave" : v;
 };
+const toDb = (s: string, role: RoleType) => (s === "leave" ? (role === "students" ? "excused" : "on_leave") : s);
+
+// School day = India date, whatever the viewer's computer clock zone is
+function localToday(): string {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+}
 
 // Helpers
 function getAuthHeaders(tenantId: string): Record<string, string> {
@@ -94,30 +94,32 @@ export default function AttendancePage() {
   const params = useParams();
   const slug = params.slug as string;
 
+  const queryClient = useQueryClient();
   const [tenantId, setTenantId] = useState("");
-  const [config, setConfig] = useState<any>(null);
   const [activeRole, setActiveRole] = useState<RoleType>("students");
   const [selectedClassId, setSelectedClassId] = useState("");
   const [selectedSectionId, setSelectedSectionId] = useState("");
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split("T")[0]);
+  const [selectedDate, setSelectedDate] = useState(localToday());
   const [search, setSearch] = useState("");
   const [attendance, setAttendance] = useState<Record<string, AttendanceStatus>>({});
+  const [meta, setMeta] = useState<Record<string, Meta>>({});
   const [hasChanges, setHasChanges] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     setTenantId(findTenantId(slug));
-    const saved = localStorage.getItem(`attendance_config_${slug}`);
-    if (saved) {
-      try {
-        const cfg = JSON.parse(saved);
-        setConfig(cfg);
-        // Auto-select first enabled role
-        if (cfg.trackStudents) setActiveRole("students");
-        else if (cfg.trackTeachers) setActiveRole("teachers");
-        else if (cfg.trackStaff) setActiveRole("staff");
-      } catch {}
-    }
   }, [slug]);
+
+  // Manual / card-reader mode (Attendance Settings)
+  const { data: modeSettings } = useQuery({
+    queryKey: ["attendance-mode", tenantId],
+    queryFn: async () => {
+      const res = await authFetch(`${API_BASE}/devices/settings`, { headers: getAuthHeaders(tenantId) });
+      return res.ok ? await res.json() : null;
+    },
+    enabled: !!tenantId,
+  });
+  const cardOn = activeRole === "students" ? modeSettings?.student_mode === "device" : modeSettings?.staff_mode === "device";
 
   // Fetch classes (only for students)
   const { data: classesData } = useQuery({
@@ -154,7 +156,7 @@ export default function AttendancePage() {
       let url = "";
       if (activeRole === "students") {
         if (!selectedSectionId) return { items: [] };
-        url = `${API_BASE}/students/?per_page=200&current_section_id=${selectedSectionId}`;
+        url = `${API_BASE}/students/?per_page=100&section_id=${selectedSectionId}`; // API max 100 per page; a section is smaller
       } else {
         // Teachers or Staff
         url = `${API_BASE}/staff/?per_page=200`;
@@ -171,12 +173,12 @@ export default function AttendancePage() {
     if (activeRole === "teachers") {
       return arr.filter((p: any) => {
         const category = p?.extras?.category;
-        return category === "teaching" || p.role === "teacher" || p.role === "principal";
+        return category === "teaching" || (!category && p.staff_type === "teaching") || p.role === "teacher" || p.role === "principal";
       });
     } else if (activeRole === "staff") {
       return arr.filter((p: any) => {
         const category = p?.extras?.category;
-        return category === "support" || category === "administrative";
+        return category === "support" || category === "administrative" || (!category && !!p.staff_type && p.staff_type !== "teaching");
       });
     }
     return arr;
@@ -221,91 +223,86 @@ export default function AttendancePage() {
     toast.success(`Marked all ${allPeople.length} as Present`);
   };
 
-  const saveAttendance = () => {
-    const key = `attendance_${tenantId}_${activeRole}_${selectedSectionId || 'all'}_${selectedDate}`;
-    localStorage.setItem(key, JSON.stringify(attendance));
-    toast.success("Attendance saved! 🎉");
+  // Saved attendance for this class/date (or all staff for this date)
+  const savedKey = ["attendance-saved", tenantId, activeRole, selectedSectionId, selectedDate];
+  const { data: saved } = useQuery({
+    queryKey: savedKey,
+    queryFn: async () => {
+      if (activeRole === "students") {
+        const res = await authFetch(
+          `${API_BASE}/attendance/section/${selectedSectionId}?attendance_date=${selectedDate}`,
+          { headers: getAuthHeaders(tenantId) }
+        );
+        const body = res.ok ? await res.json() : {};
+        return (body.records || []).map((r: any) => ({
+          id: String(r.student_id), status: r.status, remarks: r.remarks,
+          by_card: String(r.marked_by_mode || "").toLowerCase().includes("device"),
+        }));
+      }
+      const res = await authFetch(`${API_BASE}/staff-attendance/?attendance_date=${selectedDate}&per_page=200`, {
+        headers: getAuthHeaders(tenantId),
+      });
+      const body = res.ok ? await res.json() : {};
+      return (body.items || []).map((r: any) => ({
+        id: String(r.staff_id), status: r.status, remarks: r.remarks,
+        check_in_time: r.check_in_time, check_out_time: r.check_out_time,
+        by_card: /^(Card tap|Auto:)/.test(String(r.remarks || "")),
+      }));
+    },
+    enabled: !!tenantId && (activeRole === "students" ? !!selectedSectionId : true),
+  });
+
+  useEffect(() => {
+    const att: Record<string, AttendanceStatus> = {};
+    const m: Record<string, Meta> = {};
+    (saved || []).forEach((r: any) => {
+      att[r.id] = fromDb(r.status);
+      m[r.id] = { remarks: r.remarks, check_in_time: r.check_in_time, check_out_time: r.check_out_time, by_card: r.by_card };
+    });
+    setAttendance(att);
+    setMeta(m);
     setHasChanges(false);
+  }, [saved]);
+
+  const saveAttendance = async () => {
+    const ids = allPeople.map((p: any) => String(p.id)).filter((id) => attendance[id] && attendance[id] !== "unmarked");
+    if (ids.length === 0) {
+      toast.error("Mark at least one person first");
+      return;
+    }
+    setSaving(true);
+    try {
+      const url = activeRole === "students" ? `${API_BASE}/attendance/bulk-mark` : `${API_BASE}/staff-attendance/bulk-mark`;
+      const body = activeRole === "students"
+        ? {
+            section_id: selectedSectionId,
+            attendance_date: selectedDate,
+            records: ids.map((id) => ({ student_id: id, status: toDb(attendance[id], activeRole), remarks: meta[id]?.remarks || null })),
+          }
+        : {
+            attendance_date: selectedDate,
+            records: ids.map((id) => ({
+              staff_id: id, status: toDb(attendance[id], activeRole), remarks: meta[id]?.remarks || null,
+              check_in_time: meta[id]?.check_in_time || null, check_out_time: meta[id]?.check_out_time || null,
+            })),
+          };
+      const res = await authFetch(url, { method: "POST", headers: getAuthHeaders(tenantId), body: JSON.stringify(body) });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        const msg = Array.isArray(err?.detail) ? err.detail[0]?.msg : err?.detail || err?.error?.message;
+        throw new Error(msg || "Could not save attendance");
+      }
+      toast.success(`Attendance saved for ${ids.length} ${activeRole === "students" ? "students" : "people"}`);
+      setHasChanges(false);
+      queryClient.invalidateQueries({ queryKey: savedKey });
+    } catch (e: any) {
+      toast.error(e?.message || "Could not save attendance");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  // Load saved attendance
-  useEffect(() => {
-    if (!tenantId || !selectedDate) return;
-    const key = `attendance_${tenantId}_${activeRole}_${selectedSectionId || 'all'}_${selectedDate}`;
-    const saved = localStorage.getItem(key);
-    if (saved) {
-      try {
-        setAttendance(JSON.parse(saved));
-        setHasChanges(false);
-      } catch {
-        setAttendance({});
-      }
-    } else {
-      setAttendance({});
-    }
-  }, [tenantId, activeRole, selectedSectionId, selectedDate]);
-
-  // ─── If not configured, show setup prompt ───
-  if (!config || !config.isConfigured) {
-    return (
-      <div className="max-w-4xl mx-auto space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Calendar className="w-6 h-6 text-indigo-700" />
-            Attendance Management
-          </h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Configure your attendance system first
-          </p>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
-          <div className="w-20 h-20 rounded-full bg-indigo-500/20 flex items-center justify-center mx-auto mb-4">
-            <Sparkles className="w-10 h-10 text-indigo-700" />
-          </div>
-          <h2 className="text-2xl font-bold mb-2">Welcome to Attendance!</h2>
-          <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
-            Let&apos;s set up your attendance system. Choose who to track (Students, Teachers, Staff),
-            which methods to use (Manual, Biometric, Face, RFID, etc.), and configure devices.
-          </p>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 max-w-2xl mx-auto mb-8 text-sm">
-            <div className="bg-card border border-border rounded-lg p-3">
-              <GraduationCap className="w-6 h-6 text-indigo-600 mx-auto mb-2" />
-              <p className="font-medium">Students</p>
-            </div>
-            <div className="bg-card border border-border rounded-lg p-3">
-              <Users className="w-6 h-6 text-indigo-600 mx-auto mb-2" />
-              <p className="font-medium">Teachers</p>
-            </div>
-            <div className="bg-card border border-border rounded-lg p-3">
-              <Briefcase className="w-6 h-6 text-indigo-600 mx-auto mb-2" />
-              <p className="font-medium">Staff</p>
-            </div>
-          </div>
-
-          <Link href={`/school/${slug}/attendance/setup`}>
-            <Button size="lg" className="gap-2 bg-indigo-600 hover:bg-indigo-700">
-              <Sparkles className="w-5 h-5" />
-              Start Setup Wizard
-            </Button>
-          </Link>
-
-          <p className="text-xs text-muted-foreground mt-4">Takes just 3 minutes</p>
-        </div>
-      </div>
-    );
-  }
-
-  // ─── Configured: Show attendance interface ───
-  const enabledRoles: RoleType[] = [];
-  if (config.trackStudents) enabledRoles.push("students");
-  if (config.trackTeachers) enabledRoles.push("teachers");
-  if (config.trackStaff) enabledRoles.push("staff");
-
-  const currentMethods = activeRole === "students" ? config.studentMethods
-    : activeRole === "teachers" ? config.teacherMethods
-    : config.staffMethods;
+  const enabledRoles: RoleType[] = ["students", "teachers", "staff"];
 
   return (
     <div className="space-y-6">
@@ -317,7 +314,7 @@ export default function AttendancePage() {
             Attendance
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Mark daily attendance for {enabledRoles.join(", ")}
+            Mark daily attendance for students, teachers and staff
           </p>
         </div>
         <div className="flex gap-2">
@@ -360,6 +357,7 @@ export default function AttendancePage() {
                   setSelectedClassId("");
                   setSelectedSectionId("");
                   setAttendance({});
+                  setMeta({});
                 }}
                 className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-all
                   ${isActive ? "border-indigo-500 text-indigo-700" : "border-transparent text-muted-foreground hover:text-foreground hover:border-slate-300"}`}
@@ -372,21 +370,20 @@ export default function AttendancePage() {
         </div>
       </div>
 
-      {/* METHOD INDICATORS */}
-      <div className="flex flex-wrap gap-2">
-        <span className="text-sm text-muted-foreground">Enabled methods:</span>
-        {currentMethods.map((method: string) => {
-          const Icon = METHOD_ICONS[method] || Hand;
-          return (
-            <span
-              key={method}
-              className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-500/10 border border-indigo-500/30 rounded-full text-xs text-indigo-700"
-            >
-              <Icon className="w-3 h-3" />
-              {method.charAt(0).toUpperCase() + method.slice(1)}
-            </span>
-          );
-        })}
+      {/* MODE */}
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        {cardOn ? (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 border border-indigo-200 rounded-full text-xs text-indigo-700">
+            <CreditCard className="w-3 h-3" /> Card reader ON · manual marking also works
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-50 border border-slate-200 rounded-full text-xs text-slate-700">
+            <Hand className="w-3 h-3" /> Manual marking
+          </span>
+        )}
+        <Link href={`/school/${slug}/attendance/settings`} className="text-xs text-indigo-700 hover:underline">
+          Change in Settings
+        </Link>
       </div>
 
       {/* SELECTORS */}
@@ -433,7 +430,7 @@ export default function AttendancePage() {
             <Input
               type="date"
               value={selectedDate}
-              max={new Date().toISOString().split("T")[0]}
+              max={localToday()}
               onChange={(e) => setSelectedDate(e.target.value)}
             />
           </div>
@@ -484,8 +481,8 @@ export default function AttendancePage() {
               <Sparkles className="w-4 h-4" />
               Mark All Present
             </Button>
-            <Button onClick={saveAttendance} disabled={!hasChanges} className="gap-2 bg-indigo-600 hover:bg-indigo-700">
-              <Save className="w-4 h-4" />
+            <Button onClick={saveAttendance} disabled={!hasChanges || saving} className="gap-2 bg-indigo-600 hover:bg-indigo-700">
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               Save
             </Button>
           </div>
@@ -497,6 +494,7 @@ export default function AttendancePage() {
                 key={person.id}
                 person={person}
                 status={attendance[person.id] || "unmarked"}
+                meta={meta[person.id]}
                 onMark={(s) => markAttendance(person.id, s)}
                 role={activeRole}
               />
@@ -528,9 +526,11 @@ function PersonRow({
   status,
   onMark,
   role,
+  meta,
 }: {
   person: any;
   status: AttendanceStatus;
+  meta?: Meta;
   onMark: (s: AttendanceStatus) => void;
   role: RoleType;
 }) {
@@ -549,6 +549,12 @@ function PersonRow({
           {idField || "No ID"}
           {person.designation && ` · ${person.designation}`}
         </p>
+        {meta?.by_card && (
+          <p className="text-xs text-indigo-700 inline-flex items-center gap-1 mt-0.5">
+            <CreditCard className="w-3 h-3" />
+            {meta.check_in_time ? `In ${meta.check_in_time}${meta.check_out_time ? ` · Out ${meta.check_out_time}` : ""}` : meta.remarks}
+          </p>
+        )}
       </div>
       <div className="flex items-center gap-1.5">
         {[
