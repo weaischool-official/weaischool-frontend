@@ -19,7 +19,6 @@ import {
   Plus,
   RefreshCw,
   Database,
-  Server,
   UserCircle,
   Activity,
 } from "lucide-react";
@@ -296,7 +295,7 @@ export default function DashboardPage() {
         )}
 
       {/* ─── Quick Actions ─── */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Link href="/schools" className="group">
           <div className="bg-white border border-slate-200 rounded-xl p-5 hover:border-indigo-300 transition-all cursor-pointer">
             <div className="flex items-center gap-3">
@@ -324,25 +323,6 @@ export default function DashboardPage() {
             </div>
           </div>
         </Link>
-
-        <a
-          href="http://127.0.0.1:8000/docs"
-          target="_blank"
-          rel="noreferrer"
-          className="group"
-        >
-          <div className="bg-white border border-slate-200 rounded-xl p-5 hover:border-indigo-300 transition-all cursor-pointer">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center transition-colors">
-                <Server className="w-5 h-5 text-indigo-600" />
-              </div>
-              <div>
-                <p className="text-foreground font-medium">API Docs</p>
-                <p className="text-slate-500 text-xs">Swagger UI</p>
-              </div>
-            </div>
-          </div>
-        </a>
       </div>
 
       {/* ─── Per-School Statistics Table ─── */}

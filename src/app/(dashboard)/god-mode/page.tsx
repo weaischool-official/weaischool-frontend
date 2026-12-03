@@ -282,28 +282,12 @@ export default function GodModePage() {
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {[
                 {
-                  label: "API Docs",
-                  url: "http://127.0.0.1:8000/docs",
-                },
-                {
-                  label: "ReDoc",
-                  url: "http://127.0.0.1:8000/redoc",
-                },
-                {
-                  label: "Health Check",
-                  url: "http://127.0.0.1:8000/health/detailed",
-                },
-                {
                   label: "Supabase",
                   url: "https://app.supabase.com",
                 },
                 {
                   label: "Upstash",
                   url: "https://console.upstash.com",
-                },
-                {
-                  label: "DB Test",
-                  url: "http://127.0.0.1:8000/db-test",
                 },
               ].map((link) => (
                 <a
