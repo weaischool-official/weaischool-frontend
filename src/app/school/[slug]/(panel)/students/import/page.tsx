@@ -313,6 +313,9 @@ function BulkImportContent() {
                     <strong>class</strong> and <strong>section</strong> use the names from Classes (e.g. Class 1, A). Leave <strong>admission_number</strong> blank to get one automatically.
                   </li>
                   <li>
+                    <strong>pen</strong> (UDISE+ PEN, 11 digits) is optional. Leave it blank if the child has none; you can add it later.
+                  </li>
+                  <li>
                     <strong>Save as CSV</strong> and upload it here
                   </li>
                   <li>
