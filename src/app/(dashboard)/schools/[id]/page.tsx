@@ -2,7 +2,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { tenantApi } from "@/lib/api";
+import { godModeApi, tenantApi } from "@/lib/api";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -38,7 +38,7 @@ export default function SchoolDetailPage() {
 
   // Suspend mutation
   const suspendMutation = useMutation({
-    mutationFn: () => tenantApi.updateStatus(schoolId, "suspended"),
+    mutationFn: () => godModeApi.suspendTenant(schoolId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["school", schoolId] });
       queryClient.invalidateQueries({ queryKey: ["schools"] });
@@ -49,7 +49,7 @@ export default function SchoolDetailPage() {
 
   // Activate mutation
   const activateMutation = useMutation({
-    mutationFn: () => tenantApi.updateStatus(schoolId, "active"),
+    mutationFn: () => godModeApi.activateTenant(schoolId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["school", schoolId] });
       queryClient.invalidateQueries({ queryKey: ["schools"] });

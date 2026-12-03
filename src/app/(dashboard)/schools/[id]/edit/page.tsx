@@ -20,7 +20,6 @@ import Link from "next/link";
 
 const BOARD_TYPES = ["CBSE", "ICSE", "STATE", "IB", "IGCSE"];
 const PLANS = ["TRIAL", "STARTER", "GROWTH", "ENTERPRISE"];
-const STATUSES = ["ACTIVE", "TRIAL", "SUSPENDED", "EXPIRED"];
 const STATES = [
   "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
   "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka",
@@ -51,8 +50,6 @@ export default function EditSchoolPage() {
     status: "ACTIVE",
     max_students: 500,
     max_staff: 50,
-    website: "",
-    principal_name: "",
   });
 
   // Fetch school data
@@ -79,15 +76,29 @@ export default function EditSchoolPage() {
         status: (school.status || "ACTIVE").toUpperCase(),
         max_students: school.max_students || 500,
         max_staff: school.max_staff || 50,
-        website: school.website || "",
-        principal_name: school.principal_name || "",
       });
     }
   }, [school]);
 
   // Update mutation
   const updateMutation = useMutation({
-    mutationFn: (data: typeof form) => tenantApi.update(schoolId, data),
+    mutationFn: async (data: typeof form) => {
+      const { school_name, email, phone, address, city, state, pincode, board_type } = data;
+      await tenantApi.update(schoolId, {
+        school_name, email, phone, address, city, state, pincode, board_type,
+      });
+      // plan and limits have their own endpoint; call it only when they changed
+      const plan = data.plan.toLowerCase();
+      const max_students = Number(data.max_students);
+      const max_staff = Number(data.max_staff);
+      if (
+        plan !== String(school?.plan).toLowerCase() ||
+        max_students !== school?.max_students ||
+        max_staff !== school?.max_staff
+      ) {
+        await tenantApi.updatePlan(schoolId, { plan, max_students, max_staff });
+      }
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["school", schoolId] });
       queryClient.invalidateQueries({ queryKey: ["schools"] });
@@ -95,8 +106,14 @@ export default function EditSchoolPage() {
       router.push(`/schools/${schoolId}`);
     },
     onError: (err: unknown) => {
-      const error = err as { response?: { data?: { detail?: string } } };
-      toast.error(error?.response?.data?.detail || "Update failed!");
+      const data = (
+        err as { response?: { data?: { detail?: unknown; error?: { message?: string } } } }
+      )?.response?.data;
+      toast.error(
+        typeof data?.detail === "string"
+          ? data.detail
+          : data?.error?.message || "Update failed!"
+      );
     },
   });
 
@@ -175,8 +192,8 @@ export default function EditSchoolPage() {
               <input
                 name="school_code"
                 value={form.school_code}
-                onChange={handleChange}
-                required
+                disabled
+                title="Cannot be changed: logins and links use it"
                 placeholder="STM001"
                 className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />
@@ -190,42 +207,14 @@ export default function EditSchoolPage() {
               <input
                 name="slug"
                 value={form.slug}
-                onChange={handleChange}
-                required
+                disabled
+                title="Cannot be changed: logins and links use it"
                 placeholder="stmarys"
                 className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />
               <p className="text-xs text-slate-500">
                 URL: {form.slug || "yourschool"}.weaischool.com
               </p>
-            </div>
-
-            {/* Principal Name */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
-                Principal Name
-              </label>
-              <input
-                name="principal_name"
-                value={form.principal_name}
-                onChange={handleChange}
-                placeholder="Dr. Rajesh Kumar"
-                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
-              />
-            </div>
-
-            {/* Website */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
-                Website
-              </label>
-              <input
-                name="website"
-                value={form.website}
-                onChange={handleChange}
-                placeholder="https://www.stmarys.edu"
-                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
-              />
             </div>
 
             {/* Board Type */}
@@ -393,18 +382,15 @@ export default function EditSchoolPage() {
               <label className="text-sm font-medium text-slate-700">
                 Status
               </label>
-              <select
+              <input
                 name="status"
                 value={form.status}
-                onChange={handleChange}
-                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
-              >
-                {STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
+                disabled
+                className="w-full px-4 py-3 bg-slate-100 border border-slate-300 rounded-xl text-slate-500"
+              />
+              <p className="text-xs text-slate-500">
+                Use Suspend / Activate on the school page.
+              </p>
             </div>
 
             {/* Max Students */}

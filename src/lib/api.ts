@@ -226,10 +226,12 @@ export const tenantApi = {
   create: (data: Record<string, unknown>) => api.post("/tenants", data),
 
   update: (id: string, data: Record<string, unknown>) =>
-    api.put(`/tenants/${id}`, data),
+    api.patch(`/tenants/${id}`, data),
 
-  updateStatus: (id: string, status: string) =>
-    api.patch(`/tenants/${id}/status`, { status }),
+  updatePlan: (
+    id: string,
+    data: { plan: string; max_students: number; max_staff: number }
+  ) => api.patch(`/tenants/${id}/plan`, data),
 
   delete: (id: string) => api.delete(`/tenants/${id}`),
 
@@ -273,7 +275,9 @@ export const godModeApi = {
   listMigrations: () => api.get("/god-mode/migrations"),
   runMigrations: () => api.post("/god-mode/migrations/run"),
   suspendTenant: (tenantId: string) =>
-    api.post(`/god-mode/tenant/${tenantId}/suspend`),
+    api.post(`/god-mode/tenant/${tenantId}/suspend`, {
+      reason: "Suspended by Super Admin",
+    }),
   activateTenant: (tenantId: string) =>
     api.post(`/god-mode/tenant/${tenantId}/activate`),
   clearTenantCache: (tenantId: string) =>

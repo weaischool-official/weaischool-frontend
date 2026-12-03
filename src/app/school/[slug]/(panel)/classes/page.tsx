@@ -853,7 +853,7 @@ export default function ClassesPage() {
       queryClient.invalidateQueries({ queryKey: ["classes"] });
       toast.success("Class deleted");
     },
-    onError: () => toast.error("Failed to delete class"),
+    onError: (err: unknown) => toast.error(apiMsg(err, "Failed to delete class")),
   });
 
   const handleBulkCreate = async () => {
