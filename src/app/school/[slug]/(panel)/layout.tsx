@@ -28,6 +28,7 @@ import {
   CalendarOff,
   CalendarDays,
   Wallet,
+  Printer,
 } from "lucide-react";
 
 const navItems = [
@@ -35,6 +36,7 @@ const navItems = [
   { href: "students", label: "Students", icon: GraduationCap, section: "main" },
   { href: "staff", label: "Staff", icon: Users, section: "main" },
   { href: "classes", label: "Classes", icon: BookOpen, section: "main" },
+  { href: "print", label: "Print & Certificates", icon: Printer, section: "main" },
   { href: "udise", label: "UDISE+", icon: Landmark, section: "compliance", badge: "NEW" },
   { href: "fees", label: "Fees", icon: IndianRupee, section: "finance" },
   { href: "expenses", label: "Expenses", icon: Wallet, section: "finance" },
