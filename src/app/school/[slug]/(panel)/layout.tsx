@@ -32,6 +32,7 @@ import {
   Boxes,
   ShoppingBag,
   Banknote,
+  BarChart3,
 } from "lucide-react";
 
 const navItems = [
@@ -46,6 +47,7 @@ const navItems = [
   { href: "salaries", label: "Salary", icon: Banknote, section: "finance" },
   { href: "sales", label: "Item Sales", icon: ShoppingBag, section: "finance" },
   { href: "inventory", label: "Inventory", icon: Boxes, section: "finance" },
+  { href: "finance-reports", label: "Finance Reports", icon: BarChart3, section: "finance" },
   { href: "attendance", label: "Attendance", icon: CalendarCheck, section: "operations" },
   { href: "exams", label: "Exams & Results", icon: FileText, section: "operations" },
   { href: "timetable", label: "Timetable", icon: Clock, section: "operations" },
