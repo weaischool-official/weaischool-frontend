@@ -17,13 +17,15 @@ interface Bill {
   lines: { item_id: string; item: string; qty: number; rate: number; amount: number; returned: number }[];
   returns: { id: string; bill_no: string; date: string; amount: number; cancelled: boolean }[];
   school: { name: string; address: string; phone: string };
+  // Bill put into the student's fee dues (or a return from such a bill): amount = part through fees, cash = rest
+  fees: { amount: number; cash: number; due_date: string | null; paid: number; balance: number; status: string } | null;
 }
 interface Report {
-  from: string; to: string; sales: number; returns: number; net: number; bills: number; by_mode: { mode: string; amount: number }[];
+  from: string; to: string; sales: number; returns: number; net: number; bills: number; to_fees: number; by_mode: { mode: string; amount: number }[];
   items: { item: string; sold: number; returned: number; amount: number }[]; days: { date: string; sales: number; returns: number; net: number; bills: number }[];
 }
 
-const MODE: Record<string, string> = { cash: "Cash", upi: "UPI", cheque: "Cheque", bank_transfer: "Bank transfer", dd: "Demand draft" };
+const MODE: Record<string, string> = { cash: "Cash", upi: "UPI", cheque: "Cheque", bank_transfer: "Bank transfer", dd: "Demand draft", fees: "Added to fees" };
 const ADMIN = ["SUPER_ADMIN", "SCHOOL_ADMIN"];
 
 const rupees = (n: number) => "₹" + (n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
@@ -196,13 +198,18 @@ function Modal({ title, onClose, wide, children }: { title: string; onClose: () 
   );
 }
 
-function PayFields({ f, setF }: { f: { mode: string; reference: string }; setF: (v: { mode: string; reference: string }) => void }) {
+type Pay = { mode: string; reference: string; due_date?: string };
+function PayFields({ f, setF, fees }: { f: Pay; setF: (v: Pay) => void; fees?: boolean }) {
   return (
     <>
       <label className={label}>Paid by
-        <select className={`${input} w-full`} value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })}>{Object.entries(MODE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+        <select className={`${input} w-full`} value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })}>
+          {Object.entries(MODE).filter(([k]) => fees || k !== "fees").map(([k, v]) => <option key={k} value={k}>{k === "fees" ? "Add to student's fees (pay later)" : v}</option>)}
+        </select>
       </label>
-      {f.mode !== "cash" ? <label className={label}>Transaction / cheque no<input required maxLength={100} className={`${input} w-full`} value={f.reference} onChange={(e) => setF({ ...f, reference: e.target.value })} /></label> : null}
+      {f.mode === "fees" ? (
+        <label className={label}>Fee due date<input required type="date" min={todayISO()} className={`${input} w-full`} value={f.due_date || todayISO()} onChange={(e) => setF({ ...f, due_date: e.target.value })} /></label>
+      ) : f.mode !== "cash" ? <label className={label}>Transaction / cheque no<input required maxLength={100} className={`${input} w-full`} value={f.reference} onChange={(e) => setF({ ...f, reference: e.target.value })} /></label> : null}
     </>
   );
 }
@@ -215,7 +222,7 @@ function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: (
   const [student, setStudent] = useState<Student | null>(null);
   const [buyer, setBuyer] = useState("");
   const [lines, setLines] = useState<{ item_id: string; qty: string; rate: string }[]>([{ item_id: "", qty: "1", rate: "" }]);
-  const [pay, setPay] = useState({ mode: "cash", reference: "" });
+  const [pay, setPay] = useState<Pay>({ mode: "cash", reference: "" });
   const [soldOn, setSoldOn] = useState(todayISO());
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
@@ -245,9 +252,10 @@ function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: (
       const res = await api.post("/sales", {
         student_id: buyerType === "student" ? student?.id : undefined, buyer_name: buyerType === "other" ? buyer : undefined,
         lines: lines.filter((l) => l.item_id).map((l) => ({ item_id: l.item_id, qty: l.qty, rate: isAdmin && l.rate !== "" ? l.rate : undefined })),
-        ...pay, reference: pay.mode === "cash" ? "" : pay.reference, sold_on: soldOn, note,
+        mode: pay.mode, reference: ["cash", "fees"].includes(pay.mode) ? "" : pay.reference, sold_on: soldOn, note,
+        due_date: pay.mode === "fees" ? pay.due_date || todayISO() : undefined,
       });
-      toast.success(`Bill ${res.data.data.bill_no} saved`);
+      toast.success(pay.mode === "fees" ? `Bill ${res.data.data.bill_no} added to ${student?.name}'s fees` : `Bill ${res.data.data.bill_no} saved`);
       onSaved(res.data.data);
     } catch (x) {
       toast.error(err(x, "Could not save the bill"));
@@ -262,7 +270,7 @@ function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: (
           <div className="space-y-2">
             <div className="flex gap-4 text-sm">
               <label className="flex items-center gap-2"><input type="radio" checked={buyerType === "student"} onChange={() => setBuyerType("student")} />Student</label>
-              <label className="flex items-center gap-2"><input type="radio" checked={buyerType === "other"} onChange={() => setBuyerType("other")} />Someone else</label>
+              <label className="flex items-center gap-2"><input type="radio" checked={buyerType === "other"} onChange={() => { setBuyerType("other"); if (pay.mode === "fees") setPay({ ...pay, mode: "cash" }); }} />Someone else</label>
             </div>
             {buyerType === "other" ? (
               <input maxLength={150} className={`${input} w-full`} placeholder="Name (optional, else “Walk-in customer”)" value={buyer} onChange={(e) => setBuyer(e.target.value)} aria-label="Buyer name" />
@@ -309,10 +317,11 @@ function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: (
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            <PayFields f={pay} setF={setPay} />
+            <PayFields f={pay} setF={setPay} fees={buyerType === "student"} />
             <label className={label}>Date<input required type="date" max={todayISO()} className={`${input} w-full`} value={soldOn} onChange={(e) => setSoldOn(e.target.value)} /></label>
             <label className={label}>Note (optional)<input maxLength={300} className={`${input} w-full`} value={note} onChange={(e) => setNote(e.target.value)} /></label>
           </div>
+          {pay.mode === "fees" ? <p className="text-sm text-slate-600">No money now. The total goes into the student&apos;s fee dues and is collected on the Fees page.</p> : null}
           <p className="text-right text-xl font-semibold text-slate-900">Total {rupees(total)}</p>
         </div>
         <div className="flex justify-end gap-2 border-t border-slate-200 p-4">
@@ -328,6 +337,11 @@ function BillModal({ b, isAdmin, onClose, onOpen, onChanged }: { b: Bill; isAdmi
   const [returning, setReturning] = useState(false);
   const isReturn = b.kind === "return";
   const canReturn = !isReturn && !b.cancelled && b.lines.some((l) => l.qty > l.returned);
+  const f = b.fees;
+  const totalLabel = isReturn ? (f ? "Items returned" : "Money paid back") : f ? "Total (added to fees)" : "Total paid";
+  const feesLine = !f ? "" : isReturn
+    ? `Taken off the fee due: ${rupees(-f.amount)}${f.cash ? ` · Paid back: ${rupees(f.cash)} (${MODE[b.mode] || b.mode})` : ""}`
+    : `Added to the student's fees${f.due_date ? `, due ${niceDate(f.due_date)}` : ""}`;
 
   const print = () => printHtml(b.bill_no, `
     <h1>${esc(b.school.name)}</h1><div class="muted">${esc(b.school.address)}${b.school.phone ? " · " + esc(b.school.phone) : ""}</div>
@@ -336,14 +350,14 @@ function BillModal({ b, isAdmin, onClose, onOpen, onChanged }: { b: Bill; isAdmi
       ${isReturn ? `<span>Against bill ${esc(b.original_bill_no)}</span>` : ""}</div>
     <table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead><tbody>
       ${b.lines.map((l) => `<tr><td>${esc(l.item)}</td><td class="r">${l.qty}</td><td class="r">${rupees(l.rate)}</td><td class="r">${rupees(l.amount)}</td></tr>`).join("")}
-      <tr class="total"><td colspan="3">${isReturn ? "Money paid back" : "Total paid"}</td><td class="r">${rupees(b.total)}</td></tr></tbody></table>
-    <div class="row"><span>Paid by: ${MODE[b.mode] || b.mode}${b.reference ? " · " + esc(b.reference) : ""}</span><span class="muted">Entered by ${esc(b.entered_by)}</span></div>
+      <tr class="total"><td colspan="3">${totalLabel}</td><td class="r">${rupees(b.total)}</td></tr></tbody></table>
+    <div class="row"><span>${feesLine || `Paid by: ${MODE[b.mode] || b.mode}${b.reference ? " · " + esc(b.reference) : ""}`}</span><span class="muted">Entered by ${esc(b.entered_by)}</span></div>
     ${b.note ? `<div class="muted" style="margin-top:8px">${isReturn ? "Reason" : "Note"}: ${esc(b.note)}</div>` : ""}
     ${b.cancelled ? `<div class="stamp">CANCELLED</div><div class="muted">${esc(b.cancel_reason)}</div>` : ""}
     <div class="row sign"><span>Buyer's signature</span><span>Authorised signature</span></div>`);
 
   const cancel = async () => {
-    const reason = prompt(`Why cancel this ${isReturn ? "return slip" : "bill"}? Stock and money go back. It stays in the list, marked cancelled.`);
+    const reason = prompt(`Why cancel this ${isReturn ? "return slip" : "bill"}? Stock and money go back${f && !isReturn ? " and the fee due is removed" : ""}. It stays in the list, marked cancelled.`);
     if (!reason?.trim()) return;
     try {
       const res = await api.post(`/sales/${b.id}/cancel`, { reason });
@@ -369,10 +383,15 @@ function BillModal({ b, isAdmin, onClose, onOpen, onChanged }: { b: Bill; isAdmi
                 <td className="py-2 text-right font-medium text-slate-900">{rupees(l.amount)}</td>
               </tr>
             ))}
-            <tr className="font-semibold text-slate-900"><td className="py-2" colSpan={2}>{isReturn ? "Money paid back" : "Total"}</td><td className="py-2 text-right">{rupees(b.total)}</td></tr>
+            <tr className="font-semibold text-slate-900"><td className="py-2" colSpan={2}>{totalLabel}</td><td className="py-2 text-right">{rupees(b.total)}</td></tr>
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-slate-500">{MODE[b.mode] || b.mode}{b.reference ? ` · ${b.reference}` : ""} · Entered by {b.entered_by || "—"}{b.note ? ` · ${b.note}` : ""}</p>
+        <p className="mt-2 text-xs text-slate-500">{feesLine || `${MODE[b.mode] || b.mode}${b.reference ? ` · ${b.reference}` : ""}`} · Entered by {b.entered_by || "—"}{b.note ? ` · ${b.note}` : ""}</p>
+        {f && !isReturn ? (
+          <p className="mt-2 rounded-md bg-indigo-50 text-indigo-800 px-2.5 py-1.5 text-xs">
+            {f.status === "removed" ? "Fee due removed (bill cancelled)." : `Fee due: ${rupees(f.paid)} paid, ${rupees(f.balance)} left${f.status === "waived" ? " (waived)" : ""}. Collect it on the Fees page.`}
+          </p>
+        ) : null}
         {b.returns.length ? (
           <p className="mt-2 text-xs text-slate-600">Returns: {b.returns.map((r) => (
             <button key={r.id} type="button" className={`mr-2 hover:underline ${r.cancelled ? "line-through text-slate-400" : "text-indigo-700"}`} onClick={() => onOpen(r.id)}>{r.bill_no} ({rupees(r.amount)})</button>
@@ -394,15 +413,18 @@ function BillModal({ b, isAdmin, onClose, onOpen, onChanged }: { b: Bill; isAdmi
 function ReturnModal({ b, onClose, onSaved }: { b: Bill; onClose: () => void; onSaved: (r: Bill) => void }) {
   const [qty, setQty] = useState<Record<string, string>>({});
   const [reason, setReason] = useState("");
-  const [pay, setPay] = useState({ mode: "cash", reference: "" });
+  const [pay, setPay] = useState<Pay>({ mode: "cash", reference: "" });
   const [saving, setSaving] = useState(false);
   const total = b.lines.reduce((s, l) => s + (Number(qty[l.item_id]) || 0) * l.rate, 0);
+  const offDue = b.fees ? Math.min(total, b.fees.balance) : 0; // unpaid fee due is cut first
+  const payBack = total - offDue;
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
       const res = await api.post(`/sales/${b.id}/return`, { lines: Object.entries(qty).map(([item_id, q]) => ({ item_id, qty: q })), reason, ...pay, reference: pay.mode === "cash" ? "" : pay.reference });
-      toast.success(`Return ${res.data.data.bill_no} saved. Pay back ${rupees(res.data.data.total)}.`);
+      const r: Bill = res.data.data;
+      toast.success(r.fees ? `Return ${r.bill_no} saved. ${rupees(-r.fees.amount)} taken off the fee due${r.fees.cash ? `, pay back ${rupees(r.fees.cash)}` : ""}.` : `Return ${r.bill_no} saved. Pay back ${rupees(r.total)}.`);
       onSaved(res.data.data);
     } catch (x) {
       toast.error(err(x, "Could not save the return"));
@@ -421,8 +443,9 @@ function ReturnModal({ b, onClose, onSaved }: { b: Bill; onClose: () => void; on
             </label>
           ))}
           <label className={`${label} block`}>Reason<input required maxLength={300} className={`${input} w-full`} value={reason} onChange={(e) => setReason(e.target.value)} /></label>
-          <div className="grid sm:grid-cols-2 gap-4"><PayFields f={pay} setF={setPay} /></div>
-          <p className="text-right text-lg font-semibold text-slate-900">Pay back {rupees(total)}</p>
+          {payBack > 0 ? <div className="grid sm:grid-cols-2 gap-4"><PayFields f={pay} setF={setPay} /></div> : null}
+          {offDue > 0 ? <p className="text-sm text-slate-600">{rupees(offDue)} comes off the unpaid fee due.</p> : null}
+          <p className="text-right text-lg font-semibold text-slate-900">Pay back {rupees(payBack)}</p>
         </div>
         <div className="flex justify-end gap-2 border-t border-slate-200 p-4">
           <button type="button" className={btnSecondary} onClick={onClose}>Back</button>
@@ -480,6 +503,7 @@ function ReportTab() {
           </div>
           <div className={`${card} p-4`}>
             <h2 className="text-sm font-semibold text-slate-900">Money by payment mode</h2>
+            {r.to_fees ? <p className="mt-1 text-xs text-slate-500">Bills added to fees: {rupees(r.to_fees)} (counted when collected on the Fees page)</p> : null}
             {r.by_mode.length === 0 ? <p className="mt-2 text-sm text-slate-500">No sales in these dates.</p> : (
               <dl className="mt-2 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8">
                 {r.by_mode.map((m) => (
