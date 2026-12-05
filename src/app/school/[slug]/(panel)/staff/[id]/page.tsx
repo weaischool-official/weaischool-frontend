@@ -149,7 +149,7 @@ export default function StaffDetailPage() {
       previous_school: ex.previous_school || "",
       join_date: ex.join_date || "",
       employment_type: ex.employment_type || "",
-      salary: ex.salary || "",
+      salary: staff.gross_salary ?? "",
       pan_number: ex.pan_number || "",
       subjects: ex.subjects || "",
       classes_taught: ex.classes_taught || "",
@@ -223,6 +223,7 @@ export default function StaffDetailPage() {
         city: form.city || null,
         state: form.state || null,
         pincode: form.pincode || null,
+        gross_salary: form.salary === "" || form.salary == null ? null : Number(form.salary),
         extras: {
           category: form.category || "teaching",
           qualification: form.qualification || null,
@@ -231,7 +232,6 @@ export default function StaffDetailPage() {
           previous_school: form.previous_school || null,
           join_date: form.join_date || null,
           employment_type: form.employment_type || null,
-          salary: form.salary ? Number(form.salary) : null,
           pan_number: form.pan_number || null,
           subjects: form.subjects || "",
           classes_taught: form.classes_taught || "", 
@@ -497,7 +497,7 @@ export default function StaffDetailPage() {
             <EditField label="Joining Date" value={isEditing ? String(editForm.join_date || "") : String(viewExtras.join_date || "-")} editing={isEditing} onChange={(v) => setField("join_date", v)} type="date" />
             <EditField label="Employment Type" value={isEditing ? String(editForm.employment_type || "") : String(viewExtras.employment_type || "-")} editing={isEditing} onChange={(v) => setField("employment_type", v)} options={["Permanent", "Contract", "Part-time", "Guest"]} />
             <EditField label="Department" value={isEditing ? String(editForm.department || "") : String(staff.department || "-")} editing={isEditing} onChange={(v) => setField("department", v)} />
-            <EditField label="Salary" value={isEditing ? String(editForm.salary || "") : viewExtras.salary ? `₹${viewExtras.salary}` : "-"} editing={isEditing} onChange={(v) => setField("salary", v)} type="number" />
+            <EditField label="Monthly salary" value={isEditing ? String(editForm.salary ?? "") : staff.gross_salary != null ? `₹${Number(staff.gross_salary).toLocaleString("en-IN")}` : "-"} editing={isEditing} onChange={(v) => setField("salary", v)} type="number" />
             <EditField label="PAN Number" value={isEditing ? String(editForm.pan_number || "") : String(viewExtras.pan_number || "-")} editing={isEditing} onChange={(v) => setField("pan_number", v)} />
           </div>
         )}

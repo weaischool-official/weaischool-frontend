@@ -46,6 +46,9 @@ export default function AddTeacherSmartPage() {
     experience: "",
     address: "",
     employee_id: "",
+    kind: "teaching", // teaching / administrative (office) / support
+    designation: "",
+    monthly: "",
   });
 
   // Smart Subjects State
@@ -95,22 +98,23 @@ export default function AddTeacherSmartPage() {
       return res.data;
     },
     onSuccess: () => {
-      toast.success("Teacher added successfully! 🎉");
+      toast.success("Staff added successfully! 🎉");
       router.push(`/school/${slug}/staff`);
     },
     onError: (err: any) => {
       const msg =
         err.response?.data?.detail ||
         err.response?.data?.message ||
-        "Failed to add teacher. Check if Phone/Aadhaar is already used.";
+        "Failed to add staff. Check if Phone/Aadhaar is already used.";
       toast.error(typeof msg === "string" ? msg : "Validation error occurred.");
     },
   });
 
   const handleSubmit = () => {
     // Validations
-    if (!form.first_name || !form.phone || !form.date_of_birth || subjects.length === 0) {
-      toast.error("Please fill Name, Phone, DOB, and add at least one Subject.");
+    const isTeacher = form.kind === "teaching";
+    if (!form.first_name || !form.phone || !form.date_of_birth || (isTeacher && subjects.length === 0)) {
+      toast.error(isTeacher ? "Please fill Name, Phone, DOB, and add at least one Subject." : "Please fill Name, Phone and DOB.");
       return;
     }
     if (form.phone.length !== 10) {
@@ -132,7 +136,8 @@ export default function AddTeacherSmartPage() {
       date_of_birth: form.date_of_birth,
       employee_id: form.employee_id,
       joining_date: new Date().toISOString().split("T")[0],
-      staff_type: "teaching",
+      staff_type: isTeacher ? "teaching" : form.kind === "support" ? "support" : "non_teaching",
+      gross_salary: form.monthly ? Number(form.monthly) : undefined,
       employment_type: "permanent",
       aadhaar_number: form.aadhaar_number || undefined,
       highest_qualification: form.qualification || undefined,
@@ -141,12 +146,17 @@ export default function AddTeacherSmartPage() {
       city: "Not provided",
       state: "Not provided",
       pincode: "000000",
-      extras: {
-        designation: "Teacher",
-        role: "teacher",
-        category: "teaching",
-        subjects: subjects.join(", "), // Array to comma separated string
-      },
+      extras: isTeacher
+        ? {
+            designation: form.designation.trim() || "Teacher",
+            role: "teacher",
+            category: "teaching",
+            subjects: subjects.join(", "), // Array to comma separated string
+          }
+        : {
+            designation: form.designation.trim() || (form.kind === "support" ? "Support staff" : "Office staff"),
+            category: form.kind,
+          },
     };
 
     createMutation.mutate(payload);
@@ -165,10 +175,10 @@ export default function AddTeacherSmartPage() {
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-2">
               <UserPlus className="w-6 h-6 text-indigo-600" />
-              Add New Teacher
+              Add New Staff
             </h1>
             <p className="text-sm text-slate-500 mt-1">
-              Comprehensive staff profile with smart subject selection.
+              Teacher, office staff (clerk, accountant) or support staff (peon, driver, guard).
             </p>
           </div>
         </div>
@@ -243,6 +253,42 @@ export default function AddTeacherSmartPage() {
           Professional Details & Assignment
         </h2>
 
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="space-y-2">
+            <Label className="text-slate-700">Staff type <span className="text-red-600">*</span></Label>
+            <select
+              value={form.kind}
+              onChange={(e) => updateField("kind", e.target.value)}
+              className="h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-foreground"
+            >
+              <option value="teaching">Teacher</option>
+              <option value="administrative">Office (clerk, accountant)</option>
+              <option value="support">Support (peon, driver, guard)</option>
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label className="text-slate-700">Designation</Label>
+            <Input
+              placeholder={form.kind === "teaching" ? "e.g. PRT, TGT" : form.kind === "support" ? "e.g. Driver, Peon" : "e.g. Clerk, Accountant"}
+              maxLength={100}
+              value={form.designation}
+              onChange={(e) => updateField("designation", e.target.value)}
+              className="bg-white border-slate-300 text-foreground"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-slate-700">Monthly salary (₹)</Label>
+            <Input
+              placeholder="e.g. 15000"
+              inputMode="numeric"
+              maxLength={8}
+              value={form.monthly}
+              onChange={(e) => updateField("monthly", e.target.value.replace(/\D/g, ""))}
+              className="bg-white border-slate-300 text-foreground"
+            />
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="space-y-2">
             <Label className="text-slate-700">Highest Qualification (Degree)</Label>
@@ -265,7 +311,8 @@ export default function AddTeacherSmartPage() {
           </div>
         </div>
 
-        {/* SMART SUBJECTS INPUT */}
+        {/* SMART SUBJECTS INPUT (teachers only) */}
+        {form.kind === "teaching" && (
         <div className="pt-4">
           <Label className="text-slate-700 flex items-center justify-between mb-2">
             <span>Subjects Taught <span className="text-red-600">*</span></span>
@@ -324,6 +371,7 @@ export default function AddTeacherSmartPage() {
             )}
           </div>
         </div>
+        )}
 
       </div>
 
@@ -386,7 +434,7 @@ export default function AddTeacherSmartPage() {
             {createMutation.isPending ? (
               <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Saving...</>
             ) : (
-              <><CheckCircle2 className="w-4 h-4 mr-2" /> Add Teacher</>
+              <><CheckCircle2 className="w-4 h-4 mr-2" /> Add Staff</>
             )}
           </Button>
         </div>

@@ -31,6 +31,7 @@ import {
   Printer,
   Boxes,
   ShoppingBag,
+  Banknote,
 } from "lucide-react";
 
 const navItems = [
@@ -42,6 +43,7 @@ const navItems = [
   { href: "udise", label: "UDISE+", icon: Landmark, section: "compliance", badge: "NEW" },
   { href: "fees", label: "Fees", icon: IndianRupee, section: "finance" },
   { href: "expenses", label: "Expenses", icon: Wallet, section: "finance" },
+  { href: "salaries", label: "Salary", icon: Banknote, section: "finance" },
   { href: "sales", label: "Item Sales", icon: ShoppingBag, section: "finance" },
   { href: "inventory", label: "Inventory", icon: Boxes, section: "finance" },
   { href: "attendance", label: "Attendance", icon: CalendarCheck, section: "operations" },
