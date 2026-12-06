@@ -145,7 +145,7 @@ export default function SessionChangePage() {
       {done && (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 flex items-start gap-2">
           <CheckCircle2 className="w-5 h-5 shrink-0" />
-          <span>New session started. {Object.entries(done).map(([k, n]) => `${n} ${OUTCOMES.find(([v]) => v === k)?.[1].toLowerCase() || k}`).join(", ")}. Next: copy the fee rates below and set the timetable.</span>
+          <span>New session started. {Object.entries(done).map(([k, n]) => `${n} ${OUTCOMES.find(([v]) => v === k)?.[1].toLowerCase() || k}`).join(", ")}. Next: copy the fee rates below. Timetable and bus routes carry over as they are; change them only if needed.</span>
         </div>
       )}
       {lc && (
@@ -256,7 +256,7 @@ export default function SessionChangePage() {
         <div className={card}>
           <h2 className="font-semibold text-slate-900 mb-3">4. Start</h2>
           <label className="text-sm text-slate-700 flex items-center gap-2"><input type="checkbox" checked={renumber} onChange={(e) => setRenumber(e.target.checked)} /> New roll numbers in every section (A–Z by name)</label>
-          <p className="text-xs text-slate-500 mt-2">After this: set fee rates and the timetable for {year.name || "the new session"}. Unpaid fees of this session stay due.</p>
+          <p className="text-xs text-slate-500 mt-2">After this: copy fee rates for {year.name || "the new session"} (shown above once you start). Timetable and bus routes carry over as they are. Unpaid fees of this session stay due.</p>
           {missing > 0 && <p className="text-sm text-amber-700 mt-3">Pick the new section for {missing} student{missing > 1 ? "s" : ""} first.</p>}
           <button type="button" disabled={busy || missing > 0 || !year.name.trim()} onClick={apply} className={`${btn} mt-4 bg-emerald-600 text-white hover:bg-emerald-700`}>
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />} Start new session {year.name}
