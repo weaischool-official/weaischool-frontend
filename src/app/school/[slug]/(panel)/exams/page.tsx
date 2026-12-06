@@ -644,7 +644,7 @@ function Grading() {
   return (
     <div className={`${card} p-5`}>
       <h2 className="text-lg font-semibold text-foreground">Grading scale</h2>
-      <p className="text-xs text-slate-500 mb-3">Grades are given by percentage. Changes apply to marks saved from now on; published results keep their grades until you publish again.</p>
+      <p className="text-xs text-slate-500 mb-3">A student gets the highest grade whose “From %” they reach. Changes apply to marks saved from now on; published results keep their grades until you publish again.</p>
       <div className="flex flex-wrap items-end gap-2 mb-4">
         <label className="text-xs text-slate-500">Board
           <select className={`${input} block mt-1`} value={pick} onChange={(e) => setPick(e.target.value)}>
