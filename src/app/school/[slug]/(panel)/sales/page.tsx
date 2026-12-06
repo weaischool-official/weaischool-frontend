@@ -6,9 +6,11 @@ import { toast } from "sonner";
 import api from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
 import { StatCard } from "@/components/shared/StatCard";
+import ItemSearch from "@/components/school/items/ItemSearch";
 
 // ─── Types (shapes from backend /sales and /items, routers/item_desk.py) ───
 interface Item { id: string; name: string; class_name: string; sale_price: number; stock: number; for_sale: boolean; is_active: boolean }
+interface ItemSet { id: string; name: string; class_name: string; lines: { item_id: string; qty: number }[] }
 interface Student { id: string; name: string; admission_number: string; class_name: string; section_name: string }
 interface Row { id: string; bill_no: string; kind: "sale" | "return"; date: string; total: number; mode: string; buyer: string; class_name: string; cancelled: boolean; entered_by: string; items: string }
 interface Bill {
@@ -214,13 +216,17 @@ function PayFields({ f, setF, fees }: { f: Pay; setF: (v: Pay) => void; fees?: b
   );
 }
 
+type Line = { k: string; item_id: string; qty: string; rate: string };
+const newLine = (): Line => ({ k: Math.random().toString(36).slice(2), item_id: "", qty: "1", rate: "" });
+
 function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: () => void; onSaved: (b: Bill) => void }) {
   const [items, setItems] = useState<Item[]>([]);
   const [sq, setSq] = useState("");
   const [students, setStudents] = useState<Student[]>([]);
   const [student, setStudent] = useState<Student | null>(null);
   const [buyer, setBuyer] = useState("");
-  const [lines, setLines] = useState<{ item_id: string; qty: string; rate: string }[]>([{ item_id: "", qty: "1", rate: "" }]);
+  const [lines, setLines] = useState<Line[]>([newLine()]);
+  const [sets, setSets] = useState<ItemSet[]>([]);
   const [pay, setPay] = useState<Pay>({ mode: "cash", reference: "" });
   const [soldOn, setSoldOn] = useState(todayISO());
   const [note, setNote] = useState("");
@@ -228,6 +234,7 @@ function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: (
 
   useEffect(() => {
     api.get("/items").then((r) => setItems((r.data.data.items as Item[]).filter((i) => i.for_sale && i.is_active))).catch((e) => toast.error(err(e, "Could not load items")));
+    api.get("/item-sets").then((r) => setSets(r.data.data)).catch(() => setSets([]));
   }, []);
   useEffect(() => {
     if (pay.mode !== "fees" || student) return;
@@ -242,6 +249,23 @@ function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: (
   const total = lines.reduce((s, l) => s + (l.item_id ? (Number(l.qty) || 0) * rateOf(l) : 0), 0);
   const setLine = (n: number, k: "item_id" | "qty" | "rate", v: string) =>
     setLines(lines.map((l, i) => (i === n ? { ...l, [k]: v, ...(k === "item_id" ? { rate: "" } : {}) } : l)));
+  // A set adds its items (qty added to a line that already has the item); lines can then be changed or removed
+  const addSet = (id: string) => {
+    const set = sets.find((x) => x.id === id);
+    if (!set) return;
+    const next = lines.filter((l) => l.item_id).map((l) => ({ ...l }));
+    const skipped: string[] = [];
+    for (const sl of set.lines) {
+      const it = byId[sl.item_id];
+      if (!it) { skipped.push("an item not for sale"); continue; }
+      if (it.stock <= 0) { skipped.push(it.name); continue; }
+      const have = next.find((l) => l.item_id === sl.item_id);
+      if (have) have.qty = String((Number(have.qty) || 0) + sl.qty);
+      else next.push({ ...newLine(), item_id: sl.item_id, qty: String(sl.qty) });
+    }
+    setLines(next.length ? next : [newLine()]);
+    if (skipped.length) toast.warning(`Not added (out of stock or hidden): ${skipped.join(", ")}`);
+  };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -267,17 +291,22 @@ function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: (
     <Modal title="New bill" onClose={onClose} wide>
       <form onSubmit={save}>
         <div className="p-6 space-y-5">
+          {sets.length ? (
+            <label className={`${label} block`}>Add a set (all items of a class in one click)
+              <select className={`${input} w-full`} value="" onChange={(e) => addSet(e.target.value)}>
+                <option value="">Choose a set…</option>
+                {sets.map((x) => <option key={x.id} value={x.id}>{x.name}{x.class_name ? ` · ${x.class_name}` : ""} · {x.lines.length} items</option>)}
+              </select>
+            </label>
+          ) : null}
           <div className="space-y-2">
             {lines.map((l, n) => {
               const it = byId[l.item_id];
               return (
-                <div key={n} className="grid grid-cols-[70px_100px_minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_70px_100px_90px_auto] gap-2 items-end">
-                  <label className={`${label} col-span-4 sm:col-span-1`}>{n === 0 ? "Item" : <span className="sr-only">Item</span>}
-                    <select required className={`${input} w-full`} value={l.item_id} onChange={(e) => setLine(n, "item_id", e.target.value)}>
-                      <option value="">Choose item</option>
-                      {items.map((i) => <option key={i.id} value={i.id} disabled={i.stock <= 0}>{i.name}{i.class_name ? ` (${i.class_name})` : ""} · {i.stock > 0 ? `${i.stock} left` : "out of stock"}</option>)}
-                    </select>
-                  </label>
+                <div key={l.k} className="grid grid-cols-[70px_100px_minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_70px_100px_90px_auto] gap-2 items-end">
+                  <div className={`${label} col-span-4 sm:col-span-1`}>{n === 0 ? <span className="block">Item</span> : null}
+                    <ItemSearch items={items} value={l.item_id} onPick={(id) => setLine(n, "item_id", id)} sell ariaLabel={`Item ${n + 1}`} />
+                  </div>
                   <label className={label}>{n === 0 ? "Qty" : <span className="sr-only">Qty</span>}<input required type="number" min="1" max={it?.stock || undefined} step="1" className={`${input} w-full`} value={l.qty} onChange={(e) => setLine(n, "qty", e.target.value)} /></label>
                   <label className={label}>{n === 0 ? "Rate ₹" : <span className="sr-only">Rate</span>}
                     <input type="number" min="0" step="0.01" readOnly={!isAdmin} className={`${input} w-full ${isAdmin ? "" : "bg-slate-50"}`} value={l.rate !== "" ? l.rate : it ? String(it.sale_price) : ""} onChange={(e) => setLine(n, "rate", e.target.value)} />
@@ -287,7 +316,7 @@ function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: (
                 </div>
               );
             })}
-            <button type="button" className="text-sm font-medium text-indigo-700 hover:underline" onClick={() => setLines([...lines, { item_id: "", qty: "1", rate: "" }])}>+ Add another item</button>
+            <button type="button" className="text-sm font-medium text-indigo-700 hover:underline" onClick={() => setLines([...lines, newLine()])}>+ Add another item</button>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">

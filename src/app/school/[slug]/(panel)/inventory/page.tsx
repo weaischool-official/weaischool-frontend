@@ -1,15 +1,17 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { AlertTriangle, Boxes, History, IndianRupee, Loader2, PackageMinus, PackagePlus, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { AlertTriangle, Boxes, History, IndianRupee, Layers, Loader2, PackageMinus, PackagePlus, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
 import { StatCard } from "@/components/shared/StatCard";
+import ItemSearch from "@/components/school/items/ItemSearch";
 
 // ─── Types (shapes from backend /items, routers/item_desk.py) ───
 interface Item { id: string; name: string; category: string; class_id: string | null; class_name: string; unit: string; sale_price: number; low_stock: number; for_sale: boolean; is_active: boolean; stock: number; status: "ok" | "low" | "out"; value: number }
 interface ListData { items: Item[]; classes: { id: string; name: string }[]; categories: string[]; units: string[]; summary: { items: number; low: number; out: number; value: number } }
+interface ItemSet { id: string; name: string; class_id: string | null; class_name: string; lines: { item_id: string; qty: number }[] }
 interface Move { id: string; date: string; item: string; qty: number; kind: string; rate: number | null; reason: string; by: string; expense_id: string | null; voucher_no: string; can_cancel: boolean; bill_no: string }
 
 const MODE: Record<string, string> = { cash: "Cash", upi: "UPI", cheque: "Cheque", bank_transfer: "Bank transfer", dd: "Demand draft" };
@@ -52,6 +54,7 @@ export default function InventoryPage() {
   const [buying, setBuying] = useState(false);
   const [adjusting, setAdjusting] = useState<Item | null>(null);
   const [history, setHistory] = useState<Item | "all" | null>(null);
+  const [showSets, setShowSets] = useState(false);
 
   useEffect(() => {
     let stale = false;
@@ -77,6 +80,7 @@ export default function InventoryPage() {
         {isAdmin ? (
           <div className="flex flex-wrap gap-2">
             <button type="button" className={btnSecondary} onClick={() => setHistory("all")}><History className="w-4 h-4" />Stock history</button>
+            <button type="button" className={btnSecondary} onClick={() => setShowSets(true)}><Layers className="w-4 h-4" />Item sets</button>
             <button type="button" className={btnSecondary} onClick={() => setEditing("new")}><Plus className="w-4 h-4" />Add item</button>
             <button type="button" className={btnPrimary} onClick={() => setBuying(true)} disabled={!data?.items.length && !showHidden}><PackagePlus className="w-4 h-4" />Stock in (bought)</button>
           </div>
@@ -158,6 +162,7 @@ export default function InventoryPage() {
       {editing && data ? <ItemModal item={editing === "new" ? null : editing} data={data} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); changed(); }} /> : null}
       {buying && data ? <PurchaseModal items={data.items.filter((i) => i.is_active)} onClose={() => setBuying(false)} onSaved={() => { setBuying(false); changed(); }} /> : null}
       {adjusting ? <AdjustModal item={adjusting} onClose={() => setAdjusting(null)} onSaved={() => { setAdjusting(null); changed(); }} /> : null}
+      {showSets && data ? <SetsModal classes={data.classes} onClose={() => setShowSets(false)} /> : null}
       {history ? <HistoryModal item={history === "all" ? null : history} onClose={() => setHistory(null)} onChanged={changed} /> : null}
     </div>
   );
@@ -259,6 +264,7 @@ function PurchaseModal({ items, onClose, onSaved }: { items: Item[]; onClose: ()
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (lines.some((l) => !l.item_id)) return toast.error("Pick the item on every line, or remove the empty line");
     setSaving(true);
     try {
       const res = await api.post("/items/purchase", { ...f, reference: f.mode === "cash" ? "" : f.reference, lines });
@@ -278,12 +284,9 @@ function PurchaseModal({ items, onClose, onSaved }: { items: Item[]; onClose: ()
           <div className="space-y-2">
             {lines.map((l, n) => (
               <div key={n} className="grid grid-cols-[minmax(0,1fr)_80px_110px_auto] gap-2 items-end">
-                <label className={label}>{n === 0 ? "Item" : <span className="sr-only">Item</span>}
-                  <select required className={`${input} w-full`} value={l.item_id} onChange={(e) => setLine(n, "item_id", e.target.value)}>
-                    <option value="">Choose item</option>
-                    {items.map((i) => <option key={i.id} value={i.id}>{label4(i)} · {i.stock} now</option>)}
-                  </select>
-                </label>
+                <div className={label}>{n === 0 ? <span className="block">Item</span> : null}
+                  <ItemSearch items={items} value={l.item_id} onPick={(id) => setLine(n, "item_id", id)} ariaLabel={`Item ${n + 1}`} />
+                </div>
                 <label className={label}>{n === 0 ? "Qty" : <span className="sr-only">Qty</span>}<input required type="number" min="1" max="100000" step="1" className={`${input} w-full`} value={l.qty} onChange={(e) => setLine(n, "qty", e.target.value)} /></label>
                 <label className={label}>{n === 0 ? "Buying rate ₹" : <span className="sr-only">Buying rate</span>}<input required type="number" min="0" step="0.01" className={`${input} w-full`} value={l.rate} onChange={(e) => setLine(n, "rate", e.target.value)} /></label>
                 <button type="button" className={`${iconBtn} mb-1.5`} aria-label="Remove line" disabled={lines.length === 1} onClick={() => setLines(lines.filter((_, i) => i !== n))}><Trash2 className="w-4 h-4" /></button>
@@ -396,6 +399,122 @@ function HistoryModal({ item, onClose, onChanged }: { item: Item | null; onClose
           </div>
         )}
       </div>
+    </Modal>
+  );
+}
+
+// ─── Item sets: e.g. "Class 9 set" = all Class 9 books + copies + tie; picked on New bill in one click ───
+function SetsModal({ classes, onClose }: { classes: { id: string; name: string }[]; onClose: () => void }) {
+  const [sets, setSets] = useState<ItemSet[] | null>(null);
+  const [items, setItems] = useState<Item[]>([]);
+  const [editing, setEditing] = useState<ItemSet | "new" | null>(null);
+  const load = () => api.get("/item-sets").then((r) => setSets(r.data.data)).catch((e) => toast.error(err(e, "Could not load sets")));
+  useEffect(() => {
+    load();
+    api.get("/items", { params: { show_hidden: true } }).then((r) => setItems(r.data.data.items)).catch(() => setItems([]));
+  }, []);
+  const byId = Object.fromEntries(items.map((i) => [i.id, i]));
+  const worth = (x: ItemSet) => x.lines.reduce((t, l) => t + (byId[l.item_id]?.sale_price || 0) * l.qty, 0);
+
+  const remove = async (x: ItemSet) => {
+    if (!confirm(`Delete the set “${x.name}”? Items and old bills are not touched.`)) return;
+    try { await api.delete(`/item-sets/${x.id}`); toast.success("Set deleted"); load(); } catch (e) { toast.error(err(e, "Could not delete")); }
+  };
+
+  if (editing) return <SetEditor set={editing === "new" ? null : editing} classes={classes} items={items.filter((i) => i.is_active)} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />;
+  return (
+    <Modal title="Item sets" onClose={onClose} wide>
+      <div className="p-6 space-y-4">
+        <p className="text-sm text-slate-600">Make a set once (e.g. all books and copies of Class 9). On <b>Item Sales → New bill</b>, pick the set and all its items come into the bill; you can still add or remove items there.</p>
+        {!sets ? <Loader2 className="w-5 h-5 animate-spin text-indigo-600" /> : sets.length === 0 ? (
+          <p className="text-sm text-slate-500 py-4 text-center">No sets yet.</p>
+        ) : (
+          <ul className="divide-y divide-slate-100 border border-slate-200 rounded-lg">
+            {sets.map((x) => (
+              <li key={x.id} className="flex items-center gap-3 px-4 py-3">
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-slate-900 truncate">{x.name}{x.class_name ? <span className="text-slate-500 font-normal"> · {x.class_name}</span> : null}</p>
+                  <p className="text-xs text-slate-500 truncate">{x.lines.length} items · {rupees(worth(x))} · {x.lines.map((l) => (byId[l.item_id] ? `${byId[l.item_id].name}${l.qty > 1 ? ` ×${l.qty}` : ""}` : "")).filter(Boolean).join(", ")}</p>
+                </div>
+                <button type="button" className={iconBtn} aria-label={`Edit ${x.name}`} onClick={() => setEditing(x)}><Pencil className="w-4 h-4" /></button>
+                <button type="button" className={iconBtn} aria-label={`Delete ${x.name}`} onClick={() => remove(x)}><Trash2 className="w-4 h-4" /></button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="flex justify-end gap-2 border-t border-slate-200 p-4">
+        <button type="button" className={btnSecondary} onClick={onClose}>Close</button>
+        <button type="button" className={btnPrimary} onClick={() => setEditing("new")}><Plus className="w-4 h-4" />Make a set</button>
+      </div>
+    </Modal>
+  );
+}
+
+function SetEditor({ set, classes, items, onClose, onSaved }: { set: ItemSet | null; classes: { id: string; name: string }[]; items: Item[]; onClose: () => void; onSaved: () => void }) {
+  const [name, setName] = useState(set?.name || "");
+  const [classId, setClassId] = useState(set?.class_id || "");
+  const [lines, setLines] = useState(set ? set.lines.map((l) => ({ item_id: l.item_id, qty: String(l.qty) })) : [{ item_id: "", qty: "1" }]);
+  const [saving, setSaving] = useState(false);
+  const byId = Object.fromEntries(items.map((i) => [i.id, i]));
+  const total = lines.reduce((t, l) => t + (byId[l.item_id]?.sale_price || 0) * (Number(l.qty) || 0), 0);
+  const setLine = (n: number, k: "item_id" | "qty", v: string) => setLines(lines.map((l, i) => (i === n ? { ...l, [k]: v } : l)));
+  // Picking a class fills the set with that class's items (and the name, if empty); edit after
+  const pickClass = (id: string) => {
+    setClassId(id);
+    const c = classes.find((x) => x.id === id);
+    if (c && !name.trim()) setName(`${c.name} set`);
+    if (c && !lines.some((l) => l.item_id)) {
+      const mine = items.filter((i) => i.class_id === id);
+      if (mine.length) setLines(mine.map((i) => ({ item_id: i.id, qty: "1" })));
+    }
+  };
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const used = lines.filter((l) => l.item_id);
+    if (!used.length) return toast.error("Add at least one item");
+    setSaving(true);
+    try {
+      const body = { name, class_id: classId || null, lines: used.map((l) => ({ item_id: l.item_id, qty: Number(l.qty) || 1 })) };
+      if (set) await api.put(`/item-sets/${set.id}`, body); else await api.post("/item-sets", body);
+      toast.success(set ? "Set saved" : "Set made");
+      onSaved();
+    } catch (x) {
+      toast.error(err(x, "Could not save the set"));
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal title={set ? `Edit ${set.name}` : "Make a set"} onClose={onClose} wide>
+      <form onSubmit={save}>
+        <div className="p-6 space-y-4">
+          <div className="grid sm:grid-cols-2 gap-4">
+            <label className={label}>For class (fills its items)
+              <select className={`${input} w-full`} value={classId} onChange={(e) => pickClass(e.target.value)}>
+                <option value="">Any class</option>
+                {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </label>
+            <label className={label}>Set name<input required minLength={2} maxLength={120} placeholder="e.g. Class 9 set" className={`${input} w-full`} value={name} onChange={(e) => setName(e.target.value)} /></label>
+          </div>
+          <div className="space-y-2">
+            {lines.map((l, n) => (
+              <div key={`${n}-${l.item_id}`} className="grid grid-cols-[minmax(0,1fr)_80px_auto] gap-2 items-end">
+                <div className={label}>{n === 0 ? <span className="block">Item</span> : null}
+                  <ItemSearch items={items} value={l.item_id} onPick={(id) => setLine(n, "item_id", id)} ariaLabel={`Set item ${n + 1}`} />
+                </div>
+                <label className={label}>{n === 0 ? "Qty" : <span className="sr-only">Qty</span>}<input required type="number" min="1" max="1000" step="1" className={`${input} w-full`} value={l.qty} onChange={(e) => setLine(n, "qty", e.target.value)} /></label>
+                <button type="button" className={`${iconBtn} mb-1.5`} aria-label="Remove item" disabled={lines.length === 1} onClick={() => setLines(lines.filter((_, i) => i !== n))}><Trash2 className="w-4 h-4" /></button>
+              </div>
+            ))}
+            <button type="button" className="text-sm font-medium text-indigo-700 hover:underline" onClick={() => setLines([...lines, { item_id: "", qty: "1" }])}>+ Add another item</button>
+          </div>
+          <p className="text-right text-lg font-semibold text-slate-900">Set price today {rupees(total)}</p>
+        </div>
+        <Footer onClose={onClose} saving={saving} text={set ? "Save set" : "Make set"} />
+      </form>
     </Modal>
   );
 }
