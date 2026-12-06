@@ -114,6 +114,18 @@ export default function SchoolDashboardPage() {
     enabled: !!tenantId,
   });
 
+  // Year-end reminder for admins (others get 403 → no banner)
+  const { data: sessionData } = useQuery({
+    queryKey: ["dash-session", tenantId],
+    queryFn: async () => {
+      const res = await authFetch(`${API_BASE}/session-change`, { headers: getAuthHeaders(tenantId) });
+      return res.ok ? (await res.json()).data : null;
+    },
+    enabled: !!tenantId,
+  });
+  const yearEnd = sessionData?.current_year?.end_date;
+  const daysLeft = yearEnd ? Math.ceil((new Date(yearEnd).getTime() - Date.now()) / 86400000) : null;
+
   const stats = useMemo(() => {
     return {
       students: extractCount(studentsData),
@@ -182,6 +194,13 @@ export default function SchoolDashboardPage() {
           })}
         </div>
       </div>
+
+      {daysLeft !== null && daysLeft <= 30 && (
+        <Link href={`/school/${slug}/settings/session-change`}
+          className="block rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 hover:bg-amber-100">
+          Session {sessionData.current_year.name} {daysLeft >= 0 ? `ends in ${daysLeft} days` : "has ended"}. <b>Start the new session →</b>
+        </Link>
+      )}
 
       {/* Stats */}
       {isLoading ? (
