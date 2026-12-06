@@ -9,7 +9,8 @@ import Link from "next/link";
 import {
   ArrowLeft, User, Briefcase, GraduationCap, FileText, Users,
   Loader2, Edit, Save, X, Trash2, Phone, Mail, Calendar,
-  Wrench, BookOpen, Star, MapPin, Plus, CheckCircle2, Search
+  Wrench, BookOpen, Star, MapPin, Plus, CheckCircle2, Search,
+  Landmark,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,6 +51,17 @@ function findTenantId(slug: string): string {
   }
   return "";
 }
+
+// UDISE+ teacher fields, kept in staff.extras. shortcut: options are the common UDISE+ ones; match to the official DCF when Yash gets it.
+const UDISE_FIELDS: { key: string; label: string; options?: string[]; type?: string }[] = [
+  { key: "udise_teacher_code", label: "UDISE+ teacher code" },
+  { key: "social_category", label: "Social category", options: ["General", "SC", "ST", "OBC"] },
+  { key: "professional_qualification", label: "Professional qualification", options: ["None", "Diploma / D.El.Ed", "B.El.Ed", "B.Ed", "M.Ed", "Other"] },
+  { key: "service_join_date", label: "First appointment (service) date", type: "date" },
+  { key: "trained_cwsn", label: "Trained to teach CWSN", options: ["Yes", "No"] },
+  { key: "trained_computer", label: "Trained in computer use", options: ["Yes", "No"] },
+  { key: "disability", label: "Disability", options: ["None", "Locomotor", "Visual", "Hearing", "Other"] },
+];
 
 export default function StaffDetailPage() {
   const params = useParams();
@@ -158,6 +170,7 @@ export default function StaffDetailPage() {
       shift: ex.shift || "",
       duty_area: ex.duty_area || "",
       reports_to: ex.reports_to || "",
+      ...Object.fromEntries(UDISE_FIELDS.map((u) => [u.key, ex[u.key] || ""])),
     });
     setIsEditing(true);
   };
@@ -240,6 +253,7 @@ export default function StaffDetailPage() {
           shift: form.shift || null,
           duty_area: form.duty_area || null,
           reports_to: form.reports_to || null,
+          ...Object.fromEntries(UDISE_FIELDS.map((u) => [u.key, form[u.key] || null])),
         },
       };
 
@@ -335,6 +349,7 @@ export default function StaffDetailPage() {
     { id: "teaching", label: "Teaching", icon: BookOpen },
     ...(viewIsSupport || isSupport ? [{ id: "duty", label: "Duty", icon: Wrench }] : []),
     { id: "address", label: "Address", icon: MapPin },
+    { id: "udise", label: "UDISE+", icon: Landmark },
   ];
 
   return (
@@ -703,6 +718,18 @@ export default function StaffDetailPage() {
             <div className="sm:col-span-2">
               <EditField label="Reports To" value={isEditing ? String(editForm.reports_to || "") : String(viewExtras.reports_to || "-")} editing={isEditing} onChange={(v) => setField("reports_to", v)} />
             </div>
+          </div>
+        )}
+
+        {/* ===== UDISE+ ===== */}
+        {activeTab === "udise" && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+            {UDISE_FIELDS.map((u) => (
+              <EditField key={u.key} label={u.label} type={u.type} options={u.options}
+                value={isEditing ? String(editForm[u.key] || "") : String(viewExtras[u.key] || "-")}
+                editing={isEditing} onChange={(v) => setField(u.key, v)} />
+            ))}
+            <p className="sm:col-span-2 text-xs text-slate-500">Gender, date of birth, Aadhaar, qualification, joining date and employment type are on the other tabs.</p>
           </div>
         )}
 

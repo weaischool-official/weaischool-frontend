@@ -25,6 +25,7 @@ import {
 import ClassSectionSelector from "@/components/school/students/ClassSectionSelector";
 import UdiseStudentGrid from "@/components/school/udise/UdiseStudentGrid";
 import UdiseSheetPanel from "@/components/school/udise/UdiseSheetPanel";
+import UdiseSchoolProfile from "@/components/school/udise/UdiseSchoolProfile";
 import {
   getUdiseCompliance,
   downloadBlob,
@@ -54,6 +55,7 @@ export default function UdiseDashboardPage() {
   const [selectedSectionName, setSelectedSectionName] = useState("");
   const [search, setSearch] = useState("");
   const [complianceFilter, setComplianceFilter] = useState<ComplianceFilter>("all");
+  const [showProfile, setShowProfile] = useState(false);
 
   const {
     data: studentsData,
@@ -187,6 +189,13 @@ export default function UdiseDashboardPage() {
 
         <div className="flex gap-2 flex-wrap">
           <button
+            onClick={() => setShowProfile((v) => !v)}
+            className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm"
+          >
+            <Landmark className="w-4 h-4" />
+            School profile
+          </button>
+          <button
             onClick={() => refetch()}
             disabled={!selectedClassId}
             className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 rounded-xl text-sm"
@@ -218,6 +227,8 @@ export default function UdiseDashboardPage() {
           </div>
         </div>
       </div>
+
+      {showProfile && <UdiseSchoolProfile onClose={() => setShowProfile(false)} />}
 
       <ClassSectionSelector
         selectedClassId={selectedClassId}
