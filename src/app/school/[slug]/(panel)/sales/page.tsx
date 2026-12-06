@@ -297,8 +297,8 @@ function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: (
             {lines.map((l, n) => {
               const it = byId[l.item_id];
               return (
-                <div key={n} className="grid grid-cols-[minmax(0,1fr)_70px_100px_90px_auto] gap-2 items-end">
-                  <label className={label}>{n === 0 ? "Item" : <span className="sr-only">Item</span>}
+                <div key={n} className="grid grid-cols-[70px_100px_minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_70px_100px_90px_auto] gap-2 items-end">
+                  <label className={`${label} col-span-4 sm:col-span-1`}>{n === 0 ? "Item" : <span className="sr-only">Item</span>}
                     <select required className={`${input} w-full`} value={l.item_id} onChange={(e) => setLine(n, "item_id", e.target.value)}>
                       <option value="">Choose item</option>
                       {items.map((i) => <option key={i.id} value={i.id} disabled={i.stock <= 0}>{i.name}{i.class_name ? ` (${i.class_name})` : ""} · {i.stock > 0 ? `${i.stock} left` : "out of stock"}</option>)}

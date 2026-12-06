@@ -15,7 +15,7 @@ interface Structure { id: string; fee_head_id: string; class_id: string | null; 
 interface ClassItem { id: string; name: string }
 interface Setup { year: { id: string; name: string }; heads: Head[]; structures: Structure[]; classes: ClassItem[]; modes: string[] }
 interface StudentRow { id: string; name: string; admission_number: string; class_name: string; section_name: string; phone: string; due: number; overdue: number }
-interface FeeRecord { id: string; fee_name: string; label: string; due_date: string | null; amount: number; late_fee: number; discount: number; net: number; paid: number; balance: number; status: string; overdue: boolean; discount_reason: string; waiver_reason: string }
+interface FeeRecord { id: string; fee_name: string; label: string; due_date: string | null; amount: number; late_fee: number; discount: number; net: number; paid: number; balance: number; status: string; overdue: boolean; discount_reason: string; waiver_reason: string; from_bill: boolean }
 interface ReceiptRow { receipt_no: string; paid_on: string | null; amount: number; mode: string; cancelled: boolean; reference: string; student_name: string; class_name: string; section_name: string; collected_by: string }
 interface ReceiptFull { receipt_no: string; paid_on: string | null; mode: string; reference: string; cancelled: boolean; collected_by: string; notes: string; total: number; items: { fee_name: string; label: string; amount: number }[]; student: { name: string; admission_number: string; class_name: string; section_name: string; parent_name: string; phone: string }; school: { name: string; address: string; phone: string; logo_url: string } }
 interface Summary { today: number; this_month: number; outstanding: number; overdue: number; overdue_students: number }
@@ -340,7 +340,7 @@ function StudentFees({ studentId, modes, onReceipt, onOpenReceipt, onChanged }: 
                         <div className="inline-flex gap-1">
                           <button type="button" onClick={() => adjust(r, "discount")} className="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900" title="Give discount" aria-label="Give discount"><Percent className="w-4 h-4" /></button>
                           <button type="button" onClick={() => adjust(r, "waive")} className="p-1.5 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900" title="Waive the rest" aria-label="Waive"><Ban className="w-4 h-4" /></button>
-                          {r.paid === 0 ? <button type="button" onClick={() => adjust(r, "remove")} className="p-1.5 rounded-md text-slate-500 hover:bg-red-50 hover:text-red-600" title="Remove due" aria-label="Remove due"><Trash2 className="w-4 h-4" /></button> : null}
+                          {r.paid === 0 && !r.from_bill ? <button type="button" onClick={() => adjust(r, "remove")} className="p-1.5 rounded-md text-slate-500 hover:bg-red-50 hover:text-red-600" title="Remove due" aria-label="Remove due"><Trash2 className="w-4 h-4" /></button> : null}
                         </div>
                       ) : null}
                     </td>
