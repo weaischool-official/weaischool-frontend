@@ -204,7 +204,7 @@ function PayFields({ f, setF, fees }: { f: Pay; setF: (v: Pay) => void; fees?: b
     <>
       <label className={label}>Paid by
         <select className={`${input} w-full`} value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })}>
-          {Object.entries(MODE).filter(([k]) => fees || k !== "fees").map(([k, v]) => <option key={k} value={k}>{k === "fees" ? "Add to student's fees (pay later)" : v}</option>)}
+          {Object.entries(MODE).filter(([k]) => fees || k !== "fees").map(([k, v]) => <option key={k} value={k}>{k === "fees" ? "Add to a student's monthly fees (pay later)" : v}</option>)}
         </select>
       </label>
       {f.mode === "fees" ? (
@@ -216,7 +216,6 @@ function PayFields({ f, setF, fees }: { f: Pay; setF: (v: Pay) => void; fees?: b
 
 function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: () => void; onSaved: (b: Bill) => void }) {
   const [items, setItems] = useState<Item[]>([]);
-  const [buyerType, setBuyerType] = useState<"student" | "other">("student");
   const [sq, setSq] = useState("");
   const [students, setStudents] = useState<Student[]>([]);
   const [student, setStudent] = useState<Student | null>(null);
@@ -231,12 +230,12 @@ function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: (
     api.get("/items").then((r) => setItems((r.data.data.items as Item[]).filter((i) => i.for_sale && i.is_active))).catch((e) => toast.error(err(e, "Could not load items")));
   }, []);
   useEffect(() => {
-    if (buyerType !== "student" || student) return;
+    if (pay.mode !== "fees" || student) return;
     const t = setTimeout(() => {
       api.get("/fees/students", { params: { search: sq } }).then((r) => setStudents(r.data.data.slice(0, 8))).catch(() => setStudents([]));
     }, 300);
     return () => clearTimeout(t);
-  }, [sq, buyerType, student]);
+  }, [sq, pay.mode, student]);
 
   const byId = Object.fromEntries(items.map((i) => [i.id, i]));
   const rateOf = (l: { item_id: string; rate: string }) => (l.rate !== "" ? Number(l.rate) : byId[l.item_id]?.sale_price || 0);
@@ -246,16 +245,17 @@ function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: (
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (buyerType === "student" && !student) return toast.error("Choose the student, or pick “Someone else”");
+    const toFees = pay.mode === "fees";
+    if (toFees && !student) return toast.error("Choose the student whose fees this bill goes into");
     setSaving(true);
     try {
       const res = await api.post("/sales", {
-        student_id: buyerType === "student" ? student?.id : undefined, buyer_name: buyerType === "other" ? buyer : undefined,
+        student_id: toFees ? student?.id : undefined, buyer_name: toFees ? undefined : buyer,
         lines: lines.filter((l) => l.item_id).map((l) => ({ item_id: l.item_id, qty: l.qty, rate: isAdmin && l.rate !== "" ? l.rate : undefined })),
         mode: pay.mode, reference: ["cash", "fees"].includes(pay.mode) ? "" : pay.reference, sold_on: soldOn, note,
         due_date: pay.mode === "fees" ? pay.due_date || todayISO() : undefined,
       });
-      toast.success(pay.mode === "fees" ? `Bill ${res.data.data.bill_no} added to ${student?.name}'s fees` : `Bill ${res.data.data.bill_no} saved`);
+      toast.success(toFees ? `Bill ${res.data.data.bill_no} added to ${student?.name}'s fees` : `Bill ${res.data.data.bill_no} saved`);
       onSaved(res.data.data);
     } catch (x) {
       toast.error(err(x, "Could not save the bill"));
@@ -267,32 +267,6 @@ function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: (
     <Modal title="New bill" onClose={onClose} wide>
       <form onSubmit={save}>
         <div className="p-6 space-y-5">
-          <div className="space-y-2">
-            <div className="flex gap-4 text-sm">
-              <label className="flex items-center gap-2"><input type="radio" checked={buyerType === "student"} onChange={() => setBuyerType("student")} />Student</label>
-              <label className="flex items-center gap-2"><input type="radio" checked={buyerType === "other"} onChange={() => { setBuyerType("other"); if (pay.mode === "fees") setPay({ ...pay, mode: "cash" }); }} />Someone else</label>
-            </div>
-            {buyerType === "other" ? (
-              <input maxLength={150} className={`${input} w-full`} placeholder="Name (optional, else “Walk-in customer”)" value={buyer} onChange={(e) => setBuyer(e.target.value)} aria-label="Buyer name" />
-            ) : student ? (
-              <div className="flex items-center justify-between rounded-lg bg-indigo-50 px-3 py-2 text-sm">
-                <span><b>{student.name}</b> · {student.class_name}{student.section_name ? `-${student.section_name}` : ""} · {student.admission_number}</span>
-                <button type="button" className="text-indigo-700 font-medium hover:underline" onClick={() => setStudent(null)}>Change</button>
-              </div>
-            ) : (
-              <div>
-                <input className={`${input} w-full`} placeholder="Search student name or admission no" value={sq} onChange={(e) => setSq(e.target.value)} aria-label="Search student" />
-                <div className="mt-1 max-h-48 overflow-y-auto">
-                  {students.map((s) => (
-                    <button key={s.id} type="button" onClick={() => setStudent(s)} className="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-slate-50">
-                      {s.name} <span className="text-slate-500">· {s.class_name}{s.section_name ? `-${s.section_name}` : ""} · {s.admission_number}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
           <div className="space-y-2">
             {lines.map((l, n) => {
               const it = byId[l.item_id];
@@ -317,11 +291,33 @@ function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: (
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            <PayFields f={pay} setF={setPay} fees={buyerType === "student"} />
+            <PayFields f={pay} setF={setPay} fees />
             <label className={label}>Date<input required type="date" max={todayISO()} className={`${input} w-full`} value={soldOn} onChange={(e) => setSoldOn(e.target.value)} /></label>
+            {pay.mode !== "fees" ? <label className={label}>Buyer name (optional)<input maxLength={150} className={`${input} w-full`} placeholder="Walk-in customer" value={buyer} onChange={(e) => setBuyer(e.target.value)} /></label> : null}
             <label className={label}>Note (optional)<input maxLength={300} className={`${input} w-full`} value={note} onChange={(e) => setNote(e.target.value)} /></label>
           </div>
-          {pay.mode === "fees" ? <p className="text-sm text-slate-600">No money now. The total goes into the student&apos;s fee dues and is collected on the Fees page.</p> : null}
+          {pay.mode === "fees" ? (
+            <div className="space-y-2">
+              <p className="text-sm text-slate-600">No money now. The total goes into this student&apos;s fee dues and is collected on the Fees page.</p>
+              {student ? (
+                <div className="flex items-center justify-between rounded-lg bg-indigo-50 px-3 py-2 text-sm">
+                  <span><b>{student.name}</b> · {student.class_name}{student.section_name ? `-${student.section_name}` : ""} · {student.admission_number}</span>
+                  <button type="button" className="text-indigo-700 font-medium hover:underline" onClick={() => setStudent(null)}>Change</button>
+                </div>
+              ) : (
+                <div>
+                  <input className={`${input} w-full`} placeholder="Search student name or admission no" value={sq} onChange={(e) => setSq(e.target.value)} aria-label="Search student" />
+                  <div className="mt-1 max-h-48 overflow-y-auto">
+                    {students.map((s) => (
+                      <button key={s.id} type="button" onClick={() => setStudent(s)} className="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-slate-50">
+                        {s.name} <span className="text-slate-500">· {s.class_name}{s.section_name ? `-${s.section_name}` : ""} · {s.admission_number}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : null}
           <p className="text-right text-xl font-semibold text-slate-900">Total {rupees(total)}</p>
         </div>
         <div className="flex justify-end gap-2 border-t border-slate-200 p-4">
