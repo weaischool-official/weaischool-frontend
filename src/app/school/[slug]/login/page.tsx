@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { School, Lock, Mail, Loader2, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useAuthStore } from "@/store/authStore";
+import { PANEL_ROLES, useAuthStore } from "@/store/authStore";
 import { authApi } from "@/lib/api";
 import { toast } from "sonner";
 
@@ -40,6 +40,10 @@ export default function SchoolLoginPage() {
       if (!token) {
         toast.error("Access token not returned from server");
         setLoading(false);
+        return;
+      }
+      if (!PANEL_ROLES.includes(user?.role)) {
+        toast.error("This panel is for the school admin and office staff. Teachers and parents, please use the mobile app.");
         return;
       }
 

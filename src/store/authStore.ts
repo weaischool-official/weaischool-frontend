@@ -7,6 +7,9 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { UserProfile } from "@/types";
 
+// Roles that may use the school web panel; teachers, parents and students use the mobile app
+export const PANEL_ROLES = ["SUPER_ADMIN", "SCHOOL_ADMIN", "NON_TEACHING_STAFF"];
+
 interface AuthState {
   user: UserProfile | null;
   accessToken: string | null;

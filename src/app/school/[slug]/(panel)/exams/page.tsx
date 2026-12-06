@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { FileText, Plus, Trash2, ArrowLeft, Loader2, Save, AlertTriangle, Eye, EyeOff } from "lucide-react";
+import { FileText, Plus, Trash2, ArrowLeft, Loader2, Save, AlertTriangle, Eye, EyeOff, Settings } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
 
@@ -28,7 +28,7 @@ const btn = "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 
 const card = "rounded-2xl border border-slate-200 bg-white";
 const errMsg = (e: any, fb: string) => {
   const d = e?.response?.data?.detail;
-  return typeof d === "string" ? d : d?.message || (Array.isArray(d) ? d[0]?.msg : null) || fb;
+  return typeof d === "string" ? d : d?.message || (Array.isArray(d) ? d[0]?.msg : null) || e?.response?.data?.error?.message || fb;
 };
 const fmtDate = (d?: string | null) => (d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
 const list = (raw: any): any[] => {
@@ -47,6 +47,7 @@ export default function ExamsPage() {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [open, setOpen] = useState<Exam | null>(null);
+  const [settings, setSettings] = useState(false);
 
   const load = async () => {
     try {
@@ -74,6 +75,7 @@ export default function ExamsPage() {
     }
   };
 
+  if (settings) return <ExamSettings onBack={() => setSettings(false)} />;
   if (open) return <ExamDetail exam={open} onBack={() => { setOpen(null); load(); }} onChanged={load} />;
 
   return (
@@ -88,9 +90,14 @@ export default function ExamsPage() {
             <p className="text-sm text-slate-500 mt-1">Date sheet, marks entry progress and result publishing</p>
           </div>
         </div>
-        <button type="button" onClick={() => setCreating((c) => !c)} className={`${btn} bg-indigo-600 text-white hover:bg-indigo-700`}>
-          <Plus className="w-4 h-4" /> New exam
-        </button>
+        <div className="flex gap-2">
+          <button type="button" onClick={() => setSettings(true)} className={`${btn} bg-slate-100 border border-slate-200 text-slate-800 hover:bg-slate-200`}>
+            <Settings className="w-4 h-4" /> Settings
+          </button>
+          <button type="button" onClick={() => setCreating((c) => !c)} className={`${btn} bg-indigo-600 text-white hover:bg-indigo-700`}>
+            <Plus className="w-4 h-4" /> New exam
+          </button>
+        </div>
       </div>
 
       {creating && <CreateExam onDone={() => { setCreating(false); load(); }} />}
@@ -142,6 +149,7 @@ function CreateExam({ onDone }: { onDone: () => void }) {
   const [classes, setClasses] = useState<{ id: string; name: string }[]>([]);
   const [f, setF] = useState({ name: "", exam_type: "Half Yearly", start_date: "", end_date: "" });
   const [picked, setPicked] = useState<string[]>([]);
+  const [types, setTypes] = useState(["Unit Test", "Periodic Test", "Half Yearly", "Annual", "Pre-Board"]);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -149,6 +157,10 @@ function CreateExam({ onDone }: { onDone: () => void }) {
       const c = list(r.data).map((x: any) => ({ id: x.id, name: x.name }));
       setClasses(c.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })));
     }).catch(() => toast.error("Failed to load classes"));
+    api.get("/exam-types").then((r) => {
+      const saved: string[] = (r.data?.data ?? r.data).items.map((t: any) => t.name);
+      setTypes((d) => [...saved, ...d.filter((x) => !saved.some((y) => y.toLowerCase() === x.toLowerCase()))]);
+    }).catch(() => {});
   }, []);
 
   const submit = async () => {
@@ -174,7 +186,7 @@ function CreateExam({ onDone }: { onDone: () => void }) {
         </label>
         <label className="text-xs text-slate-500">Exam type
           <input className={`${input} w-full mt-1`} list="exam-types" value={f.exam_type} onChange={(e) => setF({ ...f, exam_type: e.target.value })} />
-          <datalist id="exam-types">{["Unit Test", "Periodic Test", "Half Yearly", "Annual", "Pre-Board"].map((t) => <option key={t} value={t} />)}</datalist>
+          <datalist id="exam-types">{types.map((t) => <option key={t} value={t} />)}</datalist>
         </label>
         <label className="text-xs text-slate-500">Start date
           <input type="date" className={`${input} w-full mt-1`} value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} />
@@ -532,6 +544,143 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
           </table>
         )}
       </div>
+    </div>
+  );
+}
+
+interface ExamType { id: string; name: string; short_name: string | null }
+interface Band { id: string; grade_name: string; min_marks: number | string; max_marks: number | string; grade_point: number | string | null; remark: string | null; dirty?: boolean }
+const BOARDS = [["cbse", "CBSE"], ["icse", "ICSE"], ["state", "State board"], ["ib", "IB"], ["igcse", "IGCSE"]] as const;
+const body = (r: any) => r.data?.data ?? r.data;
+
+function ExamSettings({ onBack }: { onBack: () => void }) {
+  return (
+    <div className="max-w-5xl mx-auto space-y-6">
+      <button type="button" onClick={onBack} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-foreground">
+        <ArrowLeft className="w-4 h-4" /> All exams
+      </button>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Exam settings</h1>
+      <ExamTypes />
+      <Grading />
+    </div>
+  );
+}
+
+function ExamTypes() {
+  const [rows, setRows] = useState<(ExamType & { dirty?: boolean })[] | null>(null);
+  const [add, setAdd] = useState({ name: "", short_name: "" });
+  const [busy, setBusy] = useState(false);
+  const load = () => api.get("/exam-types").then((r) => setRows(body(r).items)).catch((e) => toast.error(errMsg(e, "Failed to load exam types")));
+  useEffect(() => { load(); }, []);
+
+  const run = async (fn: () => Promise<any>, ok: string) => {
+    try { setBusy(true); await fn(); toast.success(ok); load(); }
+    catch (e) { toast.error(errMsg(e, "Something went wrong")); }
+    finally { setBusy(false); }
+  };
+  const set = (i: number, patch: Partial<ExamType>) => setRows((r) => r!.map((x, j) => (j === i ? { ...x, ...patch, dirty: true } : x)));
+
+  return (
+    <div className={`${card} p-5`}>
+      <h2 className="text-lg font-semibold text-foreground">Exam types</h2>
+      <p className="text-xs text-slate-500 mb-3">Shown as suggestions when you create an exam. A type used by an exam cannot be deleted.</p>
+      {!rows ? <Loader2 className="h-6 w-6 animate-spin text-indigo-700" /> : (
+        <div className="space-y-2">
+          {rows.map((t, i) => (
+            <div key={t.id} className="flex flex-wrap items-center gap-2">
+              <input aria-label="Exam type name" className={`${input} flex-1 min-w-[160px]`} value={t.name} onChange={(e) => set(i, { name: e.target.value })} />
+              <input aria-label="Short name" className={`${input} w-24`} value={t.short_name || ""} placeholder="Short" onChange={(e) => set(i, { short_name: e.target.value })} />
+              <button type="button" disabled={busy || !t.dirty || t.name.trim().length < 2} title="Save"
+                onClick={() => run(() => api.put(`/exam-types/${t.id}`, { name: t.name.trim(), short_name: t.short_name?.trim() || null }), "Exam type saved")}
+                className="p-2 rounded-lg text-slate-500 hover:text-indigo-700 hover:bg-indigo-500/10 disabled:opacity-30"><Save className="w-4 h-4" /></button>
+              <button type="button" disabled={busy} title="Delete"
+                onClick={() => confirm(`Delete exam type "${t.name}"?`) && run(() => api.delete(`/exam-types/${t.id}`), "Exam type deleted")}
+                className="p-2 rounded-lg text-slate-500 hover:text-red-700 hover:bg-red-500/10 disabled:opacity-30"><Trash2 className="w-4 h-4" /></button>
+            </div>
+          ))}
+          {!rows.length && <p className="text-sm text-slate-500">No exam types yet. They are also added when you create an exam.</p>}
+          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-200">
+            <input aria-label="New exam type name" className={`${input} flex-1 min-w-[160px]`} value={add.name} placeholder="e.g. Unit Test 1" onChange={(e) => setAdd({ ...add, name: e.target.value })} />
+            <input aria-label="New short name" className={`${input} w-24`} value={add.short_name} placeholder="UT1" onChange={(e) => setAdd({ ...add, short_name: e.target.value })} />
+            <button type="button" disabled={busy || add.name.trim().length < 2}
+              onClick={() => run(async () => { await api.post("/exam-types", { name: add.name.trim(), short_name: add.short_name.trim() || null }); setAdd({ name: "", short_name: "" }); }, "Exam type added")}
+              className={`${btn} bg-indigo-600 text-white hover:bg-indigo-700`}><Plus className="w-4 h-4" /> Add</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Grading() {
+  const [rows, setRows] = useState<Band[] | null>(null);
+  const [board, setBoard] = useState("cbse");
+  const [pick, setPick] = useState("cbse");
+  const [busy, setBusy] = useState(false);
+  const load = () => api.get("/grading-scales").then((r) => { const d = body(r); setRows(d.items); setBoard(d.board_type); setPick(d.board_type); })
+    .catch((e) => toast.error(errMsg(e, "Failed to load grading scale")));
+  useEffect(() => { load(); }, []);
+
+  const applyBoard = async () => {
+    if (rows?.length && !confirm("Replace the current grade bands with the default ones for this board? Your edits to the bands will be lost.")) return;
+    try { setBusy(true); await api.post("/grading-scales/setup", { board_type: pick }); toast.success("Grade bands set"); load(); }
+    catch (e) { toast.error(errMsg(e, "Could not set grade bands")); }
+    finally { setBusy(false); }
+  };
+  const save = async (b: Band) => {
+    try {
+      setBusy(true);
+      await api.put(`/grading-scales/${b.id}`, {
+        grade_name: b.grade_name.trim(), min_marks: Number(b.min_marks), max_marks: Number(b.max_marks),
+        grade_point: b.grade_point === "" || b.grade_point == null ? null : Number(b.grade_point), remark: b.remark?.trim() || null,
+      });
+      toast.success(`Grade ${b.grade_name} saved`);
+      load();
+    } catch (e) { toast.error(errMsg(e, "Could not save grade")); }
+    finally { setBusy(false); }
+  };
+  const set = (i: number, patch: Partial<Band>) => setRows((r) => r!.map((x, j) => (j === i ? { ...x, ...patch, dirty: true } : x)));
+
+  return (
+    <div className={`${card} p-5`}>
+      <h2 className="text-lg font-semibold text-foreground">Grading scale</h2>
+      <p className="text-xs text-slate-500 mb-3">Grades are given by percentage. Changes apply to marks saved from now on; published results keep their grades until you publish again.</p>
+      <div className="flex flex-wrap items-end gap-2 mb-4">
+        <label className="text-xs text-slate-500">Board
+          <select className={`${input} block mt-1`} value={pick} onChange={(e) => setPick(e.target.value)}>
+            {BOARDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+        </label>
+        <button type="button" disabled={busy || (pick === board && !!rows?.length)} onClick={applyBoard} className={`${btn} bg-slate-100 border border-slate-200 text-slate-800 hover:bg-slate-200`}>
+          Use {BOARDS.find(([k]) => k === pick)?.[1]} default grades
+        </button>
+      </div>
+      {!rows ? <Loader2 className="h-6 w-6 animate-spin text-indigo-700" /> : !rows.length ? (
+        <p className="text-sm text-slate-500">No grading scale yet. CBSE grades are set up automatically on the first exam, or pick a board above.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm min-w-[560px] whitespace-nowrap">
+            <thead className="text-left text-xs uppercase text-slate-500">
+              <tr><th className="p-2">Grade</th><th className="p-2">From %</th><th className="p-2">To %</th><th className="p-2">Grade point</th><th className="p-2">Remark</th><th className="p-2" /></tr>
+            </thead>
+            <tbody>
+              {rows.map((b, i) => (
+                <tr key={b.id} className="border-t border-slate-200">
+                  <td className="p-2"><input aria-label="Grade" className={`${input} w-16`} value={b.grade_name} onChange={(e) => set(i, { grade_name: e.target.value })} /></td>
+                  <td className="p-2"><input aria-label="From %" type="number" min={0} max={100} step="0.01" className={`${input} w-20`} value={b.min_marks} onChange={(e) => set(i, { min_marks: e.target.value })} /></td>
+                  <td className="p-2"><input aria-label="To %" type="number" min={0} max={100} step="0.01" className={`${input} w-20`} value={b.max_marks} onChange={(e) => set(i, { max_marks: e.target.value })} /></td>
+                  <td className="p-2"><input aria-label="Grade point" type="number" min={0} max={10} step="0.1" className={`${input} w-20`} value={b.grade_point ?? ""} onChange={(e) => set(i, { grade_point: e.target.value })} /></td>
+                  <td className="p-2"><input aria-label="Remark" className={`${input} w-40`} value={b.remark || ""} onChange={(e) => set(i, { remark: e.target.value })} /></td>
+                  <td className="p-2 text-right">
+                    <button type="button" disabled={busy || !b.dirty || !b.grade_name.trim()} onClick={() => save(b)} title="Save"
+                      className="p-2 rounded-lg text-slate-500 hover:text-indigo-700 hover:bg-indigo-500/10 disabled:opacity-30"><Save className="w-4 h-4" /></button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

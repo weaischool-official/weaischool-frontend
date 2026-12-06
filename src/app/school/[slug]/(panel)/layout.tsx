@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { tenantApi } from "@/lib/api";
-import { useAuthStore } from "@/store/authStore";
+import { PANEL_ROLES, useAuthStore } from "@/store/authStore";
 import { Header } from "@/components/layout/Header";
 import {
   LayoutDashboard,
@@ -77,7 +77,7 @@ export default function SchoolPanelLayout({
   const router = useRouter();
   const slug = (params?.slug as string) || "ppps";
 
-  const { isAuthenticated, _hasHydrated, checkAuth, user } = useAuthStore();
+  const { isAuthenticated, _hasHydrated, checkAuth, user, logout } = useAuthStore();
   const isSuperAdmin = user?.role === "SUPER_ADMIN";
   const [authReady, setAuthReady] = useState(false);
 
@@ -97,9 +97,14 @@ export default function SchoolPanelLayout({
       router.replace(`/school/${slug}/login`);
       return;
     }
+    if (user?.role && !PANEL_ROLES.includes(user.role)) {
+      logout();
+      router.replace(`/school/${slug}/login`);
+      return;
+    }
 
     setAuthReady(true);
-  }, [_hasHydrated, isAuthenticated, checkAuth, router, slug]);
+  }, [_hasHydrated, isAuthenticated, checkAuth, router, slug, user?.role, logout]);
 
   useEffect(() => {
     if (!slug || !authReady) return;
