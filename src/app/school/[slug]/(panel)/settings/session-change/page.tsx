@@ -13,7 +13,8 @@ interface Section { id: string; name: string; capacity: number | null }
 interface Cls { id: string; name: string; level: number; sections: Section[]; exams: Exam[]; default_exam_id: string | null }
 interface Year { id?: string; name: string; start_date: string; end_date: string }
 interface LastChange { from_year: string; to_year: string; students: number; can_undo: boolean; in_use: string[] }
-interface Overview { current_year: Year; next_year: Year; classes: Cls[]; last_change: LastChange | null }
+interface FeeCopy { from_year: string; rates: number; to_copy: number }
+interface Overview { current_year: Year; next_year: Year; classes: Cls[]; last_change: LastChange | null; fee_copy: FeeCopy | null }
 interface Row {
   id: string; name: string; admission_number: string; roll: string; class_id: string; section_id: string;
   exam_id: string | null; result: string | null; percentage: number | null;
@@ -41,6 +42,7 @@ export default function SessionChangePage() {
   const [onlyAttention, setOnlyAttention] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<Record<string, number> | null>(null);
+  const [pct, setPct] = useState("0");
 
   const load = () => api.get("/session-change").then((r) => {
     const d: Overview = body(r);
@@ -116,8 +118,21 @@ export default function SessionChangePage() {
     finally { setBusy(false); }
   };
 
+  const copyFees = async () => {
+    const p = Number(pct) || 0;
+    if (!confirm(`Copy ${ov?.fee_copy?.to_copy} fee rates from ${ov?.fee_copy?.from_year}${p ? ` with ${p}% increase` : ""}? Rates already set for ${ov?.current_year.name} are kept.`)) return;
+    try {
+      setBusy(true);
+      const r = await api.post("/session-change/copy-fees", { increase_percent: p });
+      toast.success(`${body(r).copied} fee rates copied. Check them on the Fees page.`);
+      load();
+    } catch (e) { toast.error(errMsg(e, "Could not copy fee rates")); }
+    finally { setBusy(false); }
+  };
+
   if (!ov) return <div className="flex justify-center py-24"><Loader2 className="h-8 w-8 animate-spin text-indigo-600" /></div>;
   const lc = ov.last_change;
+  const fc = ov.fee_copy;
 
   return (
     <div className="max-w-6xl mx-auto space-y-5">
@@ -130,7 +145,7 @@ export default function SessionChangePage() {
       {done && (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 flex items-start gap-2">
           <CheckCircle2 className="w-5 h-5 shrink-0" />
-          <span>New session started. {Object.entries(done).map(([k, n]) => `${n} ${OUTCOMES.find(([v]) => v === k)?.[1].toLowerCase() || k}`).join(", ")}. Set fee rates and the timetable for the new session.</span>
+          <span>New session started. {Object.entries(done).map(([k, n]) => `${n} ${OUTCOMES.find(([v]) => v === k)?.[1].toLowerCase() || k}`).join(", ")}. Next: copy the fee rates below and set the timetable.</span>
         </div>
       )}
       {lc && (
@@ -140,6 +155,21 @@ export default function SessionChangePage() {
           <button type="button" disabled={busy || !lc.can_undo} onClick={undo} className={`${btn} border border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100`}>
             <RotateCcw className="w-4 h-4" /> Undo
           </button>
+        </div>
+      )}
+
+      {fc && fc.rates > 0 && (
+        <div className={card}>
+          <h2 className="font-semibold text-slate-900">Fee rates for {ov.current_year.name}</h2>
+          {fc.to_copy > 0 ? (
+            <>
+              <p className="text-sm text-slate-600 mt-1">{fc.to_copy} of {fc.from_year}&apos;s {fc.rates} fee rates are not set for this session yet. Copy them, with an increase if you like. Amounts are rounded to whole rupees; rates you already set are kept.</p>
+              <div className="flex flex-wrap items-end gap-3 mt-3">
+                <label className="text-xs text-slate-500">Increase %<input type="number" min={0} max={100} step="0.5" className={`${input} w-28 mt-1 block`} value={pct} onChange={(e) => setPct(e.target.value)} /></label>
+                <button type="button" disabled={busy || Number(pct) < 0 || Number(pct) > 100} onClick={copyFees} className={`${btn} bg-indigo-600 text-white hover:bg-indigo-700`}>Copy fee rates</button>
+              </div>
+            </>
+          ) : <p className="text-sm text-slate-600 mt-1">All fee rates of {fc.from_year} are set for this session. Change amounts on the Fees page.</p>}
         </div>
       )}
 
