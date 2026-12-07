@@ -1,6 +1,6 @@
 "use client";
 
-import { authFetch } from "@/lib/api";
+import { API_BASE_URL, authFetch } from "@/lib/api";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, useMemo } from "react";
@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
+const API_BASE = API_BASE_URL;
 
 function getAuthHeaders(tenantId: string): Record<string, string> {
   const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : "";

@@ -1,6 +1,6 @@
 "use client";
 
-import { authFetch } from "@/lib/api";
+import { API_BASE_URL, authFetch } from "@/lib/api";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -54,7 +54,7 @@ const INDIAN_STATES = [
 const udiseOptions = (key: string) =>
   UDISE_CATEGORIES.flatMap((c) => c.fields).find((f) => f.key === key)?.options?.filter((o) => o.value) ?? [];
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
+const API_BASE = API_BASE_URL;
 
 // ═══════════════════════════════════════════════════════════════════════════
 // API HELPERS

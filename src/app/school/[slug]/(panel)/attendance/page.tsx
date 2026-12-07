@@ -1,6 +1,6 @@
 "use client";
 
-import { authFetch } from "@/lib/api";
+import { API_BASE_URL, authFetch } from "@/lib/api";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
+const API_BASE = API_BASE_URL;
 
 // "leave" is excused (students) / on_leave (staff) in the database; other saved values (e.g. half_day) pass through
 type AttendanceStatus = string;
