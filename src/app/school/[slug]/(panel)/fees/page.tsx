@@ -14,10 +14,14 @@ interface Head { id: string; name: string; frequency: string; is_mandatory: bool
 interface Structure { id: string; fee_head_id: string; class_id: string | null; class_name: string; amount: number; due_day: number | null; late_fee: number }
 interface ClassItem { id: string; name: string }
 interface Setup { year: { id: string; name: string }; heads: Head[]; structures: Structure[]; classes: ClassItem[]; modes: string[] }
-interface StudentRow { id: string; name: string; admission_number: string; class_name: string; section_name: string; phone: string; due: number; overdue: number }
-interface FeeRecord { id: string; fee_name: string; label: string; due_date: string | null; amount: number; late_fee: number; discount: number; net: number; paid: number; balance: number; status: string; overdue: boolean; discount_reason: string; waiver_reason: string; from_bill: boolean }
+interface StudentRow { id: string; name: string; admission_number: string; class_name: string; section_name: string; phone: string; due: number; overdue: number; old_due: number; status: string }
+interface FeeRecord { id: string; fee_name: string; label: string; due_date: string | null; amount: number; late_fee: number; discount: number; net: number; paid: number; balance: number; status: string; overdue: boolean; discount_reason: string; waiver_reason: string; from_bill: boolean; year: string; old: boolean }
 interface ReceiptRow { receipt_no: string; paid_on: string | null; amount: number; mode: string; cancelled: boolean; reference: string; student_name: string; class_name: string; section_name: string; collected_by: string }
 interface ReceiptFull { receipt_no: string; paid_on: string | null; mode: string; reference: string; cancelled: boolean; collected_by: string; notes: string; total: number; items: { fee_name: string; label: string; amount: number }[]; student: { name: string; admission_number: string; class_name: string; section_name: string; parent_name: string; phone: string }; school: { name: string; address: string; phone: string; logo_url: string } }
+// Students who left keep their dues; show why they have no class now
+const LEFT: Record<string, string> = { GRADUATED: "Passed out", TRANSFERRED: "Left (TC)", DROPPED: "Dropped out", INACTIVE: "Inactive", SUSPENDED: "Suspended" };
+const where = (s: { class_name: string; section_name: string; status?: string }) =>
+  LEFT[s.status || ""] || `${s.class_name}${s.section_name ? `-${s.section_name}` : ""}`;
 interface Summary { today: number; this_month: number; outstanding: number; overdue: number; overdue_students: number }
 
 const FREQ: Record<string, string> = { one_time: "One time", monthly: "Monthly", quarterly: "Quarterly", half_yearly: "Half-yearly", annual: "Yearly" };
@@ -172,10 +176,13 @@ function CollectTab({ setup, onReceipt, onOpenReceipt, onChanged }: {
               className={`w-full text-left px-3 py-2.5 rounded-lg flex items-center gap-3 transition-colors ${sel?.id === s.id ? "bg-indigo-50" : "hover:bg-slate-50"}`}>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-slate-900 truncate">{s.name}</p>
-                <p className="text-xs text-slate-500 truncate">{s.class_name}{s.section_name ? `-${s.section_name}` : ""} · {s.admission_number || "No adm. no"}</p>
+                <p className="text-xs text-slate-500 truncate">{where(s)} · {s.admission_number || "No adm. no"}</p>
               </div>
               {s.due > 0 ? (
-                <span className={`text-sm font-semibold ${s.overdue > 0 ? "text-red-700" : "text-slate-900"}`}>{rupees(s.due)}</span>
+                <span className="text-right">
+                  <span className={`block text-sm font-semibold ${s.overdue > 0 ? "text-red-700" : "text-slate-900"}`}>{rupees(s.due)}</span>
+                  {s.old_due > 0 ? <span className="block text-[11px] text-amber-700">{rupees(s.old_due)} old session</span> : null}
+                </span>
               ) : (
                 <span className="text-xs text-emerald-700 font-medium">Clear</span>
               )}
@@ -201,7 +208,7 @@ function CollectTab({ setup, onReceipt, onOpenReceipt, onChanged }: {
 function StudentFees({ studentId, modes, onReceipt, onOpenReceipt, onChanged }: {
   studentId: string; modes: string[]; onReceipt: (r: ReceiptFull) => void; onOpenReceipt: (no: string) => void; onChanged: () => void;
 }) {
-  const [data, setData] = useState<{ student: ReceiptFull["student"] & { id: string }; records: FeeRecord[]; receipts: ReceiptRow[]; total_due: number } | null>(null);
+  const [data, setData] = useState<{ student: ReceiptFull["student"] & { id: string; status?: string }; records: FeeRecord[]; receipts: ReceiptRow[]; total_due: number; old_due: number } | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [amount, setAmount] = useState("");
   const [mode, setMode] = useState("cash");
@@ -286,13 +293,14 @@ function StudentFees({ studentId, modes, onReceipt, onOpenReceipt, onChanged }: 
           <div>
             <h2 className="text-lg font-semibold text-slate-900">{s.name}</h2>
             <p className="text-sm text-slate-500">
-              {s.class_name}{s.section_name ? `-${s.section_name}` : ""} · Adm. no {s.admission_number || "—"}
+              {where(s)} · Adm. no {s.admission_number || "—"}
               {s.parent_name ? ` · ${s.parent_name}` : ""}{s.phone ? ` · ${s.phone}` : ""}
             </p>
           </div>
           <div className="text-right">
             <p className="text-xs text-slate-500">To pay</p>
             <p className={`text-2xl font-semibold ${data.total_due > 0 ? "text-slate-900" : "text-emerald-700"}`}>{rupees(data.total_due)}</p>
+            {data.old_due > 0 ? <p className="text-xs text-amber-700">incl. {rupees(data.old_due)} from old session</p> : null}
           </div>
         </div>
 
@@ -322,7 +330,7 @@ function StudentFees({ studentId, modes, onReceipt, onOpenReceipt, onChanged }: 
                       {open ? <input type="checkbox" checked={picked.includes(r.id)} onChange={() => toggle(r.id)} aria-label={`Pay ${r.fee_name} ${r.label}`} className="w-4 h-4 accent-indigo-600" /> : null}
                     </td>
                     <td className="px-3 py-2.5">
-                      <p className="font-medium text-slate-900">{r.fee_name}</p>
+                      <p className="font-medium text-slate-900">{r.fee_name}{r.old ? <span className="ml-2 rounded bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200">{r.year || "Old"} session</span> : null}</p>
                       {r.label ? <p className="text-xs text-slate-500">{r.label}</p> : null}
                     </td>
                     <td className="px-3 py-2.5 text-slate-600">{niceDate(r.due_date)}</td>
@@ -490,10 +498,10 @@ function DuesTab({ setup }: { setup: Setup | null; onPick: () => void }) {
                     onChange={() => setPicked(picked.includes(r.id) ? picked.filter((x) => x !== r.id) : [...picked, r.id])} />
                 </td>
                 <td className="px-4 py-3"><p className="font-medium text-slate-900">{r.name}</p><p className="text-xs text-slate-500">{r.admission_number}</p></td>
-                <td className="px-4 py-3 text-slate-600">{r.class_name}{r.section_name ? `-${r.section_name}` : ""}</td>
+                <td className="px-4 py-3 text-slate-600">{where(r)}</td>
                 <td className="px-4 py-3 text-slate-600">{r.phone || "—"}</td>
                 <td className={`px-4 py-3 text-right ${r.overdue > 0 ? "text-red-700 font-semibold" : "text-slate-400"}`}>{rupees(r.overdue)}</td>
-                <td className="px-4 py-3 text-right font-semibold text-slate-900">{rupees(r.due)}</td>
+                <td className="px-4 py-3 text-right font-semibold text-slate-900">{rupees(r.due)}{r.old_due > 0 ? <p className="text-[11px] font-normal text-amber-700">{rupees(r.old_due)} old session</p> : null}</td>
               </tr>
             ))}
           </tbody>
