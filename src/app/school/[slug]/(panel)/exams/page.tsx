@@ -255,9 +255,16 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
   useEffect(() => {
     api.get(`/exam-portal/exams/${exam.id}/date-sheet`).then((r) => setRows(r.data.data.subjects))
       .catch((e) => toast.error(errMsg(e, "Failed to load date sheet")));
-    api.get("/staff", { params: { per_page: 100 } }).then((r) =>
-      setStaff(list(r.data).map((s: any) => ({ id: s.id, name: `${s.first_name || ""} ${s.last_name || ""}`.trim() || s.email })))
-    ).catch(() => {});
+    // /staff gives at most 200 per page: load every page so big schools see all staff
+    (async () => {
+      const all: any[] = [];
+      for (let page = 1; page <= 50; page++) {
+        const r = await api.get("/staff", { params: { per_page: 200, page } });
+        all.push(...list(r.data));
+        if (page >= (r.data?.total_pages || 1)) break;
+      }
+      setStaff(all.map((s: any) => ({ id: s.id, name: `${s.first_name || ""} ${s.last_name || ""}`.trim() || s.email })));
+    })().catch(() => {});
   }, [exam.id]);
 
   const set = (i: number, patch: Partial<Paper>) => setRows((r) => r!.map((x, j) => (j === i ? { ...x, ...patch } : x)));
