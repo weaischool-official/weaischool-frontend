@@ -71,7 +71,7 @@ export default function NewSchoolPage() {
   const generateSchoolCode = () => {
     const name = form.school_name.trim();
     if (!name) {
-      toast.error("Pehle school name daalo!");
+      toast.error("Enter the school name first.");
       return;
     }
     const code =
@@ -101,7 +101,7 @@ export default function NewSchoolPage() {
       if (Array.isArray(detail)) {
         toast.error(detail.map((d) => d.msg).join(", "));
       } else {
-        toast.error(detail || "School create nahi ho saka!");
+        toast.error(detail || "Could not create the school.");
       }
     },
   });
@@ -111,11 +111,11 @@ export default function NewSchoolPage() {
 
     // Basic validation
     if (form.admin_password.length < 8) {
-      toast.error("Password kam se kam 8 characters ka hona chahiye!");
+      toast.error("Password must be at least 8 characters.");
       return;
     }
     if (!/^\d{10}$/.test(form.phone)) {
-      toast.error("Phone number 10 digits ka hona chahiye!");
+      toast.error("Phone number must be 10 digits.");
       return;
     }
 

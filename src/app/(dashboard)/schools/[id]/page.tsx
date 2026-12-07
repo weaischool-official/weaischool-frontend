@@ -192,7 +192,7 @@ export default function SchoolDetailPage() {
             {status === "ACTIVE" || status === "TRIAL" ? (
               <button
                 onClick={() => {
-                  if (confirm("Kya aap sach mein suspend karna chahte ho?")) {
+                  if (confirm("Are you sure you want to suspend this school?")) {
                     suspendMutation.mutate();
                   }
                 }}
@@ -376,7 +376,7 @@ export default function SchoolDetailPage() {
           onClick={() => {
             if (
               confirm(
-                "⚠️ FINAL WARNING: Kya aap sach mein ye school DELETE karna chahte ho? YE UNDO NAHI HO SAKTA!"
+                "⚠️ FINAL WARNING: Are you sure you want to DELETE this school? This cannot be undone!"
               )
             ) {
               deleteMutation.mutate();

@@ -276,7 +276,7 @@ export default function SchoolsPage() {
             title={search ? "No results found" : "No schools yet"}
             description={
               search
-                ? `"${search}" se koi school nahi mila`
+                ? `No school found for "${search}"`
                 : "Get started by adding your first school"
             }
             action={

@@ -32,12 +32,12 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 const loginSchema = z.object({
   email: z
     .string()
-    .min(1, "Email zaroori hai")
-    .email("Valid email daalo (e.g., admin@weaischool.com)"),
+    .min(1, "Email is required")
+    .email("Enter a valid email (e.g., admin@weaischool.com)"),
   password: z
     .string()
-    .min(1, "Password zaroori hai")
-    .min(6, "Password kam se kam 6 characters ka ho"),
+    .min(1, "Password is required")
+    .min(6, "Password must be at least 6 characters"),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
@@ -73,10 +73,10 @@ export default function LoginPage() {
       // Check karo — sirf SUPER_ADMIN login kar sake
       if (user.role !== "SUPER_ADMIN") {
         setError(
-          `Access denied. Ye panel sirf Super Admin ke liye hai. Aapka role: ${user.role}`
+          `Access denied. This panel is only for Super Admin. Your role: ${user.role}`
         );
         toast.error("Access Denied", {
-          description: "Ye panel sirf Super Admin ke liye hai",
+          description: "This panel is only for Super Admin",
         });
         return;
       }
@@ -109,7 +109,7 @@ export default function LoginPage() {
         message?: string;
       };
 
-      let errorMessage = "Kuch gadbad hua. Please try again.";
+      let errorMessage = "Something went wrong. Please try again.";
 
       // Network error (backend down)
       if (
@@ -117,19 +117,19 @@ export default function LoginPage() {
         axiosError.message?.includes("Network Error")
       ) {
         errorMessage =
-          "Server se connection nahi ho paa raha. Check karo backend chalu hai ya nahi.";
+          "Cannot reach the server. Please check your internet and try again.";
       }
       // Specific status codes
       else if (axiosError.response?.status === 401) {
-        errorMessage = "Email ya password galat hai";
+        errorMessage = "Wrong email or password";
       } else if (axiosError.response?.status === 429) {
-        errorMessage = "Bahut zyada tries. 15 minute baad try karo.";
+        errorMessage = "Too many tries. Please try again after 15 minutes.";
       } else if (axiosError.response?.status === 403) {
-        errorMessage = "Account suspended ya locked hai. Admin se contact karo.";
+        errorMessage = "Account is suspended or locked. Please contact the admin.";
       } else if (axiosError.response?.status === 404) {
-        errorMessage = "API endpoint nahi mila. Backend properly setup hai?";
+        errorMessage = "Server address not found. Please try again later.";
       } else if (axiosError.response?.status === 500) {
-        errorMessage = "Server error. Backend logs check karo.";
+        errorMessage = "Server error. Please try again later.";
       }
       // Backend error message
       else if (axiosError.response?.data?.error?.message) {
