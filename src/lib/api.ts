@@ -76,7 +76,8 @@ api.interceptors.request.use(
 // ═══════════════════════════════════════════════════════════
 // A 401 on a request that DID carry a token means the access token expired or
 // was revoked. We then use the refresh token ONCE to get a new pair and retry.
-// Only if that fails is the session really over → clear it and go to login.
+// Only if the server REJECTS the refresh token is the session over → clear it and go to login.
+// A timeout, network drop or server error (Render waking up) keeps the session; only that request fails.
 // (A 401 on a request without a token is just rejected, as before, so a
 // hydration race can never log anyone out.)
 
@@ -86,11 +87,13 @@ const SESSION_KEYS = [
   "user", "user_info", "user_profile", "weaischool-admin-auth",
 ];
 
-let refreshInFlight: Promise<string | null> | null = null;
+// A new access token, "rejected" (session really over) or "unreachable" (try again later)
+type RefreshResult = string | "rejected" | "unreachable";
+let refreshInFlight: Promise<RefreshResult> | null = null;
 
-async function refreshAccessToken(): Promise<string | null> {
+async function refreshAccessToken(): Promise<RefreshResult> {
   const refreshToken = localStorage.getItem("refresh_token");
-  if (!refreshToken || refreshToken === "undefined" || refreshToken === "null") return null;
+  if (!refreshToken || refreshToken === "undefined" || refreshToken === "null") return "rejected";
   try {
     // Plain axios (not `api`) so this call never re-enters these interceptors
     const res = await axios.post(
@@ -99,18 +102,19 @@ async function refreshAccessToken(): Promise<string | null> {
       { timeout: 20000, headers: { "Content-Type": "application/json" } }
     );
     const { access_token, refresh_token } = res.data || {};
-    if (!access_token) return null;
+    if (!access_token) return "unreachable";
     localStorage.setItem("access_token", access_token);
     localStorage.setItem("token", access_token);
     if (refresh_token) localStorage.setItem("refresh_token", refresh_token);
     return access_token as string;
-  } catch {
-    return null;
+  } catch (e) {
+    const status = (e as AxiosError)?.response?.status;
+    return status === 400 || status === 401 || status === 403 || status === 422 ? "rejected" : "unreachable";
   }
 }
 
 /** One refresh at a time: parallel 401s all wait for the same refresh call. */
-export function getFreshAccessToken(): Promise<string | null> {
+export function getFreshAccessToken(): Promise<RefreshResult> {
   if (!refreshInFlight) {
     refreshInFlight = refreshAccessToken().finally(() => {
       refreshInFlight = null;
@@ -148,7 +152,11 @@ api.interceptors.response.use(
     ) {
       original._retried = true;
       const newToken = await getFreshAccessToken();
-      if (newToken) {
+      if (newToken === "unreachable") {
+        console.warn("[API Client] Could not refresh the session (server busy or offline) — staying logged in.");
+        return Promise.reject(error);
+      }
+      if (newToken !== "rejected") {
         original.headers.Authorization = `Bearer ${newToken}`;
         return api(original);
       }
@@ -171,7 +179,8 @@ export async function authFetch(input: string, init: RequestInit = {}): Promise<
   if (res.status !== 401 || typeof window === "undefined" || !hadToken) return res;
 
   const newToken = await getFreshAccessToken();
-  if (!newToken) {
+  if (newToken === "unreachable") return res;
+  if (newToken === "rejected") {
     endSessionAndGoToLogin();
     return res;
   }
