@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { studentApi, udiseApi } from "@/lib/api";
+import api, { API_BASE_URL, studentApi, udiseApi } from "@/lib/api";
+import { useAuthStore } from "@/store/authStore";
 import { toast } from "sonner";
 import Link from "next/link";
 import {
@@ -54,6 +55,16 @@ export default function StudentDetailPage() {
     queryFn: () => studentApi.get(studentId).then((r) => r.data),
     enabled: !!studentId,
   });
+
+  const isAdmin = ["SUPER_ADMIN", "SCHOOL_ADMIN"].includes(useAuthStore((st) => st.user?.role) || "");
+  const undoTc = async () => {
+    if (!confirm("Undo the TC? The student becomes Active again in the old class and section.")) return;
+    try {
+      await api.post(`/print/tc-undo/${studentId}`);
+      toast.success("TC undone, student is back in the class");
+      refetch();
+    } catch (e: any) { toast.error(e?.response?.data?.detail || "Could not undo"); }
+  };
 
   // ── UDISE+ check (server): missing / wrong details and documents ──
   const { data: check } = useQuery({
@@ -196,7 +207,7 @@ export default function StudentDetailPage() {
             <div className="relative group">
               {student.photo_url ? (
                 <img
-                  src={student.photo_url.startsWith("http") ? student.photo_url : `${process.env.NEXT_PUBLIC_API_URL?.replace("/api/v1", "") || "http://127.0.0.1:8000"}${student.photo_url}`}
+                  src={student.photo_url.startsWith("http") ? student.photo_url : `${API_BASE_URL.replace("/api/v1", "")}${student.photo_url}`}
                   alt={student.full_name}
                   className="w-24 h-24 rounded-2xl object-cover border-4 border-slate-200"
                 />
@@ -248,6 +259,16 @@ export default function StudentDetailPage() {
                   </span>
                 )}
               </div>
+              {student.status?.toLowerCase() === "transferred" && student.extras?.tc ? (
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-blue-800">
+                  <span>
+                    Left on {student.extras.tc.left_on}{student.extras.tc.no ? ` · TC ${student.extras.tc.no}` : ""}
+                    {student.extras.tc.class_name ? ` · was in ${student.extras.tc.class_name}` : ""}
+                    {student.extras.tc.reason ? ` · ${student.extras.tc.reason}` : ""}
+                  </span>
+                  {isAdmin ? <button type="button" onClick={undoTc} className="text-indigo-700 font-medium hover:underline">Undo TC</button> : null}
+                </div>
+              ) : null}
             </div>
           </div>
 

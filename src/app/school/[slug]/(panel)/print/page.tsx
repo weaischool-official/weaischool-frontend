@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Award, Loader2, Printer, Receipt as ReceiptIcon, Search } from "lucide-react";
+import { Award, Loader2, Printer, Receipt as ReceiptIcon, Search, UserMinus } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
+import { useAuthStore } from "@/store/authStore";
 import {
   buildPages, CERTS, certificateSlip, classOf, fitSlips, MODE, nextNumber, niceDate, PLACEHOLDERS, receiptSlip, rupees,
   type CertStudent, type Paper, type Receipt, type School, type TcFields,
@@ -116,6 +117,9 @@ function CertificatesTab({ setup }: { setup: Setup }) {
   const [search, setSearch] = useState("");
   const [rows, setRows] = useState<CertStudent[] | null>([]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [reload, setReload] = useState(0);
+  const [marking, setMarking] = useState(false);
+  const isAdmin = ["SUPER_ADMIN", "SCHOOL_ADMIN"].includes(useAuthStore((st) => st.user?.role) || "");
 
   useEffect(() => {
     let live = true;
@@ -129,11 +133,27 @@ function CertificatesTab({ setup }: { setup: Setup }) {
         .catch((e) => { if (live) { setRows([]); toast.error(err(e, "Could not load students")); } });
     }, 300);
     return () => { live = false; clearTimeout(t); };
-  }, [classId, search]);
+  }, [classId, search, reload]);
 
   const shown = useMemo(() => (rows || []).filter((r) => !section || r.section_name === section), [rows, section]);
   const chosen = shown.filter((r) => picked.has(r.id));
   const withDues = chosen.filter((s) => s.due > 0);
+  const stillIn = chosen.filter((s) => s.status !== "transferred");
+  // After the TC is printed: student leaves class lists, profile shows Transferred (undo from the profile)
+  const markLeft = async () => {
+    const leftOn = tc.leftOn || issuedOn;
+    if (!confirm(`Mark ${stillIn.length} student${stillIn.length > 1 ? "s" : ""} as left (TC issued, leaving date ${niceDate(leftOn)})? They leave their class, attendance and exam lists. Fee dues stay. You can undo from the student's profile.`)) return;
+    try {
+      setMarking(true);
+      const r = await api.post("/print/tc-issued", {
+        left_on: leftOn, issued_on: issuedOn, reason: tc.reason,
+        students: stillIn.map((s) => ({ student_id: s.id, tc_no: nextNumber(no.trim(), chosen.indexOf(s)) })),
+      });
+      toast.success(`${r.data.data.marked} marked as left (Transferred)`);
+      setReload((k) => k + 1);
+    } catch (e) { toast.error(err(e, "Could not mark students as left")); }
+    finally { setMarking(false); }
+  };
   const tcInput = (key: keyof TcFields, label: string, placeholder = "", kind = "text") => (
     <label className={lab}>{label}<input type={kind} className={input} value={tc[key]} placeholder={placeholder} maxLength={150} onChange={(e) => setTc({ ...tc, [key]: e.target.value })} /></label>
   );
@@ -195,6 +215,14 @@ function CertificatesTab({ setup }: { setup: Setup }) {
       )}
       <PrintPanel slips={chosen.map((s, i) => certificateSlip(setup.school, s, { type, title, body, no: nextNumber(no.trim(), i), issuedOn, tc }))}
         defaultPerPage={1} what="certificate" />
+      {type.key === "tc" && isAdmin && stillIn.length > 0 && (
+        <div className={`${card} p-4 flex flex-wrap items-center gap-3`}>
+          <p className="text-sm text-slate-700 flex-1 min-w-[220px]">TC printed? Mark {stillIn.length === 1 ? stillIn[0].name : `these ${stillIn.length} students`} as left: status becomes Transferred and the name leaves class, attendance and exam lists.</p>
+          <button type="button" className={btnPrimary} disabled={marking} onClick={markLeft}>
+            {marking ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserMinus className="w-4 h-4" />} Mark as left (TC issued)
+          </button>
+        </div>
+      )}
     </div>
   );
 }
