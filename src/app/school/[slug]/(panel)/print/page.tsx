@@ -175,10 +175,10 @@ function CertificatesTab({ setup }: { setup: Setup }) {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {tcInput("leftOn", "Date of leaving", "", "date")}
             {tcInput("reason", "Reason for leaving", "e.g. Parent's request")}
-            {tcInput("result", "Last exam and result", "e.g. Annual 2026, Passed")}
-            {tcInput("promoted", "Qualified for promotion", "e.g. Yes, to Class 6")}
-            {tcInput("workingDays", "Total working days")}
-            {tcInput("presentDays", "Days present")}
+            {tcInput("result", "Last exam and result", "From results")}
+            {tcInput("promoted", "Qualified for promotion", "From results")}
+            {tcInput("workingDays", "Total working days", "From attendance")}
+            {tcInput("presentDays", "Days present", "From attendance")}
             {tcInput("conduct", "General conduct")}
             {tcInput("remarks", "Other remarks")}
           </div>
@@ -189,7 +189,7 @@ function CertificatesTab({ setup }: { setup: Setup }) {
           </label>
         )}
         <p className="text-xs text-slate-500">
-          The number goes up by one for each student. Issued certificates are not saved here, so keep your register. Missing details print blank, to fill by hand.
+          Every detail is filled from the school records (student profile, parents, results, attendance). Leave a box empty to use the record; what you type replaces it for all chosen students. The number goes up by one for each student. A detail missing in the records prints as a line to fill by hand.
         </p>
       </div>
       <div className={`${card} p-4 grid gap-4 sm:grid-cols-3`}>

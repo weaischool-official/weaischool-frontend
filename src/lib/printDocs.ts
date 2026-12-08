@@ -14,6 +14,10 @@ export interface CertStudent {
   admission_date: string; gender: string; category: string; nationality: string; status: string;
   father_name: string; mother_name: string; address: string; class_name: string; section_name: string;
   admission_class: string; session: string; due: number;
+  // filled by /print/students so nothing has to be typed
+  religion?: string; mother_tongue?: string; class_level?: number | null; previous_school?: string; left_on?: string; leave_reason?: string;
+  tc_no?: string; last_exam?: string; last_result?: string; last_percentage?: number | null; next_class?: string;
+  working_days?: number | null; present_days?: number | null; subjects?: string;
 }
 export interface Paper { w: number; h: number; perPage: 1 | 2 | 4 }
 
@@ -56,6 +60,10 @@ function head(s: School): string {
     ${lines.map((x) => `<div class="muted">${esc(x)}</div>`).join("")}</div></div>`;
 }
 
+const ORD = ["", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth", "Eleventh", "Twelfth"];
+const cap = (x?: string) => (x ? x.charAt(0).toUpperCase() + x.slice(1) : "");
+const val = (v: string) => (v ? `<b>${esc(v)}</b>` : `<span class="blank">${BLANK}</span>`);
+
 export function receiptSlip(school: School, r: Receipt): string {
   const rows = r.items.map((i) => `<tr><td>${esc(i.fee_name)}${i.label ? " · " + esc(i.label) : ""}</td><td class="r">${rupees(i.amount)}</td></tr>`).join("");
   return `${head(school)}<div class="title">FEE RECEIPT</div>
@@ -82,6 +90,25 @@ export const CERTS: CertType[] = [
 export const PLACEHOLDERS = ["name", "father", "mother", "class", "session", "adm_no", "roll_no", "pen", "dob", "dob_words", "admission_date",
   "address", "child_of", "he_she", "his_her", "him_her"];
 
+/** Certificate text as HTML: the student's details in bold, missing ones as a line to fill by hand */
+export function fillHtml(body: string, s: CertStudent): string {
+  const v = values(s);
+  return body.split(/(\{\w+\})/).map((part) => {
+    const k = part.match(/^\{(\w+)\}$/)?.[1];
+    return k && k in v ? (["child_of", "he_she", "his_her", "him_her"].includes(k) ? esc(v[k]) : val(v[k])) : esc(part);
+  }).join("");
+}
+
+function values(s: CertStudent): Record<string, string> {
+  const g = s.gender === "male" ? ["son of", "he", "his", "him"] : s.gender === "female" ? ["daughter of", "she", "her", "her"]
+    : ["child of", "he/she", "his/her", "him/her"];
+  return {
+    name: s.name, father: s.father_name, mother: s.mother_name, class: classOf(s), session: s.session, adm_no: s.admission_number,
+    roll_no: s.roll_number, pen: s.pen, dob: niceDate(s.date_of_birth), dob_words: dateInWords(s.date_of_birth),
+    admission_date: niceDate(s.admission_date), address: s.address, child_of: g[0], he_she: g[1], his_her: g[2], him_her: g[3],
+  };
+}
+
 export function fillText(body: string, s: CertStudent): string {
   const g = s.gender === "male" ? ["son of", "he", "his", "him"] : s.gender === "female" ? ["daughter of", "she", "her", "her"]
     : ["child of", "he/she", "his/her", "him/her"];
@@ -95,22 +122,47 @@ export function fillText(body: string, s: CertStudent): string {
 
 export interface TcFields { result: string; promoted: string; workingDays: string; presentDays: string; conduct: string; leftOn: string; reason: string; remarks: string }
 
+/** TC values from the school records; anything typed on the page wins (blank = use the record) */
+export function tcAuto(s: CertStudent): TcFields {
+  const pct = s.last_percentage != null ? ` (${s.last_percentage}%)` : "";
+  const res = s.last_result ? `${s.last_exam || "Last exam"}: ${cap(s.last_result)}${pct}` : "";
+  const pass = s.last_result === "pass";
+  return {
+    result: res,
+    promoted: !s.last_result ? "" : pass ? `Yes${s.next_class ? `, to ${s.next_class}` : ""}` : "No",
+    workingDays: s.working_days ? String(s.working_days) : "", presentDays: s.working_days ? String(s.present_days ?? 0) : "",
+    conduct: "Good", leftOn: s.left_on || "", reason: s.leave_reason || "", remarks: "",
+  };
+}
+
 export function certificateSlip(school: School, s: CertStudent, o: { type: CertType; title: string; body: string; no: string; issuedOn: string; tc: TcFields }): string {
-  const top = `${head(school)}<div class="title">${esc(o.title)}</div><div class="row"><span>No: ${esc(o.no || BLANK)}</span><span>Date: ${niceDate(o.issuedOn) || BLANK}</span></div>`;
-  const signs = (l: string[]) => `<div class="signs">${l.map((x) => `<span>${x}</span>`).join("")}</div>`;
-  if (o.type.key !== "tc") return `${top}<div class="body">${esc(fillText(o.body, s))}</div>${signs(["Class teacher", "School seal", "Principal"])}`;
-  const t = o.tc;
+  const no = o.no || (o.type.key === "tc" ? s.tc_no || "" : "");
+  const top = `${head(school)}<div class="band"><span>${esc(o.title)}</span></div>
+    <div class="meta"><span>Certificate No.: ${val(no)}</span><span>Admission No.: ${val(s.admission_number)}</span><span>Date: ${val(niceDate(o.issuedOn))}</span></div>`;
+  const signs = (l: string[]) => `<div class="signs">${l.map((x) => `<div><i></i><span>${x}</span></div>`).join("")}</div>`;
+  const place = [school.city, school.state].filter(Boolean).join(", ");
+  const foot = `<div class="place">Place: ${val(place)}<br>Date: ${val(niceDate(o.issuedOn))}</div>`;
+  if (o.type.key !== "tc")
+    return `<div class="cert">${top}<div class="body">${fillHtml(o.body, s)}</div>${foot}${signs(["Class Teacher", "Checked by", "Principal (Seal)"])}</div>`;
+  const auto = tcAuto(s);
+  const t = Object.fromEntries(Object.entries(auto).map(([k, v]) => [k, (o.tc[k as keyof TcFields] || "").trim() || v])) as unknown as TcFields;
+  const lvl = s.class_level && ORD[s.class_level] ? ` (${ORD[s.class_level]})` : "";
   const rows: [string, string][] = [
-    ["Admission no.", s.admission_number], ["PEN (UDISE+)", s.pen], ["Name of student", s.name], ["Mother's name", s.mother_name],
-    ["Father's name", s.father_name], ["Nationality", s.nationality], ["Category", s.category === "not_specified" ? "" : s.category.toUpperCase()],
+    ["Name of the student", s.name], ["Mother's name", s.mother_name], ["Father's / Guardian's name", s.father_name],
     ["Date of birth (in figures)", niceDate(s.date_of_birth)], ["Date of birth (in words)", dateInWords(s.date_of_birth)],
-    ["Date of admission and class", [niceDate(s.admission_date), s.admission_class].filter(Boolean).join(", ")],
-    ["Class last studied", classOf(s)], ["Last exam taken and result", t.result], ["Qualified for promotion to a higher class", t.promoted],
-    ["School dues", s.due > 0 ? `${rupees(s.due)} pending` : "No dues pending"], ["Total working days", t.workingDays], ["Days present", t.presentDays],
-    ["General conduct", t.conduct], ["Date of leaving the school", niceDate(t.leftOn)], ["Reason for leaving", t.reason], ["Other remarks", t.remarks],
+    ["Nationality", s.nationality], ["Category (General / SC / ST / OBC)", s.category && s.category !== "not_specified" ? s.category.toUpperCase() : ""],
+    ["Religion", s.religion && s.religion !== "not_specified" ? cap(s.religion) : ""],
+    ["PEN (UDISE+)", s.pen], ["Date of first admission in the school, with class", [niceDate(s.admission_date), s.admission_class].filter(Boolean).join(", ")],
+    ["Class in which the student last studied", classOf(s) ? `${classOf(s)}${lvl}` : ""], ["Session", s.session],
+    ["Last examination taken, with result", t.result], ["Subjects studied", s.subjects || ""],
+    ["Whether qualified for promotion to a higher class", t.promoted],
+    ["School dues", s.due > 0 ? `${rupees(s.due)} pending` : "All dues paid"],
+    ["Total working days in the session", t.workingDays], ["Total days present", t.presentDays], ["General conduct", t.conduct],
+    ["Date of leaving the school", niceDate(t.leftOn)], ["Reason for leaving the school", t.reason], ["Any other remarks", t.remarks],
   ];
-  return `${top}<table class="tc">${rows.map(([k, v], i) => `<tr><td>${i + 1}.</td><td>${k}</td><td><b>${esc(v)}</b></td></tr>`).join("")}</table>
-    <div class="body small">Certified that the above information is in accordance with the school register.</div>${signs(["Class teacher", "Checked by", "Principal with seal"])}`;
+  return `<div class="cert">${top}<table class="tc">${rows.map(([k, v], i) => `<tr><td>${i + 1}.</td><td>${k}</td><td>${val(v)}</td></tr>`).join("")}</table>
+    <div class="note">Certified that the above information is in accordance with the school register.</div>
+    ${foot}${signs(["Prepared by", "Checked by", "Principal (Seal)"])}</div>`;
 }
 
 // ─── Paper ───
@@ -135,6 +187,16 @@ export function buildPages(slips: string[], p: Paper): string {
     .tc td{padding:.22em .3em;vertical-align:top;border-bottom:1px dotted #888} .tc td:first-child{width:2.2em} .tc td:nth-child(2){width:45%}
     .body{white-space:pre-wrap;margin-top:1.6em;line-height:1.9;overflow-wrap:anywhere} .body.small{margin-top:.8em;line-height:1.4}
     .signs{margin-top:auto;padding-top:3em;display:flex;justify-content:space-between;gap:1em}
+    .cert{flex:1;display:flex;flex-direction:column;border:3px double #1f2937;outline:1px solid #1f2937;outline-offset:3px;padding:1.2em 1.5em;font-family:"Times New Roman",Georgia,serif}
+    .cert>*{flex-shrink:0} .cert .head{border-bottom:2px solid #1f2937} .cert h1{font-size:1.9em;letter-spacing:.04em;text-transform:uppercase}
+    .cert .head img{height:4.6em;max-width:7em} .cert .muted{font-size:.85em;color:#222}
+    .band{text-align:center;margin:.9em 0 .6em} .band span{display:inline-block;border:1.5px solid #1f2937;padding:.3em 1.4em;font-weight:700;letter-spacing:.12em;font-size:1.15em;background:#f3f4f6}
+    .meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4em 1.2em;font-size:.95em;border-bottom:1px solid #9ca3af;padding-bottom:.45em}
+    .cert .body{white-space:pre-wrap;text-align:justify;margin-top:1.4em;line-height:2.1;font-size:1.08em}
+    .cert .tc{margin-top:.6em} .cert .tc td{padding:.26em .35em;border-bottom:1px solid #d1d5db} .cert .tc td:nth-child(2){width:46%}
+    .blank{color:#555;letter-spacing:.05em} .note{margin-top:.8em;font-style:italic;font-size:.92em}
+    .place{margin-top:1.2em;font-size:.95em;line-height:1.7}
+    .cert .signs{padding-top:2.6em} .cert .signs>div{flex:1;text-align:center;font-weight:700;font-size:.92em} .cert .signs i{display:block;border-top:1px solid #000;margin:0 12% .3em}
     @media screen{html{background:#e2e8f0} .page{margin:12px auto;box-shadow:0 1px 4px #0003}}
   </style></head><body>${pages.join("")}</body></html>`;
 }
