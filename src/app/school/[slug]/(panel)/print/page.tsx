@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Award, Loader2, Printer, Receipt as ReceiptIcon, Search, UserMinus } from "lucide-react";
+import { Award, Ban, BookMarked, Loader2, Printer, Receipt as ReceiptIcon, Search, UserMinus } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
@@ -20,8 +20,9 @@ const SIZES: Record<string, { label: string; w: number; h: number }> = {
   custom: { label: "Custom size", w: 0, h: 0 },
 };
 const err = (e: unknown, fallback: string) => {
-  const d = (e as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
-  return typeof d === "string" ? d : fallback;
+  const data = (e as { response?: { data?: { detail?: unknown; error?: { message?: unknown } } } })?.response?.data;
+  const d = data?.detail ?? data?.error?.message; // the API error handler sends {error: {message}}
+  return typeof d === "string" ? d.replace(/^\d{3}: /, "") : fallback;
 };
 const todayISO = () => {
   const d = new Date();
@@ -33,7 +34,7 @@ const card = "bg-white border border-slate-200 rounded-xl shadow-sm";
 const lab = "text-sm text-slate-700 font-medium space-y-1.5 block";
 
 export default function PrintPage() {
-  const [tab, setTab] = useState<"receipts" | "certificates">("receipts");
+  const [tab, setTab] = useState<"receipts" | "certificates" | "register">("receipts");
   const [setup, setSetup] = useState<Setup | null>(null);
   const [failed, setFailed] = useState("");
 
@@ -48,7 +49,7 @@ export default function PrintPage() {
         <p className="text-sm text-slate-500 mt-1">Monthly fee receipts class-wise, TC, character and other certificates</p>
       </div>
       <div className="flex gap-1 border-b border-slate-200" role="tablist">
-        {([["receipts", "Fee receipts", ReceiptIcon], ["certificates", "Certificates", Award]] as const).map(([key, label, Icon]) => (
+        {([["receipts", "Fee receipts", ReceiptIcon], ["certificates", "Certificates", Award], ["register", "Certificate register", BookMarked]] as const).map(([key, label, Icon]) => (
           <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
             className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 -mb-px transition-colors ${tab === key ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-900"}`}>
             <Icon className="w-4 h-4" />{label}
@@ -57,7 +58,7 @@ export default function PrintPage() {
       </div>
       {failed ? <p className="text-sm text-red-700">{failed}</p>
         : !setup ? <div className="py-16 grid place-items-center"><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div>
-        : tab === "receipts" ? <ReceiptsTab setup={setup} /> : <CertificatesTab setup={setup} />}
+        : tab === "receipts" ? <ReceiptsTab setup={setup} /> : tab === "certificates" ? <CertificatesTab setup={setup} /> : <RegisterTab setup={setup} />}
     </div>
   );
 }
@@ -110,6 +111,8 @@ function CertificatesTab({ setup }: { setup: Setup }) {
   const [title, setTitle] = useState(CERTS[0].title);
   const [body, setBody] = useState(CERTS[0].body);
   const [no, setNo] = useState("");
+  const [nextNo, setNextNo] = useState<Record<string, string>>({});
+  const [noTyped, setNoTyped] = useState(false);
   const [issuedOn, setIssuedOn] = useState(todayISO());
   const [tc, setTc] = useState<TcFields>(EMPTY_TC);
   const [classId, setClassId] = useState("");
@@ -138,6 +141,21 @@ function CertificatesTab({ setup }: { setup: Setup }) {
   const shown = useMemo(() => (rows || []).filter((r) => !section || r.section_name === section), [rows, section]);
   const chosen = shown.filter((r) => picked.has(r.id));
   const withDues = chosen.filter((s) => s.due > 0);
+  // Next free number per type from the register (filled in until the user types their own)
+  const loadNext = (key: string) => api.get("/print/certificates", { params: { cert_type: "zz" } })
+    .then((r) => { setNextNo(r.data.data.next_no); setNo(r.data.data.next_no[key] || ""); setNoTyped(false); }).catch(() => {});
+  useEffect(() => { loadNext(CERTS[0].key); }, []);
+  // Printing saves every certificate in the register (a used number stops the print)
+  const saveIssued = async () => {
+    try {
+      await api.post("/print/certificates", {
+        cert_type: type.key, title, issued_on: issuedOn,
+        items: chosen.map((s, i) => ({ student_id: s.id, cert_no: nextNumber(no.trim(), i), details: { student: s, title, body: type.key === "tc" ? "" : body, tc } })),
+      });
+      toast.success(`${chosen.length} certificate${chosen.length > 1 ? "s" : ""} saved in the register`);
+      return true;
+    } catch (e) { toast.error(err(e, "Could not save in the register")); return false; }
+  };
   const stillIn = chosen.filter((s) => s.status !== "transferred");
   // After the TC is printed: student leaves class lists, profile shows Transferred (undo from the profile)
   const markLeft = async () => {
@@ -163,12 +181,12 @@ function CertificatesTab({ setup }: { setup: Setup }) {
       <div className={`${card} p-4 space-y-4`}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <label className={lab}>Certificate
-            <select className={input} value={type.key} onChange={(e) => { const t = CERTS.find((c) => c.key === e.target.value)!; setType(t); setTitle(t.title); setBody(t.body); }}>
+            <select className={input} value={type.key} onChange={(e) => { const t = CERTS.find((c) => c.key === e.target.value)!; setType(t); setTitle(t.title); setBody(t.body); if (!noTyped) setNo(nextNo[t.key] || ""); }}>
               {CERTS.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
             </select>
           </label>
           <label className={lab}>Heading<input className={input} value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} /></label>
-          <label className={lab}>First certificate no.<input className={input} value={no} placeholder="e.g. TC/2026/001" maxLength={40} onChange={(e) => setNo(e.target.value)} /></label>
+          <label className={lab}>First certificate no.<input className={input} value={no} placeholder="e.g. TC/2026/001" maxLength={40} onChange={(e) => { setNo(e.target.value); setNoTyped(true); }} /></label>
           <label className={lab}>Date of issue<input type="date" className={input} value={issuedOn} onChange={(e) => setIssuedOn(e.target.value)} /></label>
         </div>
         {type.key === "tc" ? (
@@ -189,7 +207,7 @@ function CertificatesTab({ setup }: { setup: Setup }) {
           </label>
         )}
         <p className="text-xs text-slate-500">
-          Every detail is filled from the school records (student profile, parents, results, attendance). Leave a box empty to use the record; what you type replaces it for all chosen students. The number goes up by one for each student. A detail missing in the records prints as a line to fill by hand.
+          Every detail is filled from the school records (student profile, parents, results, attendance). Leave a box empty to use the record; what you type replaces it for all chosen students. The number goes up by one for each student and is filled in from the register; printing saves each certificate in the Certificate register (reprint or cancel there). A detail missing in the records prints as a line to fill by hand.
         </p>
       </div>
       <div className={`${card} p-4 grid gap-4 sm:grid-cols-3`}>
@@ -214,7 +232,7 @@ function CertificatesTab({ setup }: { setup: Setup }) {
         </p>
       )}
       <PrintPanel slips={chosen.map((s, i) => certificateSlip(setup.school, s, { type, title, body, no: nextNumber(no.trim(), i), issuedOn, tc }))}
-        defaultPerPage={1} what="certificate" />
+        defaultPerPage={1} what="certificate" beforePrint={saveIssued} afterPrint={() => loadNext(type.key)} />
       {type.key === "tc" && isAdmin && stillIn.length > 0 && (
         <div className={`${card} p-4 flex flex-wrap items-center gap-3`}>
           <p className="text-sm text-slate-700 flex-1 min-w-[220px]">TC printed? Mark {stillIn.length === 1 ? stillIn[0].name : `these ${stillIn.length} students`} as left: status becomes Transferred and the name leaves class, attendance and exam lists.</p>
@@ -223,6 +241,106 @@ function CertificatesTab({ setup }: { setup: Setup }) {
           </button>
         </div>
       )}
+    </div>
+  );
+}
+
+// ═════════════════ CERTIFICATE REGISTER ═════════════════
+interface Issued {
+  id: string; cert_type: string; cert_no: string; title: string; student_name: string; admission_number: string; class_name: string;
+  issued_on: string; print_count: number; issued_by: string; cancelled: boolean; cancel_reason: string;
+  details: { student: CertStudent; title: string; body: string; tc: TcFields };
+}
+
+function RegisterTab({ setup }: { setup: Setup }) {
+  const isAdmin = ["SUPER_ADMIN", "SCHOOL_ADMIN"].includes(useAuthStore((st) => st.user?.role) || "");
+  const [kind, setKind] = useState("");
+  const [search, setSearch] = useState("");
+  const [rows, setRows] = useState<Issued[] | null>(null);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    let live = true;
+    const t = setTimeout(() => {
+      api.get("/print/certificates", { params: { cert_type: kind, search: search.trim() } })
+        .then((r) => { if (live) setRows(r.data.data.items); })
+        .catch((e) => { if (live) { setRows([]); toast.error(err(e, "Could not load the register")); } });
+    }, 250);
+    return () => { live = false; clearTimeout(t); };
+  }, [kind, search, reload]);
+
+  const label = (k: string) => CERTS.find((c) => c.key === k)?.label || k;
+  const chosen = (rows || []).filter((r) => picked.has(r.id) && !r.cancelled);
+  // A reprint is drawn again from the saved details, with the same number and date
+  const slips = chosen.map((r) => certificateSlip(setup.school, r.details.student, {
+    type: CERTS.find((c) => c.key === r.cert_type) || CERTS[CERTS.length - 1], title: r.details.title || r.title, body: r.details.body || "",
+    no: r.cert_no, issuedOn: r.issued_on, tc: r.details.tc,
+  }));
+  const reprint = async () => {
+    try {
+      await Promise.all(chosen.map((r) => api.post(`/print/certificates/${r.id}/reprint`)));
+      setReload((k) => k + 1);
+      return true;
+    } catch (e) { toast.error(err(e, "Could not reprint")); return false; }
+  };
+  const cancel = async (r: Issued) => {
+    const reason = prompt(`Cancel certificate ${r.cert_no || ""} of ${r.student_name}? It stays in the register, marked cancelled, and its number can be used again.\n\nReason:`);
+    if (!reason) return;
+    try { await api.post(`/print/certificates/${r.id}/cancel`, { reason }); toast.success("Certificate cancelled"); setReload((k) => k + 1); }
+    catch (e) { toast.error(err(e, "Could not cancel")); }
+  };
+  const toggle = (id: string) => { const n = new Set(picked); if (n.has(id)) n.delete(id); else n.add(id); setPicked(n); };
+
+  return (
+    <div className="space-y-6">
+      <div className={`${card} p-4 grid gap-4 sm:grid-cols-3`}>
+        <label className={lab}>Certificate
+          <select className={input} value={kind} onChange={(e) => { setKind(e.target.value); setPicked(new Set()); }}>
+            <option value="">All certificates</option>{CERTS.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+          </select>
+        </label>
+        <label className={`${lab} sm:col-span-2`}>Search
+          <span className="relative block"><Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+            <input className={`${input} pl-9`} value={search} maxLength={60} placeholder="Student, admission no. or certificate no." onChange={(e) => setSearch(e.target.value)} /></span>
+        </label>
+      </div>
+      <div className={`${card} overflow-x-auto`}>
+        <table className="w-full text-sm min-w-[760px]">
+          <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide">
+            <tr>
+              <th className="px-4 py-3 w-10"><span className="sr-only">Pick to reprint</span></th>
+              <th className="text-left font-medium px-4 py-3">Certificate no.</th><th className="text-left font-medium px-4 py-3">Type</th>
+              <th className="text-left font-medium px-4 py-3">Student</th><th className="text-left font-medium px-4 py-3">Class</th>
+              <th className="text-left font-medium px-4 py-3">Issued on</th><th className="text-left font-medium px-4 py-3">By</th>
+              <th className="text-right font-medium px-4 py-3">Prints</th><th className="px-4 py-3"><span className="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {!rows ? <tr><td colSpan={9} className="py-10 text-center"><Loader2 className="w-5 h-5 animate-spin text-indigo-600 inline" /></td></tr>
+              : rows.length === 0 ? <tr><td colSpan={9} className="py-10 text-center text-slate-500">No certificates yet. They are saved here when you print them on the Certificates tab.</td></tr>
+              : rows.map((r) => (
+                <tr key={r.id} className={r.cancelled ? "opacity-60" : ""}>
+                  <td className="px-4 py-3">{r.cancelled ? null : (
+                    <input type="checkbox" className="w-4 h-4 accent-indigo-600" aria-label={`Pick ${r.cert_no || r.student_name} to reprint`} checked={picked.has(r.id)} onChange={() => toggle(r.id)} />
+                  )}</td>
+                  <td className="px-4 py-3 font-medium text-slate-900 whitespace-nowrap">{r.cert_no || "—"}
+                    {r.cancelled ? <span className="block text-xs font-normal text-red-700">Cancelled: {r.cancel_reason}</span> : null}</td>
+                  <td className="px-4 py-3 text-slate-700">{label(r.cert_type)}</td>
+                  <td className="px-4 py-3 text-slate-900">{r.student_name}<span className="block text-xs text-slate-500">{r.admission_number}</span></td>
+                  <td className="px-4 py-3 text-slate-700">{r.class_name || "—"}</td>
+                  <td className="px-4 py-3 text-slate-700 whitespace-nowrap">{niceDate(r.issued_on)}</td>
+                  <td className="px-4 py-3 text-slate-700">{r.issued_by || "—"}</td>
+                  <td className="px-4 py-3 text-right text-slate-900">{r.print_count}</td>
+                  <td className="px-4 py-3 text-right">{isAdmin && !r.cancelled ? (
+                    <button type="button" className="p-1.5 rounded-md text-slate-500 hover:bg-red-50 hover:text-red-700" aria-label={`Cancel ${r.cert_no || r.student_name}`} title="Cancel" onClick={() => cancel(r)}><Ban className="w-4 h-4" /></button>
+                  ) : null}</td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+      <PrintPanel slips={slips} defaultPerPage={1} what="certificate" beforePrint={reprint} />
     </div>
   );
 }
@@ -271,7 +389,9 @@ function PickList<T>({ rows, id, picked, setPicked, cols, cells, empty }: {
   );
 }
 
-function PrintPanel({ slips, defaultPerPage, what }: { slips: string[]; defaultPerPage: 1 | 4; what: string }) {
+function PrintPanel({ slips, defaultPerPage, what, beforePrint, afterPrint }: {
+  slips: string[]; defaultPerPage: 1 | 4; what: string; beforePrint?: () => Promise<boolean>; afterPrint?: () => void;
+}) {
   const [size, setSize] = useState("a4");
   const [custom, setCustom] = useState({ w: "105", h: "148" });
   const [perPage, setPerPage] = useState<Paper["perPage"]>(defaultPerPage);
@@ -309,7 +429,11 @@ function PrintPanel({ slips, defaultPerPage, what }: { slips: string[]; defaultP
           </select>
         </label>
         <button type="button" className={btnPrimary} disabled={!html || ready !== html}
-          onClick={() => { frame.current?.contentWindow?.focus(); frame.current?.contentWindow?.print(); }}>
+          onClick={async () => {
+            if (beforePrint && !(await beforePrint())) return;
+            frame.current?.contentWindow?.focus(); frame.current?.contentWindow?.print(); // blocks until the print window closes
+            afterPrint?.(); // only now: changing the numbers earlier would redraw the preview mid-print
+          }}>
           <Printer className="w-4 h-4" />Print {slips.length || ""} {what}{slips.length === 1 ? "" : "s"}
         </button>
         {html ? <p className="text-sm text-slate-500 pb-2.5">{Math.ceil(slips.length / perPage)} page(s)</p> : null}
