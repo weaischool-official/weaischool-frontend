@@ -142,14 +142,15 @@ export default function UdiseDashboardPage() {
     };
   }, [allStudents]);
 
-  async function handleExport() {
+  // Whole school: Students, Problems, Enrolment, Progression and Teachers sheets; one class: no Teachers sheet
+  async function handleExport(wholeSchool = false) {
     try {
       toast.loading("Preparing UDISE report...", { id: "udise-export" });
-      const response = await udiseApi.downloadReport({
+      const response = await udiseApi.downloadReport(wholeSchool ? {} : {
         class_id: selectedClassId || undefined,
         section_id: selectedSectionId || undefined,
       });
-      const filename = `UDISE_Report_${selectedClassName || "All"}_${
+      const filename = wholeSchool ? `UDISE_Report_Whole_School_${new Date().toISOString().split("T")[0]}.xlsx` : `UDISE_Report_${selectedClassName || "All"}_${
         selectedSectionName || "All"
       }_${new Date().toISOString().split("T")[0]}.xlsx`;
       downloadBlob(response.data, filename);
@@ -204,8 +205,17 @@ export default function UdiseDashboardPage() {
             Refresh
           </button>
           <button
-            onClick={handleExport}
+            onClick={() => handleExport(true)}
+            title="Excel for the UDISE+ portal: Students, Problems, Enrolment summary, Progression (year-end results) and Teachers"
+            className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm"
+          >
+            <Download className="w-4 h-4" />
+            Whole-school report
+          </button>
+          <button
+            onClick={() => handleExport()}
             disabled={!selectedClassId || allStudents.length === 0}
+            title="Excel for the chosen class: Students, Problems, Enrolment summary and Progression"
             className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-xl text-sm font-medium"
           >
             <Download className="w-4 h-4" />
@@ -469,7 +479,7 @@ export default function UdiseDashboardPage() {
                   </Link>
 
                   <button
-                    onClick={handleExport}
+                    onClick={() => handleExport()}
                     className="flex items-center gap-3 p-4 bg-slate-100 hover:bg-slate-200 rounded-xl text-left"
                   >
                     <div className="w-10 h-10 bg-indigo-500/10 rounded-lg flex items-center justify-center">
