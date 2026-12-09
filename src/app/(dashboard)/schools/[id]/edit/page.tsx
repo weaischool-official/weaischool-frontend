@@ -151,7 +151,7 @@ export default function EditSchoolPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Edit School</h1>
           <p className="text-slate-500 text-sm mt-1">
-            {school?.school_name} ka details update karo
+            Update the details of {school?.school_name}
           </p>
         </div>
       </div>

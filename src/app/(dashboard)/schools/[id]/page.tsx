@@ -353,7 +353,7 @@ export default function SchoolDetailPage() {
           🏫 School Admin Panel
         </h3>
         <p className="text-slate-500 mb-6">
-          Yahan se students, staff, fees, attendance — sab manage karo
+          Manage students, staff, fees and attendance from here
         </p>
         <Link
           href={adminPanelUrl}

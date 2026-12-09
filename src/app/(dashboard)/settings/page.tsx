@@ -19,7 +19,7 @@ export default function SettingsPage() {
         <Info className="w-12 h-12 text-slate-500 mx-auto mb-3" />
         <p className="text-slate-500">Settings page coming soon...</p>
         <p className="text-slate-500 text-sm mt-1">
-          Phase 10 mein add hoga
+          Coming soon
         </p>
       </div>
     </div>

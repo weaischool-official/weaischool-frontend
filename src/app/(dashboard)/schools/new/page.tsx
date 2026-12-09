@@ -86,7 +86,8 @@ export default function NewSchoolPage() {
   };
 
   const createMutation = useMutation({
-    mutationFn: (data: typeof form) => tenantApi.create(data),
+    // An empty admin phone is left out (the API reads "" as a wrong number on older servers)
+    mutationFn: (data: typeof form) => tenantApi.create({ ...data, admin_phone: data.admin_phone.trim() || undefined }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["schools"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
@@ -94,15 +95,18 @@ export default function NewSchoolPage() {
       router.push("/schools");
     },
     onError: (err: unknown) => {
-      const error = err as {
-        response?: { data?: { detail?: string | Array<{ msg: string }> } };
-      };
-      const detail = error?.response?.data?.detail;
-      if (Array.isArray(detail)) {
-        toast.error(detail.map((d) => d.msg).join(", "));
-      } else {
-        toast.error(detail || "Could not create the school.");
-      }
+      // The API answers {error: {message, details: {errors: [{field, message}]}}} (older routes: {detail})
+      const data = (err as { response?: { data?: {
+        detail?: string | Array<{ msg: string }>;
+        error?: { message?: string; details?: { errors?: { field: string; message: string }[] } };
+      } } })?.response?.data;
+      const fieldErrors = data?.error?.details?.errors?.map((e) => `${e.field.replace(/_/g, " ")}: ${e.message.replace(/^Value error, /, "")}`);
+      const detail = data?.detail;
+      toast.error(
+        fieldErrors?.length ? fieldErrors.join(" · ")
+          : Array.isArray(detail) ? detail.map((d) => d.msg).join(", ")
+          : detail || data?.error?.message?.replace(/^\d{3}: /, "") || "Could not create the school.",
+      );
     },
   });
 
@@ -147,7 +151,7 @@ export default function NewSchoolPage() {
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Add New School</h1>
             <p className="text-slate-500 text-sm mt-1">
-              Naya school platform pe register karo
+              Add a new school to the platform
             </p>
           </div>
         </div>
@@ -346,7 +350,7 @@ export default function NewSchoolPage() {
                 School Admin (Principal)
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Ye person school panel manage karega
+                This person manages the school panel
               </p>
             </div>
           </div>
@@ -432,7 +436,7 @@ export default function NewSchoolPage() {
                 className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-mono"
               />
               <p className="text-xs text-slate-500">
-                Kam se kam 8 characters (letters + numbers + symbol)
+                At least 8 characters, with letters and numbers
               </p>
             </div>
           </div>
