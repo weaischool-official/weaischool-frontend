@@ -9,6 +9,11 @@ export interface Receipt {
   roll_number: string; father_name: string; class_name: string; section_name: string; collected_by: string; total: number;
   items: { fee_name: string; label: string; amount: number }[];
 }
+export interface FeeSlip {
+  student_id: string; student_name: string; admission_number: string; roll_number: string; father_name: string;
+  class_name: string; section_name: string; total: number;
+  items: { fee_name: string; label: string; year: string; due_date: string; amount: number }[];
+}
 export interface CertStudent {
   id: string; name: string; admission_number: string; roll_number: string; pen: string; date_of_birth: string;
   admission_date: string; gender: string; category: string; nationality: string; status: string;
@@ -72,6 +77,18 @@ export function receiptSlip(school: School, r: Receipt): string {
     <div class="row"><span>Father: ${esc(r.father_name || BLANK)}</span><span>Adm. no: ${esc(r.admission_number)}</span></div>
     <table class="fee"><tr><th>Fee</th><th class="r">Amount</th></tr>${rows}<tr class="total"><td>Total</td><td class="r">${rupees(r.total)}</td></tr></table>
     <div class="row"><span>Paid by ${esc(MODE[r.mode] || r.mode)}${r.reference ? " · " + esc(r.reference) : ""}</span><span>Received by ${esc(r.collected_by)}</span></div>
+    <div class="signs"><span></span><span>Signature</span></div>`;
+}
+
+/** Fee due slip for parents: every unpaid fee up to the chosen date, with a last date to pay */
+export function feeDueSlip(school: School, f: FeeSlip, o: { upto: string; lastDate: string; note: string }): string {
+  const rows = f.items.map((i) => `<tr><td>${esc(i.fee_name)}${i.label ? " · " + esc(i.label) : ""}${i.due_date ? ` <span class="muted">(due ${niceDate(i.due_date)})</span>` : ""}</td><td class="r">${rupees(i.amount)}</td></tr>`).join("");
+  return `${head(school)}<div class="title">FEE DUE SLIP</div>
+    <div class="row"><span>Dues up to: <b>${niceDate(o.upto)}</b></span><span>Last date to pay: <b>${o.lastDate ? niceDate(o.lastDate) : BLANK}</b></span></div>
+    <div class="row"><span>Name: <b>${esc(f.student_name)}</b></span><span>Class: <b>${esc(classOf(f))}</b></span></div>
+    <div class="row"><span>Father: ${esc(f.father_name || BLANK)}</span><span>Adm. no: ${esc(f.admission_number)}</span></div>
+    <table class="fee"><tr><th>Fee</th><th class="r">Amount due</th></tr>${rows}<tr class="total"><td>Total due</td><td class="r">${rupees(f.total)}</td></tr></table>
+    ${o.note ? `<div class="muted">${esc(o.note)}</div>` : ""}
     <div class="signs"><span></span><span>Signature</span></div>`;
 }
 
