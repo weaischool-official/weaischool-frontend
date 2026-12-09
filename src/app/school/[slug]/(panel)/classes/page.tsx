@@ -758,6 +758,9 @@ function ClassGroup({
   );
 }
 
+// Indian sessions run April to March: in Jan-Mar the running session began last year
+const sessionStartYear = () => { const d = new Date(); return d.getMonth() < 3 ? d.getFullYear() - 1 : d.getFullYear(); };
+
 export default function ClassesPage() {
   const queryClient = useQueryClient();
   const [showAddForm, setShowAddForm] = useState(false);
@@ -815,7 +818,7 @@ export default function ClassesPage() {
 
   const createYearMutation = useMutation({
     mutationFn: () => {
-      const year = new Date().getFullYear();
+      const year = sessionStartYear();
       return academicYearApi.create({
         name: `${year}-${year + 1}`,
         start_date: `${year}-04-01`,
@@ -827,7 +830,7 @@ export default function ClassesPage() {
       queryClient.invalidateQueries({ queryKey: ["academic-years"] });
       toast.success("Academic year created!");
     },
-    onError: () => toast.error("Failed to create academic year"),
+    onError: (err: unknown) => toast.error(apiMsg(err, "Failed to create academic year")),
   });
 
   const createMutation = useMutation({
@@ -913,7 +916,7 @@ export default function ClassesPage() {
   };
 
   if (!isLoading && academicYears.length === 0) {
-    const year = new Date().getFullYear();
+    const year = sessionStartYear();
     return (
       <div className="max-w-2xl mx-auto mt-10">
         <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-2xl p-8 text-center">
