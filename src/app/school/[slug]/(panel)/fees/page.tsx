@@ -5,6 +5,7 @@ import {
   IndianRupee, Search, Loader2, Receipt, Printer, Ban, BellRing, Plus, Trash2, Wallet, CalendarClock,
   AlertTriangle, Users, Percent, X,
 } from "lucide-react";
+import { byClassOrder } from "@/lib/classOrder";
 import { toast } from "sonner";
 import api from "@/lib/api";
 import { StatCard } from "@/components/shared/StatCard";
@@ -61,8 +62,8 @@ export default function FeesPage() {
   const loadSetup = useCallback(async () => {
     try {
       const d: Setup = (await api.get("/fees/setup")).data.data;
-      // "Class 2" before "Class 10"
-      d.classes.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      // Play Group … UKG, then "Class 2" before "Class 10"
+      d.classes.sort(byClassOrder);
       setSetup(d);
     } catch (e) {
       toast.error(err(e, "Could not load fee settings"));

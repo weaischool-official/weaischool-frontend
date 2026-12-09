@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { classApi, academicYearApi, sectionApi, staffApi } from "@/lib/api";
 import { toast } from "sonner";
+import { SCHOOL_CLASSES, classRank, byClassOrder } from "@/lib/classOrder";
 import {
   BookOpen,
   Plus,
@@ -768,7 +769,7 @@ export default function ClassesPage() {
   const [showBulkSections, setShowBulkSections] = useState(false);
   const [addSectionFor, setAddSectionFor] = useState<ClassItem | null>(null);
   const [newClass, setNewClass] = useState({ name: "", numeric_level: 1 });
-  const [bulkRange, setBulkRange] = useState({ from: 1, to: 12 });
+  const [bulkRange, setBulkRange] = useState({ from: 0, to: SCHOOL_CLASSES.length - 1 }); // indexes into SCHOOL_CLASSES
   const [bulkProgress, setBulkProgress] = useState({
     current: 0,
     total: 0,
@@ -795,10 +796,10 @@ export default function ClassesPage() {
   });
 
   const classes = asItems<ClassItem>(classesData);
-  // Natural order (Class 1, 2 … 10, 11, 12) even when numeric_level is not set
-  const sortedClasses = [...classes].sort((a, b) =>
-    a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" })
-  );
+  // Play Group, Nursery, LKG, UKG, Class 1 … 12 (by level; older classes without a level by their name)
+  const sortedClasses = [...classes].sort((a, b) => byClassOrder(
+    { name: a.name, numeric_level: a.numeric_level ?? a.class_level },
+    { name: b.name, numeric_level: b.numeric_level ?? b.class_level }));
 
   const { data: staffData } = useQuery({
     queryKey: ["staff-teachers"],
@@ -860,36 +861,33 @@ export default function ClassesPage() {
   });
 
   const handleBulkCreate = async () => {
-    const total = bulkRange.to - bulkRange.from + 1;
+    const picked = SCHOOL_CLASSES.slice(bulkRange.from, bulkRange.to + 1);
+    const total = picked.length;
     setBulkProgress({ current: 0, total, running: true });
 
-    const existingLevels = new Set(
-      classes
-        .map((c) => c.numeric_level ?? c.class_level)
-        .filter((l) => l !== undefined)
-    );
+    const existingLevels = new Set(classes.map((c) => classRank(c.name, c.numeric_level ?? c.class_level)));
 
     let successCount = 0;
     let skipCount = 0;
     let failCount = 0;
 
-    for (let i = bulkRange.from; i <= bulkRange.to; i++) {
+    for (const [n, k] of picked.entries()) {
       setBulkProgress({
-        current: i - bulkRange.from + 1,
+        current: n + 1,
         total,
         running: true,
       });
 
-      if (existingLevels.has(i)) {
+      if (existingLevels.has(k.level)) {
         skipCount++;
         continue;
       }
 
       try {
         await classApi.create({
-          name: `Class ${i}`,
-          numeric_level: i,
-          class_level: i,
+          name: k.name,
+          numeric_level: k.level,
+          class_level: k.level,
           academic_year_id: currentYear?.id,
         });
         successCount++;
@@ -992,7 +990,7 @@ export default function ClassesPage() {
             className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs text-slate-700 rounded-xl transition-colors text-sm font-medium"
           >
             <Zap className="w-4 h-4" />
-            Auto Create (1-12)
+            Auto Create (Play Group–12)
           </button>
           <button
             type="button"
@@ -1016,7 +1014,7 @@ export default function ClassesPage() {
           <BookOpen className="w-16 h-16 text-gray-700 mx-auto mb-4" />
           <h3 className="text-xl font-bold text-foreground mb-2">No Classes Yet</h3>
           <p className="text-slate-500 mb-6">
-            Create classes to get started. Use Auto Create to add Class 1-12 instantly.
+            Create classes to get started. Use Auto Create to add Play Group to Class 12 instantly.
           </p>
           <div className="flex gap-3 justify-center flex-wrap">
             <button
@@ -1025,7 +1023,7 @@ export default function ClassesPage() {
               className="flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition-colors font-medium"
             >
               <Zap className="w-4 h-4" />
-              Auto Create Classes 1-12
+              Auto Create Play Group–12
             </button>
             <button
               type="button"
@@ -1104,14 +1102,14 @@ export default function ClassesPage() {
                   onChange={(e) =>
                     setNewClass({
                       ...newClass,
-                      numeric_level: parseInt(e.target.value) || 1,
+                      numeric_level: Number.isNaN(parseInt(e.target.value)) ? 1 : parseInt(e.target.value),
                     })
                   }
-                  min={0}
-                  max={15}
+                  min={-3}
+                  max={12}
                   className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
-                <p className="text-xs text-slate-500">0 = Nursery · 1 = Class 1 · 12 = Class 12</p>
+                <p className="text-xs text-slate-500">-3 = Play Group · -2 = Nursery · -1 = LKG · 0 = UKG · 1 = Class 1 · 12 = Class 12</p>
               </div>
 
               <div className="flex gap-3 pt-2">
@@ -1201,47 +1199,26 @@ export default function ClassesPage() {
                       <label htmlFor="bulk-from" className="text-sm font-medium text-slate-700">
                         From Class
                       </label>
-                      <input
-                        id="bulk-from"
-                        type="number"
-                        value={bulkRange.from}
-                        onChange={(e) =>
-                          setBulkRange({
-                            ...bulkRange,
-                            from: parseInt(e.target.value) || 1,
-                          })
-                        }
-                        min={1}
-                        max={12}
-                        className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                      />
+                      <select id="bulk-from" value={bulkRange.from} onChange={(e) => setBulkRange({ ...bulkRange, from: Number(e.target.value) })} className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        {SCHOOL_CLASSES.map((k, i) => <option key={k.name} value={i}>{k.name}</option>)}
+                      </select>
                     </div>
                     <div className="space-y-2">
                       <label htmlFor="bulk-to" className="text-sm font-medium text-slate-700">
                         To Class
                       </label>
-                      <input
-                        id="bulk-to"
-                        type="number"
-                        value={bulkRange.to}
-                        onChange={(e) =>
-                          setBulkRange({
-                            ...bulkRange,
-                            to: parseInt(e.target.value) || 12,
-                          })
-                        }
-                        min={1}
-                        max={12}
-                        className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                      />
+                      <select id="bulk-to" value={bulkRange.to} onChange={(e) => setBulkRange({ ...bulkRange, to: Number(e.target.value) })} className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        {SCHOOL_CLASSES.map((k, i) => <option key={k.name} value={i}>{k.name}</option>)}
+                      </select>
                     </div>
                   </div>
 
                   <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-3 flex items-start gap-2">
                     <AlertCircle className="w-4 h-4 text-yellow-700 flex-shrink-0 mt-0.5" />
                     <p className="text-xs text-yellow-700">
-                      This will attempt to create {bulkRange.to - bulkRange.from + 1}{" "}
-                      classes (Class {bulkRange.from} to Class {bulkRange.to})
+                      {bulkRange.to < bulkRange.from
+                        ? "\"To\" must come after \"From\"."
+                        : `This will create ${bulkRange.to - bulkRange.from + 1} classes (${SCHOOL_CLASSES[bulkRange.from].name} to ${SCHOOL_CLASSES[bulkRange.to].name})`}
                     </p>
                   </div>
 
@@ -1249,7 +1226,8 @@ export default function ClassesPage() {
                     <button
                       type="button"
                       onClick={handleBulkCreate}
-                      className="flex-1 flex items-center justify-center gap-2 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-colors"
+                      disabled={bulkRange.to < bulkRange.from}
+                      className="flex-1 flex items-center justify-center gap-2 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Zap className="w-4 h-4" />
                       Create All

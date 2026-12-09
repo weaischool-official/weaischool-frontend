@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { FileText, Plus, Trash2, ArrowLeft, Loader2, Save, AlertTriangle, Eye, EyeOff, Settings } from "lucide-react";
+import { byClassOrder } from "@/lib/classOrder";
 import { toast } from "sonner";
 import api from "@/lib/api";
 
@@ -154,8 +155,8 @@ function CreateExam({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     api.get("/classes").then((r) => {
-      const c = list(r.data).map((x: any) => ({ id: x.id, name: x.name }));
-      setClasses(c.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })));
+      const c = list(r.data).map((x: any) => ({ id: x.id, name: x.name, numeric_level: x.numeric_level }));
+      setClasses(c.sort(byClassOrder));
     }).catch(() => toast.error("Failed to load classes"));
     api.get("/exam-types").then((r) => {
       const saved: string[] = (r.data?.data ?? r.data).items.map((t: any) => t.name);
