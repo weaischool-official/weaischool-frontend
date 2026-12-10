@@ -25,6 +25,8 @@ import {
   Key,
   Copy,
   Check,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import ClassSectionSelector from "@/components/school/students/ClassSectionSelector";
 import ComplianceBadge from "@/components/school/students/ComplianceBadge";
@@ -366,6 +368,36 @@ export default function StudentsPage() {
                 deletingId={deleteMutation.variables}
               />
             </>
+          )}
+
+          {/* Pagination: a class can fill more than one page (50 a page) */}
+          {!isLoading && totalPages > 1 && (
+            <div className="flex items-center justify-between flex-wrap gap-3">
+              <p className="text-slate-500 text-sm">
+                Showing {(page - 1) * perPage + 1}–{Math.min(page * perPage, totalStudents)} of {totalStudents} students
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setPage(page - 1)}
+                  disabled={page <= 1 || isFetching}
+                  className="flex items-center px-3 py-1.5 text-sm rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40"
+                >
+                  <ChevronLeft className="w-4 h-4 mr-1" />
+                  Prev
+                </button>
+                <span className="text-sm text-slate-600">
+                  Page {page} of {totalPages}
+                </span>
+                <button
+                  onClick={() => setPage(page + 1)}
+                  disabled={page >= totalPages || isFetching}
+                  className="flex items-center px-3 py-1.5 text-sm rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40"
+                >
+                  Next
+                  <ChevronRight className="w-4 h-4 ml-1" />
+                </button>
+              </div>
+            </div>
           )}
         </>
       )}
