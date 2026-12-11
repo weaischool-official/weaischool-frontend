@@ -52,7 +52,7 @@ export default function ClassSectionSelector({
   const [selectedClass, setSelectedClass] = useState<ClassItem | null>(null);
 
   // ── Fetch academic years ──
-  const { data: yearsData } = useQuery({
+  const { data: yearsData, isLoading: yearsLoading } = useQuery({
     queryKey: ["academic-years"],
     queryFn: () => academicYearApi.list().then((r) => r.data),
   });
@@ -66,11 +66,13 @@ export default function ClassSectionSelector({
     academicYears[0];
 
   // ── Fetch classes ──
-  const { data: classesData, isLoading: classesLoading } = useQuery({
+  const { data: classesData, isPending: classesPending } = useQuery({
     queryKey: ["classes", currentYear?.id],
     queryFn: () => classApi.list(currentYear?.id).then((r) => r.data),
     enabled: !!currentYear?.id,
   });
+  // v5: a query waiting on `enabled` is not isLoading, so "No classes" showed before the year arrived
+  const classesLoading = yearsLoading || (!!currentYear?.id && classesPending);
 
   const classes: ClassItem[] = Array.isArray(classesData)
     ? classesData

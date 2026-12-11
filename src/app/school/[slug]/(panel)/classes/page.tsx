@@ -776,7 +776,7 @@ export default function ClassesPage() {
     running: false,
   });
 
-  const { data: yearsData } = useQuery({
+  const { data: yearsData, isLoading: yearsLoading } = useQuery({
     queryKey: ["academic-years"],
     queryFn: () => academicYearApi.list().then((r) => r.data),
   });
@@ -787,13 +787,15 @@ export default function ClassesPage() {
 
   const {
     data: classesData,
-    isLoading,
+    isPending: classesPending,
     refetch,
   } = useQuery({
     queryKey: ["classes", currentYear?.id],
     queryFn: () => classApi.list(currentYear?.id).then((r) => r.data),
     enabled: !!currentYear?.id,
   });
+  // v5: a query waiting on `enabled` is not isLoading, so "No classes" showed before the year arrived
+  const isLoading = yearsLoading || (!!currentYear?.id && classesPending);
 
   const classes = asItems<ClassItem>(classesData);
   // Play Group, Nursery, LKG, UKG, Class 1 … 12 (by level; older classes without a level by their name)

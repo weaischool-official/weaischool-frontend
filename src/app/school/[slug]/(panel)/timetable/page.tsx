@@ -270,7 +270,7 @@ export default function TimetablePage() {
   };
 
   // 1. Academic Years
-  const { data: yearsData } = useQuery({
+  const { data: yearsData, isLoading: yearsLoading } = useQuery({
     queryKey: ["academic-years"],
     queryFn: () => academicYearApi.list().then((r) => r.data),
   });
@@ -278,11 +278,13 @@ export default function TimetablePage() {
   const currentYear = academicYears.find((y) => y.is_current || y.is_active) || academicYears[0];
 
   // 2. Classes
-  const { data: classesData, isLoading: classesLoading, refetch: refetchClasses } = useQuery({
+  const { data: classesData, isPending: classesPending, refetch: refetchClasses } = useQuery({
     queryKey: ["classes", currentYear?.id],
     queryFn: () => classApi.list(currentYear?.id).then((r) => r.data),
     enabled: !!currentYear?.id,
   });
+  // v5: a query waiting on `enabled` is not isLoading, so "No classes" showed before the year arrived
+  const classesLoading = yearsLoading || (!!currentYear?.id && classesPending);
   const classes = useMemo(() => {
     const c = asItems<ClassItem>(classesData);
     return [...c].sort((a, b) => (a.numeric_level ?? a.class_level ?? 0) - (b.numeric_level ?? b.class_level ?? 0));

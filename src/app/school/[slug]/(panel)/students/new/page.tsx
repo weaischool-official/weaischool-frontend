@@ -370,7 +370,8 @@ export default function AddStudentPage() {
   }, []);
 
   // ── FETCH CLASSES ──
-  const { data: classesRaw, isLoading: classesLoading, error: classesError } = useQuery({
+  // isPending, not isLoading: the query waits for tenantId (set after mount), and "No classes" showed meanwhile
+  const { data: classesRaw, isPending: classesLoading, error: classesError } = useQuery({
     queryKey: ["classes-direct", tenantId],
     queryFn: async () => {
       const res = await authFetch(`${API_BASE}/classes/`, {
