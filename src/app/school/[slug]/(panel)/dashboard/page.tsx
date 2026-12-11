@@ -8,6 +8,7 @@ import {
   IndianRupee, Loader2, MessageSquareWarning, Printer, Receipt, RefreshCw, ShoppingBag, UserCog, Users, Wallet, Clock, CheckCircle2,
 } from "lucide-react";
 import api from "@/lib/api";
+import { pageOn, useModules } from "@/lib/modules";
 
 // Shape of GET /dashboard (backend routers/dashboard.py); money is null for office staff
 interface Dash {
@@ -36,6 +37,9 @@ export default function SchoolDashboardPage() {
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(true);
   const [yearEnd, setYearEnd] = useState<{ name: string; days: number } | null>(null);
+  // Cards and links of modules switched off for this school are hidden
+  const { data: mods } = useModules();
+  const on = (page: string) => pageOn(mods, page);
 
   const fetchDash = () =>
     api.get("/dashboard").then((r) => { setD(r.data.data); setFailed(false); }).catch(() => setFailed(true)).finally(() => setBusy(false));
@@ -57,7 +61,7 @@ export default function SchoolDashboardPage() {
     d.alerts.complaints_open > 0 && { href: `${base}/complaints`, text: `${d.alerts.complaints_open} open complaint${d.alerts.complaints_open > 1 ? "s" : ""}`, icon: MessageSquareWarning },
     d.school.sections_with_students > 0 && d.attendance.sections_marked < d.school.sections_with_students && {
       href: `${base}/attendance`, text: `Attendance not marked in ${d.school.sections_with_students - d.attendance.sections_marked} of ${d.school.sections_with_students} sections today`, icon: Calendar },
-  ].filter(Boolean) as { href: string; text: string; icon: React.ElementType }[] : [];
+  ].filter(Boolean).filter((a) => on((a as { href: string }).href.split("/").pop() || "")) as { href: string; text: string; icon: React.ElementType }[] : [];
 
   const quickLinks: [string, string, string, React.ElementType][] = [
     ["students", "Students", "Student records", Users], ["staff", "Staff", "Teachers & support staff", UserCog],
@@ -72,7 +76,7 @@ export default function SchoolDashboardPage() {
 
   const present = d && d.attendance.students_marked ? Math.round((d.attendance.present / d.attendance.students_marked) * 100) : null;
   const maxDay = d ? Math.max(1, ...d.trend.map((t) => t.fees + t.sales)) : 1;
-  const setupDone = d && d.school.classes > 0 && d.school.students > 0 && d.school.staff > 0 && d.setup.attendance_started && d.setup.fees_configured;
+  const setupDone = d && d.school.classes > 0 && d.school.students > 0 && d.school.staff > 0 && (!on("attendance") || d.setup.attendance_started) && (!on("fees") || d.setup.fees_configured);
 
   return (
     <div className="space-y-6">
@@ -102,17 +106,17 @@ export default function SchoolDashboardPage() {
         <>
           {/* Money first: what came in today and this month */}
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <Kpi href={`${base}/fees`} icon={IndianRupee} label="Fees collected today" value={rupees(d.fees.today)}
-              lines={[`This month ${rupees(d.fees.this_month)}`, `${d.fees.receipts_today} receipt${d.fees.receipts_today === 1 ? "" : "s"} today`]} />
-            <Kpi href={`${base}/sales`} icon={ShoppingBag} label="Item sales today" value={rupees(d.sales.today)}
-              lines={[`This month ${rupees(d.sales.this_month)}`, `${d.sales.bills_today} bill${d.sales.bills_today === 1 ? "" : "s"} today`]} />
+            {on("fees") && <Kpi href={`${base}/fees`} icon={IndianRupee} label="Fees collected today" value={rupees(d.fees.today)}
+              lines={[`This month ${rupees(d.fees.this_month)}`, `${d.fees.receipts_today} receipt${d.fees.receipts_today === 1 ? "" : "s"} today`]} />}
+            {on("sales") && <Kpi href={`${base}/sales`} icon={ShoppingBag} label="Item sales today" value={rupees(d.sales.today)}
+              lines={[`This month ${rupees(d.sales.this_month)}`, `${d.sales.bills_today} bill${d.sales.bills_today === 1 ? "" : "s"} today`]} />}
             <Kpi href={`${base}/finance-reports`} icon={BarChart3} label="Money in this month" value={rupees(d.fees.this_month + d.sales.this_month)}
               lines={[`Fees ${rupees(d.fees.this_month)} + items ${rupees(d.sales.this_month)}`, `This year (from 1 Apr) fees ${rupees(d.fees.this_year)}`]} />
-            {d.money ? (
+            {d.money && (on("expenses") || on("salaries")) ? (
               <Kpi href={`${base}/expenses`} icon={Wallet} label="Money out this month" value={rupees(d.money.out_month)}
                 lines={[`Salary ${rupees(d.money.salary_month)} · expenses ${rupees(d.money.expenses_month)}`,
                   `Left this month ${rupees(d.money.left_month)}`]} warn={d.money.left_month < 0} />
-            ) : (
+            ) : on("fees") && (
               <Kpi href={`${base}/fees`} icon={AlertTriangle} label="Fee dues (all)" value={rupees(d.fees.outstanding)}
                 lines={[`Overdue ${rupees(d.fees.overdue)}`, `${d.fees.overdue_students} students overdue`]} />
             )}
@@ -133,7 +137,7 @@ export default function SchoolDashboardPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* Last 7 days of money in */}
-            <section className={`${card} p-5 lg:col-span-2`}>
+            {(on("fees") || on("sales")) && <section className={`${card} p-5 lg:col-span-2`}>
               <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
                 <h2 className="text-base font-semibold text-slate-900">Money in, last 7 days</h2>
                 <p className="text-xs text-slate-500 flex items-center gap-3">
@@ -156,10 +160,10 @@ export default function SchoolDashboardPage() {
                   );
                 })}
               </div>
-            </section>
+            </section>}
 
             {/* Fee dues */}
-            <section className={`${card} p-5`}>
+            {on("fees") && <section className={`${card} p-5`}>
               <h2 className="text-base font-semibold text-slate-900 mb-3">Fee dues</h2>
               <Row label="Still to collect" value={rupees(d.fees.outstanding)} strong />
               <Row label="Overdue" value={rupees(d.fees.overdue)} warn={d.fees.overdue > 0} />
@@ -167,12 +171,12 @@ export default function SchoolDashboardPage() {
               <Row label="Due later this month" value={rupees(d.fees.due_this_month)} />
               <Row label="Item bills put into fees (month)" value={rupees(d.sales.to_fees_month)} />
               <Link href={`${base}/fees`} className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-indigo-700 hover:underline">Open Fees <ArrowRight className="w-4 h-4" aria-hidden="true" /></Link>
-            </section>
+            </section>}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Attendance today */}
-            <section className={`${card} p-5`}>
+            {on("attendance") && <section className={`${card} p-5`}>
               <h2 className="text-base font-semibold text-slate-900 mb-3">Attendance today</h2>
               <div className="flex items-end gap-3 mb-3">
                 <p className="text-3xl font-semibold text-slate-900">{present === null ? "—" : `${present}%`}</p>
@@ -183,10 +187,10 @@ export default function SchoolDashboardPage() {
               <Row label="Staff present / absent" value={`${d.attendance.staff_present} / ${d.attendance.staff_absent}`} />
               <Row label="Staff on leave" value={String(d.attendance.staff_on_leave)} />
               <Link href={`${base}/attendance`} className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-indigo-700 hover:underline">Open Attendance <ArrowRight className="w-4 h-4" aria-hidden="true" /></Link>
-            </section>
+            </section>}
 
             {/* Inventory */}
-            <section className={`${card} p-5`}>
+            {on("inventory") && <section className={`${card} p-5`}>
               <h2 className="text-base font-semibold text-slate-900 mb-3">Inventory</h2>
               <Row label="Items" value={String(d.stock.items)} />
               <Row label="Stock value (selling price)" value={rupees(d.stock.value)} strong />
@@ -200,7 +204,7 @@ export default function SchoolDashboardPage() {
                 </ul>
               )}
               <Link href={`${base}/inventory`} className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-indigo-700 hover:underline">Open Inventory <ArrowRight className="w-4 h-4" aria-hidden="true" /></Link>
-            </section>
+            </section>}
 
             {/* School */}
             <section className={`${card} p-5`}>
@@ -249,8 +253,8 @@ export default function SchoolDashboardPage() {
                 <Step label="Classes created" done={d.school.classes > 0} href={`${base}/classes`} />
                 <Step label="Students added" done={d.school.students > 0} href={`${base}/students`} />
                 <Step label="Staff added" done={d.school.staff > 0} href={`${base}/staff`} />
-                <Step label="Attendance started" done={d.setup.attendance_started} href={`${base}/attendance`} />
-                <Step label="Fees set up" done={d.setup.fees_configured} href={`${base}/fees`} />
+                {on("attendance") && <Step label="Attendance started" done={d.setup.attendance_started} href={`${base}/attendance`} />}
+                {on("fees") && <Step label="Fees set up" done={d.setup.fees_configured} href={`${base}/fees`} />}
               </div>
             </section>
           )}
@@ -260,7 +264,7 @@ export default function SchoolDashboardPage() {
       <div>
         <h2 className="text-base font-semibold text-slate-900 mb-3">Quick access</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3">
-          {quickLinks.map(([href, title, desc, Icon]) => (
+          {quickLinks.filter(([href]) => on(href)).map(([href, title, desc, Icon]) => (
             <Link key={href} href={`${base}/${href}`}
               className="group flex items-center gap-3 bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm hover:border-indigo-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
               <div className="w-9 h-9 rounded-lg grid place-items-center shrink-0 bg-indigo-50 text-indigo-600"><Icon className="w-5 h-5" aria-hidden="true" /></div>

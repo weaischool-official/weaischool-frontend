@@ -1,0 +1,36 @@
+// School modules switched on/off by the Super Admin (backend: app/utils/modules.py)
+import { useQuery } from "@tanstack/react-query";
+import api from "@/lib/api";
+
+export type ModuleState = { key: string; label: string; plan: "basic" | "advanced"; needs: string | null; on: boolean };
+
+// School panel page (URL segment) -> module key; pages not listed are core and always shown
+export const PAGE_MODULES: Record<string, string> = {
+  attendance: "attendance", fees: "fees", exams: "exams", timetable: "timetable",
+  notices: "notices", holidays: "holidays", leaves: "leaves", complaints: "complaints",
+  print: "print", expenses: "expenses", salaries: "salary", inventory: "inventory",
+  sales: "item_sales", "finance-reports": "finance_reports", udise: "udise",
+};
+
+/** Own school's switches; Super Admin passes a school id to see that school's. */
+export function useModules(tenantId?: string, enabled = true) {
+  return useQuery({
+    queryKey: ["modules", tenantId ?? "me"],
+    queryFn: () =>
+      api.get("/auth/modules", { params: tenantId ? { tenant_id: tenantId } : {} })
+        .then((r) => r.data.modules as ModuleState[]),
+    staleTime: 60_000,
+    enabled,
+  });
+}
+
+/** True while loading or when the module is on (never hide things by mistake). */
+export function moduleOn(list: ModuleState[] | undefined, key: string | undefined) {
+  if (!key || !list) return true;
+  return list.find((m) => m.key === key)?.on !== false;
+}
+
+/** Is the school panel page (e.g. "fees", "salaries") switched on? */
+export function pageOn(list: ModuleState[] | undefined, page: string) {
+  return moduleOn(list, PAGE_MODULES[page]);
+}

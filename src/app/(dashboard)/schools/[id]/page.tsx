@@ -23,6 +23,7 @@ import {
   Crown,
 } from "lucide-react";
 import Link from "next/link";
+import { SchoolModules } from "@/components/superadmin/SchoolModules";
 
 export default function SchoolDetailPage() {
   const params = useParams();
@@ -346,6 +347,8 @@ export default function SchoolDetailPage() {
           </div>
         </div>
       </div>
+
+      <SchoolModules schoolId={schoolId} />
 
       {/* Visit School — Big CTA */}
       <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center">

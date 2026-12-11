@@ -35,6 +35,7 @@ interface UdiseIssue {
 }
 import StudentFormTabs from "@/components/school/students/StudentFormTabs";
 import StudentDocuments from "@/components/school/students/StudentDocuments";
+import { pageOn, useModules } from "@/lib/modules";
 
 export default function StudentDetailPage() {
   const params = useParams();
@@ -67,13 +68,15 @@ export default function StudentDetailPage() {
   };
 
   // ── UDISE+ check (server): missing / wrong details and documents ──
+  const { data: mods } = useModules();
+  const udiseOn = pageOn(mods, "udise");
   const { data: check } = useQuery({
     queryKey: ["udise-check", studentId],
     queryFn: () =>
       udiseApi.studentCheck(studentId).then(
         (r) => r.data as { issues: UdiseIssue[]; error_count: number; warning_count: number }
       ),
-    enabled: !!studentId,
+    enabled: !!studentId && udiseOn,
   });
   const issueMap: Record<string, UdiseIssue> = {};
   (check?.issues || []).forEach((i) => {

@@ -244,6 +244,9 @@ export const tenantApi = {
 
   delete: (id: string) => api.delete(`/tenants/${id}`),
 
+  updateFeatures: (id: string, features: Record<string, boolean>) =>
+    api.patch(`/tenants/${id}/features`, { features_enabled: features }),
+
   getBySlug: (slug: string) => api.get(`/tenants/slug/${slug}`),
 };
 

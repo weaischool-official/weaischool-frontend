@@ -5,6 +5,7 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { tenantApi } from "@/lib/api";
 import { PANEL_ROLES, useAuthStore } from "@/store/authStore";
+import { pageOn, useModules } from "@/lib/modules";
 import { Header } from "@/components/layout/Header";
 import {
   LayoutDashboard,
@@ -143,8 +144,12 @@ export default function SchoolPanelLayout({
 
   // Office staff (NON_TEACHING_STAFF) cannot open admin-only pages (their APIs answer 403), so they are not listed
   const isOfficeStaff = user?.role === "NON_TEACHING_STAFF";
+  // Modules the Super Admin switched off for this school are not listed or opened
+  const { data: modules } = useModules(undefined, authReady);
+  const currentPage = pathname?.slice(basePath.length + 1).split("/")[0] || "";
   const groupedItems = navItems.reduce((acc, item) => {
     if (isOfficeStaff && "admin" in item && item.admin) return acc;
+    if (!pageOn(modules, item.href)) return acc;
     if (!acc[item.section]) acc[item.section] = [];
     acc[item.section].push(item);
     return acc;
@@ -279,7 +284,15 @@ export default function SchoolPanelLayout({
               </Link>
             </div>
           ) : tenantLoaded ? (
-            children
+            pageOn(modules, currentPage) ? children : (
+              <div className="bg-white border border-slate-200 rounded-xl p-8 text-center max-w-xl mx-auto mt-10">
+                <p className="text-slate-900 font-semibold mb-2">This module is not part of your school&apos;s plan</p>
+                <p className="text-sm text-slate-500">Please contact support to turn it on.</p>
+                <Link href={`${basePath}/dashboard`} className="inline-block mt-4 px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium">
+                  Back to Dashboard
+                </Link>
+              </div>
+            )
           ) : (
             <div className="flex items-center justify-center py-20">
               <div className="flex flex-col items-center gap-3 text-slate-500">
