@@ -12,6 +12,7 @@ import {
   School,
   Terminal,
   History,
+  IndianRupee,
   Settings,
   LogOut,
   ShieldAlert,
@@ -31,6 +32,11 @@ const mainNavItems = [
     title: "Schools",
     href: "/schools",
     icon: School,
+  },
+  {
+    title: "Finance",
+    href: "/finance",
+    icon: IndianRupee,
   },
   {
     title: "Activity Log",

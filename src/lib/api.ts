@@ -600,3 +600,21 @@ export const udiseApi = {
 };
 
 export default api;
+
+// Super Admin finance (backend routers/platform_finance.py)
+export const platformApi = {
+  overview: (month?: string) => api.get("/platform/finance/overview", { params: month ? { month } : {} }),
+  plans: () => api.get("/platform/plans"),
+  createPlan: (body: object) => api.post("/platform/plans", body),
+  updatePlan: (id: string, body: object) => api.put(`/platform/plans/${id}`, body),
+  billing: (month?: string) => api.get("/platform/billing", { params: month ? { month } : {} }),
+  setBilling: (tenantId: string, body: object) => api.put(`/platform/billing/${tenantId}`, body),
+  payments: (params: Record<string, string> = {}) => api.get("/platform/payments", { params }),
+  recordPayment: (body: object) => api.post("/platform/payments", body),
+  cancelPayment: (id: string, reason: string) => api.post(`/platform/payments/${id}/cancel`, { reason }),
+  expenses: (params: Record<string, string> = {}) => api.get("/platform/expenses", { params }),
+  addExpense: (body: object) => api.post("/platform/expenses", body),
+  cancelExpense: (id: string, reason: string) => api.post(`/platform/expenses/${id}/cancel`, { reason }),
+  usage: (month?: string) => api.get("/platform/usage", { params: month ? { month } : {} }),
+  setRates: (body: object) => api.put("/platform/rates", body),
+};
