@@ -294,9 +294,9 @@ export const godModeApi = {
     api.post(`/god-mode/tenant/${tenantId}/activate`),
   clearTenantCache: (tenantId: string) =>
     api.post(`/god-mode/cache/clear/${tenantId}`),
-  auditLogs: (page = 1, perPage = 50) =>
+  auditLogs: (page = 1, perPage = 50, filters: Record<string, string> = {}) =>
     api.get("/god-mode/audit-logs", {
-      params: { page, per_page: perPage },
+      params: { page, per_page: perPage, ...filters },
     }),
 };
 

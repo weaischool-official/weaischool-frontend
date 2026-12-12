@@ -20,11 +20,10 @@ interface SchoolRow {
   modules_off: number; app_users: number;
 }
 interface Attention { level: "high" | "medium" | "low"; school_id: string | null; text: string }
-interface Action { at: string | null; action: string; description: string; school: string | null; by: string }
 interface DashboardResponse {
   total_tenants: number; active_tenants: number; trial_tenants: number; suspended_tenants: number;
   total_students: number; total_staff: number; total_users: number;
-  schools: SchoolRow[]; attention: Attention[]; recent_actions: Action[];
+  schools: SchoolRow[]; attention: Attention[];
   fees_this_month: number; attendance_today_schools: number; app_users: number;
 }
 
@@ -45,9 +44,6 @@ function lastActivityText(s: SchoolRow) {
   if (s.idle_days === 0) return "Today";
   return `${s.idle_days} days ago`;
 }
-
-const when = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
 
 export default function DashboardPage() {
   const { data, isLoading, isFetching, refetch } = useQuery({
@@ -160,28 +156,6 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Recent platform actions */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
-        <h2 className="font-semibold text-slate-900">Recent platform actions</h2>
-        {!isLoading && (data?.recent_actions ?? []).length === 0 && (
-          <p className="text-sm text-slate-500 mt-3">No actions recorded yet.</p>
-        )}
-        <ul className="mt-3 divide-y divide-slate-100">
-          {(data?.recent_actions ?? []).map((a, i) => (
-            <li key={i} className="py-2 text-sm flex items-start justify-between gap-4">
-              <div>
-                <span className="font-medium text-slate-800">{a.action.replaceAll("_", " ").toLowerCase()}</span>
-                {a.school && <span className="text-slate-600"> · {a.school}</span>}
-                {a.description && <div className="text-xs text-slate-500">{a.description}</div>}
-              </div>
-              <div className="text-xs text-slate-500 text-right shrink-0">
-                {when(a.at)}
-                {a.by && <div>{a.by}</div>}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
     </div>
   );
 }

@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   School,
   Terminal,
+  History,
   Settings,
   LogOut,
   ShieldAlert,
@@ -30,6 +31,11 @@ const mainNavItems = [
     title: "Schools",
     href: "/schools",
     icon: School,
+  },
+  {
+    title: "Activity Log",
+    href: "/activity",
+    icon: History,
   },
   {
     title: "God Mode",
