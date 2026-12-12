@@ -1,5 +1,6 @@
 // School modules switched on/off by the Super Admin (backend: app/utils/modules.py)
 import { useQuery } from "@tanstack/react-query";
+import { useParams } from "next/navigation";
 import api from "@/lib/api";
 
 export type ModuleState = { key: string; label: string; plan: "basic" | "advanced"; needs: string | null; on: boolean };
@@ -14,10 +15,13 @@ export const PAGE_MODULES: Record<string, string> = {
 
 /** Own school's switches; Super Admin passes a school id to see that school's. */
 export function useModules(tenantId?: string, enabled = true) {
+  // Super Admin inside /school/[slug]: ask for the school being viewed (school users always get their own)
+  const { slug } = useParams<{ slug?: string }>() ?? {};
+  const id = tenantId ?? (slug && typeof window !== "undefined" ? localStorage.getItem(`tenant_id_${slug}`) ?? undefined : undefined);
   return useQuery({
-    queryKey: ["modules", tenantId ?? "me"],
+    queryKey: ["modules", id ?? "me"],
     queryFn: () =>
-      api.get("/auth/modules", { params: tenantId ? { tenant_id: tenantId } : {} })
+      api.get("/auth/modules", { params: id ? { tenant_id: id } : {} })
         .then((r) => r.data.modules as ModuleState[]),
     staleTime: 60_000,
     enabled,
