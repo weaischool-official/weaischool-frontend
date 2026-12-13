@@ -282,6 +282,10 @@ export const godModeApi = {
   listMigrations: () => api.get("/god-mode/migrations"),
   clearTenantCache: (tenantId: string) =>
     api.post(`/god-mode/cache/clear/${tenantId}`),
+  auditSchools: (days: number, search = "") =>
+    api.get("/god-mode/audit-logs/schools", { params: search ? { days, search } : { days } }),
+  auditSchool: (tenantId: string, days: number) =>
+    api.get(`/god-mode/audit-logs/schools/${tenantId}`, { params: { days } }),
   auditLogs: (page = 1, perPage = 50, filters: Record<string, string> = {}) =>
     api.get("/god-mode/audit-logs", {
       params: { page, per_page: perPage, ...filters },
