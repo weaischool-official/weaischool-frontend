@@ -28,7 +28,7 @@ import {
   MapPin,
   Loader2,
 } from "lucide-react";
-import { tenantApi, godModeApi } from "@/lib/api";
+import { tenantApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -92,7 +92,7 @@ export default function SchoolsPage() {
 
   // ─── Suspend mutation ───
   const suspendMutation = useMutation({
-    mutationFn: (id: string) => godModeApi.suspendTenant(id),
+    mutationFn: ({ id, reason }: { id: string; reason: string }) => tenantApi.suspend(id, reason),
     onSuccess: () => {
       toast.success("School suspended successfully");
       queryClient.invalidateQueries({ queryKey: ["schools"] });
@@ -108,7 +108,7 @@ export default function SchoolsPage() {
 
   // ─── Activate mutation ───
   const activateMutation = useMutation({
-    mutationFn: (id: string) => godModeApi.activateTenant(id),
+    mutationFn: (id: string) => tenantApi.activate(id),
     onSuccess: () => {
       toast.success("School activated successfully");
       queryClient.invalidateQueries({ queryKey: ["schools"] });
@@ -141,9 +141,13 @@ export default function SchoolsPage() {
     action: "suspend" | "activate"
   ) => {
     if (action === "suspend") {
-      if (confirm(`Suspend "${school.school_name}"? School users won't be able to login.`)) {
-        suspendMutation.mutate(school.id);
+      const reason = window.prompt(`Why suspend "${school.school_name}"? Its users will be logged out and cannot log in. (at least 10 letters)`);
+      if (reason === null) return;
+      if (reason.trim().length < 10) {
+        toast.error("Write a reason of at least 10 letters.");
+        return;
       }
+      suspendMutation.mutate({ id: school.id, reason: reason.trim() });
     } else {
       if (confirm(`Activate "${school.school_name}"?`)) {
         activateMutation.mutate(school.id);
@@ -307,7 +311,7 @@ export default function SchoolsPage() {
             <div className="divide-y divide-slate-200">
               {filteredItems.map((school: Tenant) => {
                 const status = String(school.status).toUpperCase();
-                const isActive = status === "ACTIVE";
+                const isActive = status === "ACTIVE" || status === "TRIAL"; // both can be suspended
                 const isSuspended = status === "SUSPENDED";
 
                 return (

@@ -243,6 +243,9 @@ export const tenantApi = {
   ) => api.patch(`/tenants/${id}/plan`, data),
 
   delete: (id: string) => api.delete(`/tenants/${id}`),
+  // Logged in the Activity Log; a suspended school cannot log in or use the API
+  suspend: (id: string, reason: string) => api.post(`/tenants/${id}/suspend`, { reason }),
+  activate: (id: string) => api.post(`/tenants/${id}/activate`),
 
   updateFeatures: (id: string, features: Record<string, boolean>) =>
     api.patch(`/tenants/${id}/features`, { features_enabled: features }),
@@ -267,12 +270,6 @@ export const godModeApi = {
   systemHealth: () => api.get("/god-mode/system/health"),
   systemVersion: () => api.get("/god-mode/system/version"),
   dbTables: () => api.get("/god-mode/db/tables"),
-  browseTable: (tableName: string, page = 1, perPage = 50) =>
-    api.get(`/god-mode/db/table/${tableName}`, {
-      params: { page, per_page: perPage },
-    }),
-  runSqlQuery: (query: string) =>
-    api.post("/god-mode/db/query", { query }),
   redisKeys: (pattern = "*") =>
     api.get("/god-mode/redis/keys", { params: { pattern } }),
   getRedisValue: (key: string) =>
@@ -282,16 +279,7 @@ export const godModeApi = {
   flushRedis: () => api.post("/god-mode/redis/flush"),
   listFiles: (path = "") =>
     api.get("/god-mode/files", { params: { path } }),
-  deleteFile: (filePath: string) =>
-    api.delete(`/god-mode/files/${encodeURIComponent(filePath)}`),
   listMigrations: () => api.get("/god-mode/migrations"),
-  runMigrations: () => api.post("/god-mode/migrations/run"),
-  suspendTenant: (tenantId: string) =>
-    api.post(`/god-mode/tenant/${tenantId}/suspend`, {
-      reason: "Suspended by Super Admin",
-    }),
-  activateTenant: (tenantId: string) =>
-    api.post(`/god-mode/tenant/${tenantId}/activate`),
   clearTenantCache: (tenantId: string) =>
     api.post(`/god-mode/cache/clear/${tenantId}`),
   auditLogs: (page = 1, perPage = 50, filters: Record<string, string> = {}) =>

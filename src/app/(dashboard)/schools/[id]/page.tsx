@@ -2,7 +2,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { godModeApi, tenantApi } from "@/lib/api";
+import { tenantApi } from "@/lib/api";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -39,7 +39,7 @@ export default function SchoolDetailPage() {
 
   // Suspend mutation
   const suspendMutation = useMutation({
-    mutationFn: () => godModeApi.suspendTenant(schoolId),
+    mutationFn: (reason: string) => tenantApi.suspend(schoolId, reason),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["school", schoolId] });
       queryClient.invalidateQueries({ queryKey: ["schools"] });
@@ -50,7 +50,7 @@ export default function SchoolDetailPage() {
 
   // Activate mutation
   const activateMutation = useMutation({
-    mutationFn: () => godModeApi.activateTenant(schoolId),
+    mutationFn: () => tenantApi.activate(schoolId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["school", schoolId] });
       queryClient.invalidateQueries({ queryKey: ["schools"] });
@@ -193,9 +193,13 @@ export default function SchoolDetailPage() {
             {status === "ACTIVE" || status === "TRIAL" ? (
               <button
                 onClick={() => {
-                  if (confirm("Are you sure you want to suspend this school?")) {
-                    suspendMutation.mutate();
+                  const reason = window.prompt("Why suspend this school? Its users will be logged out and cannot log in. (at least 10 letters)");
+                  if (reason === null) return;
+                  if (reason.trim().length < 10) {
+                    toast.error("Write a reason of at least 10 letters.");
+                    return;
                   }
+                  suspendMutation.mutate(reason.trim());
                 }}
                 disabled={suspendMutation.isPending}
                 className="flex items-center gap-2 px-4 py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-700 rounded-xl transition-all"

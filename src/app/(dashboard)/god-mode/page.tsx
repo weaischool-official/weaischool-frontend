@@ -105,7 +105,7 @@ export default function GodModePage() {
   const { data: dbTables, isLoading: tablesLoading } = useQuery({
     queryKey: ["god-mode-db-tables"],
     queryFn: () =>
-      godModeApi.dbTables().then((r) => r.data as DbTable[]),
+      godModeApi.dbTables().then((r) => r.data.tables as DbTable[]),
     enabled: activeTab === "database",
   });
 
