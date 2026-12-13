@@ -377,7 +377,7 @@ export default function SchoolDetailPage() {
           ⚠️ Danger Zone
         </h3>
         <p className="text-slate-500 text-sm mb-4">
-          School delete karne se saara data permanently remove ho jayega.
+          Deleting hides the school from your lists and logs out all its users at once. They cannot log in again.
         </p>
         <button
           onClick={() => {

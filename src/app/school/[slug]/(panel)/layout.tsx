@@ -5,7 +5,7 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { tenantApi } from "@/lib/api";
 import { PANEL_ROLES, useAuthStore } from "@/store/authStore";
-import { pageOn, useModules } from "@/lib/modules";
+import { PAGE_MODULES, pageOn, useModules } from "@/lib/modules";
 import { Header } from "@/components/layout/Header";
 import {
   LayoutDashboard,
@@ -145,8 +145,11 @@ export default function SchoolPanelLayout({
   // Office staff (NON_TEACHING_STAFF) cannot open admin-only pages (their APIs answer 403), so they are not listed
   const isOfficeStaff = user?.role === "NON_TEACHING_STAFF";
   // Modules the Super Admin switched off for this school are not listed or opened
-  const { data: modules } = useModules(undefined, authReady);
+  const { data: modules, isError: modulesFailed } = useModules(undefined, authReady);
   const currentPage = pathname?.slice(basePath.length + 1).split("/")[0] || "";
+  // A page tied to a module waits for the switches, so a switched-off page never calls its API.
+  // If the switches cannot load, open it anyway (the backend still refuses switched-off modules).
+  const pageReady = !PAGE_MODULES[currentPage] || !!modules || modulesFailed;
   const groupedItems = navItems.reduce((acc, item) => {
     if (isOfficeStaff && "admin" in item && item.admin) return acc;
     if (!pageOn(modules, item.href)) return acc;
@@ -283,7 +286,7 @@ export default function SchoolPanelLayout({
                 Back to Dashboard
               </Link>
             </div>
-          ) : tenantLoaded ? (
+          ) : tenantLoaded && pageReady ? (
             pageOn(modules, currentPage) ? children : (
               <div className="bg-white border border-slate-200 rounded-xl p-8 text-center max-w-xl mx-auto mt-10">
                 <p className="text-slate-900 font-semibold mb-2">This module is not part of your school&apos;s plan</p>

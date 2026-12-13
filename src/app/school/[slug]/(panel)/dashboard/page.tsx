@@ -75,7 +75,7 @@ export default function SchoolDashboardPage() {
   ];
 
   const present = d && d.attendance.students_marked ? Math.round((d.attendance.present / d.attendance.students_marked) * 100) : null;
-  const maxDay = d ? Math.max(1, ...d.trend.map((t) => t.fees + t.sales)) : 1;
+  const maxDay = d ? Math.max(1, ...d.trend.map((t) => (on("fees") ? t.fees : 0) + (on("sales") ? t.sales : 0))) : 1;
   const setupDone = d && d.school.classes > 0 && d.school.students > 0 && d.school.staff > 0 && (!on("attendance") || d.setup.attendance_started) && (!on("fees") || d.setup.fees_configured);
 
   return (
@@ -110,8 +110,14 @@ export default function SchoolDashboardPage() {
               lines={[`This month ${rupees(d.fees.this_month)}`, `${d.fees.receipts_today} receipt${d.fees.receipts_today === 1 ? "" : "s"} today`]} />}
             {on("sales") && <Kpi href={`${base}/sales`} icon={ShoppingBag} label="Item sales today" value={rupees(d.sales.today)}
               lines={[`This month ${rupees(d.sales.this_month)}`, `${d.sales.bills_today} bill${d.sales.bills_today === 1 ? "" : "s"} today`]} />}
-            <Kpi href={`${base}/finance-reports`} icon={BarChart3} label="Money in this month" value={rupees(d.fees.this_month + d.sales.this_month)}
-              lines={[`Fees ${rupees(d.fees.this_month)} + items ${rupees(d.sales.this_month)}`, `This year (from 1 Apr) fees ${rupees(d.fees.this_year)}`]} />
+            {(on("fees") || on("sales")) && (() => {
+              // Only the parts this school has: fees, item sales, or both
+              const feesIn = on("fees") ? d.fees.this_month : 0, itemsIn = on("sales") ? d.sales.this_month : 0;
+              const parts = [on("fees") && `Fees ${rupees(feesIn)}`, on("sales") && `${on("fees") ? "items" : "Items"} ${rupees(itemsIn)}`].filter(Boolean).join(" + ");
+              return <Kpi href={on("finance-reports") ? `${base}/finance-reports` : on("fees") ? `${base}/fees` : `${base}/sales`}
+                icon={BarChart3} label="Money in this month" value={rupees(feesIn + itemsIn)}
+                lines={[parts, on("fees") ? `This year (from 1 Apr) fees ${rupees(d.fees.this_year)}` : ""].filter(Boolean)} />;
+            })()}
             {d.money && (on("expenses") || on("salaries")) ? (
               <Kpi href={`${base}/expenses`} icon={Wallet} label="Money out this month" value={rupees(d.money.out_month)}
                 lines={[`Salary ${rupees(d.money.salary_month)} · expenses ${rupees(d.money.expenses_month)}`,
@@ -141,15 +147,16 @@ export default function SchoolDashboardPage() {
               <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
                 <h2 className="text-base font-semibold text-slate-900">Money in, last 7 days</h2>
                 <p className="text-xs text-slate-500 flex items-center gap-3">
-                  <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-indigo-600" />Fees</span>
-                  <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-sky-400" />Item sales</span>
+                  {on("fees") && <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-indigo-600" />Fees</span>}
+                  {on("sales") && <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-sky-400" />Item sales</span>}
                 </p>
               </div>
               <div className="grid grid-cols-7 gap-2 items-end h-44" role="img" aria-label="Money in each of the last 7 days">
-                {d.trend.map((t) => {
+                {d.trend.map((raw) => {
+                  const t = { ...raw, fees: on("fees") ? raw.fees : 0, sales: on("sales") ? raw.sales : 0 };
                   const total = t.fees + t.sales;
                   return (
-                    <div key={t.date} className="flex flex-col items-center justify-end h-full min-w-0" title={`${day(t.date)}: fees ${rupees(t.fees)}, items ${rupees(t.sales)}`}>
+                    <div key={t.date} className="flex flex-col items-center justify-end h-full min-w-0" title={`${day(t.date)}: ${[on("fees") && `fees ${rupees(t.fees)}`, on("sales") && `items ${rupees(t.sales)}`].filter(Boolean).join(", ")}`}>
                       <span className="text-[11px] text-slate-600 mb-1 whitespace-nowrap">{total ? rupees(total) : ""}</span>
                       <div className="w-full max-w-10 flex flex-col justify-end rounded-t-md overflow-hidden bg-slate-100" style={{ height: `${Math.max(4, (total / maxDay) * 100)}%` }}>
                         <div className="bg-sky-400" style={{ height: total ? `${(t.sales / total) * 100}%` : 0 }} />

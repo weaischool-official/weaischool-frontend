@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { History, RefreshCw } from "lucide-react";
 import { godModeApi } from "@/lib/api";
@@ -35,6 +35,7 @@ export default function ActivityLogPage() {
   const [action, setAction] = useState("");
   const [school, setSchool] = useState("");
   const [search, setSearch] = useState("");
+  const [query, setQuery] = useState(""); // search, sent once typing pauses
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
 
@@ -47,7 +48,7 @@ export default function ActivityLogPage() {
   const filters: Record<string, string> = { scope };
   if (action) filters.action = action;
   if (school) filters.tenant_id = school;
-  if (search.trim()) filters.search = search.trim();
+  if (query) filters.search = query;
   if (from) filters.date_from = from;
   if (to) filters.date_to = to;
 
@@ -57,6 +58,11 @@ export default function ActivityLogPage() {
   });
   const logs = data?.logs ?? [];
   const reset = (fn: (v: string) => void) => (v: string) => { fn(v); setPage(1); };
+
+  useEffect(() => {
+    const t = setTimeout(() => { setQuery(search.trim()); setPage(1); }, 400);
+    return () => clearTimeout(t);
+  }, [search]);
 
   const select = "h-9 rounded-md border border-slate-300 bg-white px-2 text-sm text-slate-700";
 
@@ -106,7 +112,7 @@ export default function ActivityLogPage() {
         </label>
         <label className="text-xs text-slate-500 space-y-1 flex-1 min-w-[180px]">
           <span className="block">Search</span>
-          <Input placeholder="Email, school or text" value={search} onChange={(e) => reset(setSearch)(e.target.value)} className="h-9" />
+          <Input placeholder="Email, school or text" value={search} onChange={(e) => setSearch(e.target.value)} className="h-9" />
         </label>
       </div>
 
