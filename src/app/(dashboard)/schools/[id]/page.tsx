@@ -345,7 +345,8 @@ export default function SchoolDetailPage() {
 
       <SchoolModules schoolId={schoolId} />
 
-      {/* Visit School — Big CTA */}
+      {/* Visit School — Big CTA, with the Management Panel beside it */}
+      <div className="grid gap-6 md:grid-cols-2">
       <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center">
         <h3 className="text-xl font-bold text-foreground mb-2">
           🏫 School Admin Panel
@@ -360,6 +361,23 @@ export default function SchoolDetailPage() {
           <ExternalLink className="w-5 h-5" />
           Open School Admin Panel
         </Link>
+      </div>
+
+      <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center">
+        <h3 className="text-xl font-bold text-foreground mb-2">
+          🛡️ Management Panel
+        </h3>
+        <p className="text-slate-500 mb-6">
+          Choose which pages each office staff member can open
+        </p>
+        <Link
+          href={`/school/${school.slug}/staff-access`}
+          className="inline-flex items-center gap-2 px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-all shadow-sm text-lg"
+        >
+          <ExternalLink className="w-5 h-5" />
+          Open Management Panel
+        </Link>
+      </div>
       </div>
 
       {/* Danger Zone */}

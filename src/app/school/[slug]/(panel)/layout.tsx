@@ -33,6 +33,7 @@ import {
   ShoppingBag,
   Banknote,
   BarChart3,
+  ShieldCheck,
 } from "lucide-react";
 
 const navItems = [
@@ -55,6 +56,7 @@ const navItems = [
   { href: "complaints", label: "Complaints", icon: MessageSquareWarning, section: "operations" , admin: true },
   { href: "leaves", label: "Staff Leaves", icon: CalendarOff, section: "operations" , admin: true },
   { href: "holidays", label: "Holidays", icon: CalendarDays, section: "operations" },
+  { href: "staff-access", label: "Office Staff Access", icon: ShieldCheck, section: "management", admin: true },
   { href: "settings", label: "Settings", icon: Settings, section: "settings" , admin: true },
 ];
 
@@ -63,6 +65,7 @@ const sectionLabels: Record<string, string> = {
   compliance: "GOVERNMENT",
   finance: "FINANCE",
   operations: "OPERATIONS",
+  management: "MANAGEMENT",
   settings: "SYSTEM",
 };
 
@@ -289,8 +292,17 @@ export default function SchoolPanelLayout({
           ) : tenantLoaded && pageReady ? (
             pageOn(modules, currentPage) ? children : (
               <div className="bg-white border border-slate-200 rounded-xl p-8 text-center max-w-xl mx-auto mt-10">
-                <p className="text-slate-900 font-semibold mb-2">This module is not part of your school&apos;s plan</p>
-                <p className="text-sm text-slate-500">Please contact support to turn it on.</p>
+                {isOfficeStaff ? (
+                  <>
+                    <p className="text-slate-900 font-semibold mb-2">You do not have access to this page</p>
+                    <p className="text-sm text-slate-500">Please ask your school admin.</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-slate-900 font-semibold mb-2">This module is not part of your school&apos;s plan</p>
+                    <p className="text-sm text-slate-500">Please contact support to turn it on.</p>
+                  </>
+                )}
                 <Link href={`${basePath}/dashboard`} className="inline-block mt-4 px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium">
                   Back to Dashboard
                 </Link>
