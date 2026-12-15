@@ -76,7 +76,7 @@ export default function StudentDetailPage() {
       udiseApi.studentCheck(studentId).then(
         (r) => r.data as { issues: UdiseIssue[]; error_count: number; warning_count: number }
       ),
-    enabled: !!studentId && udiseOn && isAdmin, // the check API is admin-only
+    enabled: !!studentId && udiseOn,
   });
   const issueMap: Record<string, UdiseIssue> = {};
   (check?.issues || []).forEach((i) => {
