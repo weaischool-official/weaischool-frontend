@@ -58,7 +58,7 @@ interface TenantsListResponse {
   has_prev?: boolean;
 }
 
-type StatusFilter = "ALL" | "ACTIVE" | "TRIAL" | "SUSPENDED" | "EXPIRED";
+type StatusFilter = "ALL" | "ACTIVE" | "SUSPENDED" | "EXPIRED";
 
 // ═══════════════════════════════════════════════════════════
 // SCHOOLS PAGE
@@ -238,7 +238,7 @@ export default function SchoolsPage() {
             Status: {statusFilter}
           </DropdownMenuTrigger>
           <DropdownMenuContent className="bg-slate-100 border-slate-300">
-            {(["ALL", "ACTIVE", "TRIAL", "SUSPENDED", "EXPIRED"] as StatusFilter[]).map((s) => (
+            {(["ALL", "ACTIVE", "SUSPENDED", "EXPIRED"] as StatusFilter[]).map((s) => (
               <DropdownMenuItem
                 key={s}
                 onClick={() => {

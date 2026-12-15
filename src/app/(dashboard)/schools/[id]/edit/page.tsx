@@ -19,7 +19,6 @@ import {
 import Link from "next/link";
 
 const BOARD_TYPES = ["CBSE", "ICSE", "STATE", "IB", "IGCSE"];
-const PLANS = ["TRIAL", "STARTER", "GROWTH", "ENTERPRISE"];
 const STATES = [
   "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
   "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka",
@@ -358,23 +357,12 @@ export default function EditSchoolPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* Plan */}
+            {/* Plan: set in Finance (no trial) */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
-                Subscription Plan
-              </label>
-              <select
-                name="plan"
-                value={form.plan}
-                onChange={handleChange}
-                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
-              >
-                {PLANS.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
+              <p className="text-sm font-medium text-slate-700">Plan and price</p>
+              <p className="text-sm text-slate-600">
+                Set in <Link href="/finance" className="text-indigo-700 underline">Finance → Schools</Link>.
+              </p>
             </div>
 
             {/* Status */}

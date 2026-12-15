@@ -189,11 +189,10 @@ function Overview({ month, onRecord, goSchools }: { month: string; onRecord: (id
     queryKey: ["platform-overview", month],
     queryFn: () => platformApi.overview(month).then((r) => r.data),
   });
-  const { data: schools } = useBilling(month);
   if (isLoading || !d) return <Loading />;
-  const status = Object.fromEntries((schools ?? []).map((s) => [s.tenant_id, s.status]));
-  const overdue = d.dues.filter((x: Any) => x.days_left < 0);
-  const soon = d.dues.filter((x: Any) => x.days_left >= 0);
+  const unpaid = d.dues.filter((x: Any) => x.unpaid);
+  const overdue = d.dues.filter((x: Any) => !x.unpaid && x.days_left < 0);
+  const soon = d.dues.filter((x: Any) => !x.unpaid && x.days_left >= 0);
   const maxCat = Math.max(1, ...d.expenses_by_category.map((x: Any) => x.amount));
   const fy = fmtDate(d.fy_from);
   return (
@@ -231,7 +230,7 @@ function Overview({ month, onRecord, goSchools }: { month: string; onRecord: (id
             </p>
           )}
           {d.dues.length === 0 && <p className="text-sm text-slate-500 mt-3">Nothing overdue or due in the next 30 days.</p>}
-          {[["Overdue", overdue, "text-red-700"], ["Due soon", soon, "text-amber-700"]].map(([label, list, color]) =>
+          {[["Not paid yet", unpaid, "text-red-700"], ["Overdue", overdue, "text-red-700"], ["Due soon", soon, "text-amber-700"]].map(([label, list, color]) =>
             (list as Any[]).length > 0 && (
               <div key={label as string} className="mt-4">
                 <p className={`text-xs font-medium uppercase ${color}`}>{label as string}</p>
@@ -239,8 +238,8 @@ function Overview({ month, onRecord, goSchools }: { month: string; onRecord: (id
                   {(list as Any[]).map((x) => (
                     <li key={x.tenant_id} className="py-2 text-sm flex items-center justify-between gap-3">
                       <div>
-                        <div className="text-slate-800">{x.school_name} {status[x.tenant_id] === "TRIAL" && <Status s="TRIAL" />}</div>
-                        <div className={`text-xs ${color}`}>{fmtDate(x.ends_at)} · {daysText(x.days_left)}</div>
+                        <div className="text-slate-800">{x.school_name}</div>
+                        <div className={`text-xs ${color}`}>{x.unpaid ? "No payment recorded yet" : `${fmtDate(x.ends_at)} · ${daysText(x.days_left)}`}</div>
                       </div>
                       <div className="flex items-center gap-3">
                         <span className="font-medium text-slate-800">{rs(x.amount)}</span>
@@ -301,11 +300,14 @@ function Schools({ month, onRecord }: { month: string; onRecord: (id: string) =>
         {rows.map((s) => (
           <tr key={s.tenant_id} className="hover:bg-slate-50 align-top">
             <td className={td}><div className="font-medium text-slate-800">{s.school_name}</div><Status s={s.status} /></td>
-            <td className={td}>{s.plan_name || <span className="text-amber-700">No plan</span>}</td>
+            <td className={td}>
+              {s.plan_name || <span className="text-amber-700">No plan</span>}
+              {s.custom_modules && <div><span className="rounded-full bg-violet-50 px-2 py-0.5 text-xs text-violet-700" title="Modules differ from what the plan includes">Custom modules</span></div>}
+            </td>
             <td className={`${td} whitespace-nowrap`}>{s.plan_id ? `${rs(s.price)} / ${s.billing_cycle === "monthly" ? "month" : "year"}` : "—"}</td>
             <td className={td}>{s.plan_id ? rs(s.monthly_value) : "—"}</td>
-            <td className={`${td} whitespace-nowrap ${s.days_left !== null && s.days_left < 0 ? "text-red-700 font-medium" : s.days_left !== null && s.days_left <= 30 ? "text-amber-700" : ""}`}>
-              {fmtDate(s.ends_at)}{s.days_left !== null && <div className="text-xs">{s.status === "TRIAL" ? "trial, " : ""}{daysText(s.days_left)}</div>}
+            <td className={`${td} whitespace-nowrap ${s.unpaid || (s.days_left !== null && s.days_left < 0) ? "text-red-700 font-medium" : s.days_left !== null && s.days_left <= 30 ? "text-amber-700" : ""}`}>
+              {s.unpaid ? "Not paid yet" : fmtDate(s.ends_at)}{s.days_left !== null && <div className="text-xs">{daysText(s.days_left)}</div>}
             </td>
             <td className={td}>{rs(s.paid_fy)}</td>
             <td className={`${td} whitespace-nowrap`}>{fmtDate(s.last_paid_on)}</td>
@@ -365,7 +367,7 @@ function Payments({ month, payFor }: { month: string; payFor: string | null }) {
   const fill = (f: Any, tenantId: string, paidOn: string) => {
     const s = schools?.find((x) => x.tenant_id === tenantId);
     if (!s) return { ...f, tenant_id: tenantId, paid_on: paidOn };
-    const from = s.status !== "TRIAL" && s.ends_at && s.ends_at >= paidOn ? addDays(s.ends_at, 1) : paidOn;
+    const from = s.ends_at && s.ends_at >= paidOn ? addDays(s.ends_at, 1) : paidOn;
     return { ...f, tenant_id: tenantId, paid_on: paidOn, amount: s.price || f.amount, period_from: s.plan_id ? from : f.period_from,
       period_to: s.plan_id ? addCycle(from, s.billing_cycle) : f.period_to };
   };
@@ -446,7 +448,7 @@ function Payments({ month, payFor }: { month: string; payFor: string | null }) {
           <Field text="Paid for: till"><Input type="date" value={form.period_to} onChange={(e) => setForm({ ...form, period_to: e.target.value })} className="h-9" /></Field>
           <p className={`sm:col-span-2 text-xs ${badPeriod ? "text-red-700" : "text-slate-500"}`}>
             {badPeriod ? "\"Till\" is before \"from\"."
-              : form.period_to ? `The school's paid-till date moves to ${fmtDate(form.period_to)} (never back). A trial school becomes active.`
+              : form.period_to ? `The school's paid-till date moves to ${fmtDate(form.period_to)} (never back).`
                 : "Leave the period empty for a one-off payment; the school's paid-till date then stays the same."}
           </p>
           <Field text="Note" full><Input value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className="h-9" /></Field>
@@ -607,7 +609,11 @@ function Plans() {
       const body = { ...form, name: form.name.trim(), price_monthly: Number(form.price_monthly) || 0, price_yearly: Number(form.price_yearly) || 0, description: form.description || null };
       return form.id ? platformApi.updatePlan(form.id, body) : platformApi.createPlan(body);
     },
-    onSuccess: () => { toast.success("Plan saved."); setForm(null); ["platform-plans", "platform-billing"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); },
+    onSuccess: (r) => {
+      const n = r.data?.schools_repriced ?? 0;
+      toast.success(n ? `Plan saved. New price applied to ${plural(n, "school")} on the old price.` : "Plan saved.");
+      setForm(null); ["platform-plans", "platform-billing", "platform-overview"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+    },
     onError: (e) => toast.error(errMsg(e)),
   });
   const pm = Number(form?.price_monthly) || 0, py = Number(form?.price_yearly) || 0;
@@ -617,15 +623,17 @@ function Plans() {
         <p className="text-sm text-slate-600">Plans you sell. A school&apos;s own price can be lower (discount) in the Schools tab.</p>
         <Button onClick={() => setForm({ ...emptyPlan })} className={primary}>New plan</Button>
       </div>
-      {!isLoading && (plans ?? []).length === 0 && <p className="text-sm text-slate-500">No plans yet. Make your Basic and Advanced plans with your prices.</p>}
+      {!isLoading && (plans ?? []).length === 0 && <p className="text-sm text-slate-500">No plans yet. Make an Essential and a Premium plan with your prices.</p>}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {(plans ?? []).map((p) => (
           <div key={p.id} className={`${card} p-5 ${p.is_active ? "" : "opacity-60"}`}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="font-semibold text-slate-900">{p.name} {!p.is_active && <span className="text-xs font-normal text-slate-500">(not sold now)</span>}</h3>
-                <p className="mt-2"><span className="text-2xl font-semibold text-slate-900">{rs(p.price_yearly)}</span><span className="text-sm text-slate-500"> / year</span></p>
-                <p className="text-sm text-slate-600">or {rs(p.price_monthly)} / month · {plural(p.schools, "school")}</p>
+                {p.price_yearly || p.price_monthly ? <>
+                  <p className="mt-2"><span className="text-2xl font-semibold text-slate-900">{rs(p.price_yearly)}</span><span className="text-sm text-slate-500"> / year</span></p>
+                  <p className="text-sm text-slate-600">or {rs(p.price_monthly)} / month · {plural(p.schools, "school")}</p>
+                </> : <p className="mt-2 text-sm text-amber-700">Price not set. Click Edit to set it{p.schools ? `; ${plural(p.schools, "school")} on this plan ${p.schools === 1 ? "shows" : "show"} ₹0 till then` : ""}.</p>}
                 {p.description && <p className="text-sm text-slate-500 mt-1">{p.description}</p>}
               </div>
               <Button variant="secondary" onClick={() => setForm({ ...p })}>Edit</Button>
@@ -637,6 +645,8 @@ function Plans() {
           </div>
         ))}
       </div>
+
+      <AllSchoolModules />
 
       <Modal title={form?.id ? `Edit ${form.name}` : "New plan"} open={!!form} onClose={() => setForm(null)} onSave={() => save.mutate()}
         saving={save.isPending} ok={!!form && form.name.trim().length >= 2}>
@@ -656,6 +666,62 @@ function Plans() {
             <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} /> Can be given to schools now
           </label>
         </>}
+      </Modal>
+    </div>
+  );
+}
+
+/* ── One module on / off for every school at once ─────────── */
+
+function AllSchoolModules() {
+  const qc = useQueryClient();
+  const { data } = useQuery({ queryKey: ["platform-modules"], queryFn: () => platformApi.modules().then((r) => r.data) });
+  const [ask, setAsk] = useState<{ key: string; label: string; on: boolean } | null>(null);
+  const save = useMutation({
+    mutationFn: () => platformApi.setModuleForAll(ask!.key, ask!.on),
+    onSuccess: (r) => {
+      toast.success(`${ask!.label} turned ${ask!.on ? "on" : "off"} in ${plural(r.data.schools_changed, "school")}.`);
+      setAsk(null); ["platform-modules", "platform-billing", "modules"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+    },
+    onError: (e) => toast.error(errMsg(e)),
+  });
+  if (!data) return null;
+  const label = Object.fromEntries(data.modules.map((m: Any) => [m.key, m.label]));
+  const others = (m: Any, on: boolean) => on
+    ? (m.needs ? [label[m.needs]] : [])
+    : data.modules.filter((x: Any) => x.needs === m.key).map((x: Any) => x.label);
+  return (
+    <div className="space-y-3 pt-4">
+      <div>
+        <h2 className="font-semibold text-slate-900">Modules for all schools</h2>
+        <p className="text-sm text-slate-500 mt-1">
+          Switch one module on or off in every school at once, whatever their plan. For one school, use the switches on that school&apos;s page.
+        </p>
+      </div>
+      <Table head={["Module", "In plan", "Schools with it on", ""]}>
+        {data.modules.map((m: Any) => (
+          <tr key={m.key} className="hover:bg-slate-50">
+            <td className={`${td} text-slate-800`}>{m.label}{m.needs && <div className="text-xs text-slate-500">needs {label[m.needs]}</div>}</td>
+            <td className={td}>{m.plan === "basic" ? "Essential and Premium" : "Premium"}</td>
+            <td className={td}>{m.on} of {data.total}</td>
+            <td className={`${td} whitespace-nowrap space-x-2 text-right`}>
+              <Button variant="secondary" disabled={m.on === data.total} onClick={() => setAsk({ key: m.key, label: m.label, on: true })}>Turn on for all</Button>
+              <Button variant="secondary" disabled={m.on === 0} onClick={() => setAsk({ key: m.key, label: m.label, on: false })}>Turn off for all</Button>
+            </td>
+          </tr>
+        ))}
+      </Table>
+      <Modal title={ask ? `Turn ${ask.label} ${ask.on ? "on" : "off"} for all schools?` : ""} open={!!ask} onClose={() => setAsk(null)}
+        onSave={() => save.mutate()} saving={save.isPending} saveText={ask?.on ? "Turn on for all" : "Turn off for all"}
+        desc={ask ? `This changes every school, also those on the other plan. Each school can still be changed alone on its page.` : undefined}>
+        {ask && (() => {
+          const m = data.modules.find((x: Any) => x.key === ask.key);
+          const extra = others(m, ask.on);
+          return <p className="sm:col-span-2 text-sm text-slate-700">
+            {ask.on ? `${ask.label} will be on in all ${data.total} schools.` : `${ask.label} will be off in all ${data.total} schools; their users will not see it.`}
+            {extra.length > 0 && ` ${extra.join(", ")} will also be turned ${ask.on ? "on (it is needed)" : "off (it needs this)"}.`}
+          </p>;
+        })()}
       </Modal>
     </div>
   );

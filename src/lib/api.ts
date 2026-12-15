@@ -609,4 +609,6 @@ export const platformApi = {
   cancelExpense: (id: string, reason: string) => api.post(`/platform/expenses/${id}/cancel`, { reason }),
   usage: (month?: string) => api.get("/platform/usage", { params: month ? { month } : {} }),
   setRates: (body: object) => api.put("/platform/rates", body),
+  modules: () => api.get("/platform/modules"),
+  setModuleForAll: (key: string, on: boolean) => api.put(`/platform/modules/${key}`, { on }),
 };

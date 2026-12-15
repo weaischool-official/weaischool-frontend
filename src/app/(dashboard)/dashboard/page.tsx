@@ -81,7 +81,7 @@ export default function DashboardPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard title="Schools" value={formatIndianNumber(data?.total_tenants ?? 0)} icon={Building2}
-            subtitle={`${data?.active_tenants ?? 0} active · ${data?.trial_tenants ?? 0} trial · ${data?.suspended_tenants ?? 0} suspended`} />
+            subtitle={`${data?.active_tenants ?? 0} active · ${data?.suspended_tenants ?? 0} suspended`} />
           <StatCard title="Students" value={formatIndianNumber(data?.total_students ?? 0)} icon={GraduationCap}
             subtitle={`${formatIndianNumber(data?.total_staff ?? 0)} staff`} />
           <StatCard title="Using the app" value={formatIndianNumber(data?.app_users ?? 0)} icon={Smartphone}

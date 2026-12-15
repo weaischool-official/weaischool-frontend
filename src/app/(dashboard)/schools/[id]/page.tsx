@@ -2,7 +2,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { tenantApi } from "@/lib/api";
+import { platformApi, tenantApi } from "@/lib/api";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -35,6 +35,12 @@ export default function SchoolDetailPage() {
     queryKey: ["school", schoolId],
     queryFn: () => tenantApi.get(schoolId).then((r) => r.data),
     enabled: !!schoolId,
+  });
+  // Plan from Finance (school_billing); the old tenants.plan column is no longer shown
+  const { data: billing } = useQuery({
+    queryKey: ["platform-billing", "list"],
+    queryFn: () => platformApi.billing().then((r) => r.data.schools as { tenant_id: string; plan_name: string | null; unpaid: boolean }[]),
+    select: (rows) => rows.find((r) => r.tenant_id === schoolId),
   });
 
   // Suspend mutation
@@ -104,7 +110,6 @@ export default function SchoolDetailPage() {
   }
 
   const status = (school.status || "active").toUpperCase();
-  const plan = (school.plan || "trial").toUpperCase();
   const schoolUrl = `${school.slug}.weaischool.com`;
   // ✅ FIXED: /dashboard added — will open school admin panel directly!
   const adminPanelUrl = `/school/${school.slug}/dashboard`;
@@ -116,12 +121,7 @@ export default function SchoolDetailPage() {
     EXPIRED: "bg-gray-500/10 text-slate-500 border-gray-500/30",
   };
 
-  const planColors: Record<string, string> = {
-    TRIAL: "bg-yellow-500/10 text-yellow-700",
-    STARTER: "bg-indigo-500/10 text-indigo-700",
-    GROWTH: "bg-indigo-500/10 text-indigo-700",
-    ENTERPRISE: "bg-orange-500/10 text-orange-700",
-  };
+  const plan = billing?.plan_name || "No plan";
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
@@ -157,14 +157,11 @@ export default function SchoolDetailPage() {
                 >
                   {status}
                 </span>
-                <span
-                  className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                    planColors[plan] || planColors.TRIAL
-                  }`}
-                >
+                <Link href="/finance"
+                  className={`px-3 py-1 rounded-full text-xs font-semibold ${billing?.plan_name ? "bg-indigo-500/10 text-indigo-700" : "bg-amber-500/10 text-amber-700"}`}>
                   <Crown className="w-3 h-3 inline mr-1" />
-                  {plan}
-                </span>
+                  {plan}{billing?.unpaid ? " · not paid yet" : ""}
+                </Link>
               </div>
             </div>
           </div>

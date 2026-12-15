@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { tenantApi } from "@/lib/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { platformApi, tenantApi } from "@/lib/api";
+import { formatIndianNumber } from "@/lib/utils";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -15,16 +16,14 @@ import {
   Mail,
   User,
   Lock,
+  Check,
+  Crown,
 } from "lucide-react";
 import Link from "next/link";
 
 const BOARD_TYPES = ["CBSE", "ICSE", "STATE", "IB", "IGCSE"];
-const PLANS = [
-  { value: "trial", label: "Trial (30 days FREE)" },
-  { value: "starter", label: "Starter (₹4,999/year)" },
-  { value: "growth", label: "Growth (₹9,999/year)" },
-  { value: "enterprise", label: "Enterprise (₹49,999/year)" },
-];
+interface Plan { id: string; name: string; tier: string; price_monthly: number; price_yearly: number; description: string; is_active: boolean; modules: string[] }
+const rs = (n: number) => `₹${formatIndianNumber(n)}`;
 const STATES = [
   "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
   "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka",
@@ -44,7 +43,9 @@ export default function NewSchoolPage() {
     school_code: "",
     slug: "",
     board_type: "CBSE",
-    plan: "trial",
+    plan_id: "",
+    billing_cycle: "yearly",
+    price: "",
     city: "",
     state: "",
     phone: "",
@@ -56,6 +57,13 @@ export default function NewSchoolPage() {
     admin_password: "",
     admin_phone: "",
   });
+
+  const { data: plans } = useQuery({
+    queryKey: ["platform-plans"],
+    queryFn: () => platformApi.plans().then((r) => (r.data.plans as Plan[]).filter((p) => p.is_active)),
+  });
+  const pickPlan = (p: Plan, cycle: string) =>
+    setForm((prev) => ({ ...prev, plan_id: p.id, billing_cycle: cycle, price: String(cycle === "monthly" ? p.price_monthly : p.price_yearly) }));
 
   // Auto-generate slug from school name
   const handleSchoolNameChange = (name: string) => {
@@ -87,7 +95,9 @@ export default function NewSchoolPage() {
 
   const createMutation = useMutation({
     // An empty admin phone is left out (the API reads "" as a wrong number on older servers)
-    mutationFn: (data: typeof form) => tenantApi.create({ ...data, admin_phone: data.admin_phone.trim() || undefined }),
+    mutationFn: (data: typeof form) => tenantApi.create({
+      ...data, admin_phone: data.admin_phone.trim() || undefined, price: data.price === "" ? undefined : Number(data.price),
+    }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["schools"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
@@ -114,6 +124,10 @@ export default function NewSchoolPage() {
     e.preventDefault();
 
     // Basic validation
+    if (!form.plan_id) {
+      toast.error("Choose a plan for the school.");
+      return;
+    }
     if (form.admin_password.length < 8) {
       toast.error("Password must be at least 8 characters.");
       return;
@@ -246,25 +260,6 @@ export default function NewSchoolPage() {
               </select>
             </div>
 
-            {/* Plan */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
-                Plan <span className="text-red-700">*</span>
-              </label>
-              <select
-                name="plan"
-                value={form.plan}
-                onChange={handleChange}
-                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
-              >
-                {PLANS.map((p) => (
-                  <option key={p.value} value={p.value}>
-                    {p.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
             {/* City */}
             <div className="space-y-2">
               <label className="text-sm font-medium text-slate-700">
@@ -337,6 +332,55 @@ export default function NewSchoolPage() {
               />
             </div>
           </div>
+        </div>
+
+        {/* Plan: no trial, the school starts on the chosen plan */}
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">Plan <span className="text-red-700">*</span></h2>
+            <p className="text-sm text-slate-500 mt-1">The school starts on this plan with its modules. You can switch any module later on the school&apos;s page.</p>
+          </div>
+          {plans && plans.length === 0 && (
+            <p className="text-sm text-amber-700">No plans yet. Make them in <Link href="/finance" className="underline">Finance → Plans</Link> first.</p>
+          )}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4" role="radiogroup" aria-label="Plan">
+            {(plans ?? []).map((p) => {
+              const picked = form.plan_id === p.id;
+              return (
+                <button key={p.id} type="button" role="radio" aria-checked={picked} onClick={() => pickPlan(p, form.billing_cycle)}
+                  className={`text-left rounded-xl border-2 p-5 transition-colors ${picked ? "border-indigo-600 bg-indigo-50/40" : "border-slate-200 hover:border-slate-300"}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-slate-900 flex items-center gap-1.5">
+                      {p.tier === "advanced" && <Crown className="w-4 h-4 text-amber-500" aria-hidden="true" />}{p.name}
+                    </span>
+                    {picked && <Check className="w-5 h-5 text-indigo-600" aria-hidden="true" />}
+                  </div>
+                  <p className="mt-2 text-sm text-slate-700">
+                    {p.price_yearly || p.price_monthly ? `${rs(p.price_yearly)} / year · ${rs(p.price_monthly)} / month` : <span className="text-amber-700">Price not set yet</span>}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">{p.modules.length} modules{p.description ? ` · ${p.description}` : ""}</p>
+                </button>
+              );
+            })}
+          </div>
+          {form.plan_id && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-slate-700" htmlFor="billing_cycle">Billing</label>
+                <select id="billing_cycle" value={form.billing_cycle}
+                  onChange={(e) => pickPlan(plans!.find((p) => p.id === form.plan_id)!, e.target.value)}
+                  className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="yearly">Yearly</option><option value="monthly">Monthly</option>
+                </select>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-slate-700" htmlFor="price">Price per {form.billing_cycle === "monthly" ? "month" : "year"} (₹)</label>
+                <input id="price" name="price" type="number" min={0} value={form.price} onChange={handleChange}
+                  className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <p className="text-xs text-slate-500">From the plan. Lower it for a discount. Record the first payment in Finance → Payments.</p>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Admin Info */}
