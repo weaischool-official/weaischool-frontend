@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Cpu, IndianRupee, Receipt, Repeat, School, TrendingUp, Wallet } from "lucide-react";
+import { AlertTriangle, Check, Crown, IndianRupee, Receipt, Repeat, School, TrendingUp, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { platformApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -17,13 +17,12 @@ import { formatIndianNumber } from "@/lib/utils";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
 
-const TABS = ["Overview", "Schools", "Payments", "Expenses", "Usage cost", "Plans"] as const;
+const TABS = ["Overview", "Schools", "Payments", "Expenses", "Plans"] as const;
 type Tab = (typeof TABS)[number];
 
 /* ── small helpers ────────────────────────────────────────── */
 
 const rs = (n: number | null | undefined) => `₹${formatIndianNumber(Math.round((n ?? 0) * 100) / 100)}`;
-const rate = (n: number | null | undefined) => `₹${(n ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
 const iso = (d: Date) => d.toLocaleDateString("en-CA"); // local YYYY-MM-DD
 const today = () => iso(new Date());
 const thisMonth = () => today().slice(0, 7);
@@ -163,7 +162,7 @@ export default function FinancePage() {
         )}
       </div>
 
-      <div className="flex gap-1 border-b border-slate-200 overflow-x-auto" role="tablist">
+      <div className="flex gap-1 border-b border-slate-200 overflow-x-auto overflow-y-hidden" role="tablist">
         {TABS.map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => { setTab(t); setPayFor(null); }}
             className={`px-4 py-2 text-sm whitespace-nowrap border-b-2 -mb-px ${tab === t ? "border-indigo-600 text-indigo-700 font-medium" : "border-transparent text-slate-600 hover:text-slate-900"}`}>
@@ -176,7 +175,6 @@ export default function FinancePage() {
       {tab === "Schools" && <Schools month={month} onRecord={recordPayment} />}
       {tab === "Payments" && <Payments month={month} payFor={payFor} />}
       {tab === "Expenses" && <Expenses month={month} />}
-      {tab === "Usage cost" && <Usage month={month} />}
       {tab === "Plans" && <Plans />}
     </div>
   );
@@ -199,12 +197,11 @@ function Overview({ month, onRecord, goSchools }: { month: string; onRecord: (id
     <div className="space-y-6">
       <section className="space-y-3">
         <h2 className="text-sm font-medium text-slate-500">{monthLabel(month)}</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatCard title="Received from schools" value={rs(d.received)} icon={Wallet} subtitle={`Since ${fy}: ${rs(d.received_fy)}`} />
           <StatCard title="Expenses" value={rs(d.expenses)} icon={Receipt} subtitle={`Since ${fy}: ${rs(d.expenses_fy)}`} />
-          <StatCard title="Usage cost" value={rs(d.usage_cost)} icon={Cpu} subtitle="AI, SMS, WhatsApp, email at your rates" />
           <StatCard title="Profit (cash)" value={rs(d.profit)} icon={TrendingUp}
-            subtitle={d.profit < 0 ? "Loss: you spent more than you received" : "Received − expenses − usage cost"} />
+            subtitle={d.profit < 0 ? "Loss: you spent more than you received" : "Received − expenses"} />
         </div>
         <p className="text-xs text-slate-500">
           Cash profit counts money on the day it came in, so a yearly payment makes one month look big.
@@ -268,7 +265,7 @@ function Overview({ month, onRecord, goSchools }: { month: string; onRecord: (id
   );
 }
 
-/* ── Schools: plan, price, paid till, margin ──────────────── */
+/* ── Schools: students × rate per student = monthly bill ── */
 
 function Schools({ month, onRecord }: { month: string; onRecord: (id: string) => void }) {
   const qc = useQueryClient();
@@ -277,72 +274,90 @@ function Schools({ month, onRecord }: { month: string; onRecord: (id: string) =>
   const [edit, setEdit] = useState<Any | null>(null);
   const save = useMutation({
     mutationFn: () => platformApi.setBilling(edit.tenant_id, {
-      plan_id: edit.plan_id || null, billing_cycle: edit.billing_cycle, price: Number(edit.price) || 0,
+      plan_id: edit.plan_id || null, billing_cycle: edit.billing_cycle, rate_per_student: Number(edit.rate_per_student) || 0,
       notes: edit.notes || null, apply_modules: !!edit.apply_modules,
     }),
     onSuccess: () => {
-      toast.success("Plan saved."); setEdit(null);
+      toast.success("Saved."); setEdit(null);
       ["platform-billing", "platform-overview", "platform-plans", "modules"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
     },
     onError: (e) => toast.error(errMsg(e)),
   });
-  const listPrice = (planId: string, cycle: string) => {
-    const p = plans?.find((x) => x.id === planId);
-    return p ? (cycle === "monthly" ? p.price_monthly : p.price_yearly) : 0;
-  };
   const rows: Any[] = data ?? [];
-  const noPlans = (plans ?? []).length === 0;
+  const totalMonth = rows.reduce((a, s) => a + (s.plan_id ? s.monthly_value : 0), 0);
+  const totalStudents = rows.reduce((a, s) => a + (s.students ?? 0), 0);
+  const editMonthly = edit ? (edit.students ?? 0) * (Number(edit.rate_per_student) || 0) : 0;
   return (
     <div className="space-y-4">
-      {noPlans && <p className="text-sm text-amber-700">Make your plans first (Plans tab), then give each school a plan here.</p>}
-      <Table head={["School", "Plan", "Price", "Per month", "Paid till", "Paid since Apr", "Last payment", `Cost in ${monthLabel(month)}`, "Margin", ""]}
-        empty={!isLoading && rows.length === 0}>
-        {rows.map((s) => (
-          <tr key={s.tenant_id} className="hover:bg-slate-50 align-top">
-            <td className={td}><div className="font-medium text-slate-800">{s.school_name}</div><Status s={s.status} /></td>
-            <td className={td}>
-              {s.plan_name || <span className="text-amber-700">No plan</span>}
-              {s.custom_modules && <div><span className="rounded-full bg-violet-50 px-2 py-0.5 text-xs text-violet-700" title="Modules differ from what the plan includes">Custom modules</span></div>}
-            </td>
-            <td className={`${td} whitespace-nowrap`}>{s.plan_id ? `${rs(s.price)} / ${s.billing_cycle === "monthly" ? "month" : "year"}` : "—"}</td>
-            <td className={td}>{s.plan_id ? rs(s.monthly_value) : "—"}</td>
-            <td className={`${td} whitespace-nowrap ${s.unpaid || (s.days_left !== null && s.days_left < 0) ? "text-red-700 font-medium" : s.days_left !== null && s.days_left <= 30 ? "text-amber-700" : ""}`}>
-              {s.unpaid ? "Not paid yet" : fmtDate(s.ends_at)}{s.days_left !== null && <div className="text-xs">{daysText(s.days_left)}</div>}
-            </td>
-            <td className={td}>{rs(s.paid_fy)}</td>
-            <td className={`${td} whitespace-nowrap`}>{fmtDate(s.last_paid_on)}</td>
-            <td className={td}>{rs(s.cost_this_month)}</td>
-            <td className={`${td} ${!s.plan_id ? "" : s.margin_this_month < 0 ? "text-red-700 font-medium" : "text-emerald-700"}`}>{s.plan_id ? rs(s.margin_this_month) : "—"}</td>
-            <td className={`${td} whitespace-nowrap space-x-2`}>
-              <Button variant="secondary" onClick={() => setEdit({ ...s, apply_modules: false })}>{s.plan_id ? "Change plan" : "Set plan"}</Button>
-              <Button variant="secondary" onClick={() => onRecord(s.tenant_id)}>Payment</Button>
-            </td>
-          </tr>
-        ))}
-      </Table>
-      <p className="text-xs text-slate-500">Margin = per month − cost this month (usage + expenses you tagged to that school).</p>
+      <div className={`${card} p-5 flex flex-wrap items-center justify-between gap-4`}>
+        <div>
+          <p className="text-sm text-slate-500">Total per month from all schools</p>
+          <p className="text-3xl font-semibold text-slate-900 mt-1">{rs(totalMonth)}</p>
+        </div>
+        <p className="text-sm text-slate-600">{plural(totalStudents, "active student")} in {plural(rows.length, "school")} · {rs(totalMonth * 12)} a year</p>
+      </div>
+      <p className="text-xs text-slate-500">Each school pays: active students in the ERP × its rate per student, every month. The count changes as the school adds or removes students.</p>
 
-      <Modal title={`Plan for ${edit?.school_name ?? ""}`} open={!!edit} onClose={() => setEdit(null)} onSave={() => save.mutate()}
-        saving={save.isPending} ok={!!edit && (!edit.plan_id || Number(edit.price) >= 0)}>
+      {isLoading && <Loading />}
+      {!isLoading && rows.length === 0 && <p className="text-sm text-slate-500">No schools yet.</p>}
+      <div className="space-y-3">
+        {rows.map((s) => (
+          <div key={s.tenant_id} className={`${card} p-4`}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-semibold text-slate-900">{s.school_name}</p>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                  <Status s={s.status} />
+                  <span className={`rounded-full px-2 py-0.5 font-medium ${s.plan_name ? "bg-indigo-50 text-indigo-700" : "bg-amber-50 text-amber-700"}`}>{s.plan_name || "No plan"}</span>
+                  {s.custom_modules && <span className="rounded-full bg-violet-50 px-2 py-0.5 text-violet-700" title="Modules differ from what the plan includes">Custom modules</span>}
+                  <span className="text-slate-500">pays {s.billing_cycle === "monthly" ? "monthly" : "yearly"}</span>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="secondary" onClick={() => setEdit({ ...s, rate_per_student: s.rate_per_student || "", apply_modules: false })}>Edit</Button>
+                <Button variant="secondary" onClick={() => onRecord(s.tenant_id)}>Record payment</Button>
+              </div>
+            </div>
+            <dl className="mt-4 grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
+              <div><dt className="text-xs text-slate-500">Students</dt><dd className="text-lg font-semibold text-slate-900">{formatIndianNumber(s.students ?? 0)}</dd></div>
+              <div><dt className="text-xs text-slate-500">Rate per student</dt>
+                <dd className={`text-lg font-semibold ${s.rate_per_student ? "text-slate-900" : "text-amber-700"}`}>{s.rate_per_student ? `${rs(s.rate_per_student)}` : "Not set"}<span className="text-xs font-normal text-slate-500"> / month</span></dd></div>
+              <div><dt className="text-xs text-slate-500">Per month</dt>
+                <dd className="text-lg font-semibold text-indigo-700">{rs(s.monthly_value)}</dd>
+                <dd className="text-xs text-slate-500">{formatIndianNumber(s.students ?? 0)} × {rs(s.rate_per_student)}</dd></div>
+              <div><dt className="text-xs text-slate-500">Paid till</dt>
+                <dd className={`font-medium ${s.unpaid || (s.days_left !== null && s.days_left < 0) ? "text-red-700" : s.days_left !== null && s.days_left <= 30 ? "text-amber-700" : "text-slate-900"}`}>
+                  {s.unpaid ? "Not paid yet" : fmtDate(s.ends_at)}</dd>
+                {s.days_left !== null && <dd className="text-xs text-slate-500">{daysText(s.days_left)}</dd>}</div>
+              <div><dt className="text-xs text-slate-500">Paid since April</dt><dd className="font-medium text-slate-900">{rs(s.paid_fy)}</dd>
+                <dd className="text-xs text-slate-500">{s.last_paid_on ? `last ${fmtDate(s.last_paid_on)}` : "no payment yet"}</dd></div>
+            </dl>
+          </div>
+        ))}
+      </div>
+
+      <Modal title={edit?.school_name ?? ""} desc="Plan, how often the school pays, and its rate per student." open={!!edit} onClose={() => setEdit(null)}
+        onSave={() => save.mutate()} saving={save.isPending} ok={!!edit}>
         {edit && <>
           <Field text="Plan">
-            <select className={field} value={edit.plan_id || ""}
-              onChange={(e) => setEdit({ ...edit, plan_id: e.target.value, price: listPrice(e.target.value, edit.billing_cycle) || edit.price })}>
+            <select className={field} value={edit.plan_id || ""} onChange={(e) => {
+              const p = plans?.find((x) => x.id === e.target.value);
+              setEdit({ ...edit, plan_id: e.target.value, rate_per_student: edit.rate_per_student || p?.rate_per_student || "" });
+            }}>
               <option value="">No plan</option>
               {(plans ?? []).filter((p) => p.is_active || p.id === edit.plan_id).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </Field>
-          <Field text="Billing">
-            <select className={field} value={edit.billing_cycle}
-              onChange={(e) => setEdit({ ...edit, billing_cycle: e.target.value, price: listPrice(edit.plan_id, e.target.value) || edit.price })}>
+          <Field text="Pays">
+            <select className={field} value={edit.billing_cycle} onChange={(e) => setEdit({ ...edit, billing_cycle: e.target.value })}>
               <option value="yearly">Yearly</option><option value="monthly">Monthly</option>
             </select>
           </Field>
-          <Field text={`Price per ${edit.billing_cycle === "monthly" ? "month" : "year"} (₹)`}
-            hint={edit.plan_id ? `List price ${rs(listPrice(edit.plan_id, edit.billing_cycle))}. Lower it for a discount.` : undefined}>
-            <Input type="number" min={0} value={edit.price} onChange={(e) => setEdit({ ...edit, price: e.target.value })} className="h-9" disabled={!edit.plan_id} />
+          <Field text="Rate per student per month (₹)" full
+            hint={`${formatIndianNumber(edit.students ?? 0)} students × ${rs(Number(edit.rate_per_student) || 0)} = ${rs(editMonthly)} per month${edit.billing_cycle === "yearly" ? `, ${rs(editMonthly * 12)} per year` : ""}`}>
+            <Input type="number" min={0} step="0.01" value={edit.rate_per_student} onChange={(e) => setEdit({ ...edit, rate_per_student: e.target.value })} className="h-9" />
           </Field>
-          <Field text="Notes"><Input value={edit.notes || ""} onChange={(e) => setEdit({ ...edit, notes: e.target.value })} className="h-9" /></Field>
+          <Field text="Notes" full><Input value={edit.notes || ""} onChange={(e) => setEdit({ ...edit, notes: e.target.value })} className="h-9" /></Field>
           <label className="sm:col-span-2 text-sm text-slate-700 flex items-center gap-2">
             <input type="checkbox" checked={!!edit.apply_modules} disabled={!edit.plan_id} onChange={(e) => setEdit({ ...edit, apply_modules: e.target.checked })} />
             Also switch this school&apos;s modules to what the plan includes
@@ -527,78 +542,9 @@ function Expenses({ month }: { month: string }) {
   );
 }
 
-/* ── Usage cost per school + your rates ───────────────────── */
-
-const RATE_FIELDS = [
-  ["ai_input_per_million", "AI input", "per 1 million tokens"],
-  ["ai_output_per_million", "AI output", "per 1 million tokens"],
-  ["sms_each", "SMS", "per message"],
-  ["whatsapp_each", "WhatsApp", "per message"],
-  ["email_each", "Email", "per email"],
-] as const;
-
-function Usage({ month }: { month: string }) {
-  const qc = useQueryClient();
-  const { data, isLoading } = useQuery({ queryKey: ["platform-usage", month], queryFn: () => platformApi.usage(month).then((r) => r.data) });
-  const [rates, setRates] = useState<Record<string, string> | null>(null);
-  const save = useMutation({
-    mutationFn: () => platformApi.setRates(Object.fromEntries(Object.entries(rates!).map(([k, v]) => [k, Number(v) || 0]))),
-    onSuccess: () => { toast.success("Rates saved."); setRates(null); ["platform-usage", "platform-overview", "platform-billing"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); },
-    onError: (e) => toast.error(errMsg(e)),
-  });
-  const rows: Any[] = data?.schools ?? [];
-  const total = rows.reduce((a, u) => a + (u.total_cost ?? 0), 0);
-  return (
-    <div className="space-y-4">
-      <div className={`${card} p-5`}>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="font-semibold text-slate-900">Your rates</h2>
-            <p className="text-xs text-slate-500 mt-1">What your providers charge you. Usage cost = usage × these rates.</p>
-          </div>
-          {data && <Button variant="secondary" onClick={() => setRates(Object.fromEntries(RATE_FIELDS.map(([k]) => [k, String(data.rates[k] ?? 0)])))}>Edit rates</Button>}
-        </div>
-        <dl className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-4">
-          {RATE_FIELDS.map(([k, name, per]) => (
-            <div key={k}><dt className="text-xs text-slate-500">{name} <span className="block">{per}</span></dt><dd className="text-lg font-semibold text-slate-900">{rate(data?.rates?.[k])}</dd></div>
-          ))}
-        </dl>
-      </div>
-      <p className="text-xs text-slate-500">
-        AI is not connected yet, so AI usage stays 0 until it is. SMS, WhatsApp and email count only messages the system logs.
-        Fixed costs (server, database, domain) go in Expenses.
-      </p>
-      <Table head={["School", "AI papers made", "AI tokens (in / out)", "AI cost", "SMS", "WhatsApp", "Email", "Total cost"]}
-        empty={!isLoading && rows.length === 0} emptyText={`No usage in ${monthLabel(month)}.`}
-        foot={rows.length > 1 ? <tr><td className={td} colSpan={7}>Total</td><td className={td}>{rs(total)}</td></tr> : undefined}>
-        {rows.map((u) => (
-          <tr key={u.tenant_id} className="hover:bg-slate-50">
-            <td className={`${td} font-medium text-slate-800`}>{u.school_name}</td>
-            <td className={td}>{u.ai_generations ?? 0}</td>
-            <td className={`${td} whitespace-nowrap`}>{formatIndianNumber(u.ai_input_tokens ?? 0)} / {formatIndianNumber(u.ai_output_tokens ?? 0)}</td>
-            <td className={td}>{rs(u.ai_cost)}</td>
-            <td className={td}>{u.sms_count ?? 0} <span className="text-xs text-slate-500">({rs(u.sms_cost)})</span></td>
-            <td className={td}>{u.whatsapp_count ?? 0} <span className="text-xs text-slate-500">({rs(u.whatsapp_cost)})</span></td>
-            <td className={td}>{u.email_count ?? 0} <span className="text-xs text-slate-500">({rs(u.email_cost)})</span></td>
-            <td className={`${td} font-medium`}>{rs(u.total_cost)}</td>
-          </tr>
-        ))}
-      </Table>
-
-      <Modal title="Your rates (₹)" open={!!rates} onClose={() => setRates(null)} onSave={() => save.mutate()} saving={save.isPending}>
-        {rates && RATE_FIELDS.map(([k, name, per]) => (
-          <Field key={k} text={`${name}, ${per}`}>
-            <Input type="number" min={0} step="0.0001" value={rates[k]} onChange={(e) => setRates({ ...rates, [k]: e.target.value })} className="h-9" />
-          </Field>
-        ))}
-      </Modal>
-    </div>
-  );
-}
-
 /* ── Plans ────────────────────────────────────────────────── */
 
-const emptyPlan = { name: "", tier: "basic", price_monthly: "", price_yearly: "", description: "", is_active: true };
+const emptyPlan = { name: "", tier: "basic", rate_per_student: "", description: "", is_active: true };
 
 function Plans() {
   const qc = useQueryClient();
@@ -606,47 +552,62 @@ function Plans() {
   const [form, setForm] = useState<Any | null>(null);
   const save = useMutation({
     mutationFn: () => {
-      const body = { ...form, name: form.name.trim(), price_monthly: Number(form.price_monthly) || 0, price_yearly: Number(form.price_yearly) || 0, description: form.description || null };
+      const body = { name: form.name.trim(), tier: form.tier, rate_per_student: Number(form.rate_per_student) || 0,
+        description: form.description || null, is_active: form.is_active };
       return form.id ? platformApi.updatePlan(form.id, body) : platformApi.createPlan(body);
     },
     onSuccess: (r) => {
       const n = r.data?.schools_repriced ?? 0;
-      toast.success(n ? `Plan saved. New price applied to ${plural(n, "school")} on the old price.` : "Plan saved.");
+      toast.success(n ? `Plan saved. New rate applied to ${plural(n, "school")} that used the old rate.` : "Plan saved.");
       setForm(null); ["platform-plans", "platform-billing", "platform-overview"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
     },
     onError: (e) => toast.error(errMsg(e)),
   });
-  const pm = Number(form?.price_monthly) || 0, py = Number(form?.price_yearly) || 0;
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <p className="text-sm text-slate-600">Plans you sell. A school&apos;s own price can be lower (discount) in the Schools tab.</p>
+        <p className="text-sm text-slate-600">A plan decides which modules a school gets. Each school&apos;s own rate is set in the Schools tab.</p>
         <Button onClick={() => setForm({ ...emptyPlan })} className={primary}>New plan</Button>
       </div>
-      {!isLoading && (plans ?? []).length === 0 && <p className="text-sm text-slate-500">No plans yet. Make an Essential and a Premium plan with your prices.</p>}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {(plans ?? []).map((p) => (
-          <div key={p.id} className={`${card} p-5 ${p.is_active ? "" : "opacity-60"}`}>
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="font-semibold text-slate-900">{p.name} {!p.is_active && <span className="text-xs font-normal text-slate-500">(not sold now)</span>}</h3>
-                {p.price_yearly || p.price_monthly ? <>
-                  <p className="mt-2"><span className="text-2xl font-semibold text-slate-900">{rs(p.price_yearly)}</span><span className="text-sm text-slate-500"> / year</span></p>
-                  <p className="text-sm text-slate-600">or {rs(p.price_monthly)} / month · {plural(p.schools, "school")}</p>
-                </> : <p className="mt-2 text-sm text-amber-700">Price not set. Click Edit to set it{p.schools ? `; ${plural(p.schools, "school")} on this plan ${p.schools === 1 ? "shows" : "show"} ₹0 till then` : ""}.</p>}
-                {p.description && <p className="text-sm text-slate-500 mt-1">{p.description}</p>}
+      {!isLoading && (plans ?? []).length === 0 && <p className="text-sm text-slate-500">No plans yet.</p>}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {(plans ?? []).map((p) => {
+          const top = p.tier === "advanced";
+          return (
+            <div key={p.id} className={`rounded-2xl border-2 bg-white overflow-hidden flex flex-col ${top ? "border-indigo-500 shadow-md" : "border-slate-200"} ${p.is_active ? "" : "opacity-60"}`}>
+              <div className={`p-6 ${top ? "bg-gradient-to-br from-indigo-600 to-violet-600 text-white" : "bg-slate-50"}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className={`text-xs font-semibold uppercase tracking-wider ${top ? "text-indigo-100" : "text-slate-500"}`}>
+                      {top ? "All modules" : "Basic modules"}{!p.is_active && " · not sold now"}
+                    </p>
+                    <h3 className="mt-1 text-2xl font-bold flex items-center gap-2">
+                      {top && <Crown className="w-5 h-5 text-amber-300" aria-hidden="true" />}{p.name}
+                    </h3>
+                  </div>
+                  <Button variant="secondary" onClick={() => setForm({ ...p, rate_per_student: p.rate_per_student || "" })}>Edit</Button>
+                </div>
+                <p className="mt-4">
+                  {p.rate_per_student
+                    ? <><span className="text-3xl font-bold">{rs(p.rate_per_student)}</span><span className={top ? "text-indigo-100" : "text-slate-500"}> per student / month</span></>
+                    : <span className={top ? "text-amber-200" : "text-amber-700"}>Default rate not set (Edit)</span>}
+                </p>
+                <p className={`mt-1 text-sm ${top ? "text-indigo-100" : "text-slate-600"}`}>{plural(p.schools, "school")} on this plan · {p.modules.length} modules</p>
               </div>
-              <Button variant="secondary" onClick={() => setForm({ ...p })}>Edit</Button>
+              <div className="p-6 flex-1">
+                {p.description && <p className="text-sm text-slate-600 mb-4">{p.description}</p>}
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+                  {p.modules.map((m: string) => (
+                    <li key={m} className="flex items-center gap-2 text-sm text-slate-700">
+                      <Check className={`w-4 h-4 shrink-0 ${top ? "text-indigo-600" : "text-emerald-600"}`} aria-hidden="true" />{m}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
-            <p className="text-xs font-medium text-slate-500 mt-4 uppercase">Includes {p.tier === "advanced" ? "all modules" : "basic modules"}</p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {p.modules.map((m: string) => <span key={m} className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">{m}</span>)}
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
-
-      <AllSchoolModules />
 
       <Modal title={form?.id ? `Edit ${form.name}` : "New plan"} open={!!form} onClose={() => setForm(null)} onSave={() => save.mutate()}
         saving={save.isPending} ok={!!form && form.name.trim().length >= 2}>
@@ -657,71 +618,15 @@ function Plans() {
               <option value="basic">Basic modules</option><option value="advanced">All modules</option>
             </select>
           </Field>
-          <Field text="Price per month (₹)"><Input type="number" min={0} value={form.price_monthly} onChange={(e) => setForm({ ...form, price_monthly: e.target.value })} className="h-9" /></Field>
-          <Field text="Price per year (₹)" hint={pm > 0 && py > 0 ? (py < pm * 12 ? `Yearly saves ${rs(pm * 12 - py)} vs 12 months.` : "Yearly is not cheaper than 12 months.") : undefined}>
-            <Input type="number" min={0} value={form.price_yearly} onChange={(e) => setForm({ ...form, price_yearly: e.target.value })} className="h-9" />
+          <Field text="Default rate per student per month (₹)" full
+            hint="Filled in for new schools on this plan. Schools that still use the old default rate move to the new one; schools with their own rate keep it.">
+            <Input type="number" min={0} step="0.01" value={form.rate_per_student} onChange={(e) => setForm({ ...form, rate_per_student: e.target.value })} className="h-9" />
           </Field>
           <Field text="Description" full><Input value={form.description || ""} onChange={(e) => setForm({ ...form, description: e.target.value })} className="h-9" /></Field>
           <label className="sm:col-span-2 text-sm text-slate-700 flex items-center gap-2">
             <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} /> Can be given to schools now
           </label>
         </>}
-      </Modal>
-    </div>
-  );
-}
-
-/* ── One module on / off for every school at once ─────────── */
-
-function AllSchoolModules() {
-  const qc = useQueryClient();
-  const { data } = useQuery({ queryKey: ["platform-modules"], queryFn: () => platformApi.modules().then((r) => r.data) });
-  const [ask, setAsk] = useState<{ key: string; label: string; on: boolean } | null>(null);
-  const save = useMutation({
-    mutationFn: () => platformApi.setModuleForAll(ask!.key, ask!.on),
-    onSuccess: (r) => {
-      toast.success(`${ask!.label} turned ${ask!.on ? "on" : "off"} in ${plural(r.data.schools_changed, "school")}.`);
-      setAsk(null); ["platform-modules", "platform-billing", "modules"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
-    },
-    onError: (e) => toast.error(errMsg(e)),
-  });
-  if (!data) return null;
-  const label = Object.fromEntries(data.modules.map((m: Any) => [m.key, m.label]));
-  const others = (m: Any, on: boolean) => on
-    ? (m.needs ? [label[m.needs]] : [])
-    : data.modules.filter((x: Any) => x.needs === m.key).map((x: Any) => x.label);
-  return (
-    <div className="space-y-3 pt-4">
-      <div>
-        <h2 className="font-semibold text-slate-900">Modules for all schools</h2>
-        <p className="text-sm text-slate-500 mt-1">
-          Switch one module on or off in every school at once, whatever their plan. For one school, use the switches on that school&apos;s page.
-        </p>
-      </div>
-      <Table head={["Module", "In plan", "Schools with it on", ""]}>
-        {data.modules.map((m: Any) => (
-          <tr key={m.key} className="hover:bg-slate-50">
-            <td className={`${td} text-slate-800`}>{m.label}{m.needs && <div className="text-xs text-slate-500">needs {label[m.needs]}</div>}</td>
-            <td className={td}>{m.plan === "basic" ? "Essential and Premium" : "Premium"}</td>
-            <td className={td}>{m.on} of {data.total}</td>
-            <td className={`${td} whitespace-nowrap space-x-2 text-right`}>
-              <Button variant="secondary" disabled={m.on === data.total} onClick={() => setAsk({ key: m.key, label: m.label, on: true })}>Turn on for all</Button>
-              <Button variant="secondary" disabled={m.on === 0} onClick={() => setAsk({ key: m.key, label: m.label, on: false })}>Turn off for all</Button>
-            </td>
-          </tr>
-        ))}
-      </Table>
-      <Modal title={ask ? `Turn ${ask.label} ${ask.on ? "on" : "off"} for all schools?` : ""} open={!!ask} onClose={() => setAsk(null)}
-        onSave={() => save.mutate()} saving={save.isPending} saveText={ask?.on ? "Turn on for all" : "Turn off for all"}
-        desc={ask ? `This changes every school, also those on the other plan. Each school can still be changed alone on its page.` : undefined}>
-        {ask && (() => {
-          const m = data.modules.find((x: Any) => x.key === ask.key);
-          const extra = others(m, ask.on);
-          return <p className="sm:col-span-2 text-sm text-slate-700">
-            {ask.on ? `${ask.label} will be on in all ${data.total} schools.` : `${ask.label} will be off in all ${data.total} schools; their users will not see it.`}
-            {extra.length > 0 && ` ${extra.join(", ")} will also be turned ${ask.on ? "on (it is needed)" : "off (it needs this)"}.`}
-          </p>;
-        })()}
       </Modal>
     </div>
   );
