@@ -15,6 +15,7 @@ interface StudentFormTabsProps {
   onSave: (updates: Record<string, unknown>) => Promise<void>;
   issues?: Record<string, { level: "error" | "warning"; message: string }>; // from the server UDISE+ check
   isSaving?: boolean;
+  readOnly?: boolean; // office staff: view only
 }
 
 export default function StudentFormTabs({
@@ -22,6 +23,7 @@ export default function StudentFormTabs({
   onSave,
   issues = {},
   isSaving = false,
+  readOnly = false,
 }: StudentFormTabsProps) {
   const [activeTab, setActiveTab] = useState("basic");
   const [formData, setFormData] = useState<Record<string, unknown>>({});
@@ -232,7 +234,7 @@ export default function StudentFormTabs({
             </div>
 
             {/* Form fields grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <fieldset disabled={readOnly} className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {currentCategory.fields.map((field) => (
                 <FormField
                   key={field.key}
@@ -242,10 +244,10 @@ export default function StudentFormTabs({
                   problem={issues[field.key]}
                 />
               ))}
-            </div>
+            </fieldset>
 
             {/* Save button */}
-            <div className="mt-6 pt-4 border-t border-slate-200 flex justify-end">
+            {!readOnly && <div className="mt-6 pt-4 border-t border-slate-200 flex justify-end">
               <button
                 onClick={handleSaveSection}
                 disabled={isSaving || Object.keys(formData).length === 0}
@@ -263,7 +265,7 @@ export default function StudentFormTabs({
                   </>
                 )}
               </button>
-            </div>
+            </div>}
           </div>
         )}
       </div>

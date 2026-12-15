@@ -6,6 +6,10 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { studentApi } from "@/lib/api";
 import { toast } from "sonner";
 import Link from "next/link";
+import { useAuthStore } from "@/store/authStore";
+
+// Office staff only view students; adding, importing, exporting and deleting are for admins
+const useIsAdmin = () => ["SUPER_ADMIN", "SCHOOL_ADMIN"].includes(useAuthStore((st) => st.user?.role) || "");
 import {
   Users,
   Search,
@@ -65,6 +69,7 @@ export default function StudentsPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const slug = params?.slug as string;
+  const isAdmin = useIsAdmin();
 
   const [selectedClassId, setSelectedClassId] = useState("");
   const [selectedClassName, setSelectedClassName] = useState("");
@@ -209,6 +214,7 @@ export default function StudentsPage() {
             Refresh
           </button>
 
+          {isAdmin && <>
           <button
             onClick={handleExport}
             disabled={!selectedClassId || students.length === 0}
@@ -241,6 +247,7 @@ export default function StudentsPage() {
             <Plus className="w-4 h-4" />
             Add Student
           </Link>
+          </>}
         </div>
       </div>
 
@@ -560,6 +567,7 @@ function StudentRow({
   onDelete: (id: string, name: string) => void;
   isDeleting: boolean;
 }) {
+  const isAdmin = useIsAdmin();
   const compliance = getUdiseCompliance(student as StudentData);
   const status = formatStatus(student.status);
 
@@ -668,7 +676,7 @@ function StudentRow({
             <Eye className="w-4 h-4" />
           </Link>
 
-          <button
+          {isAdmin && <button
             onClick={() => onDelete(student.id, student.full_name)}
             disabled={isDeleting}
             className="p-2 text-slate-500 hover:text-red-700 hover:bg-slate-100 rounded-lg disabled:opacity-40"
@@ -679,7 +687,7 @@ function StudentRow({
             ) : (
               <Trash2 className="w-4 h-4" />
             )}
-          </button>
+          </button>}
         </div>
       </td>
     </tr>

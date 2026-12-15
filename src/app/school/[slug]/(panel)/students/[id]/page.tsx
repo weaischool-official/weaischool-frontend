@@ -76,7 +76,7 @@ export default function StudentDetailPage() {
       udiseApi.studentCheck(studentId).then(
         (r) => r.data as { issues: UdiseIssue[]; error_count: number; warning_count: number }
       ),
-    enabled: !!studentId && udiseOn,
+    enabled: !!studentId && udiseOn && isAdmin, // the check API is admin-only
   });
   const issueMap: Record<string, UdiseIssue> = {};
   (check?.issues || []).forEach((i) => {
@@ -293,7 +293,7 @@ export default function StudentDetailPage() {
             </button>
             
             {/* Remove Photo Action */}
-            {student.photo_url && (
+            {isAdmin && student.photo_url && (
               <button
                 onClick={() => {
                   if (confirm("Are you sure you want to delete this student's photo?")) {
@@ -312,7 +312,7 @@ export default function StudentDetailPage() {
               </button>
             )}
 
-            <button
+            {isAdmin && <button
               onClick={() => {
                 if (
                   confirm(
@@ -327,7 +327,7 @@ export default function StudentDetailPage() {
             >
               <Trash2 className="w-4 h-4" />
               Delete
-            </button>
+            </button>}
           </div>
         </div>
 
@@ -439,11 +439,12 @@ export default function StudentDetailPage() {
         student={student}
         onSave={handleSave}
         isSaving={updateMutation.isPending}
+        readOnly={!isAdmin}
         issues={issueMap}
       />
 
       {/* ─── DOCUMENTS ─── */}
-      <StudentDocuments studentId={studentId} />
+      {isAdmin && <StudentDocuments studentId={studentId} />}
 
       {/* ─── ADMISSION & TIMELINE INFO ─── */}
       <div className="bg-white border border-slate-200 rounded-2xl p-5">
