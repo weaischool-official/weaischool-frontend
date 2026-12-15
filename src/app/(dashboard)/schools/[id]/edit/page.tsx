@@ -14,7 +14,6 @@ import {
   Phone,
   Mail,
   Settings,
-  Users,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -381,37 +380,6 @@ export default function EditSchoolPage() {
               </p>
             </div>
 
-            {/* Max Students */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
-                <Users className="w-4 h-4 inline mr-1" />
-                Max Students
-              </label>
-              <input
-                name="max_students"
-                type="number"
-                value={form.max_students}
-                onChange={handleChange}
-                min={1}
-                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
-              />
-            </div>
-
-            {/* Max Staff */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
-                <Users className="w-4 h-4 inline mr-1" />
-                Max Staff
-              </label>
-              <input
-                name="max_staff"
-                type="number"
-                value={form.max_staff}
-                onChange={handleChange}
-                min={1}
-                className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
-              />
-            </div>
           </div>
         </div>
 

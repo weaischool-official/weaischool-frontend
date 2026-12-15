@@ -39,7 +39,7 @@ export default function SchoolDetailPage() {
   // Plan from Finance (school_billing); the old tenants.plan column is no longer shown
   const { data: billing } = useQuery({
     queryKey: ["platform-billing", "list"],
-    queryFn: () => platformApi.billing().then((r) => r.data.schools as { tenant_id: string; plan_name: string | null; unpaid: boolean }[]),
+    queryFn: () => platformApi.billing().then((r) => r.data.schools as { tenant_id: string; plan_name: string | null; students: number; staff: number; unpaid: boolean }[]),
     select: (rows) => rows.find((r) => r.tenant_id === schoolId),
   });
 
@@ -226,13 +226,10 @@ export default function SchoolDetailPage() {
               <GraduationCap className="w-5 h-5 text-indigo-700" />
             </div>
             <div>
-              <p className="text-2xl font-semibold tracking-tight text-slate-900">0</p>
-              <p className="text-xs text-slate-500">Students</p>
+              <p className="text-2xl font-semibold tracking-tight text-slate-900">{billing ? billing.students : "…"}</p>
+              <p className="text-xs text-slate-500">Active students</p>
             </div>
           </div>
-          <p className="text-xs text-slate-500 mt-2">
-            Max: {school.max_students || 500}
-          </p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-4">
@@ -241,13 +238,10 @@ export default function SchoolDetailPage() {
               <Users className="w-5 h-5 text-green-700" />
             </div>
             <div>
-              <p className="text-2xl font-semibold tracking-tight text-slate-900">0</p>
-              <p className="text-xs text-slate-500">Staff</p>
+              <p className="text-2xl font-semibold tracking-tight text-slate-900">{billing ? billing.staff : "…"}</p>
+              <p className="text-xs text-slate-500">Active staff</p>
             </div>
           </div>
-          <p className="text-xs text-slate-500 mt-2">
-            Max: {school.max_staff || 50}
-          </p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-4">

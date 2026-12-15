@@ -28,7 +28,7 @@ import {
   MapPin,
   Loader2,
 } from "lucide-react";
-import { tenantApi } from "@/lib/api";
+import { platformApi, tenantApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -41,7 +41,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
 import { EmptyState } from "@/components/shared/EmptyState";
-import { formatDate, getPlanColor, getStatusColor } from "@/lib/utils";
+import { formatDate, getStatusColor } from "@/lib/utils";
 import { Tenant } from "@/types";
 
 // ═══════════════════════════════════════════════════════════
@@ -81,6 +81,13 @@ export default function SchoolsPage() {
         .list(page, PER_PAGE, search || undefined)
         .then((r) => r.data as TenantsListResponse),
   });
+
+  // Real plan and counts per school (Finance billing: plan, active students)
+  const { data: billing } = useQuery({
+    queryKey: ["platform-billing", "list"],
+    queryFn: () => platformApi.billing().then((r) => r.data.schools as { tenant_id: string; plan_name: string | null; students: number }[]),
+  });
+  const bill = Object.fromEntries((billing ?? []).map((b) => [b.tenant_id, b]));
 
   // ─── Filter by status (client-side) ───
   const filteredItems =
@@ -356,12 +363,8 @@ export default function SchoolsPage() {
 
                     {/* Plan */}
                     <div className="md:col-span-1">
-                      <Badge
-                        className={getPlanColor(
-                          String(school.plan).toUpperCase() as never
-                        )}
-                      >
-                        {String(school.plan).toUpperCase()}
+                      <Badge className={bill[school.id]?.plan_name ? "bg-indigo-100 text-indigo-800" : "bg-amber-100 text-amber-800"}>
+                        {billing ? bill[school.id]?.plan_name || "No plan" : "…"}
                       </Badge>
                     </div>
 
@@ -375,10 +378,7 @@ export default function SchoolsPage() {
                     {/* Students */}
                     <div className="md:col-span-1 text-right">
                       <span className="text-slate-700 text-sm">
-                        {school.student_count ?? 0}
-                      </span>
-                      <span className="text-slate-500 text-xs">
-                        /{school.max_students ?? "∞"}
+                        {billing ? bill[school.id]?.students ?? 0 : "…"}
                       </span>
                     </div>
 

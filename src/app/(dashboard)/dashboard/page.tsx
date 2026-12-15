@@ -6,11 +6,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Building2, Users, GraduationCap, Smartphone, Plus, RefreshCw, AlertTriangle, IndianRupee } from "lucide-react";
 import Link from "next/link";
-import { godModeApi } from "@/lib/api";
+import { godModeApi, platformApi } from "@/lib/api";
 import { StatCard } from "@/components/shared/StatCard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { formatIndianNumber, getPlanColor, getStatusColor } from "@/lib/utils";
+import { formatIndianNumber, getStatusColor } from "@/lib/utils";
 import type { PlanType, TenantStatus } from "@/types";
 
 interface SchoolRow {
@@ -34,7 +34,7 @@ const LEVEL_STYLE: Record<Attention["level"], string> = {
 };
 
 function daysLeftText(s: SchoolRow) {
-  if (s.days_left === null) return "No end date";
+  if (s.days_left === null) return "Not paid yet";
   if (s.days_left < 0) return `Ended ${-s.days_left} days ago`;
   return `${s.days_left} days left`;
 }
@@ -51,6 +51,12 @@ export default function DashboardPage() {
     queryFn: () => godModeApi.dashboard().then((r) => r.data as DashboardResponse),
   });
   const schools = data?.schools ?? [];
+  // Plan names come from Finance billing (the old tenants.plan column is no longer the real plan)
+  const { data: billing } = useQuery({
+    queryKey: ["platform-billing", "list"],
+    queryFn: () => platformApi.billing().then((r) => r.data.schools as { tenant_id: string; plan_name: string | null }[]),
+  });
+  const planName = (id: string) => (billing ? billing.find((b) => b.tenant_id === id)?.plan_name || "No plan" : "…");
 
   return (
     <div className="space-y-6">
@@ -132,7 +138,7 @@ export default function DashboardPage() {
                     <div className="text-xs text-slate-500">{s.slug}</div>
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    <Badge className={getPlanColor(s.plan)}>{s.plan}</Badge>{" "}
+                    <Badge className="bg-indigo-100 text-indigo-800">{planName(s.id)}</Badge>{" "}
                     <Badge className={getStatusColor(s.status)}>{s.status}</Badge>
                   </td>
                   <td className={`px-4 py-3 whitespace-nowrap ${s.days_left !== null && s.days_left < 0 ? "text-red-700 font-medium" : s.days_left !== null && s.days_left <= 30 ? "text-amber-700" : "text-slate-700"}`}>
