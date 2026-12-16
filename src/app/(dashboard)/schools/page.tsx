@@ -41,7 +41,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
 import { EmptyState } from "@/components/shared/EmptyState";
-import { formatDate, getStatusColor } from "@/lib/utils";
+import { formatDate, getStatusColor, schoolLoginUrl } from "@/lib/utils";
 import { Tenant } from "@/types";
 
 // ═══════════════════════════════════════════════════════════
@@ -400,7 +400,7 @@ export default function SchoolsPage() {
                           </Link>
 
                           <a
-                            href={`http://${school.slug}.weaischool.com`}
+                            href={schoolLoginUrl(school.slug)}
                             target="_blank"
                             rel="noreferrer"
                           >

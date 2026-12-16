@@ -12,6 +12,15 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+// The link a school uses to log in: <slug>.<company domain> once NEXT_PUBLIC_ROOT_DOMAIN is set,
+// otherwise this site's /school/<slug>/login.
+export function schoolLoginUrl(slug: string): string {
+  const root = process.env.NEXT_PUBLIC_ROOT_DOMAIN;
+  const here = typeof window === "undefined" ? null : window.location;
+  if (root) return `${here?.protocol ?? "https:"}//${slug}.${root}${here?.port ? `:${here.port}` : ""}`;
+  return `${here?.origin ?? ""}/school/${slug}/login`;
+}
+
 // ─── DATE HELPERS ───────────────────────────────────────────
 
 // ISO date ko readable format mein

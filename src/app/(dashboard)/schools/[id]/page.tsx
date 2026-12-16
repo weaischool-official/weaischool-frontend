@@ -23,6 +23,7 @@ import {
   Crown,
 } from "lucide-react";
 import Link from "next/link";
+import { schoolLoginUrl } from "@/lib/utils";
 import { SchoolModules } from "@/components/superadmin/SchoolModules";
 
 export default function SchoolDetailPage() {
@@ -110,7 +111,7 @@ export default function SchoolDetailPage() {
   }
 
   const status = (school.status || "active").toUpperCase();
-  const schoolUrl = `${school.slug}.weaischool.com`;
+  const schoolUrl = schoolLoginUrl(school.slug);
   // ✅ FIXED: /dashboard added — will open school admin panel directly!
   const adminPanelUrl = `/school/${school.slug}/dashboard`;
 
@@ -314,7 +315,7 @@ export default function SchoolDetailPage() {
           <h3 className="text-lg font-semibold text-foreground mb-4">🔗 URLs</h3>
           <div className="space-y-4">
             <div>
-              <p className="text-xs text-slate-500 mb-1">School Panel URL</p>
+              <p className="text-xs text-slate-500 mb-1">School login link (give this to the school)</p>
               <div className="flex items-center gap-2">
                 <code className="flex-1 min-w-0 break-all px-3 py-2 bg-slate-100 rounded-lg text-indigo-700 text-sm">
                   {schoolUrl}

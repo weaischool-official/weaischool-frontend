@@ -16,6 +16,7 @@ import {
   Settings,
 } from "lucide-react";
 import Link from "next/link";
+import { schoolLoginUrl } from "@/lib/utils";
 
 const BOARD_TYPES = ["CBSE", "ICSE", "STATE", "IB", "IGCSE"];
 const STATES = [
@@ -210,8 +211,8 @@ export default function EditSchoolPage() {
                 placeholder="stmarys"
                 className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />
-              <p className="text-xs text-slate-500">
-                URL: {form.slug || "yourschool"}.weaischool.com
+              <p className="text-xs text-slate-500" suppressHydrationWarning>
+                School login link: {schoolLoginUrl(form.slug || "yourschool")}
               </p>
             </div>
 
