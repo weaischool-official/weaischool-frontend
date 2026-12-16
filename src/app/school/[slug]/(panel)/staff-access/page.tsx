@@ -88,7 +88,7 @@ export default function StaffAccessPage() {
       ) : staff.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white px-6 py-20 text-center">
           <h3 className="text-lg font-semibold text-foreground">No office staff logins yet</h3>
-          <p className="mt-2 text-sm text-slate-500">Office staff with a login appear here.</p>
+          <p className="mt-2 text-sm text-slate-500">To add one: Staff → open the staff member → Login → Create login.</p>
         </div>
       ) : (
         <div className="space-y-3">

@@ -15,6 +15,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import StaffLoginCard from "@/components/school/staff/StaffLoginCard";
+import { useAuthStore } from "@/store/authStore";
 
 const API_BASE = API_BASE_URL;
 
@@ -69,6 +71,7 @@ export default function StaffDetailPage() {
   const queryClient = useQueryClient();
   const slug = params.slug as string;
   const staffId = params.id as string;
+  const isAdmin = ["SUPER_ADMIN", "SCHOOL_ADMIN"].includes(useAuthStore((st) => st.user?.role) || "");
 
   const [tenantId, setTenantId] = useState("");
   const [activeTab, setActiveTab] = useState("basic");
@@ -455,6 +458,8 @@ export default function StaffDetailPage() {
           ) : null}
         </div>
       </div>
+
+      {isAdmin && <StaffLoginCard staffId={staffId} defaultEmail={staff.email ? String(staff.email) : ""} />}
 
       {/* TABS */}
       <div className="border-b border-slate-200">
