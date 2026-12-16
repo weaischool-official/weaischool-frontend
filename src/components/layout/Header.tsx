@@ -21,6 +21,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { getInitials } from "@/lib/utils";
 import { toast } from "sonner";
+import { authStorage } from "@/lib/authStorage";
 
 export function Header({ leading }: { leading?: React.ReactNode } = {}) {
   const router = useRouter();
@@ -38,12 +39,12 @@ export function Header({ leading }: { leading?: React.ReactNode } = {}) {
     } finally {
       // 1. Wipe all local storage session tokens
       if (typeof window !== "undefined") {
-        localStorage.removeItem("access_token");
-        localStorage.removeItem("token");
-        localStorage.removeItem("userToken");
-        localStorage.removeItem("refresh_token");
-        localStorage.removeItem("user");
-        localStorage.removeItem("weaischool-admin-auth");
+        authStorage.removeItem("access_token");
+        authStorage.removeItem("token");
+        authStorage.removeItem("userToken");
+        authStorage.removeItem("refresh_token");
+        authStorage.removeItem("user");
+        authStorage.removeItem("weaischool-admin-auth");
       }
 
       // 2. Wipe AuthStore memory

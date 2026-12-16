@@ -21,7 +21,6 @@ import {
   Menu,
   X,
   School,
-  LogOut,
   Landmark,
   Loader2,
   MessageSquareWarning,
@@ -80,7 +79,6 @@ export default function SchoolPanelLayout({
   const slug = (params?.slug as string) || "ppps";
 
   const { isAuthenticated, _hasHydrated, checkAuth, user, logout } = useAuthStore();
-  const isSuperAdmin = user?.role === "SUPER_ADMIN";
   const [authReady, setAuthReady] = useState(false);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -250,18 +248,6 @@ export default function SchoolPanelLayout({
           ))}
         </nav>
 
-        {/* Super Admin visiting a school can go back; logout lives in the header menu */}
-        {isSuperAdmin && (
-          <div className="p-3 border-t border-white/10 flex-shrink-0">
-            <Link
-              href="/dashboard"
-              className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-300 hover:text-white hover:bg-white/5 transition-colors font-medium"
-            >
-              <LogOut className="w-[18px] h-[18px] text-slate-400" aria-hidden="true" />
-              <span>Back to Super Admin</span>
-            </Link>
-          </div>
-        )}
       </aside>
 
       <main className="flex-1 min-w-0 flex flex-col">
@@ -284,10 +270,10 @@ export default function SchoolPanelLayout({
             <div className="bg-red-50 border border-red-200 rounded-xl p-8 text-center max-w-xl mx-auto mt-10">
               <p className="text-red-700 font-semibold mb-2">{tenantError}</p>
               <Link
-                href={isSuperAdmin ? "/dashboard" : `/school/${slug}/login`}
+                href={`/school/${slug}/login`}
                 className="inline-block mt-4 px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium"
               >
-                {isSuperAdmin ? "Back to Dashboard" : "Back to sign in"}
+                Back to sign in
               </Link>
             </div>
           ) : tenantLoaded && pageReady ? (

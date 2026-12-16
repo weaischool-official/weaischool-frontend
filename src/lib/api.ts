@@ -4,6 +4,7 @@
 // ============================================================
 
 import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from "axios";
+import { authStorage } from "@/lib/authStorage";
 
 // ─── BASE URL ───────────────────────────────────────────────
 export const API_BASE_URL =
@@ -23,9 +24,9 @@ const api: AxiosInstance = axios.create({
 function getAccessToken(): string | null {
   if (typeof window === "undefined") return null;
   return (
-    localStorage.getItem("access_token") ||
-    localStorage.getItem("token") ||
-    localStorage.getItem("userToken")
+    authStorage.getItem("access_token") ||
+    authStorage.getItem("token") ||
+    authStorage.getItem("userToken")
   );
 }
 
@@ -92,7 +93,7 @@ type RefreshResult = string | "rejected" | "unreachable";
 let refreshInFlight: Promise<RefreshResult> | null = null;
 
 async function refreshAccessToken(): Promise<RefreshResult> {
-  const refreshToken = localStorage.getItem("refresh_token");
+  const refreshToken = authStorage.getItem("refresh_token");
   if (!refreshToken || refreshToken === "undefined" || refreshToken === "null") return "rejected";
   try {
     // Plain axios (not `api`) so this call never re-enters these interceptors
@@ -103,9 +104,9 @@ async function refreshAccessToken(): Promise<RefreshResult> {
     );
     const { access_token, refresh_token } = res.data || {};
     if (!access_token) return "unreachable";
-    localStorage.setItem("access_token", access_token);
-    localStorage.setItem("token", access_token);
-    if (refresh_token) localStorage.setItem("refresh_token", refresh_token);
+    authStorage.setItem("access_token", access_token);
+    authStorage.setItem("token", access_token);
+    if (refresh_token) authStorage.setItem("refresh_token", refresh_token);
     return access_token as string;
   } catch (e) {
     const status = (e as AxiosError)?.response?.status;
@@ -124,7 +125,7 @@ export function getFreshAccessToken(): Promise<RefreshResult> {
 }
 
 function endSessionAndGoToLogin() {
-  SESSION_KEYS.forEach((k) => localStorage.removeItem(k));
+  SESSION_KEYS.forEach((k) => authStorage.removeItem(k));
   const school = window.location.pathname.match(/^\/school\/([^/]+)/);
   const target = school ? `/school/${school[1]}/login` : "/login";
   if (!window.location.pathname.startsWith(target)) {
@@ -205,7 +206,7 @@ export const authApi = {
     api
       .post("/auth/logout", {
         refresh_token:
-          (typeof window !== "undefined" && localStorage.getItem("refresh_token")) || undefined,
+          (typeof window !== "undefined" && authStorage.getItem("refresh_token")) || undefined,
       })
       .catch(() => null),
 

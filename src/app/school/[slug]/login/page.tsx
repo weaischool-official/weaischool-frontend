@@ -45,8 +45,7 @@ export default function SchoolLoginPage() {
         setLoading(false);
         return;
       }
-      // The Super Admin may also open a school panel through the "School admin" option
-      if (user?.role !== ROLE[kind] && !(kind === "admin" && user?.role === "SUPER_ADMIN")) {
+      if (user?.role !== ROLE[kind]) {
         toast.error(
           user?.role === ROLE.admin || user?.role === ROLE.management
             ? `This is a ${user.role === ROLE.admin ? "school admin" : "management"} login. Please choose "${user.role === ROLE.admin ? "School admin" : "Management"}" above.`

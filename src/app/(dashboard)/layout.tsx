@@ -11,6 +11,7 @@ import { useAuthStore } from "@/store/authStore";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
 import { Loader2, Menu } from "lucide-react";
+import { authStorage } from "@/lib/authStorage";
 
 export default function DashboardLayout({
   children,
@@ -27,9 +28,9 @@ export default function DashboardLayout({
 
     // Direct physical inspection of localStorage to prevent hydration race conditions
     const token =
-      localStorage.getItem("access_token") ||
-      localStorage.getItem("token") ||
-      localStorage.getItem("userToken");
+      authStorage.getItem("access_token") ||
+      authStorage.getItem("token") ||
+      authStorage.getItem("userToken");
 
     const hasToken = Boolean(
       token && token !== "undefined" && token !== "null" && token.length > 10

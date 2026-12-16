@@ -21,6 +21,7 @@ import {
 import { useAuthStore } from "@/store/authStore";
 import { authApi } from "@/lib/api";
 import { toast } from "sonner";
+import { authStorage } from "@/lib/authStorage";
 
 const mainNavItems = [
   {
@@ -67,12 +68,12 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
       // Ignore API errors
     } finally {
       if (typeof window !== "undefined") {
-        localStorage.removeItem("access_token");
-        localStorage.removeItem("token");
-        localStorage.removeItem("userToken");
-        localStorage.removeItem("refresh_token");
-        localStorage.removeItem("user");
-        localStorage.removeItem("weaischool-admin-auth");
+        authStorage.removeItem("access_token");
+        authStorage.removeItem("token");
+        authStorage.removeItem("userToken");
+        authStorage.removeItem("refresh_token");
+        authStorage.removeItem("user");
+        authStorage.removeItem("weaischool-admin-auth");
       }
       logout();
       toast.success("Super Admin Logged Out");

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { authStorage } from "@/lib/authStorage";
 
 export default function HomePage() {
   const router = useRouter();
@@ -12,9 +13,9 @@ export default function HomePage() {
 
     // Check if user has an active session in localStorage
     const token =
-      localStorage.getItem("access_token") ||
-      localStorage.getItem("token") ||
-      localStorage.getItem("userToken");
+      authStorage.getItem("access_token") ||
+      authStorage.getItem("token") ||
+      authStorage.getItem("userToken");
 
     const hasToken = Boolean(
       token && token !== "undefined" && token !== "null" && token.length > 10

@@ -6,9 +6,10 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { UserProfile } from "@/types";
+import { authStorage } from "@/lib/authStorage";
 
-// Roles that may use the school web panel; teachers, parents and students use the mobile app
-export const PANEL_ROLES = ["SUPER_ADMIN", "SCHOOL_ADMIN", "NON_TEACHING_STAFF"];
+// Roles that may use the school web panel; the Super Admin has its own panel, teachers/parents/students the mobile app
+export const PANEL_ROLES = ["SCHOOL_ADMIN", "NON_TEACHING_STAFF"];
 
 interface AuthState {
   user: UserProfile | null;
@@ -29,9 +30,9 @@ interface AuthState {
 function readTokenFromStorage(): string | null {
   if (typeof window === "undefined") return null;
   const t =
-    localStorage.getItem("access_token") ||
-    localStorage.getItem("token") ||
-    localStorage.getItem("userToken");
+    authStorage.getItem("access_token") ||
+    authStorage.getItem("token") ||
+    authStorage.getItem("userToken");
   if (!t || t === "undefined" || t === "null" || t.length < 10) return null;
   return t;
 }
@@ -58,10 +59,10 @@ export const useAuthStore = create<AuthState>()(
 
       setTokens: (access, refresh = "") => {
         if (typeof window !== "undefined") {
-          localStorage.setItem("access_token", access);
-          localStorage.setItem("token", access);
+          authStorage.setItem("access_token", access);
+          authStorage.setItem("token", access);
           if (refresh) {
-            localStorage.setItem("refresh_token", refresh);
+            authStorage.setItem("refresh_token", refresh);
           }
         }
         set({
@@ -74,14 +75,14 @@ export const useAuthStore = create<AuthState>()(
 
       logout: () => {
         if (typeof window !== "undefined") {
-          localStorage.removeItem("access_token");
-          localStorage.removeItem("token");
-          localStorage.removeItem("userToken");
-          localStorage.removeItem("refresh_token");
-          localStorage.removeItem("user");
-          localStorage.removeItem("user_info");
-          localStorage.removeItem("user_profile");
-          localStorage.removeItem("weaischool-admin-auth");
+          authStorage.removeItem("access_token");
+          authStorage.removeItem("token");
+          authStorage.removeItem("userToken");
+          authStorage.removeItem("refresh_token");
+          authStorage.removeItem("user");
+          authStorage.removeItem("user_info");
+          authStorage.removeItem("user_profile");
+          authStorage.removeItem("weaischool-admin-auth");
         }
         set({
           user: null,
@@ -117,7 +118,7 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: "weaischool-admin-auth",
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => authStorage),
       partialize: (state) => ({
         user: state.user,
         accessToken: state.accessToken,

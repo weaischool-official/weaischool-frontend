@@ -113,7 +113,8 @@ export default function SchoolDetailPage() {
   const status = (school.status || "active").toUpperCase();
   const schoolUrl = schoolLoginUrl(school.slug);
   // ✅ FIXED: /dashboard added — will open school admin panel directly!
-  const adminPanelUrl = `/school/${school.slug}/dashboard`;
+  // Opens the school's own sign-in page in a new tab; the school panel never uses the Super Admin login
+  const adminPanelUrl = `/school/${school.slug}/login`;
 
   const statusColors: Record<string, string> = {
     ACTIVE: "bg-green-500/10 text-green-700 border-green-500/30",
@@ -359,6 +360,8 @@ export default function SchoolDetailPage() {
         </p>
         <Link
           href={adminPanelUrl}
+          target="_blank"
+          rel="noopener noreferrer"
           className="inline-flex items-center gap-2 px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-all shadow-sm text-lg"
         >
           <ExternalLink className="w-5 h-5" />
@@ -374,7 +377,7 @@ export default function SchoolDetailPage() {
           Choose which pages each office staff member can open
         </p>
         <Link
-          href={`/school/${school.slug}/staff-access`}
+          href={adminPanelUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-all shadow-sm text-lg"
