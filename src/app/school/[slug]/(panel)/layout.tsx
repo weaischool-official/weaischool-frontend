@@ -284,10 +284,10 @@ export default function SchoolPanelLayout({
             <div className="bg-red-50 border border-red-200 rounded-xl p-8 text-center max-w-xl mx-auto mt-10">
               <p className="text-red-700 font-semibold mb-2">{tenantError}</p>
               <Link
-                href="/dashboard"
+                href={isSuperAdmin ? "/dashboard" : `/school/${slug}/login`}
                 className="inline-block mt-4 px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium"
               >
-                Back to Dashboard
+                {isSuperAdmin ? "Back to Dashboard" : "Back to sign in"}
               </Link>
             </div>
           ) : tenantLoaded && pageReady ? (

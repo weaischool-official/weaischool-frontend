@@ -172,6 +172,8 @@ export default function SchoolDetailPage() {
             {/* ⭐ VISIT SCHOOL — Main Action */}
             <Link
               href={adminPanelUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-all shadow-sm"
             >
               <ExternalLink className="w-4 h-4" />
@@ -373,6 +375,8 @@ export default function SchoolDetailPage() {
         </p>
         <Link
           href={`/school/${school.slug}/staff-access`}
+          target="_blank"
+          rel="noopener noreferrer"
           className="inline-flex items-center gap-2 px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition-all shadow-sm text-lg"
         >
           <ExternalLink className="w-5 h-5" />

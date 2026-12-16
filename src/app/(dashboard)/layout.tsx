@@ -18,7 +18,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const { isAuthenticated, user, _hasHydrated, checkAuth } = useAuthStore();
+  const { isAuthenticated, user, _hasHydrated, checkAuth, logout } = useAuthStore();
   const [isChecking, setIsChecking] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -38,11 +38,17 @@ export default function DashboardLayout({
     if (!hasToken) {
       console.warn("[SuperAdmin Layout] No token found in storage -> redirecting to login");
       router.replace("/login");
+    } else if (!_hasHydrated) {
+      return; // wait for the saved user, then check the role
+    } else if (user?.role !== "SUPER_ADMIN") {
+      // a school login (admin / management) must never open the Super Admin panel
+      logout();
+      router.replace("/login");
     } else {
       checkAuth();
       setIsChecking(false);
     }
-  }, [router, checkAuth, _hasHydrated]);
+  }, [router, checkAuth, _hasHydrated, user?.role, logout]);
 
   // Loading spinner while rehydrating session from disk
   if (isChecking) {

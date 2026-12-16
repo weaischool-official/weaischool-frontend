@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { School, Lock, Mail, Loader2, KeyRound } from "lucide-react";
+import { School, Lock, Mail, Loader2, KeyRound, Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PANEL_ROLES, useAuthStore } from "@/store/authStore";
+import { useAuthStore } from "@/store/authStore";
 import { authApi } from "@/lib/api";
 import { toast } from "sonner";
 
@@ -18,6 +18,9 @@ export default function SchoolLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  // Each option lets in only its own role, so a management login cannot use the admin sign-in and the other way round.
+  const [kind, setKind] = useState<"admin" | "management">("admin");
+  const ROLE = { admin: "SCHOOL_ADMIN", management: "NON_TEACHING_STAFF" } as const;
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,8 +45,12 @@ export default function SchoolLoginPage() {
         setLoading(false);
         return;
       }
-      if (!PANEL_ROLES.includes(user?.role)) {
-        toast.error("This panel is for the school admin and office staff. Teachers and parents, please use the mobile app.");
+      if (user?.role !== ROLE[kind]) {
+        toast.error(
+          user?.role === ROLE.admin || user?.role === ROLE.management
+            ? `This is a ${user.role === ROLE.admin ? "school admin" : "management"} login. Please choose "${user.role === ROLE.admin ? "School admin" : "Management"}" above.`
+            : "This panel is for the school admin and management. Teachers and parents, please use the mobile app."
+        );
         return;
       }
 
@@ -84,10 +91,27 @@ export default function SchoolLoginPage() {
             <School className="w-6 h-6 text-white" aria-hidden="true" />
           </div>
           <h1 className="text-xl font-semibold text-slate-900 capitalize">{slug.replace(/-/g, " ")}</h1>
-          <p className="text-sm text-slate-500 mt-0.5">School admin sign in</p>
+          <p className="text-sm text-slate-500 mt-0.5">{kind === "admin" ? "School admin sign in" : "Management sign in"}</p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+          <div role="tablist" aria-label="Sign in as" className="grid grid-cols-2 gap-1 p-1 mb-5 bg-slate-100 rounded-lg">
+            {([["admin", "School admin", School], ["management", "Management", Briefcase]] as const).map(([k, label, Icon]) => (
+              <button
+                key={k}
+                type="button"
+                role="tab"
+                aria-selected={kind === k}
+                onClick={() => setKind(k)}
+                className={`flex items-center justify-center gap-1.5 h-9 rounded-md text-sm font-medium transition-colors ${
+                  kind === k ? "bg-white text-indigo-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Icon className="w-4 h-4" aria-hidden="true" />
+                {label}
+              </button>
+            ))}
+          </div>
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-1.5">
               <label htmlFor="email" className="text-sm font-medium text-slate-700">Email</label>
@@ -97,7 +121,7 @@ export default function SchoolLoginPage() {
                   id="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="admin@school.com"
+                  placeholder={kind === "admin" ? "admin@school.com" : "you@school.com"}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-9 h-10"

@@ -12,6 +12,7 @@ import { authApi } from "@/lib/api";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -82,7 +83,9 @@ export function Header({ leading }: { leading?: React.ReactNode } = {}) {
         </DropdownMenuTrigger>
 
         <DropdownMenuContent align="end" className="w-60">
-          <DropdownMenuLabel className="text-slate-500 font-normal">My account</DropdownMenuLabel>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel className="text-slate-500 font-normal">My account</DropdownMenuLabel>
+          </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <div className="px-2 py-1.5 text-xs">
             <div className="flex items-center gap-2 text-slate-700">
