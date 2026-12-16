@@ -44,19 +44,19 @@ const navItems = [
   { href: "print", label: "Print & Certificates", icon: Printer, section: "main" },
   { href: "udise", label: "UDISE+", icon: Landmark, section: "compliance", badge: "NEW" },
   { href: "fees", label: "Fees", icon: IndianRupee, section: "finance" },
-  { href: "expenses", label: "Expenses", icon: Wallet, section: "finance" , admin: true },
-  { href: "salaries", label: "Salary", icon: Banknote, section: "finance" , admin: true },
+  { href: "expenses", label: "Expenses", icon: Wallet, section: "finance" },
+  { href: "salaries", label: "Salary", icon: Banknote, section: "finance" },
   { href: "sales", label: "Item Sales", icon: ShoppingBag, section: "finance" },
   { href: "inventory", label: "Inventory", icon: Boxes, section: "finance" },
-  { href: "finance-reports", label: "Finance Reports", icon: BarChart3, section: "finance" , admin: true },
+  { href: "finance-reports", label: "Finance Reports", icon: BarChart3, section: "finance" },
   { href: "attendance", label: "Attendance", icon: CalendarCheck, section: "operations" },
-  { href: "exams", label: "Exams & Results", icon: FileText, section: "operations" , admin: true },
+  { href: "exams", label: "Exams & Results", icon: FileText, section: "operations" },
   { href: "timetable", label: "Timetable", icon: Clock, section: "operations" },
   { href: "notices", label: "Notices", icon: Bell, section: "operations" },
-  { href: "complaints", label: "Complaints", icon: MessageSquareWarning, section: "operations" , admin: true },
-  { href: "leaves", label: "Staff Leaves", icon: CalendarOff, section: "operations" , admin: true },
+  { href: "complaints", label: "Complaints", icon: MessageSquareWarning, section: "operations" },
+  { href: "leaves", label: "Staff Leaves", icon: CalendarOff, section: "operations" },
   { href: "holidays", label: "Holidays", icon: CalendarDays, section: "operations" },
-  { href: "staff-access", label: "Office Staff Access", icon: ShieldCheck, section: "management", admin: true },
+  { href: "staff-access", label: "Management", icon: ShieldCheck, section: "management", admin: true },
   { href: "settings", label: "Settings", icon: Settings, section: "settings" , admin: true },
 ];
 
@@ -145,7 +145,8 @@ export default function SchoolPanelLayout({
     document.querySelector('aside [aria-current="page"]')?.scrollIntoView({ block: "nearest" });
   }, [pathname, authReady]);
 
-  // Office staff (NON_TEACHING_STAFF) cannot open admin-only pages (their APIs answer 403), so they are not listed
+  // Office staff (management logins) never see Staff Access / Settings; the admin-only modules (Exams, Salary…)
+  // show for them only when the school admin ticked them (the switches from /auth/modules say so)
   const isOfficeStaff = user?.role === "NON_TEACHING_STAFF";
   // Modules the Super Admin switched off for this school are not listed or opened
   const { data: modules, isError: modulesFailed } = useModules(undefined, authReady);
