@@ -18,7 +18,7 @@ interface Login {
 }
 
 // Admin-only modules: off for a new login until ticked; once ticked the login works there like the admin
-const ADMIN_PAGES = ["exams", "expenses", "salary", "finance_reports", "complaints", "leaves"];
+const ADMIN_PAGES = ["exams", "expenses", "salary", "finance_reports", "complaints", "leaves", "transport"];
 
 const errorText = (e: any, fallback: string) =>
   e?.response?.data?.error?.message || e?.response?.data?.detail || fallback;

@@ -17,6 +17,7 @@ import {
   FileText,
   Clock,
   Bell,
+  Bus,
   Settings,
   Menu,
   X,
@@ -55,6 +56,7 @@ const navItems = [
   { href: "complaints", label: "Complaints", icon: MessageSquareWarning, section: "operations" },
   { href: "leaves", label: "Staff Leaves", icon: CalendarOff, section: "operations" },
   { href: "holidays", label: "Holidays", icon: CalendarDays, section: "operations" },
+  { href: "transport", label: "Transport", icon: Bus, section: "operations" },
   { href: "staff-access", label: "Management", icon: ShieldCheck, section: "management", admin: true },
   { href: "settings", label: "Settings", icon: Settings, section: "settings" , admin: true },
 ];
