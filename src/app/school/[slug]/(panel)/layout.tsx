@@ -193,7 +193,7 @@ export default function SchoolPanelLayout({
             <p className="text-sm font-semibold text-white truncate capitalize">
               {slug.replace(/-/g, " ")}
             </p>
-            <p className="text-xs text-slate-400">School admin</p>
+            <p className="text-xs text-slate-400">{user?.role === "NON_TEACHING_STAFF" ? "Management" : "School admin"}</p>
           </div>
           <button
             onClick={() => setSidebarOpen(false)}

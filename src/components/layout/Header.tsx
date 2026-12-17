@@ -94,7 +94,7 @@ export function Header({ leading }: { leading?: React.ReactNode } = {}) {
               <User className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
               <span className="truncate">{user?.email}</span>
             </div>
-            <p className="mt-1 text-[11px] text-slate-500 pl-5">Role: {user?.role || "ADMIN"}</p>
+            <p className="mt-1 text-[11px] text-slate-500 pl-5">Role: {({ SUPER_ADMIN: "Super admin", SCHOOL_ADMIN: "School admin", NON_TEACHING_STAFF: "Management" } as Record<string, string>)[user?.role ?? ""] ?? user?.role ?? "Admin"}</p>
           </div>
           <DropdownMenuSeparator />
           <DropdownMenuItem
