@@ -381,6 +381,10 @@ export default function SchoolDetailPage() {
               </div>
             </div>
             <div>
+              <p className="text-xs text-slate-500 mb-1">Admin login email (sign in with this, not the contact email)</p>
+              <p className="text-slate-700 font-semibold break-all">{school.admin_login_email || "No admin login"}</p>
+            </div>
+            <div>
               <p className="text-xs text-slate-500 mb-1">Board Type</p>
               <p className="text-slate-700 font-semibold">
                 {school.board_type || "CBSE"}
