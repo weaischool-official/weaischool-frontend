@@ -49,7 +49,9 @@ export default function SchoolLoginPage() {
         toast.error(
           user?.role === ROLE.admin || user?.role === ROLE.management
             ? `This is a ${user.role === ROLE.admin ? "school admin" : "management"} login. Please choose "${user.role === ROLE.admin ? "School admin" : "Management"}" above.`
-            : "This panel is for the school admin and management. Teachers and parents, please use the mobile app."
+            : user?.role === "SUPER_ADMIN"
+              ? "This is the Super Admin login. Please sign in with this school's own admin email."
+              : "This panel is for the school admin and management. Teachers and parents, please use the mobile app."
         );
         return;
       }
