@@ -12,6 +12,7 @@ interface Vehicle {
   conductor_name: string | null; conductor_phone: string | null;
   insurance_expiry: string | null; fitness_expiry: string | null; permit_expiry: string | null; puc_expiry: string | null;
   gps_device_id: string | null; notes: string | null; routes: string | null; documents_expiring: boolean;
+  live: { lat: number; lng: number; speed_kmh: number; fix_at: string; age_sec: number; offline: boolean } | null;
 }
 interface Stop {
   id: string; stop_name: string; stop_order: number; landmark: string | null; morning_pickup_time: string | null;
@@ -54,6 +55,24 @@ function parsePoint(s: string): [number | null, number | null] | "bad" {
   return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : "bad";
 }
 const mapLink = (lat: number, lng: number) => `https://www.google.com/maps?q=${lat},${lng}`;
+const ago = (sec: number) => (sec < 60 ? "just now" : sec < 3600 ? `${Math.floor(sec / 60)} min ago` : sec < 86400 ? `${Math.floor(sec / 3600)} h ago` : `${Math.floor(sec / 86400)} days ago`);
+
+function LiveCell({ v }: { v: Vehicle }) {
+  if (!v.gps_device_id) return <span className="text-slate-400">—</span>;
+  if (!v.live) return <span className="text-slate-400">No signal yet</span>;
+  const { live } = v;
+  const [text, tone] = live.offline ? ["GPS offline", "bg-red-50 text-red-700 ring-red-200"]
+    : live.speed_kmh >= 5 ? [`Moving · ${Math.round(live.speed_kmh)} km/h`, "bg-green-50 text-green-700 ring-green-200"]
+    : ["Stopped", "bg-slate-100 text-slate-700 ring-slate-200"];
+  return (
+    <div>
+      <span className={`inline-block rounded-md ring-1 px-1.5 py-0.5 text-xs ${tone}`}>{text}</span>
+      <p className="text-xs text-slate-500 mt-1">
+        {ago(live.age_sec)} · <a className="text-indigo-700 hover:underline" href={mapLink(live.lat, live.lng)} target="_blank" rel="noreferrer">Map</a>
+      </p>
+    </div>
+  );
+}
 
 type Tab = "buses" | "routes" | "students";
 
@@ -72,6 +91,12 @@ export default function TransportPage() {
     }
   }, []);
   useEffect(() => { load(); }, [load]);
+  // Live bus status refreshes while the Buses tab is open.
+  useEffect(() => {
+    if (tab !== "buses") return;
+    const t = setInterval(load, 30000);
+    return () => clearInterval(t);
+  }, [tab, load]);
 
   const tabs: [Tab, string, React.ElementType, number | undefined][] = [
     ["buses", "Buses", Bus, vehicles?.length], ["routes", "Routes & stops", RouteIcon, routes?.length],
@@ -126,20 +151,21 @@ function Buses({ vehicles, onChange }: { vehicles: Vehicle[]; onChange: () => vo
       <div className="flex justify-end"><button type="button" className={btnPrimary} onClick={() => setEditing("new")}><Plus className="w-4 h-4" />Add bus</button></div>
       <div className={`${card} overflow-hidden`}>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm min-w-[760px]">
+          <table className="w-full text-sm min-w-[900px]">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide">
               <tr>
                 <th className="text-left font-medium px-4 py-3">Bus</th>
                 <th className="text-left font-medium px-4 py-3">Driver</th>
                 <th className="text-left font-medium px-4 py-3">Routes</th>
                 <th className="text-left font-medium px-4 py-3">GPS device</th>
+                <th className="text-left font-medium px-4 py-3">Live</th>
                 <th className="text-left font-medium px-4 py-3">Documents</th>
                 <th className="px-4 py-3"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {vehicles.length === 0 ? (
-                <tr><td colSpan={6} className="py-10 text-center text-slate-500">No buses yet. Add the school&apos;s first bus.</td></tr>
+                <tr><td colSpan={7} className="py-10 text-center text-slate-500">No buses yet. Add the school&apos;s first bus.</td></tr>
               ) : vehicles.map((v) => (
                 <tr key={v.id} className="align-top">
                   <td className="px-4 py-3">
@@ -150,6 +176,7 @@ function Buses({ vehicles, onChange }: { vehicles: Vehicle[]; onChange: () => vo
                   <td className="px-4 py-3 text-slate-700">{v.driver_name || "—"}{v.driver_phone ? <p className="text-slate-500">{v.driver_phone}</p> : null}</td>
                   <td className="px-4 py-3 text-slate-700 max-w-[200px]">{v.routes || <span className="text-slate-400">Not on a route</span>}</td>
                   <td className="px-4 py-3 text-slate-700 font-mono text-xs">{v.gps_device_id || <span className="font-sans text-slate-400">Not added</span>}</td>
+                  <td className="px-4 py-3"><LiveCell v={v} /></td>
                   <td className="px-4 py-3">
                     {v.documents_expiring ? (
                       <span className="inline-flex items-center gap-1 rounded-md bg-red-50 text-red-700 ring-1 ring-red-200 px-1.5 py-0.5 text-xs"><AlertTriangle className="w-3.5 h-3.5" />Expiring soon</span>
