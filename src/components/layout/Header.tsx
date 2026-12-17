@@ -72,6 +72,7 @@ export function Header({ leading }: { leading?: React.ReactNode } = {}) {
         </p>
       </div>
 
+      <div className="flex items-center gap-2">
       <DropdownMenu>
         <DropdownMenuTrigger className="flex items-center gap-2 text-slate-700 hover:bg-slate-100 h-9 pl-1.5 pr-2.5 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
           <Avatar className="w-7 h-7">
@@ -105,6 +106,16 @@ export function Header({ leading }: { leading?: React.ReactNode } = {}) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      {/* Always visible, so nobody has to find it inside the account menu */}
+      <button
+        onClick={handleLogout}
+        className="flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+      >
+        <LogOut className="w-4 h-4" aria-hidden="true" />
+        <span className="hidden sm:inline">Log out</span>
+        <span className="sr-only sm:hidden">Log out</span>
+      </button>
+      </div>
     </header>
   );
 }
