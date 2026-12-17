@@ -22,6 +22,8 @@ export function DeviceMenu() {
     queryKey: ["my-sessions"],
     queryFn: () => authApi.sessions().then((r) => r.data as Sessions),
     refetchOnWindowFocus: true,
+    staleTime: 0, // never show another login's or an old count
+    refetchOnMount: "always",
   });
   const done = (msg: string) => {
     qc.invalidateQueries({ queryKey: ["my-sessions"] });
