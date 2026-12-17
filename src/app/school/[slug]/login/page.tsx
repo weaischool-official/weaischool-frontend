@@ -1,5 +1,6 @@
 "use client";
 
+import { PasswordInput } from "@/components/ui/password-input";
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { School, Lock, Mail, Loader2, KeyRound, Briefcase } from "lucide-react";
@@ -135,10 +136,9 @@ export default function SchoolLoginPage() {
             <div className="space-y-1.5">
               <label htmlFor="password" className="text-sm font-medium text-slate-700">Password</label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
-                <Input
+                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 z-10" aria-hidden="true" />
+                <PasswordInput
                   id="password"
-                  type="password"
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

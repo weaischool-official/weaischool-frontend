@@ -1,5 +1,6 @@
 "use client";
 
+import { PasswordInput } from "@/components/ui/password-input";
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -251,9 +252,8 @@ export default function SchoolDetailPage() {
             }}
           >
             <label htmlFor="new-admin-pw" className="text-sm text-slate-600">New password for the school admin login</label>
-            <input
+            <PasswordInput
               id="new-admin-pw"
-              type="password"
               autoComplete="new-password"
               value={newPw}
               onChange={(e) => setNewPw(e.target.value)}

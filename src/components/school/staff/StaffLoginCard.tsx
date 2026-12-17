@@ -1,6 +1,7 @@
 "use client";
 
 // Website / app login for one staff member: create it, reset its password, turn it on or off.
+import { PasswordInput } from "@/components/ui/password-input";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Loader2 } from "lucide-react";
@@ -68,7 +69,7 @@ export default function StaffLoginCard({ staffId, defaultEmail }: { staffId: str
           </p>
           <form onSubmit={create} className="grid gap-3 md:grid-cols-[2fr_2fr_auto]">
             <input required type="email" placeholder="Login email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} autoComplete="off" />
-            <input required type="password" minLength={8} placeholder="Starting password (min 8)" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} autoComplete="new-password" />
+            <PasswordInput required minLength={8} placeholder="Starting password (min 8)" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} autoComplete="new-password" />
             <button type="submit" disabled={busy} className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
               {busy && <Loader2 className="w-4 h-4 animate-spin" />} Create login
             </button>
@@ -84,7 +85,7 @@ export default function StaffLoginCard({ staffId, defaultEmail }: { staffId: str
           </p>
           <div className="flex flex-wrap gap-3 items-start">
             <form onSubmit={reset} className="flex gap-2 flex-1 min-w-[260px]">
-              <input required type="password" minLength={8} placeholder="New password (min 8)" value={password} onChange={(e) => setPassword(e.target.value)} className={`${inputCls} flex-1`} autoComplete="new-password" />
+              <PasswordInput required minLength={8} placeholder="New password (min 8)" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} wrapperClassName="flex-1" autoComplete="new-password" />
               <button type="submit" disabled={busy} className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40">
                 Change password
               </button>
