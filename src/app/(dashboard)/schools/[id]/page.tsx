@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { platformApi, tenantApi } from "@/lib/api";
@@ -21,6 +22,7 @@ import {
   ShieldCheck,
   Loader2,
   Crown,
+  KeyRound,
 } from "lucide-react";
 import Link from "next/link";
 import { schoolLoginUrl } from "@/lib/utils";
@@ -42,6 +44,17 @@ export default function SchoolDetailPage() {
     queryKey: ["platform-billing", "list"],
     queryFn: () => platformApi.billing().then((r) => r.data.schools as { tenant_id: string; plan_name: string | null; students: number; staff: number; unpaid: boolean }[]),
     select: (rows) => rows.find((r) => r.tenant_id === schoolId),
+  });
+
+  // Only sets a new password for the school's admin login (logged in the Activity Log); the school panel still needs that login
+  const [newPw, setNewPw] = useState<string | null>(null);
+  const resetPwMutation = useMutation({
+    mutationFn: (password: string) => tenantApi.resetAdminPassword(schoolId, password).then((r) => r.data),
+    onSuccess: (d: { admin_email: string }) => {
+      setNewPw(null);
+      toast.success(`New password set for ${d.admin_email}`);
+    },
+    onError: (e: any) => toast.error(e?.response?.data?.detail || e?.response?.data?.error?.message || "Could not set the password"),
   });
 
   // Suspend mutation
@@ -190,6 +203,14 @@ export default function SchoolDetailPage() {
               Edit
             </Link>
 
+            <button
+              onClick={() => setNewPw(newPw === null ? "" : null)}
+              className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-foreground rounded-xl transition-all"
+            >
+              <KeyRound className="w-4 h-4" />
+              Reset admin password
+            </button>
+
             {/* Suspend / Activate */}
             {status === "ACTIVE" || status === "TRIAL" ? (
               <button
@@ -220,6 +241,34 @@ export default function SchoolDetailPage() {
             )}
           </div>
         </div>
+        {newPw !== null && (
+          <form
+            className="mt-4 flex flex-wrap items-center gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (newPw.length < 8) return toast.error("Password must be at least 8 characters.");
+              resetPwMutation.mutate(newPw);
+            }}
+          >
+            <label htmlFor="new-admin-pw" className="text-sm text-slate-600">New password for the school admin login</label>
+            <input
+              id="new-admin-pw"
+              type="password"
+              autoComplete="new-password"
+              value={newPw}
+              onChange={(e) => setNewPw(e.target.value)}
+              placeholder="At least 8 characters"
+              className="px-3 py-2 border border-slate-300 rounded-lg text-sm"
+            />
+            <button
+              type="submit"
+              disabled={resetPwMutation.isPending}
+              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm disabled:opacity-60"
+            >
+              {resetPwMutation.isPending ? "Saving…" : "Set password"}
+            </button>
+          </form>
+        )}
       </div>
 
       {/* Stats Cards */}

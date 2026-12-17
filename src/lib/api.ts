@@ -247,6 +247,7 @@ export const tenantApi = {
   // Logged in the Activity Log; a suspended school cannot log in or use the API
   suspend: (id: string, reason: string) => api.post(`/tenants/${id}/suspend`, { reason }),
   activate: (id: string) => api.post(`/tenants/${id}/activate`),
+  resetAdminPassword: (id: string, password: string) => api.post(`/tenants/${id}/admin-password`, { password }),
 
   updateFeatures: (id: string, features: Record<string, boolean>) =>
     api.patch(`/tenants/${id}/features`, { features_enabled: features }),
