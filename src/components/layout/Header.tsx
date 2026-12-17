@@ -22,6 +22,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { getInitials } from "@/lib/utils";
 import { toast } from "sonner";
 import { authStorage } from "@/lib/authStorage";
+import { DeviceMenu } from "@/components/security/DeviceMenu";
 
 export function Header({ leading }: { leading?: React.ReactNode } = {}) {
   const router = useRouter();
@@ -73,6 +74,7 @@ export function Header({ leading }: { leading?: React.ReactNode } = {}) {
       </div>
 
       <div className="flex items-center gap-2">
+      <DeviceMenu />
       <DropdownMenu>
         <DropdownMenuTrigger className="flex items-center gap-2 text-slate-700 hover:bg-slate-100 h-9 pl-1.5 pr-2.5 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
           <Avatar className="w-7 h-7">

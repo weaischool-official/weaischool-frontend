@@ -212,6 +212,14 @@ export const authApi = {
 
   me: () => api.get("/auth/me"),
 
+  // Devices this login is signed in on, and the panel device limit (Settings > Security)
+  sessions: () => api.get("/auth/sessions"),
+  signOutDevice: (sid: string) => api.delete(`/auth/sessions/${sid}`),
+  signOutOtherDevices: () => api.post("/auth/sessions/sign-out-others"),
+  security: () => api.get("/auth/security"),
+  setDeviceLimit: (max_devices: number) => api.put("/auth/security", { max_devices }),
+  signOutUserDevice: (userId: string, sid: string) => api.delete(`/auth/security/sessions/${userId}/${sid}`),
+
   refresh: (refresh_token: string) =>
     api.post("/auth/refresh", { refresh_token }),
 

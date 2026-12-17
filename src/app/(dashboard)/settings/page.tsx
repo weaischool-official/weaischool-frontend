@@ -1,6 +1,7 @@
 "use client";
 
-import { Settings, Info } from "lucide-react";
+import { Settings } from "lucide-react";
+import { SecuritySettings } from "@/components/security/SecuritySettings";
 
 export default function SettingsPage() {
   return (
@@ -15,13 +16,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
-        <Info className="w-12 h-12 text-slate-500 mx-auto mb-3" />
-        <p className="text-slate-500">Settings page coming soon...</p>
-        <p className="text-slate-500 text-sm mt-1">
-          Coming soon
-        </p>
-      </div>
+      <SecuritySettings scope="platform" />
     </div>
   );
 }
