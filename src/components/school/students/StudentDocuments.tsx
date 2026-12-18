@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import {
   FileText, Upload, CheckCircle2, AlertCircle, Loader2, Eye, Trash2, ClipboardCheck, ShieldCheck,
 } from "lucide-react";
-import { studentApi } from "@/lib/api";
+import { docsApi } from "@/lib/api";
 
 interface DocInfo {
   id: string | null;
@@ -30,19 +30,21 @@ function apiError(err: unknown, fallback: string) {
   return e?.response?.data?.detail || e?.response?.data?.message || fallback;
 }
 
-export default function StudentDocuments({ studentId }: { studentId: string }) {
+// Used for students and, with base="staff", for staff members (same slots API)
+export default function StudentDocuments({ studentId, base = "students" }: { studentId: string; base?: "students" | "staff" }) {
+  const studentApi = docsApi(base);
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
   const [target, setTarget] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery({
-    queryKey: ["student-docs", studentId],
+    queryKey: [`${base}-docs`, studentId],
     queryFn: () => studentApi.listDocuments(studentId).then((r) => r.data as { storage_ready: boolean; slots: Slot[] }),
   });
 
   function refresh() {
-    qc.invalidateQueries({ queryKey: ["student-docs", studentId] });
+    qc.invalidateQueries({ queryKey: [`${base}-docs`, studentId] });
     qc.invalidateQueries({ queryKey: ["udise-check", studentId] });
   }
 
@@ -102,7 +104,7 @@ export default function StudentDocuments({ studentId }: { studentId: string }) {
             Documents
           </h3>
           <p className="text-sm text-slate-500 mt-1">
-            Red = needed for UDISE+ and not given yet. Upload a scan (PDF/JPG/PNG, max 5 MB) or mark the paper copy as checked.
+            {base === "staff" ? "Red = required and not given yet." : "Red = needed for UDISE+ and not given yet."} Upload a scan (PDF/JPG/PNG, max 5 MB) or mark the paper copy as checked.
           </p>
         </div>
         {data && (

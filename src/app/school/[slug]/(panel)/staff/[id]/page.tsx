@@ -10,12 +10,13 @@ import {
   ArrowLeft, User, Briefcase, GraduationCap, FileText, Users,
   Loader2, Edit, Save, X, Trash2, Phone, Mail, Calendar,
   Wrench, BookOpen, Star, MapPin, Plus, CheckCircle2, Search,
-  Landmark,
+  Landmark, RefreshCw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import StaffLoginCard from "@/components/school/staff/StaffLoginCard";
+import StudentDocuments from "@/components/school/students/StudentDocuments";
 import { useAuthStore } from "@/store/authStore";
 
 const API_BASE = API_BASE_URL;
@@ -339,12 +340,6 @@ export default function StaffDetailPage() {
   const viewCategory = String(viewExtras.category || staff.category || "administrative");
   const viewIsSupport = viewCategory === "support";
 
-  const categoryColors: Record<string, string> = {
-    teaching: "bg-white border-slate-200",
-    administrative: "bg-white border-slate-200",
-    support: "bg-white border-slate-200",
-  };
-
   const tabs = [
     { id: "basic", label: "Basic Info", icon: User },
     { id: "professional", label: "Professional", icon: GraduationCap },
@@ -356,136 +351,111 @@ export default function StaffDetailPage() {
   ];
 
   return (
-    <div className="space-y-6 text-slate-800">
+    <div className="max-w-6xl mx-auto space-y-4 text-slate-800">
+      <Link href={`/school/${slug}/staff`} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-900">
+        <ArrowLeft className="w-4 h-4" />
+        Back to Staff
+      </Link>
+
       {/* HEADER */}
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div className="flex items-center gap-4 min-w-0">
-          <Link href={`/school/${slug}/staff`}>
-            <Button variant="outline" size="sm" className="gap-2 border-slate-300 hover:bg-slate-100 text-slate-700">
-              <ArrowLeft className="w-4 h-4" />
-              Back
-            </Button>
-          </Link>
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{fullName}</h1>
-            <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <span className="text-sm text-indigo-700 font-medium">{designation}</span>
-              {staff.employee_id ? (
-                <span className="text-sm text-slate-500">• ID: {String(staff.employee_id)}</span>
-              ) : null}
-              {viewExtras.is_class_teacher ? (
-                <span className="text-xs bg-yellow-50 text-yellow-700 border border-yellow-700/50 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-                  <Star className="w-3 h-3 fill-yellow-400" />
-                  Class Teacher
-                </span>
-              ) : null}
+      <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="w-16 h-16 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-semibold text-xl shrink-0">
+              {initials}
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-xl font-semibold tracking-tight text-slate-900 truncate">{fullName}</h1>
+              <div className="flex items-center gap-x-3 gap-y-1 mt-1 flex-wrap text-sm">
+                <span className="text-indigo-700 font-medium">{designation}</span>
+                {staff.employee_id ? <span className="text-slate-500 font-mono">ID {String(staff.employee_id)}</span> : null}
+                {viewExtras.is_class_teacher ? (
+                  <span className="text-xs bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                    <Star className="w-3 h-3 fill-amber-400 text-amber-500" />
+                    Class Teacher
+                  </span>
+                ) : null}
+              </div>
             </div>
           </div>
-        </div>
-        <div className="flex gap-2">
-          {isEditing ? (
-            <>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setIsEditing(false);
-                  setSubjectInput("");
-                }}
-                disabled={updateMutation.isPending}
-                className="border-slate-300 text-slate-700 hover:bg-slate-100"
-              >
-                <X className="w-4 h-4 mr-2" />
-                Cancel
-              </Button>
-              <Button
-                onClick={() => updateMutation.mutate(editForm)}
-                disabled={updateMutation.isPending}
-                className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white"
-              >
-                {updateMutation.isPending ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Save className="w-4 h-4" />
+          <div className="flex gap-2 flex-wrap">
+            {isEditing ? (
+              <>
+                <Button variant="outline" onClick={() => { setIsEditing(false); setSubjectInput(""); }}
+                  disabled={updateMutation.isPending} className="border-slate-300 text-slate-700 hover:bg-slate-100">
+                  <X className="w-4 h-4 mr-2" />
+                  Cancel
+                </Button>
+                <Button onClick={() => updateMutation.mutate(editForm)} disabled={updateMutation.isPending}
+                  className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white">
+                  {updateMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                  Save
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="outline" onClick={() => refetch()} className="gap-2 border-slate-300 text-slate-700 hover:bg-slate-100">
+                  <RefreshCw className="w-4 h-4" />
+                  Refresh
+                </Button>
+                {isAdmin && (
+                  <Button variant="outline" onClick={startEditing} className="gap-2 border-slate-300 text-slate-700 hover:bg-slate-100">
+                    <Edit className="w-4 h-4" />
+                    Edit
+                  </Button>
                 )}
-                Save
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  if (confirm("Remove this staff member?")) deleteMutation.mutate();
-                }}
-                disabled={deleteMutation.isPending}
-                className="gap-2 text-red-700 hover:text-red-700 border-red-200 hover:bg-red-50"
-              >
-                {deleteMutation.isPending ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Trash2 className="w-4 h-4" />
-                )}
-                Remove
-              </Button>
-              <Button onClick={startEditing} className="gap-2 bg-indigo-600 hover:bg-indigo-700 text-white">
-                <Edit className="w-4 h-4" />
-                Edit
-              </Button>
-            </>
-          )}
+              </>
+            )}
+          </div>
         </div>
-      </div>
 
-      {/* PROFILE CARD */}
-      <div className={`${categoryColors[viewCategory] || categoryColors.administrative} border rounded-xl p-6 flex items-center gap-6 flex-wrap`}>
-        <div className="w-24 h-24 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-3xl shrink-0 shadow-lg">
-          {initials}
-        </div>
-        <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {/* Contact and work at a glance */}
+        <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {staff.phone ? <InfoItem icon={Phone} label="Phone" value={String(staff.phone)} /> : null}
           {staff.email ? <InfoItem icon={Mail} label="Email" value={String(staff.email)} /> : null}
-          {staff.department ? (
-            <InfoItem icon={Briefcase} label="Department" value={String(staff.department)} />
-          ) : null}
-          {viewExtras.experience_years ? (
-            <InfoItem icon={Calendar} label="Experience" value={`${viewExtras.experience_years} years`} />
-          ) : null}
-          {viewExtras.employment_type ? (
-            <InfoItem icon={FileText} label="Type" value={String(viewExtras.employment_type)} />
-          ) : null}
-          {viewExtras.subjects ? (
-            <InfoItem icon={BookOpen} label="Subjects" value={String(viewExtras.subjects)} />
-          ) : null}
+          {staff.department ? <InfoItem icon={Briefcase} label="Department" value={String(staff.department)} /> : null}
+          {viewExtras.experience_years ? <InfoItem icon={Calendar} label="Experience" value={`${viewExtras.experience_years} years`} /> : null}
+          {viewExtras.employment_type ? <InfoItem icon={FileText} label="Type" value={String(viewExtras.employment_type)} /> : null}
+          {viewExtras.subjects ? <InfoItem icon={BookOpen} label="Subjects" value={String(viewExtras.subjects)} /> : null}
         </div>
+
+        {isEditing && isAdmin && (
+          <div className="mt-4 pt-4 border-t border-slate-100 flex justify-end">
+            <Button variant="outline" onClick={() => { if (confirm("Remove this staff member?")) deleteMutation.mutate(); }}
+              disabled={deleteMutation.isPending} className="gap-2 text-red-700 hover:text-red-700 border-red-200 hover:bg-red-50">
+              {deleteMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+              Remove staff member
+            </Button>
+          </div>
+        )}
       </div>
 
-      {isAdmin && <StaffLoginCard staffId={staffId} defaultEmail={staff.email ? String(staff.email) : ""} />}
-
-      {/* TABS */}
-      <div className="border-b border-slate-200">
-        <div className="flex gap-0 overflow-x-auto">
+      {/* DETAILS: tabs fit the width and wrap, never scroll sideways */}
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div className="flex flex-wrap gap-1 p-2 border-b border-slate-200 bg-slate-50" role="tablist">
           {tabs.map((tab) => {
             const Icon = tab.icon;
+            const active = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
+                role="tab"
+                aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-all whitespace-nowrap
-                  ${activeTab === tab.id ? "border-indigo-500 text-indigo-700 bg-indigo-500/5" : "border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300"}`}
+                className={`flex-auto flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                  active ? "bg-white text-indigo-700 shadow-sm ring-1 ring-slate-200" : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
+                }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-4 h-4" aria-hidden="true" />
                 {tab.label}
               </button>
             );
           })}
         </div>
-      </div>
-
-      {/* CONTENT */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+      <div className="p-5 md:p-6">
         {/* ===== BASIC INFO ===== */}
         {activeTab === "basic" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-5">
             <EditField label="First Name" value={isEditing ? String(editForm.first_name || "") : String(staff.first_name || "-")} editing={isEditing} onChange={(v) => setField("first_name", v)} />
             <EditField label="Last Name" value={isEditing ? String(editForm.last_name || "") : String(staff.last_name || "-")} editing={isEditing} onChange={(v) => setField("last_name", v)} />
             <EditField label="Date of Birth" value={isEditing ? String(editForm.date_of_birth || "") : String(staff.date_of_birth || "-")} editing={isEditing} onChange={(v) => setField("date_of_birth", v)} type="date" />
@@ -501,7 +471,7 @@ export default function StaffDetailPage() {
 
         {/* ===== PROFESSIONAL ===== */}
         {activeTab === "professional" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-5">
             <EditField label="Designation" value={isEditing ? String(editForm.designation || "") : designation} editing={isEditing} onChange={(v) => setField("designation", v)} />
             <EditField label="Qualification" value={isEditing ? String(editForm.qualification || "") : String(viewExtras.qualification || "-")} editing={isEditing} onChange={(v) => setField("qualification", v)} />
             <EditField label="Specialization" value={isEditing ? String(editForm.specialization || "") : String(viewExtras.specialization || "-")} editing={isEditing} onChange={(v) => setField("specialization", v)} />
@@ -512,7 +482,7 @@ export default function StaffDetailPage() {
 
         {/* ===== EMPLOYMENT ===== */}
         {activeTab === "employment" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-5">
             <EditField label="Employee ID" value={isEditing ? String(editForm.employee_id || "") : String(staff.employee_id || "-")} editing={isEditing} onChange={(v) => setField("employee_id", v)} />
             <EditField label="Joining Date" value={isEditing ? String(editForm.join_date || "") : String(viewExtras.join_date || "-")} editing={isEditing} onChange={(v) => setField("join_date", v)} type="date" />
             <EditField label="Employment Type" value={isEditing ? String(editForm.employment_type || "") : String(viewExtras.employment_type || "-")} editing={isEditing} onChange={(v) => setField("employment_type", v)} options={["Permanent", "Contract", "Part-time", "Guest"]} />
@@ -717,7 +687,7 @@ export default function StaffDetailPage() {
 
         {/* ===== DUTY (support) ===== */}
         {activeTab === "duty" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-5">
             <EditField label="Shift" value={isEditing ? String(editForm.shift || "") : String(viewExtras.shift || "-")} editing={isEditing} onChange={(v) => setField("shift", v)} options={["Morning", "Afternoon", "Full Day", "Night"]} />
             <EditField label="Duty Area" value={isEditing ? String(editForm.duty_area || "") : String(viewExtras.duty_area || "-")} editing={isEditing} onChange={(v) => setField("duty_area", v)} />
             <div className="sm:col-span-2">
@@ -728,7 +698,7 @@ export default function StaffDetailPage() {
 
         {/* ===== UDISE+ ===== */}
         {activeTab === "udise" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-5">
             {UDISE_FIELDS.map((u) => (
               <EditField key={u.key} label={u.label} type={u.type} options={u.options}
                 value={isEditing ? String(editForm[u.key] || "") : String(viewExtras[u.key] || "-")}
@@ -740,7 +710,7 @@ export default function StaffDetailPage() {
 
         {/* ===== ADDRESS ===== */}
         {activeTab === "address" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-5">
             <div className="sm:col-span-2">
               <EditField label="Full Address" value={isEditing ? String(editForm.address || "") : String(staff.address || "-")} editing={isEditing} onChange={(v) => setField("address", v)} />
             </div>
@@ -750,6 +720,11 @@ export default function StaffDetailPage() {
           </div>
         )}
       </div>
+      </div>
+
+      {isAdmin && <StudentDocuments studentId={staffId} base="staff" />}
+
+      {isAdmin && <StaffLoginCard staffId={staffId} defaultEmail={staff.email ? String(staff.email) : ""} />}
     </div>
   );
 }
@@ -814,7 +789,7 @@ function EditField({
           />
         )
       ) : (
-        <p className="text-base text-slate-800 min-h-[28px] py-1 border-b border-transparent">{value || "—"}</p>
+        <p className="text-sm font-medium text-slate-900 min-h-[28px] py-1 break-words">{value || "—"}</p>
       )}
     </div>
   );

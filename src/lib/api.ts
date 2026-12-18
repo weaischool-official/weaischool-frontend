@@ -507,6 +507,26 @@ export const studentApi = {
     api.patch(`/students/${studentId}/documents/${documentId}/verify`),
 };
 
+// Document slots of a student or a staff member (same endpoints under /students or /staff)
+export const docsApi = (base: "students" | "staff") => ({
+  listDocuments: (id: string) => api.get(`/${base}/${id}/documents`),
+  uploadDocument: (id: string, documentType: string, file: File) => {
+    const formData = new FormData();
+    formData.append("document_type", documentType);
+    formData.append("file", file);
+    return api.post(`/${base}/${id}/documents`, formData, { headers: { "Content-Type": "multipart/form-data" } });
+  },
+  markPaperDocument: (id: string, documentType: string) => {
+    const formData = new FormData();
+    formData.append("document_type", documentType);
+    return api.post(`/${base}/${id}/documents/paper`, formData, { headers: { "Content-Type": "multipart/form-data" } });
+  },
+  documentFile: (id: string, documentId: string) =>
+    api.get(`/${base}/${id}/documents/${documentId}/file`, { responseType: "blob" }),
+  deleteDocument: (id: string, documentId: string) => api.delete(`/${base}/${id}/documents/${documentId}`),
+  verifyDocument: (id: string, documentId: string) => api.patch(`/${base}/${id}/documents/${documentId}/verify`),
+});
+
 // ═══════════════════════════════════════════════════════════
 // PARENTS APIs
 // ═══════════════════════════════════════════════════════════
