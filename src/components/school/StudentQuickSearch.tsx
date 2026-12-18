@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Loader2, Search, X } from "lucide-react";
 import { studentApi } from "@/lib/api";
 
-type Hit = { id: string; full_name: string; admission_number: string; roll_number: string | null; status: string };
+type Hit = { id: string; full_name: string; admission_number: string; roll_number: string | null; status: string; class_section?: string | null };
 
 // Find any student of the school by name or admission number, without picking a class first
 export function StudentQuickSearch({ slug }: { slug: string }) {
@@ -65,7 +65,12 @@ export function StudentQuickSearch({ slug }: { slug: string }) {
                 <li key={s.id}>
                   <Link href={`/school/${slug}/students/${s.id}`} onClick={() => setOpen(false)}
                     className="block px-3 py-2 hover:bg-indigo-50">
-                    <p className="text-sm font-medium text-slate-900 truncate">{s.full_name}</p>
+                    <div className="flex items-center gap-2">
+                      <p className="flex-1 min-w-0 text-sm font-medium text-slate-900 truncate">{s.full_name}</p>
+                      <span className="flex-shrink-0 text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">
+                        {s.class_section || "No class"}
+                      </span>
+                    </div>
                     <p className="text-xs text-slate-500">
                       Adm. {s.admission_number}{s.roll_number ? ` · Roll ${s.roll_number}` : ""}
                       {s.status && s.status.toLowerCase() !== "active" ? ` · ${s.status}` : ""}
