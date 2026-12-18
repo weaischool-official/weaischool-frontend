@@ -624,6 +624,20 @@ export const udiseApi = {
 export default api;
 
 // Super Admin finance (backend routers/platform_finance.py)
+// Super Admin "Apps": one branded mobile app per school (backend routers/school_apps.py)
+export const appsApi = {
+  list: () => api.get("/platform/apps"),
+  get: (tenantId: string) => api.get(`/platform/apps/${tenantId}`),
+  save: (tenantId: string, body: object) => api.put(`/platform/apps/${tenantId}`, body),
+  uploadIcon: (tenantId: string, file: File) => {
+    const fd = new FormData(); fd.append("file", file);
+    return api.post(`/platform/apps/${tenantId}/icon`, fd, { headers: { "Content-Type": "multipart/form-data" } });
+  },
+  icon: (tenantId: string) => api.get(`/platform/apps/${tenantId}/icon`, { responseType: "blob" }),
+  build: (tenantId: string, profile: "preview" | "production") => api.post(`/platform/apps/${tenantId}/build`, { profile }),
+  update: (message: string, tenantIds?: string[]) => api.post("/platform/apps/update", { message, tenant_ids: tenantIds }),
+};
+
 export const platformApi = {
   overview: (month?: string) => api.get("/platform/finance/overview", { params: month ? { month } : {} }),
   plans: () => api.get("/platform/plans"),

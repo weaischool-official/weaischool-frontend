@@ -16,6 +16,7 @@ import {
   Settings,
   LogOut,
   ShieldAlert,
+  Smartphone,
   X,
 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
@@ -33,6 +34,11 @@ const mainNavItems = [
     title: "Schools",
     href: "/schools",
     icon: School,
+  },
+  {
+    title: "Apps",
+    href: "/apps",
+    icon: Smartphone,
   },
   {
     title: "Finance",
