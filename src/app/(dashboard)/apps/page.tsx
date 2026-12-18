@@ -178,10 +178,11 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
             <p className="font-medium text-slate-800">2. Build</p>
             <p className="text-sm text-slate-500">Test APK installs straight on a phone. Store AAB is the file you upload to the Play Store.</p>
             <div className="flex gap-2 flex-wrap">
-              <Button variant="outline" disabled={!d.has_icon || busy || build.isPending} onClick={() => build.mutate("preview")}><Hammer className="w-4 h-4 mr-1" /> Build test APK</Button>
-              <Button className={primary} disabled={!d.has_icon || busy || build.isPending} onClick={() => build.mutate("production")}><Hammer className="w-4 h-4 mr-1" /> Build store AAB</Button>
+              <Button variant="outline" disabled={d.legacy || !d.has_icon || busy || build.isPending} onClick={() => build.mutate("preview")}><Hammer className="w-4 h-4 mr-1" /> Build test APK</Button>
+              <Button className={primary} disabled={d.legacy || !d.has_icon || busy || build.isPending} onClick={() => build.mutate("production")}><Hammer className="w-4 h-4 mr-1" /> Build store AAB</Button>
             </div>
-            {!d.has_icon && <p className="text-xs text-amber-700">Save the details and upload an icon to build.</p>}
+            {d.legacy && <p className="text-xs text-amber-700">This app is already live on the Play Store and is still built by hand, so it is not built or updated from here yet.</p>}
+            {!d.legacy && !d.has_icon && <p className="text-xs text-amber-700">Save the details and upload an icon to build.</p>}
             {busy && <p className="text-xs text-sky-700">A build is running. This page refreshes by itself.</p>}
           </div>
 
