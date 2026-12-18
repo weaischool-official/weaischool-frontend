@@ -111,10 +111,10 @@ export default function StudentFormTabs({
   const currentCategory = categories.find((c) => c.id === activeTab);
 
   return (
-    <div className="space-y-6">
-      {/* ─── TABS ─── */}
-      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-        <div className="flex overflow-x-auto border-b border-slate-200">
+    <div>
+      {/* ─── TABS: fit the width and wrap, never scroll sideways ─── */}
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div className="flex flex-wrap gap-1 p-2 border-b border-slate-200 bg-slate-50" role="tablist">
           {categories.map((cat) => {
             const compliance = getCategoryCompliance(cat.id);
             const isActive = activeTab === cat.id;
@@ -133,14 +133,15 @@ export default function StudentFormTabs({
             return (
               <button
                 key={cat.id}
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => setActiveTab(cat.id)}
-                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors border-b-2 ${
+                className={`flex-auto flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   isActive
-                    ? "border-indigo-500 text-foreground bg-slate-100"
-                    : "border-transparent text-slate-500 hover:text-foreground hover:bg-slate-100"
+                    ? "bg-white text-indigo-700 shadow-sm ring-1 ring-slate-200"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
                 }`}
               >
-                <span className="text-lg">{cat.icon}</span>
                 <span>{cat.name}</span>
                 {cat.fields.some((f) => issues[f.key]?.level === "error") && (
                   <span className="w-2 h-2 rounded-full bg-red-600" aria-label="has problems" />
@@ -159,13 +160,12 @@ export default function StudentFormTabs({
 
         {/* ─── ACTIVE TAB CONTENT ─── */}
         {currentCategory && (
-          <div className="p-6">
+          <div className="p-5 md:p-6">
             {/* Category header */}
-            <div className="mb-6">
+            <div className="mb-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                    <span className="text-2xl">{currentCategory.icon}</span>
+                  <h3 className="text-base font-semibold text-slate-900">
                     {currentCategory.name}
                   </h3>
                   <p className="text-sm text-slate-500 mt-1">
@@ -186,16 +186,9 @@ export default function StudentFormTabs({
                       : "pending"
                   );
                   return (
-                    <div
-                      className={`px-4 py-2 rounded-xl border ${colors.bg} ${colors.border}`}
-                    >
-                      <p className={`text-2xl font-bold ${colors.text}`}>
-                        {compliance.percentage}%
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {compliance.filledFields}/{compliance.totalFields} filled
-                      </p>
-                    </div>
+                    <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${colors.bg} ${colors.border} ${colors.text}`}>
+                      {compliance.filledFields}/{compliance.totalFields} filled
+                    </span>
                   );
                 })()}
               </div>
@@ -206,9 +199,9 @@ export default function StudentFormTabs({
                 if (!compliance) return null;
                 return (
                   <div className="mt-3">
-                    <div className="w-full bg-slate-100 rounded-full h-2">
+                    <div className="w-full bg-slate-100 rounded-full h-1">
                       <div
-                        className={`h-2 rounded-full transition-all ${
+                        className={`h-1 rounded-full transition-all ${
                           compliance.percentage >= 90
                             ? "bg-green-500"
                             : compliance.percentage >= 70
@@ -234,7 +227,7 @@ export default function StudentFormTabs({
             </div>
 
             {/* Form fields grid */}
-            <fieldset disabled={readOnly} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <fieldset disabled={readOnly} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-4">
               {currentCategory.fields.map((field) => (
                 <FormField
                   key={field.key}
