@@ -57,7 +57,7 @@ function parsePoint(s: string): [number | null, number | null] | "bad" {
 const mapLink = (lat: number, lng: number) => `https://www.google.com/maps?q=${lat},${lng}`;
 const ago = (sec: number) => (sec < 60 ? "just now" : sec < 3600 ? `${Math.floor(sec / 60)} min ago` : sec < 86400 ? `${Math.floor(sec / 3600)} h ago` : `${Math.floor(sec / 86400)} days ago`);
 
-function LiveCell({ v }: { v: Vehicle }) {
+function LiveCell({ v, onMap }: { v: Vehicle; onMap?: () => void }) {
   if (!v.gps_device_id) return <span className="text-slate-400">—</span>;
   if (!v.live) return <span className="text-slate-400">No signal yet</span>;
   const { live } = v;
@@ -68,7 +68,7 @@ function LiveCell({ v }: { v: Vehicle }) {
     <div>
       <span className={`inline-block rounded-md ring-1 px-1.5 py-0.5 text-xs ${tone}`}>{text}</span>
       <p className="text-xs text-slate-500 mt-1">
-        {ago(live.age_sec)} · <a className="text-indigo-700 hover:underline" href={mapLink(live.lat, live.lng)} target="_blank" rel="noreferrer">Map</a>
+        {ago(live.age_sec)}{onMap ? <> · <button type="button" className="text-indigo-700 hover:underline" onClick={onMap}>Map</button></> : null}
       </p>
     </div>
   );
@@ -136,6 +136,8 @@ export default function TransportPage() {
 
 function Buses({ vehicles, onChange }: { vehicles: Vehicle[]; onChange: () => void }) {
   const [editing, setEditing] = useState<Vehicle | "new" | null>(null);
+  const [mapId, setMapId] = useState<string | null>(null);
+  const mapBus = vehicles.find((v) => v.id === mapId && v.live); // follows the 30 s reload
   const remove = async (v: Vehicle) => {
     if (!confirm(`Remove ${v.name} (${v.vehicle_number})? Its routes stay, without a bus.`)) return;
     try {
@@ -176,7 +178,7 @@ function Buses({ vehicles, onChange }: { vehicles: Vehicle[]; onChange: () => vo
                   <td className="px-4 py-3 text-slate-700">{v.driver_name || "—"}{v.driver_phone ? <p className="text-slate-500">{v.driver_phone}</p> : null}</td>
                   <td className="px-4 py-3 text-slate-700 max-w-[200px]">{v.routes || <span className="text-slate-400">Not on a route</span>}</td>
                   <td className="px-4 py-3 text-slate-700 font-mono text-xs">{v.gps_device_id || <span className="font-sans text-slate-400">Not added</span>}</td>
-                  <td className="px-4 py-3"><LiveCell v={v} /></td>
+                  <td className="px-4 py-3"><LiveCell v={v} onMap={() => setMapId(v.id)} /></td>
                   <td className="px-4 py-3">
                     {v.documents_expiring ? (
                       <span className="inline-flex items-center gap-1 rounded-md bg-red-50 text-red-700 ring-1 ring-red-200 px-1.5 py-0.5 text-xs"><AlertTriangle className="w-3.5 h-3.5" />Expiring soon</span>
@@ -192,6 +194,17 @@ function Buses({ vehicles, onChange }: { vehicles: Vehicle[]; onChange: () => vo
           </table>
         </div>
       </div>
+      {mapBus?.live ? (
+        <Modal title={`${mapBus.name} · ${mapBus.vehicle_number}`} onClose={() => setMapId(null)} wide>
+          <div className="p-6 space-y-3">
+            <LiveCell v={mapBus} />
+            {/* shortcut: key-free Google embed (pin only); switch to the Maps JavaScript API once the school's Google key exists. */}
+            <iframe title={`Location of ${mapBus.name}`} className="w-full h-80 rounded-lg border border-slate-200"
+              referrerPolicy="no-referrer-when-downgrade" src={`https://maps.google.com/maps?q=${mapBus.live.lat},${mapBus.live.lng}&z=15&output=embed`} />
+            <a className="text-sm text-indigo-700 hover:underline" href={mapLink(mapBus.live.lat, mapBus.live.lng)} target="_blank" rel="noreferrer">Open in Google Maps</a>
+          </div>
+        </Modal>
+      ) : null}
       {editing ? <BusModal v={editing === "new" ? null : editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); onChange(); }} /> : null}
     </div>
   );
@@ -421,7 +434,7 @@ function StopModal({ route, s, onClose, onSaved }: { route: RouteRow; s: Stop | 
           <label className={`${label} sm:col-span-2`}>Map point
             <input className={`${input} w-full`} value={f.point} onChange={set("point")} placeholder="Paste a Google Maps link, or 26.8467, 80.9462" />
             <span className="block text-xs font-normal text-slate-500">
-              In Google Maps, long-press the stop, copy the numbers shown (or share the link) and paste here. Used later for &quot;bus near your stop&quot; alerts.
+              In Google Maps, long-press the stop, copy the numbers shown (or share the link) and paste here. Used for the &quot;bus is near your stop&quot; alert to parents.
               {point !== "bad" && point[0] != null ? <> <a className="text-indigo-700 hover:underline" href={mapLink(point[0], point[1]!)} target="_blank" rel="noreferrer">Check on map</a></> : null}
               {point === "bad" ? <span className="text-red-600"> Could not read a point from this.</span> : null}
             </span>
