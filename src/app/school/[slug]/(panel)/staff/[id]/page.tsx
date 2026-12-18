@@ -455,7 +455,7 @@ export default function StaffDetailPage() {
       <div className="p-5 md:p-6">
         {/* ===== BASIC INFO ===== */}
         {activeTab === "basic" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-4">
             <EditField label="First Name" value={isEditing ? String(editForm.first_name || "") : String(staff.first_name || "-")} editing={isEditing} onChange={(v) => setField("first_name", v)} />
             <EditField label="Last Name" value={isEditing ? String(editForm.last_name || "") : String(staff.last_name || "-")} editing={isEditing} onChange={(v) => setField("last_name", v)} />
             <EditField label="Date of Birth" value={isEditing ? String(editForm.date_of_birth || "") : String(staff.date_of_birth || "-")} editing={isEditing} onChange={(v) => setField("date_of_birth", v)} type="date" />
@@ -471,7 +471,7 @@ export default function StaffDetailPage() {
 
         {/* ===== PROFESSIONAL ===== */}
         {activeTab === "professional" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-4">
             <EditField label="Designation" value={isEditing ? String(editForm.designation || "") : designation} editing={isEditing} onChange={(v) => setField("designation", v)} />
             <EditField label="Qualification" value={isEditing ? String(editForm.qualification || "") : String(viewExtras.qualification || "-")} editing={isEditing} onChange={(v) => setField("qualification", v)} />
             <EditField label="Specialization" value={isEditing ? String(editForm.specialization || "") : String(viewExtras.specialization || "-")} editing={isEditing} onChange={(v) => setField("specialization", v)} />
@@ -482,7 +482,7 @@ export default function StaffDetailPage() {
 
         {/* ===== EMPLOYMENT ===== */}
         {activeTab === "employment" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-4">
             <EditField label="Employee ID" value={isEditing ? String(editForm.employee_id || "") : String(staff.employee_id || "-")} editing={isEditing} onChange={(v) => setField("employee_id", v)} />
             <EditField label="Joining Date" value={isEditing ? String(editForm.join_date || "") : String(viewExtras.join_date || "-")} editing={isEditing} onChange={(v) => setField("join_date", v)} type="date" />
             <EditField label="Employment Type" value={isEditing ? String(editForm.employment_type || "") : String(viewExtras.employment_type || "-")} editing={isEditing} onChange={(v) => setField("employment_type", v)} options={["Permanent", "Contract", "Part-time", "Guest"]} />
@@ -687,7 +687,7 @@ export default function StaffDetailPage() {
 
         {/* ===== DUTY (support) ===== */}
         {activeTab === "duty" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-4">
             <EditField label="Shift" value={isEditing ? String(editForm.shift || "") : String(viewExtras.shift || "-")} editing={isEditing} onChange={(v) => setField("shift", v)} options={["Morning", "Afternoon", "Full Day", "Night"]} />
             <EditField label="Duty Area" value={isEditing ? String(editForm.duty_area || "") : String(viewExtras.duty_area || "-")} editing={isEditing} onChange={(v) => setField("duty_area", v)} />
             <div className="sm:col-span-2">
@@ -698,7 +698,7 @@ export default function StaffDetailPage() {
 
         {/* ===== UDISE+ ===== */}
         {activeTab === "udise" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-4">
             {UDISE_FIELDS.map((u) => (
               <EditField key={u.key} label={u.label} type={u.type} options={u.options}
                 value={isEditing ? String(editForm[u.key] || "") : String(viewExtras[u.key] || "-")}
@@ -710,7 +710,7 @@ export default function StaffDetailPage() {
 
         {/* ===== ADDRESS ===== */}
         {activeTab === "address" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-4">
             <div className="sm:col-span-2">
               <EditField label="Full Address" value={isEditing ? String(editForm.address || "") : String(staff.address || "-")} editing={isEditing} onChange={(v) => setField("address", v)} />
             </div>
@@ -763,7 +763,7 @@ function EditField({
   return (
     <div className="space-y-1.5">
       {label ? (
-        <Label className="text-xs text-slate-500 uppercase tracking-wider">{label}</Label>
+        <Label className="text-sm font-medium text-slate-600">{label}</Label>
       ) : null}
       {editing ? (
         options ? (
@@ -789,7 +789,14 @@ function EditField({
           />
         )
       ) : (
-        <p className="text-sm font-medium text-slate-900 min-h-[28px] py-1 break-words">{value || "—"}</p>
+        <div className="min-h-10 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm break-words">
+          {!value || value === "-" ? (
+            <span className="text-slate-400">Not added</span>
+          ) : (
+            // choice fields are stored lower-case ("female", "teaching"): show them capitalised
+            <span className="font-medium text-slate-900">{options ? value.charAt(0).toUpperCase() + value.slice(1) : value}</span>
+          )}
+        </div>
       )}
     </div>
   );
