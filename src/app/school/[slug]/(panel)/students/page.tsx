@@ -7,6 +7,7 @@ import { studentApi } from "@/lib/api";
 import { toast } from "sonner";
 import Link from "next/link";
 import { useAuthStore } from "@/store/authStore";
+import { StudentQuickSearch } from "@/components/school/StudentQuickSearch";
 
 // Office staff only view students; adding, importing, exporting and deleting are for admins
 const useIsAdmin = () => ["SUPER_ADMIN", "SCHOOL_ADMIN"].includes(useAuthStore((st) => st.user?.role) || "");
@@ -204,7 +205,8 @@ export default function StudentsPage() {
           </p>
         </div>
 
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex gap-2 flex-wrap items-center">
+          <StudentQuickSearch slug={slug} />
           <button
             onClick={() => refetch()}
             disabled={!selectedClassId}
