@@ -15,7 +15,8 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
-  Printer,
+  Edit,
+  IndianRupee,
   Clock,
 } from "lucide-react";
 import {
@@ -58,6 +59,7 @@ export default function StudentDetailPage() {
   });
 
   const isAdmin = ["SUPER_ADMIN", "SCHOOL_ADMIN"].includes(useAuthStore((st) => st.user?.role) || "");
+  const [editing, setEditing] = useState(false);
   const undoTc = async () => {
     if (!confirm("Undo the TC? The student becomes Active again in the old class and section.")) return;
     try {
@@ -70,6 +72,14 @@ export default function StudentDetailPage() {
   // ── UDISE+ check (server): missing / wrong details and documents ──
   const { data: mods } = useModules();
   const udiseOn = pageOn(mods, "udise");
+  const feesOn = pageOn(mods, "fees");
+  // Fee due for the header button; hidden when the fees page is off or not allowed for this login
+  const { data: feeDue, isError: feeErr } = useQuery({
+    queryKey: ["student-fee-due", studentId],
+    queryFn: () => api.get(`/fees/student/${studentId}`).then((r) => Number(r.data?.data?.total_due ?? 0)),
+    enabled: !!studentId && feesOn,
+    retry: false,
+  });
   const { data: check } = useQuery({
     queryKey: ["udise-check", studentId],
     queryFn: () =>
@@ -206,8 +216,7 @@ export default function StudentDetailPage() {
       <div className="bg-white border border-slate-200 rounded-2xl p-6">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-4">
-            {/* Photo with upload */}
-            <div className="relative group">
+            <div>
               {student.photo_url ? (
                 <img
                   src={student.photo_url.startsWith("http") ? student.photo_url : `${API_BASE_URL.replace("/api/v1", "")}${student.photo_url}`}
@@ -223,19 +232,6 @@ export default function StudentDetailPage() {
                   {getInitials(student.full_name)}
                 </div>
               )}
-              <label className="absolute inset-0 bg-black/60 rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
-                {photoMutation.isPending ? (
-                  <Loader2 className="w-6 h-6 animate-spin text-foreground" />
-                ) : (
-                  <Camera className="w-6 h-6 text-foreground" />
-                )}
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handlePhotoUpload}
-                  className="hidden"
-                />
-              </label>
             </div>
 
             <div>
@@ -284,50 +280,28 @@ export default function StudentDetailPage() {
               <RefreshCw className="w-4 h-4" />
               Refresh
             </button>
-            <button
-              onClick={() => window.print()}
-              className="flex items-center gap-2 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm transition-colors"
-            >
-              <Printer className="w-4 h-4" />
-              Print
-            </button>
-            
-            {/* Remove Photo Action */}
-            {isAdmin && student.photo_url && (
+            {isAdmin && (
               <button
                 onClick={() => {
-                  if (confirm("Are you sure you want to delete this student's photo?")) {
-                    deletePhotoMutation.mutate();
-                  }
+                  setEditing((v) => !v);
+                  if (!editing) setTimeout(() => document.getElementById("student-edit")?.scrollIntoView({ behavior: "smooth" }), 50);
                 }}
-                disabled={deletePhotoMutation.isPending}
-                className="flex items-center gap-2 px-3 py-2 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs text-slate-700 rounded-xl text-sm transition-colors disabled:opacity-40"
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm transition-colors ${editing ? "bg-indigo-600 hover:bg-indigo-700 text-white" : "bg-white border border-slate-300 hover:bg-slate-50 text-slate-700"}`}
               >
-                {deletePhotoMutation.isPending ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Trash2 className="w-4 h-4" />
-                )}
-                Remove Photo
+                <Edit className="w-4 h-4" />
+                {editing ? "Done editing" : "Edit"}
               </button>
             )}
-
-            {isAdmin && <button
-              onClick={() => {
-                if (
-                  confirm(
-                    `Delete ${student.full_name}? This will remove all data.`
-                  )
-                ) {
-                  deleteMutation.mutate();
-                }
-              }}
-              disabled={deleteMutation.isPending}
-              className="flex items-center gap-2 px-3 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-700 rounded-xl text-sm transition-colors disabled:opacity-40"
-            >
-              <Trash2 className="w-4 h-4" />
-              Delete
-            </button>}
+            {feesOn && !feeErr && feeDue !== undefined && (
+              <Link
+                href={`/school/${slug}/fees?student=${studentId}&q=${encodeURIComponent(student.admission_number || "")}`}
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${feeDue > 0 ? "bg-red-50 hover:bg-red-100 text-red-700 border border-red-200" : "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200"}`}
+                title="Open Fees to collect this student's fee"
+              >
+                <IndianRupee className="w-4 h-4" />
+                {feeDue > 0 ? `Fee due ₹${feeDue.toLocaleString("en-IN")} · Pay now` : "Fees clear"}
+              </Link>
+            )}
           </div>
         </div>
 
@@ -434,12 +408,43 @@ export default function StudentDetailPage() {
         </div>
       </div>
 
+      {/* ─── EDIT: photo (students can also upload their own from the app) ─── */}
+      {isAdmin && editing && (
+        <div id="student-edit" className="bg-white border border-indigo-200 rounded-2xl p-5 flex flex-wrap items-center gap-3">
+          <Camera className="w-5 h-5 text-indigo-600" aria-hidden="true" />
+          <p className="text-sm font-medium text-slate-800 mr-auto">Photo</p>
+          <label className="flex items-center gap-2 px-3 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl text-sm cursor-pointer">
+            {photoMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
+            {student.photo_url ? "Change photo" : "Add photo"}
+            <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+          </label>
+          {student.photo_url && (
+            <button
+              onClick={() => confirm("Remove this student's photo?") && deletePhotoMutation.mutate()}
+              disabled={deletePhotoMutation.isPending}
+              className="flex items-center gap-2 px-3 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl text-sm disabled:opacity-40"
+            >
+              <Trash2 className="w-4 h-4" />
+              Remove photo
+            </button>
+          )}
+          <button
+            onClick={() => confirm(`Delete ${student.full_name}? This will remove all data.`) && deleteMutation.mutate()}
+            disabled={deleteMutation.isPending}
+            className="flex items-center gap-2 px-3 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-700 rounded-xl text-sm disabled:opacity-40"
+          >
+            <Trash2 className="w-4 h-4" />
+            Delete student
+          </button>
+        </div>
+      )}
+
       {/* ─── TABBED FORM (Main UDISE Sections) ─── */}
       <StudentFormTabs
         student={student}
         onSave={handleSave}
         isSaving={updateMutation.isPending}
-        readOnly={!isAdmin}
+        readOnly={!isAdmin || !editing}
         issues={issueMap}
       />
 

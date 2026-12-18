@@ -142,6 +142,14 @@ function CollectTab({ setup, onReceipt, onOpenReceipt, onChanged }: {
   const [rows, setRows] = useState<StudentRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [sel, setSel] = useState<StudentRow | null>(null);
+  // Opened from a student's profile ("Pay now"): /fees?student=<id>&q=<admission no>
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const id = p.get("student");
+    if (!id) return;
+    setQ(p.get("q") || "");
+    setSel({ id } as StudentRow);
+  }, []);
 
   const search = useCallback(async () => {
     setLoading(true);
