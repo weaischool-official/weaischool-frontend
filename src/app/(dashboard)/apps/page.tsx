@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Circle, Download, ExternalLink, Hammer, RefreshCw, Smartphone, Upload, XCircle } from "lucide-react";
+import { CheckCircle2, Circle, Copy, Download, ExternalLink, Hammer, RefreshCw, Smartphone, Upload, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { appsApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -84,6 +84,58 @@ function SetupCard({ setup }: { setup: Any }) {
         ))}
         <li className="text-slate-500 pl-6">Also needed once: EXPO_TOKEN in GitHub secrets of {setup.repo}.</li>
       </ul>
+    </div>
+  );
+}
+
+function Open({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer"
+       className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 border border-indigo-200 rounded-md px-2 h-7 hover:bg-indigo-50 whitespace-nowrap">
+      {children} <ExternalLink className="w-3 h-3" />
+    </a>
+  );
+}
+
+// One Firebase project holds every school's Android package; its google-services.json goes into every build.
+function FirebaseCard({ firebase, links }: { firebase: Any; links: Any }) {
+  const qc = useQueryClient();
+  const upload = useMutation({
+    mutationFn: (file: File) => appsApi.uploadFirebase(file),
+    onSuccess: (r) => { toast.success(`google-services.json saved: ${r.data.packages.length} app(s)`); qc.invalidateQueries({ queryKey: ["apps"] }); },
+    onError: (e) => toast.error(errMsg(e)),
+  });
+  return (
+    <div className={`${card} p-4 space-y-3`}>
+      <div className="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <p className="font-medium text-slate-800 flex items-center gap-2">
+            {firebase ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : <XCircle className="w-4 h-4 text-red-500" />}
+            Push notifications (Firebase)
+          </p>
+          <p className="text-sm text-slate-500 mt-1">
+            {firebase
+              ? <>Project <span className="font-mono">{firebase.project_id}</span> · {firebase.packages.length} app(s): <span className="font-mono text-xs">{firebase.packages.join(", ")}</span> · uploaded {when(firebase.uploaded_at)}</>
+              : "Not set up. Apps build without push notifications until google-services.json is uploaded."}
+          </p>
+        </div>
+        <label className="inline-flex items-center gap-2 text-sm px-3 h-9 rounded-md border border-slate-300 cursor-pointer hover:bg-slate-50">
+          <Upload className="w-4 h-4" /> {upload.isPending ? "Uploading…" : "Upload google-services.json"}
+          <input type="file" accept=".json,application/json" className="hidden" disabled={upload.isPending}
+                 onChange={(e) => { const file = e.target.files?.[0]; if (file) upload.mutate(file); e.target.value = ""; }} />
+        </label>
+      </div>
+      <ol className="text-sm text-slate-600 list-decimal pl-5 space-y-1">
+        <li>For every new school app: in Firebase, <b>Add app → Android</b> with its package name, then download <b>google-services.json</b> and upload it here (one file lists every school).</li>
+        <li>Once only: Firebase <b>Service accounts → Generate new private key</b>. It is a secret: upload it only on Expo, never here.</li>
+        <li>For every new school app: on Expo <b>Credentials</b>, pick the package and add that key under <b>FCM V1 service account key</b>.</li>
+      </ol>
+      <div className="flex gap-2 flex-wrap">
+        <Open href={links.firebase}>Firebase: add app / download file</Open>
+        <Open href={links.firebase_keys}>Firebase: service account key</Open>
+        <Open href={links.fcm_key}>Expo: credentials</Open>
+        <Open href={links.github_runs}>GitHub: build runs</Open>
+      </div>
     </div>
   );
 }
@@ -183,6 +235,9 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
             </div>
             {d.legacy && <p className="text-xs text-amber-700">This app is already live on the Play Store and is still built by hand, so it is not built or updated from here yet.</p>}
             {!d.legacy && !d.has_icon && <p className="text-xs text-amber-700">Save the details and upload an icon to build.</p>}
+            {!d.legacy && d.firebase && !d.checklist.find((c: Any) => c.key === "firebase")?.done &&
+              <p className="text-xs text-amber-700">Add {d.package_name} as an Android app in Firebase and upload the new google-services.json on the Apps page before building.</p>}
+            {!d.legacy && !d.firebase && <p className="text-xs text-slate-500">Firebase is not set up yet: this build will not get push notifications.</p>}
             {busy && <p className="text-xs text-sky-700">A build is running. This page refreshes by itself.</p>}
           </div>
 
@@ -190,7 +245,7 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
             <p className="font-medium text-slate-800 mb-2">3. A-to-Z checklist</p>
             <ul className="space-y-1.5">
               {d.checklist.map((c: Any) => (
-                <li key={c.key}>
+                <li key={c.key} className="flex items-start justify-between gap-2">
                   <button type="button" disabled={c.auto || c.key === "details" || !d.saved || save.isPending}
                           onClick={() => save.mutate({ [c.key]: !c.done })}
                           className="flex gap-2 items-start text-left text-sm disabled:cursor-default">
@@ -198,6 +253,18 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
                     <span className={c.done ? "text-slate-500 line-through" : "text-slate-800"}>{c.label}</span>
                     {(c.auto || c.key === "details") && <span className="text-[10px] uppercase tracking-wide text-slate-400 mt-0.5">auto</span>}
                   </button>
+                  {c.link && !c.done && (
+                    <span className="flex gap-1 shrink-0">
+                      {["firebase", "fcm_key", "play_app"].includes(c.key) && (
+                        <button type="button" title={`Copy ${d.package_name}`} aria-label={`Copy package name ${d.package_name}`}
+                                onClick={() => navigator.clipboard.writeText(d.package_name).then(() => toast.success("Package name copied"))}
+                                className="inline-flex items-center text-slate-500 border border-slate-200 rounded-md px-1.5 h-7 hover:bg-slate-50">
+                          <Copy className="w-3 h-3" />
+                        </button>
+                      )}
+                      <Open href={c.link}>Open</Open>
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -248,6 +315,7 @@ export default function AppsPage() {
       ) : (
         <>
           <SetupCard setup={data.setup} />
+          <FirebaseCard firebase={data.firebase} links={data.links} />
           <div className={`${card} overflow-x-auto`}>
             <table className="w-full text-sm">
               <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide">

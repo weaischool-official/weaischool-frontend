@@ -634,6 +634,10 @@ export const appsApi = {
     return api.post(`/platform/apps/${tenantId}/icon`, fd, { headers: { "Content-Type": "multipart/form-data" } });
   },
   icon: (tenantId: string) => api.get(`/platform/apps/${tenantId}/icon`, { responseType: "blob" }),
+  uploadFirebase: (file: File) => {
+    const fd = new FormData(); fd.append("file", file);
+    return api.post("/platform/apps/firebase", fd, { headers: { "Content-Type": "multipart/form-data" } });
+  },
   build: (tenantId: string, profile: "preview" | "production") => api.post(`/platform/apps/${tenantId}/build`, { profile }),
   update: (message: string, tenantIds?: string[]) => api.post("/platform/apps/update", { message, tenant_ids: tenantIds }),
 };
