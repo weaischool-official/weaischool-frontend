@@ -71,7 +71,8 @@ export default function NewSchoolPage() {
       .toLowerCase()
       .replace(/[^a-z0-9\s]/g, "")
       .trim()
-      .replace(/\s+/g, "");
+      .replace(/\s+/g, "")
+      .slice(0, 30);
     setForm((prev) => ({ ...prev, school_name: name, slug }));
   };
 
@@ -231,8 +232,10 @@ export default function NewSchoolPage() {
               <input
                 name="slug"
                 value={form.slug}
-                onChange={handleChange}
+                onChange={(e) => setForm((prev) => ({ ...prev, slug: e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "") }))}
                 required
+                minLength={2}
+                maxLength={30}
                 placeholder="stmarys"
                 className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />

@@ -86,7 +86,7 @@ export default function LoginPage() {
       setUser(user);
 
       // Success toast
-      toast.success(`Welcome back, ${user.full_name || "Admin"}! 👋`, {
+      toast.success(`Welcome back, ${user.first_name || "Admin"}! 👋`, {
         description: "Redirecting to dashboard...",
         duration: 2000,
       });

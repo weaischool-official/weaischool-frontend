@@ -58,7 +58,7 @@ interface TenantsListResponse {
   has_prev?: boolean;
 }
 
-type StatusFilter = "ALL" | "ACTIVE" | "SUSPENDED" | "EXPIRED";
+type StatusFilter = "ALL" | "ACTIVE" | "SUSPENDED";
 
 // ═══════════════════════════════════════════════════════════
 // SCHOOLS PAGE
@@ -78,7 +78,7 @@ export default function SchoolsPage() {
     queryKey: ["schools", page, search, statusFilter],
     queryFn: () =>
       tenantApi
-        .list(page, PER_PAGE, search || undefined)
+        .list(page, PER_PAGE, search || undefined, statusFilter === "ALL" ? undefined : statusFilter.toLowerCase())
         .then((r) => r.data as TenantsListResponse),
   });
 
@@ -89,13 +89,8 @@ export default function SchoolsPage() {
   });
   const bill = Object.fromEntries((billing ?? []).map((b) => [b.tenant_id, b]));
 
-  // ─── Filter by status (client-side) ───
-  const filteredItems =
-    statusFilter === "ALL"
-      ? data?.items || []
-      : (data?.items || []).filter(
-          (s) => String(s.status).toUpperCase() === statusFilter
-        );
+  // Status filter runs on the server, so paging and totals stay right
+  const filteredItems = data?.items || [];
 
   // ─── Suspend mutation ───
   const suspendMutation = useMutation({
@@ -181,7 +176,7 @@ export default function SchoolsPage() {
             {data?.total ?? 0} total school{(data?.total ?? 0) !== 1 ? "s" : ""}{" "}
             registered
             {statusFilter !== "ALL" &&
-              ` • ${filteredItems.length} ${statusFilter.toLowerCase()}`}
+              ` • ${data?.total ?? 0} ${statusFilter.toLowerCase()}`}
           </p>
         </div>
 
@@ -245,7 +240,7 @@ export default function SchoolsPage() {
             Status: {statusFilter}
           </DropdownMenuTrigger>
           <DropdownMenuContent className="bg-slate-100 border-slate-300">
-            {(["ALL", "ACTIVE", "SUSPENDED", "EXPIRED"] as StatusFilter[]).map((s) => (
+            {(["ALL", "ACTIVE", "SUSPENDED"] as StatusFilter[]).map((s) => (
               <DropdownMenuItem
                 key={s}
                 onClick={() => {
@@ -284,14 +279,16 @@ export default function SchoolsPage() {
         ) : filteredItems.length === 0 ? (
           <EmptyState
             icon={Building2}
-            title={search ? "No results found" : "No schools yet"}
+            title={search || statusFilter !== "ALL" ? "No results found" : "No schools yet"}
             description={
               search
                 ? `No school found for "${search}"`
-                : "Get started by adding your first school"
+                : statusFilter !== "ALL"
+                  ? `No ${statusFilter.toLowerCase()} schools`
+                  : "Get started by adding your first school"
             }
             action={
-              !search ? (
+              !search && statusFilter === "ALL" ? (
                 <Link href="/schools/new">
                   <Button className="bg-indigo-600 hover:bg-indigo-700">
                     <Plus className="w-4 h-4 mr-2" />

@@ -31,5 +31,6 @@ export function useSaSections() {
     queryKey: ["sa-me", userId],
     queryFn: async () => ((await authApi.me()).data.sa_sections ?? null) as Sections,
     staleTime: 60_000,
+    enabled: !!userId, // after logout there is no login to ask about
   });
 }

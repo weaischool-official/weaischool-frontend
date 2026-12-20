@@ -244,9 +244,9 @@ export const authApi = {
 // TENANTS (SCHOOLS) APIs
 // ═══════════════════════════════════════════════════════════
 export const tenantApi = {
-  list: (page = 1, perPage = 10, search?: string) =>
+  list: (page = 1, perPage = 10, search?: string, status?: string) =>
     api.get("/tenants", {
-      params: { page, per_page: perPage, search },
+      params: { page, per_page: perPage, search, status },
     }),
 
   get: (id: string) => api.get(`/tenants/${id}`),
