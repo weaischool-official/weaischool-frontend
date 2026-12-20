@@ -17,12 +17,14 @@ import {
   LogOut,
   ShieldAlert,
   Smartphone,
+  Users,
   X,
 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { authApi } from "@/lib/api";
 import { toast } from "sonner";
 import { authStorage } from "@/lib/authStorage";
+import { canOpen, sectionFor, useSaSections } from "@/lib/saAccess";
 
 const mainNavItems = [
   {
@@ -56,6 +58,11 @@ const mainNavItems = [
     icon: Terminal,
   },
   {
+    title: "Members",
+    href: "/members",
+    icon: Users,
+  },
+  {
     title: "Settings",
     href: "/settings",
     icon: Settings,
@@ -66,6 +73,7 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
   const pathname = usePathname();
   const router = useRouter();
   const { logout } = useAuthStore();
+  const { data: sections } = useSaSections();
 
   const handleSuperAdminLogout = async () => {
     try {
@@ -113,7 +121,7 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
       <nav className="flex-1 p-3 overflow-y-auto">
         <p className="text-[11px] font-semibold text-slate-500 uppercase px-3 mt-2 mb-1.5 tracking-wider">Platform</p>
         <div className="space-y-0.5">
-          {mainNavItems.map((item) => {
+          {mainNavItems.filter((item) => sections !== undefined && canOpen(sections, sectionFor(item.href))).map((item) => {
             const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
             const Icon = item.icon;
             return (

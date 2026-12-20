@@ -673,3 +673,14 @@ export const platformApi = {
   usage: (month?: string) => api.get("/platform/usage", { params: month ? { month } : {} }),
   setRates: (body: object) => api.put("/platform/rates", body),
 };
+
+// Super Admin → Members: the owner's team (backend routers/sa_members.py, owner only)
+export const membersApi = {
+  list: () => api.get("/platform/members"),
+  add: (body: object) => api.post("/platform/members", body),
+  update: (id: string, body: object) => api.patch(`/platform/members/${id}`, body),
+  setPassword: (id: string, password: string) => api.post(`/platform/members/${id}/password`, { password }),
+  signOut: (id: string) => api.post(`/platform/members/${id}/sign-out`),
+  remove: (id: string) => api.delete(`/platform/members/${id}`),
+  activity: (params: Record<string, string | number | boolean>) => api.get("/platform/members/activity", { params }),
+};
