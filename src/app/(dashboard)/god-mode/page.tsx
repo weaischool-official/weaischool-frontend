@@ -5,6 +5,7 @@
 
 "use client";
 
+import { useSaSections } from "@/lib/saAccess";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -83,6 +84,7 @@ type Tab = "overview" | "database" | "redis" | "files" | "audit";
 export default function GodModePage() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<Tab>("overview");
+  const { data: sections } = useSaSections(); // team member (not owner): Redis and Audit Logs are owner-only
 
   // ─── Fetch data ───
   const { data: dashboard } = useQuery({
@@ -177,7 +179,7 @@ export default function GodModePage() {
           { id: "redis", label: "Redis", icon: Cpu },
           { id: "files", label: "Files", icon: Folder },
           { id: "audit", label: "Audit Logs", icon: FileText },
-        ].map((tab) => {
+        ].filter((tab) => sections === null || (tab.id !== "redis" && tab.id !== "audit")).map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
