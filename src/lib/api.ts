@@ -654,6 +654,7 @@ export const appsApi = {
   cancelJob: (tenantId: string, jobId: string) => api.post(`/platform/apps/${tenantId}/jobs/${jobId}/cancel`),
   devices: (tenantId: string) => api.get(`/platform/apps/${tenantId}/devices`),
   testPush: (tenantId: string, email: string) => api.post(`/platform/apps/${tenantId}/test-push`, { email }),
+  remove: (tenantId: string) => api.delete(`/platform/apps/${tenantId}`),
 };
 
 export const platformApi = {

@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, CheckCircle2, Circle, Copy, Download, ExternalLink, Hammer, RefreshCw, Smartphone, Square, Upload, XCircle } from "lucide-react";
+import { Bell, CheckCircle2, Circle, Copy, Download, ExternalLink, Hammer, RefreshCw, Smartphone, Square, Trash2, Upload, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { appsApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -233,6 +233,11 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
     onSuccess: () => { toast.success("Build stopped in the panel"); refresh(); },
     onError: (e) => toast.error(errMsg(e)),
   });
+  const remove = useMutation({
+    mutationFn: () => appsApi.remove(tenantId),
+    onSuccess: () => { toast.success("App setup deleted"); qc.invalidateQueries({ queryKey: ["apps"] }); onClose(); },
+    onError: (e) => toast.error(errMsg(e)),
+  });
   const [updating, setUpdating] = useState(false);
   const [msg, setMsg] = useState("");
   const update = useMutation({
@@ -273,7 +278,7 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <L t="App name (on the phone and Play Store)" hint="Up to 30 characters"><Input value={f.app_name} maxLength={30} onChange={set("app_name")} className="h-9" /></L>
-            <L t="Short name"><Input value={f.short_name} maxLength={12} onChange={set("short_name")} className="h-9" /></L>
+            <L t="Short name" hint="Shown under the icon on the phone"><Input value={f.short_name} maxLength={12} onChange={set("short_name")} className="h-9" /></L>
             <L t="Package name" hint={d.package_locked ? "Locked: the Play Store ties the app to it" : "Cannot change after the first build"}>
               <Input value={f.package_name} disabled={d.package_locked} onChange={set("package_name")} className="h-9 font-mono" />
             </L>
@@ -285,7 +290,15 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
           </div>
           <L t="Notes"><textarea value={f.notes} onChange={set("notes")} rows={2} className={`${field} h-auto py-1.5`} /></L>
           <p className="text-xs text-slate-500">Update channel: <span className="font-mono">{d.channel}</span></p>
-          <Button onClick={() => save.mutate()} disabled={save.isPending} className={primary}>{save.isPending ? "Saving…" : "Save details"}</Button>
+          <div className="flex gap-2 flex-wrap">
+            <Button onClick={() => save.mutate()} disabled={save.isPending} className={primary}>{save.isPending ? "Saving…" : "Save details"}</Button>
+            {d.saved && !d.built && !d.legacy && (
+              <Button variant="outline" className="text-red-600" disabled={remove.isPending || busy}
+                      onClick={() => { if (window.confirm(`Delete the app setup of ${d.school_name}? The school itself is not touched.`)) remove.mutate(); }}>
+                <Trash2 className="w-4 h-4 mr-1" /> Delete app setup
+              </Button>
+            )}
+          </div>
         </div>
 
         <div className="space-y-4">
@@ -322,6 +335,13 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
                   </button>
                   {c.link && !c.done && (
                     <span className="flex gap-1 shrink-0">
+                      {c.key === "keystore" && (
+                        <button type="button" title="Copy the command" aria-label="Copy the keystore command"
+                                onClick={() => navigator.clipboard.writeText(`npm run school-keystore -- ${d.package_name}`).then(() => toast.success("Command copied: run it in the app folder"))}
+                                className="inline-flex items-center gap-1 text-xs text-slate-600 border border-slate-200 rounded-md px-1.5 h-7 hover:bg-slate-50">
+                          <Copy className="w-3 h-3" /> Command
+                        </button>
+                      )}
                       {["firebase", "fcm_key", "play_app"].includes(c.key) && (
                         <button type="button" title={`Copy ${d.package_name}`} aria-label={`Copy package name ${d.package_name}`}
                                 onClick={() => navigator.clipboard.writeText(d.package_name).then(() => toast.success("Package name copied"))}
