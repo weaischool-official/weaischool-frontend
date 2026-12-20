@@ -193,13 +193,23 @@ export async function authFetch(input: string, init: RequestInit = {}): Promise<
 // ═══════════════════════════════════════════════════════════
 // AUTHENTICATION APIs
 // ═══════════════════════════════════════════════════════════
+// Random id kept per browser, so signing in again here replaces this browser's old device session
+function browserId(): string {
+  let id = localStorage.getItem("weai_device_id");
+  if (!id) {
+    id = crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+    localStorage.setItem("weai_device_id", id);
+  }
+  return id;
+}
+
 export const authApi = {
   login: (email: string, password: string, tenant_slug?: string) =>
     api.post("/auth/login", {
       email,
       password,
       ...(tenant_slug ? { tenant_slug } : {}),
-    }),
+    }, { headers: { "X-Device-Id": browserId() } }),
 
   // Revokes this session's access token AND refresh token on the server
   logout: () =>
@@ -640,6 +650,10 @@ export const appsApi = {
   },
   build: (tenantId: string, profile: "preview" | "production") => api.post(`/platform/apps/${tenantId}/build`, { profile }),
   update: (message: string, tenantIds?: string[]) => api.post("/platform/apps/update", { message, tenant_ids: tenantIds }),
+  tick: (tenantId: string, key: string, done: boolean) => api.put(`/platform/apps/${tenantId}/checklist`, { key, done }),
+  cancelJob: (tenantId: string, jobId: string) => api.post(`/platform/apps/${tenantId}/jobs/${jobId}/cancel`),
+  devices: (tenantId: string) => api.get(`/platform/apps/${tenantId}/devices`),
+  testPush: (tenantId: string, email: string) => api.post(`/platform/apps/${tenantId}/test-push`, { email }),
 };
 
 export const platformApi = {
