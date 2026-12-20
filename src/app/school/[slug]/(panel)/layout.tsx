@@ -154,6 +154,8 @@ export default function SchoolPanelLayout({
   // A page tied to a module waits for the switches, so a switched-off page never calls its API.
   // If the switches cannot load, open it anyway (the backend still refuses switched-off modules).
   const pageReady = !PAGE_MODULES[currentPage] || !!modules || modulesFailed;
+  // Typing the address of an admin-only page (Management, Settings) must not open it for office staff either
+  const adminOnlyPage = navItems.some((i) => i.href === currentPage && "admin" in i && i.admin);
   const groupedItems = navItems.reduce((acc, item) => {
     if (isOfficeStaff && "admin" in item && item.admin) return acc;
     if (!pageOn(modules, item.href)) return acc;
@@ -279,7 +281,7 @@ export default function SchoolPanelLayout({
               </Link>
             </div>
           ) : tenantLoaded && pageReady ? (
-            pageOn(modules, currentPage) ? children : (
+            pageOn(modules, currentPage) && !(isOfficeStaff && adminOnlyPage) ? children : (
               <div className="bg-white border border-slate-200 rounded-xl p-8 text-center max-w-xl mx-auto mt-10">
                 {isOfficeStaff ? (
                   <>
