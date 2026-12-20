@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Circle, Copy, Download, ExternalLink, Hammer, RefreshCw, Smartphone, Upload, XCircle } from "lucide-react";
+import { Bell, CheckCircle2, Circle, Copy, Download, ExternalLink, Hammer, RefreshCw, Smartphone, Square, Upload, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { appsApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,7 @@ function Status({ s }: { s: string }) {
   return <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${STATUS[s] ?? STATUS.queued}`}>{s}</span>;
 }
 
-function Jobs({ jobs, showSchool }: { jobs: Any[]; showSchool?: boolean }) {
+function Jobs({ jobs, showSchool, onCancel }: { jobs: Any[]; showSchool?: boolean; onCancel?: (id: string) => void }) {
   if (!jobs.length) return <p className="text-sm text-slate-500 px-4 py-6 text-center">No builds or updates yet.</p>;
   return (
     <ul className="divide-y divide-slate-100">
@@ -47,6 +47,11 @@ function Jobs({ jobs, showSchool }: { jobs: Any[]; showSchool?: boolean }) {
           {j.kind === "update" && j.message && <span className="text-slate-500">“{j.message}”</span>}
           <span className="text-slate-400 text-xs">{when(j.created_at)}</span>
           <span className="ml-auto flex gap-3">
+            {onCancel && (j.status === "queued" || j.status === "building") && (
+              <button type="button" onClick={() => onCancel(j.id)} className="text-red-600 inline-flex items-center gap-1">
+                <Square className="w-4 h-4" /> Stop
+              </button>
+            )}
             {j.artifact_url && (
               <a href={j.artifact_url} target="_blank" rel="noreferrer" className="text-indigo-700 inline-flex items-center gap-1">
                 <Download className="w-4 h-4" /> Download
@@ -140,6 +145,47 @@ function FirebaseCard({ firebase, links }: { firebase: Any; links: Any }) {
   );
 }
 
+// Registered phones and a test notification to one login: proves Firebase + the Expo FCM key work for this app.
+function PushCard({ tenantId }: { tenantId: string }) {
+  const [email, setEmail] = useState("");
+  const { data, refetch, isFetching } = useQuery({
+    queryKey: ["app-devices", tenantId],
+    queryFn: async () => (await appsApi.devices(tenantId)).data,
+  });
+  const send = useMutation({
+    mutationFn: () => appsApi.testPush(tenantId, email.trim()),
+    onSuccess: (r) => {
+      const { sent, phones, errors } = r.data;
+      if (errors?.length) toast.error(`Expo refused: ${errors[0]}`);
+      else if (!sent) toast.error("Expo did not accept the message. Try again in a minute.");
+      else toast.success(`Test sent to ${sent} of ${phones} phone(s). Check the phone.`);
+    },
+    onError: (e) => toast.error(errMsg(e)),
+  });
+  return (
+    <div className={`${card} p-4 space-y-3`}>
+      <div className="flex items-center justify-between gap-2">
+        <p className="font-medium text-slate-800 flex items-center gap-2"><Bell className="w-4 h-4 text-indigo-600" /> Push notifications</p>
+        <button type="button" onClick={() => refetch()} className="text-xs text-slate-500 inline-flex items-center gap-1">
+          <RefreshCw className={`w-3 h-3 ${isFetching ? "animate-spin" : ""}`} /> Refresh
+        </button>
+      </div>
+      <p className="text-sm text-slate-600">
+        {data ? (data.phones
+          ? <>Phones registered: <b>{data.phones}</b> ({data.roles.map((r: Any) => `${r.role.toLowerCase().replace("_", " ")} ${r.phones}`).join(", ")})</>
+          : "No phone registered yet. A phone registers when someone logs in on a build with Firebase and allows notifications.")
+          : "Loading…"}
+      </p>
+      <div className="flex gap-2">
+        <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Login email to test" className="h-9" />
+        <Button variant="outline" disabled={!email.trim() || send.isPending} onClick={() => send.mutate()}>
+          {send.isPending ? "Sending…" : "Send test"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function L({ t, children, hint }: { t: string; children: React.ReactNode; hint?: string }) {
   return (
     <label className="text-xs text-slate-600 space-y-1 block">
@@ -168,7 +214,7 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
   }, [d]);
   const refresh = () => { qc.invalidateQueries({ queryKey: ["app", tenantId] }); qc.invalidateQueries({ queryKey: ["apps"] }); };
   const save = useMutation({
-    mutationFn: (checklist?: Record<string, boolean>) => appsApi.save(tenantId, { ...f, checklist }),
+    mutationFn: () => appsApi.save(tenantId, f),
     onSuccess: () => { toast.success("Saved"); refresh(); },
     onError: (e) => toast.error(errMsg(e)),
   });
@@ -176,6 +222,23 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
     mutationFn: (file: File) => appsApi.uploadIcon(tenantId, file),
     onSuccess: () => { toast.success("Icon uploaded"); refresh(); qc.invalidateQueries({ queryKey: ["app-icon", tenantId] }); },
     onError: (e) => toast.error(errMsg(e)),
+  });
+  const tick = useMutation({
+    mutationFn: ({ key, done }: { key: string; done: boolean }) => appsApi.tick(tenantId, key, done),
+    onSuccess: () => refresh(),
+    onError: (e) => toast.error(errMsg(e)),
+  });
+  const cancel = useMutation({
+    mutationFn: (jobId: string) => appsApi.cancelJob(tenantId, jobId),
+    onSuccess: () => { toast.success("Build stopped in the panel"); refresh(); },
+    onError: (e) => toast.error(errMsg(e)),
+  });
+  const [updating, setUpdating] = useState(false);
+  const [msg, setMsg] = useState("");
+  const update = useMutation({
+    mutationFn: () => appsApi.update(msg.trim(), [tenantId]),
+    onSuccess: () => { toast.success("Update started for this app"); setUpdating(false); setMsg(""); refresh(); },
+    onError: (e) => { toast.error(errMsg(e)); refresh(); },
   });
   const build = useMutation({
     mutationFn: (profile: "preview" | "production") => appsApi.build(tenantId, profile),
@@ -222,7 +285,7 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
           </div>
           <L t="Notes"><textarea value={f.notes} onChange={set("notes")} rows={2} className={`${field} h-auto py-1.5`} /></L>
           <p className="text-xs text-slate-500">Update channel: <span className="font-mono">{d.channel}</span></p>
-          <Button onClick={() => save.mutate(undefined)} disabled={save.isPending} className={primary}>{save.isPending ? "Saving…" : "Save details"}</Button>
+          <Button onClick={() => save.mutate()} disabled={save.isPending} className={primary}>{save.isPending ? "Saving…" : "Save details"}</Button>
         </div>
 
         <div className="space-y-4">
@@ -232,6 +295,10 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
             <div className="flex gap-2 flex-wrap">
               <Button variant="outline" disabled={d.legacy || !d.has_icon || busy || build.isPending} onClick={() => build.mutate("preview")}><Hammer className="w-4 h-4 mr-1" /> Build test APK</Button>
               <Button className={primary} disabled={d.legacy || !d.has_icon || busy || build.isPending} onClick={() => build.mutate("production")}><Hammer className="w-4 h-4 mr-1" /> Build store AAB</Button>
+              <Button variant="outline" disabled={d.legacy || !d.built || update.isPending} onClick={() => setUpdating(true)}
+                      title={d.built ? "Send the latest app code to this app only" : "Needs one finished build first"}>
+                <RefreshCw className="w-4 h-4 mr-1" /> Push update
+              </Button>
             </div>
             {d.legacy && <p className="text-xs text-amber-700">This app is already live on the Play Store and is still built by hand, so it is not built or updated from here yet.</p>}
             {!d.legacy && !d.has_icon && <p className="text-xs text-amber-700">Save the details and upload an icon to build.</p>}
@@ -246,8 +313,8 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
             <ul className="space-y-1.5">
               {d.checklist.map((c: Any) => (
                 <li key={c.key} className="flex items-start justify-between gap-2">
-                  <button type="button" disabled={c.auto || c.key === "details" || !d.saved || save.isPending}
-                          onClick={() => save.mutate({ [c.key]: !c.done })}
+                  <button type="button" disabled={c.auto || c.key === "details" || !d.saved || tick.isPending}
+                          onClick={() => tick.mutate({ key: c.key, done: !c.done })}
                           className="flex gap-2 items-start text-left text-sm disabled:cursor-default">
                     {c.done ? <CheckCircle2 className="w-4 h-4 mt-0.5 text-emerald-600 shrink-0" /> : <Circle className="w-4 h-4 mt-0.5 text-slate-400 shrink-0" />}
                     <span className={c.done ? "text-slate-500 line-through" : "text-slate-800"}>{c.label}</span>
@@ -269,13 +336,37 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
               ))}
             </ul>
           </div>
+
+          <PushCard tenantId={tenantId} />
         </div>
       </div>
 
       <div className={card}>
         <p className="font-medium text-slate-800 px-4 pt-4">Builds and updates</p>
-        <Jobs jobs={d.jobs} />
+        <Jobs jobs={d.jobs} onCancel={(id) => cancel.mutate(id)} />
       </div>
+
+      <Dialog open={updating} onOpenChange={setUpdating}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Push update to {d.app_name}</DialogTitle>
+            <DialogDescription>
+              Sends the latest app code to this school&apos;s app only, without a new Play Store release.
+              Only JavaScript changes go this way; new native modules or permissions need a new build.
+            </DialogDescription>
+          </DialogHeader>
+          <label className="text-xs text-slate-600 space-y-1 block">
+            <span className="block font-medium">What changed</span>
+            <Input autoFocus value={msg} maxLength={200} onChange={(e) => setMsg(e.target.value)} placeholder="Fee receipt fix" className="h-9" />
+          </label>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setUpdating(false)}>Cancel</Button>
+            <Button className={primary} disabled={msg.trim().length < 3 || update.isPending} onClick={() => update.mutate()}>
+              {update.isPending ? "Starting…" : "Push update"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
