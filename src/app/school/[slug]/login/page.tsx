@@ -41,6 +41,12 @@ export default function SchoolLoginPage() {
       const token = data.access_token || data.token;
       const user = data.user;
 
+      if (data.otp_required) {
+        // Email-code logins (Super Admin) finish on the main sign-in page
+        toast.error("Please sign in on the Super Admin sign-in page.");
+        setLoading(false);
+        return;
+      }
       if (!token) {
         toast.error("Access token not returned from server");
         setLoading(false);

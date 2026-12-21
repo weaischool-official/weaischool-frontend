@@ -211,6 +211,12 @@ export const authApi = {
       ...(tenant_slug ? { tenant_slug } : {}),
     }, { headers: { "X-Device-Id": browserId() } }),
 
+  // Second step when the login answer is { otp_required: true, challenge_id }
+  verifyLoginCode: (challenge_id: string, code: string) =>
+    api.post("/auth/login/verify-code", { challenge_id, code }, { headers: { "X-Device-Id": browserId() } }),
+  resendLoginCode: (challenge_id: string) =>
+    api.post("/auth/login/resend-code", { challenge_id }),
+
   // Revokes this session's access token AND refresh token on the server
   logout: () =>
     api
