@@ -80,7 +80,7 @@ export default function HolidaysPage() {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth());
-  const [items, setItems] = useState<Holiday[]>([]);
+  const [items, setItems] = useState<Holiday[]>([]); // all years: the calendar and search cross years
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<Form>(EMPTY);
@@ -93,7 +93,7 @@ export default function HolidaysPage() {
   const load = async () => {
     try {
       setLoading(true);
-      const res = await api.get("/holidays", { params: { year } });
+      const res = await api.get("/holidays");
       setItems(res.data?.data || []);
     } catch (e) {
       toast.error(errMsg(e, "Failed to load holidays"));
@@ -105,7 +105,7 @@ export default function HolidaysPage() {
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [year]);
+  }, []);
 
   const goTo = (date: string) => {
     const [y, m] = date.split("-").map(Number);
@@ -148,8 +148,8 @@ export default function HolidaysPage() {
       else await api.post("/holidays", body);
       toast.success(form.id ? "Holiday updated" : "Holiday added — parents see it in the app");
       setForm(EMPTY);
-      if (Number(body.start_date.slice(0, 4)) !== year) goTo(body.start_date);
-      else load();
+      goTo(body.start_date);
+      load();
     } catch (e) {
       toast.error(errMsg(e, "Could not save holiday"));
     } finally {
@@ -201,6 +201,7 @@ export default function HolidaysPage() {
   const selHolidays = holidaysOn(selected);
   const selFestivals = festivalsOn(selected);
   const hasFestivalData = FESTIVAL_YEARS.includes(year);
+  const yearItems = items.filter((h) => h.start_date <= `${year}-12-31` && h.end_date >= `${year}-01-01`);
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -490,14 +491,14 @@ export default function HolidaysPage() {
         <div className="flex justify-center py-16">
           <div className="h-9 w-9 animate-spin rounded-full border-2 border-indigo-500/30 border-t-indigo-500" />
         </div>
-      ) : items.length === 0 ? (
+      ) : yearItems.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center">
           <h3 className="text-base font-semibold text-foreground">No holidays for {year}</h3>
           <p className="mt-2 text-sm text-slate-500">Pick a festival in the calendar or add one above.</p>
         </div>
       ) : (
         <div className="space-y-2.5">
-          {items.map((h) => (
+          {yearItems.map((h) => (
             <div key={h.id} className="rounded-2xl border border-slate-200 bg-white p-4 flex items-center gap-4">
               <button type="button" onClick={() => goTo(h.start_date)} aria-label={`Show ${h.name} in the calendar`}
                 className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">

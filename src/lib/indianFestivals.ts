@@ -1,10 +1,12 @@
 // Indian festivals and national days, 2026-2027. Static on purpose: no free API is reliable for this,
 // and the dates are fixed once a year by the Government.
 // Sources (reviewed 2026-12-20):
-//  - 2027: DoPT OM F.No. 12/2/2023-JCA dated 16 July 2026, Annexure I (gazetted) and II (restricted), Delhi offices.
-//    The annexure prints Ram Navami as "March 15, Thursday"; the 1st Navratra is 7 April, so it is 15 April (a Thursday).
-//  - 2026: DoPT OM F.No. 12/2/2023-JCA dated 3 July 2025 (gazetted list as printed by CGEWCC; Delhi adds Holi,
-//    Ram Navami, Janmashtami), restricted dates from the same OM.
+//  - 2027: DoPT OM F.No. 12/2/2023-JCA dated 16 July 2026, Annexure I (gazetted) and II (restricted), Delhi offices,
+//    read from the copy on govtstaff.com (not the DoPT PDF itself). The copy prints Ram Navami as "March 15, Thursday";
+//    the 1st Navratra is 7 April, so it is taken as 15 April (a Thursday). Recheck against the DoPT PDF when possible.
+//  - 2026 gazetted: CGEWCC Chennai print of DoPT OM dated 3 July 2025 (it gives Bakrid as 28 May; 27 May kept for
+//    Delhi). Holi, Ram Navami, Janmashtami and all 2026 optional / observance dates are NOT checked against a source.
+//  - Observances (Teachers' Day, Children's Day, etc.) are fixed calendar days.
 // Update once a year when DoPT issues the next OM (usually June-July). Lunar / moon-sighting dates are `varies: true`.
 
 export type FestivalKind = "national" | "gazetted" | "restricted" | "observance";
