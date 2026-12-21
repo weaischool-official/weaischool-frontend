@@ -19,6 +19,7 @@ interface Holiday {
 
 interface Form {
   id?: string;
+  notify: boolean;
   name: string;
   start_date: string;
   end_date: string;
@@ -26,7 +27,7 @@ interface Form {
   audience: Audience;
 }
 
-const EMPTY: Form = { name: "", start_date: "", end_date: "", description: "", audience: "all" };
+const EMPTY: Form = { name: "", start_date: "", end_date: "", description: "", audience: "all", notify: true };
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -84,9 +85,9 @@ export default function HolidaysPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<Form>(EMPTY);
+  const [formOpen, setFormOpen] = useState(false); // the side panel shows the form instead of the selected day
   const [selected, setSelected] = useState<string>(todayYmd());
   const [query, setQuery] = useState("");
-  const formRef = useRef<HTMLFormElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const today = todayYmd();
 
@@ -125,13 +126,19 @@ export default function HolidaysPage() {
 
   const fill = (f: Form) => {
     setForm(f);
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    setTimeout(() => nameRef.current?.focus(), 300);
+    setFormOpen(true);
+    if (f.start_date) goTo(f.start_date);
+    setTimeout(() => {
+      // Wide screens: the form sits beside the calendar, which may be scrolled away (Edit from the list).
+      if (window.innerWidth >= 1280) document.getElementById("holiday-panel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      nameRef.current?.focus({ preventScroll: true });
+    }, 50);
   };
+  const closeForm = () => { setForm(EMPTY); setFormOpen(false); };
   const markFestival = (f: Festival) => fill({ ...EMPTY, name: f.name, start_date: f.date, end_date: f.date });
   const markDate = (date: string) => fill({ ...EMPTY, start_date: date, end_date: date });
   const edit = (h: Holiday) =>
-    fill({ id: h.id, name: h.name, start_date: h.start_date, end_date: h.end_date, description: h.description, audience: h.audience });
+    fill({ id: h.id, name: h.name, start_date: h.start_date, end_date: h.end_date, description: h.description, audience: h.audience, notify: true });
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -141,13 +148,15 @@ export default function HolidaysPage() {
       end_date: form.end_date || form.start_date,
       description: form.description,
       audience: form.audience,
+      notify: form.notify,
     };
     try {
       setSaving(true);
       if (form.id) await api.put(`/holidays/${form.id}`, body);
       else await api.post("/holidays", body);
-      toast.success(form.id ? "Holiday updated" : "Holiday added — parents see it in the app");
-      setForm(EMPTY);
+      const told = form.notify && body.end_date >= today ? " — the app tells parents and staff" : "";
+      toast.success((form.id ? "Holiday updated" : "Holiday added") + told);
+      closeForm();
       goTo(body.start_date);
       load();
     } catch (e) {
@@ -159,10 +168,12 @@ export default function HolidaysPage() {
 
   const remove = async (h: Holiday) => {
     if (!confirm(`Delete "${h.name}"?`)) return;
+    // Only upcoming holidays: ask whether the app should say it is cancelled.
+    const notify = h.end_date >= today && confirm("Send a notification to parents and staff in the app that this holiday is cancelled?");
     try {
-      await api.delete(`/holidays/${h.id}`);
+      await api.delete(`/holidays/${h.id}`, { params: { notify } });
       setItems((list) => list.filter((x) => x.id !== h.id));
-      if (form.id === h.id) setForm(EMPTY);
+      if (form.id === h.id) closeForm();
       toast.success("Holiday deleted");
     } catch (e) {
       toast.error(errMsg(e, "Could not delete holiday"));
@@ -202,6 +213,22 @@ export default function HolidaysPage() {
   const selFestivals = festivalsOn(selected);
   const hasFestivalData = FESTIVAL_YEARS.includes(year);
   const yearItems = items.filter((h) => h.start_date <= `${year}-12-31` && h.end_date >= `${year}-01-01`);
+  const upcoming = yearItems.filter((h) => h.end_date >= today);
+  const past = yearItems.filter((h) => h.end_date < today);
+  const next = items.find((h) => h.end_date >= today);
+  // Week days (not Sundays) inside this year that are off; a day counts once even if two holidays overlap.
+  const offDays = (who: Audience | "any") => {
+    const days = new Set<string>();
+    for (const h of yearItems) {
+      if (who === "all" && h.audience !== "all") continue;
+      for (let d = new Date(h.start_date + "T00:00:00"); d <= new Date(h.end_date + "T00:00:00"); d.setDate(d.getDate() + 1)) {
+        const k = ymd(d.getFullYear(), d.getMonth(), d.getDate());
+        if (k.startsWith(String(year)) && d.getDay() !== 0) days.add(k);
+      }
+    }
+    return days.size;
+  };
+  const daysUntil = (d: string) => Math.round((new Date(d + "T00:00:00").getTime() - new Date(today + "T00:00:00").getTime()) / 86400000);
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -213,9 +240,10 @@ export default function HolidaysPage() {
           </div>
           <div>
             <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">Holidays</h1>
-            <p className="text-sm text-slate-500 mt-1">School holiday calendar · shown to parents in the app</p>
+            <p className="text-sm text-slate-500 mt-1">School holiday calendar · parents, students and staff see it in the app</p>
           </div>
         </div>
+        <div className="flex items-center gap-2">
         <select
           aria-label="Year"
           value={year}
@@ -231,6 +259,33 @@ export default function HolidaysPage() {
             return <option key={y} value={y}>{y}</option>;
           })}
         </select>
+        <button type="button" onClick={() => markDate(selected >= today ? selected : today)}
+          className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+          <Plus className="h-4 w-4" /> Add holiday
+        </button>
+        </div>
+      </div>
+
+      {/* Year at a glance */}
+      <div className="mb-5 grid grid-cols-2 md:grid-cols-4 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200">
+        {[
+          { label: `Holidays in ${year}`, value: String(yearItems.length) },
+          { label: "Student days off", value: String(offDays("any")), hint: "Sundays not counted" },
+          { label: "Staff days off", value: String(offDays("all")), hint: "Sundays not counted" },
+          {
+            label: "Next holiday",
+            value: next ? next.name : "—",
+            hint: next ? (next.start_date <= today ? "Today" : `in ${daysUntil(next.start_date)} days · ${fmt(next.start_date)}`) : "None added",
+            onClick: next ? () => goTo(next.start_date <= today ? today : next.start_date) : undefined,
+          },
+        ].map((c) => (
+          <button key={c.label} type="button" disabled={!c.onClick} onClick={c.onClick}
+            className="bg-white px-4 py-3 text-left disabled:cursor-default enabled:hover:bg-slate-50">
+            <p className="truncate text-[11px] font-medium uppercase tracking-wide text-slate-500">{c.label}</p>
+            <p className="mt-0.5 truncate text-lg font-bold text-foreground">{c.value}</p>
+            {c.hint && <p className="truncate text-[11px] text-slate-500">{c.hint}</p>}
+          </button>
+        ))}
       </div>
 
       {/* Search */}
@@ -239,7 +294,7 @@ export default function HolidaysPage() {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search a festival (Diwali, Eid…) or a date (25/12/2026, 14 Nov)"
+          placeholder="Search a festival or date (Diwali, 25/12/2026)"
           className={`${inputCls} pl-10 py-2.5`}
           aria-label="Search a festival or date"
         />
@@ -298,56 +353,8 @@ export default function HolidaysPage() {
         )}
       </div>
 
-      {/* Add / edit form */}
-      <form ref={formRef} onSubmit={save}
-        className={`rounded-2xl border bg-white p-5 mb-6 ${form.id ? "border-indigo-300 ring-4 ring-indigo-50" : "border-slate-200"}`}>
-        {form.id && (
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-semibold text-indigo-700">Editing “{form.name || "holiday"}”</p>
-            <button type="button" onClick={() => setForm(EMPTY)} className="text-xs text-slate-500 hover:text-slate-800">Cancel</button>
-          </div>
-        )}
-        <div className="grid gap-3 md:grid-cols-[2fr_1fr_1fr]">
-          <input ref={nameRef} required maxLength={150} placeholder="Holiday name (e.g. Diwali)" value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })} className={`${inputCls} self-end`} aria-label="Holiday name" />
-          <label className="flex flex-col text-[11px] text-slate-500 gap-1">From
-            <input required type="date" value={form.start_date}
-              onChange={(e) => setForm({ ...form, start_date: e.target.value, end_date: form.end_date && form.end_date < e.target.value ? "" : form.end_date })}
-              className={inputCls} />
-          </label>
-          <label className="flex flex-col text-[11px] text-slate-500 gap-1">To (for more than one day)
-            <input type="date" min={form.start_date} value={form.end_date}
-              onChange={(e) => setForm({ ...form, end_date: e.target.value })} className={inputCls} />
-          </label>
-        </div>
-        <div className="mt-3 grid gap-3 md:grid-cols-[auto_1fr_auto] md:items-center">
-          <fieldset className="flex rounded-xl border border-slate-200 p-1 text-sm" aria-label="Holiday for">
-            {(["students", "all"] as Audience[]).map((a) => (
-              <label key={a}
-                className={`cursor-pointer rounded-lg px-3 py-1.5 whitespace-nowrap ${form.audience === a ? "bg-indigo-600 text-white font-semibold" : "text-slate-600 hover:bg-slate-50"}`}>
-                <input type="radio" name="audience" value={a} checked={form.audience === a}
-                  onChange={() => setForm({ ...form, audience: a })} className="sr-only" />
-                {a === "students" ? "Students only" : "Students + Staff"}
-              </label>
-            ))}
-          </fieldset>
-          <input maxLength={500} placeholder="Note (optional)" value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })} className={inputCls} aria-label="Note" />
-          <button type="submit" disabled={saving}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : form.id ? <Pencil className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            {form.id ? "Save changes" : "Add holiday"}
-          </button>
-        </div>
-        <p className="mt-2 text-[11px] text-slate-500">
-          {form.audience === "students"
-            ? "Students only: staff still come in (card-reader attendance keeps marking staff)."
-            : "Students + Staff: the whole school is closed."}
-        </p>
-      </form>
-
       {/* Calendar + day panel */}
-      <div className="grid gap-5 xl:grid-cols-[1fr_300px] mb-8">
+      <div className="grid gap-5 xl:grid-cols-[1fr_340px] mb-8">
         <section className="rounded-2xl border border-slate-200 bg-[#fffdf9] p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3 mb-4">
             <div>
@@ -423,7 +430,71 @@ export default function HolidaysPage() {
         </section>
 
         {/* Selected day */}
-        <aside className="rounded-2xl border border-slate-200 bg-white p-5 xl:sticky xl:top-4 self-start">
+        {/* Below xl the form is a pop-up over the page; on wide screens it sits beside the calendar. */}
+        {formOpen && <div className="xl:hidden fixed inset-0 z-[60] bg-slate-900/40" onClick={closeForm} aria-hidden />}
+        <aside id="holiday-panel" className={`rounded-2xl border bg-white p-5 xl:sticky xl:top-4 self-start ${formOpen
+          ? "border-indigo-300 ring-4 ring-indigo-50 max-xl:fixed max-xl:inset-x-3 max-xl:top-16 max-xl:z-[70] max-xl:mx-auto max-xl:max-w-md max-xl:max-h-[85vh] max-xl:overflow-y-auto max-xl:shadow-2xl"
+          : "border-slate-200"}`}>
+          {formOpen ? (
+            <form onSubmit={save} onKeyDown={(e) => e.key === "Escape" && closeForm()} className="space-y-3" aria-label="Holiday form">
+              <div className="flex items-center justify-between">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-indigo-700">{form.id ? "Edit holiday" : "New holiday"}</p>
+                <button type="button" onClick={closeForm} aria-label="Close" className="rounded-md p-1 text-slate-400 hover:text-slate-700">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <input ref={nameRef} required maxLength={150} placeholder="Holiday name (e.g. Diwali)" value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} aria-label="Holiday name" />
+              <div className="grid grid-cols-2 gap-2">
+                <label className="flex flex-col text-[11px] text-slate-500 gap-1">From
+                  <input required type="date" value={form.start_date}
+                    onChange={(e) => setForm({ ...form, start_date: e.target.value, end_date: form.end_date && form.end_date < e.target.value ? "" : form.end_date })}
+                    className={`${inputCls} px-2`} />
+                </label>
+                <label className="flex flex-col text-[11px] text-slate-500 gap-1">To (if more days)
+                  <input type="date" min={form.start_date} value={form.end_date}
+                    onChange={(e) => setForm({ ...form, end_date: e.target.value })} className={`${inputCls} px-2`} />
+                </label>
+              </div>
+              <fieldset aria-label="Holiday for">
+                <legend className="mb-1 text-[11px] text-slate-500">Holiday for</legend>
+                <div className="grid grid-cols-2 rounded-xl border border-slate-200 p-1 text-sm">
+                  {(["students", "all"] as Audience[]).map((a) => (
+                    <label key={a}
+                      className={`cursor-pointer rounded-lg px-2 py-1.5 text-center ${form.audience === a ? "bg-indigo-600 text-white font-semibold" : "text-slate-600 hover:bg-slate-50"}`}>
+                      <input type="radio" name="audience" value={a} checked={form.audience === a}
+                        onChange={() => setForm({ ...form, audience: a })} className="sr-only" />
+                      {a === "students" ? "Students only" : "Students + Staff"}
+                    </label>
+                  ))}
+                </div>
+                <p className="mt-1 text-[11px] text-slate-500">
+                  {form.audience === "students" ? "Staff come to school as usual." : "The whole school is closed."}
+                </p>
+              </fieldset>
+              <textarea maxLength={500} rows={2} placeholder="Note for parents (optional)" value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })} className={`${inputCls} resize-none`} aria-label="Note" />
+              <label className="flex items-start gap-2 text-sm text-slate-700">
+                <input type="checkbox" checked={form.notify} onChange={(e) => setForm({ ...form, notify: e.target.checked })}
+                  className="mt-0.5 h-4 w-4 accent-indigo-600" />
+                <span>
+                  Send a notification in the app
+                  <span className="block text-[11px] text-slate-500">
+                    {form.id ? "Only if the name, days or who is off change." : "To parents, students and staff. Not sent for past dates."}
+                  </span>
+                </span>
+              </label>
+              <div className="flex gap-2 pt-1">
+                <button type="submit" disabled={saving}
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
+                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : form.id ? <Pencil className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                  {form.id ? "Save changes" : "Add holiday"}
+                </button>
+                <button type="button" onClick={closeForm} className="rounded-xl px-3 py-2 text-sm text-slate-600 hover:bg-slate-100">Cancel</button>
+              </div>
+            </form>
+          ) : (
+          <>
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Selected day</p>
           <h3 className="mt-1 text-lg font-bold text-foreground">{fmtLong(selected)}</h3>
 
@@ -482,6 +553,8 @@ export default function HolidaysPage() {
               </button>
             )}
           </div>
+          </>
+          )}
         </aside>
       </div>
 
@@ -494,11 +567,15 @@ export default function HolidaysPage() {
       ) : yearItems.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center">
           <h3 className="text-base font-semibold text-foreground">No holidays for {year}</h3>
-          <p className="mt-2 text-sm text-slate-500">Pick a festival in the calendar or add one above.</p>
+          <p className="mt-2 text-sm text-slate-500">Pick a festival in the calendar, or use Add holiday.</p>
         </div>
       ) : (
         <div className="space-y-2.5">
-          {yearItems.map((h) => (
+          {([["Coming up", upcoming], ["Gone by", past]] as const).map(([title, list]) => list.length > 0 && (
+            <div key={title} className={title === "Gone by" ? "opacity-60" : ""}>
+              <p className="mb-2 mt-4 first:mt-0 text-[11px] font-semibold uppercase tracking-wide text-slate-500">{title}</p>
+              <div className="space-y-2.5">
+          {list.map((h) => (
             <div key={h.id} className="rounded-2xl border border-slate-200 bg-white p-4 flex items-center gap-4">
               <button type="button" onClick={() => goTo(h.start_date)} aria-label={`Show ${h.name} in the calendar`}
                 className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
@@ -524,6 +601,9 @@ export default function HolidaysPage() {
                 className="rounded-lg p-2 text-slate-500 hover:text-rose-700 hover:bg-slate-100">
                 <Trash2 className="w-4 h-4" />
               </button>
+            </div>
+          ))}
+              </div>
             </div>
           ))}
         </div>
