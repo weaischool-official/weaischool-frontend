@@ -217,6 +217,12 @@ export const authApi = {
   resendLoginCode: (challenge_id: string) =>
     api.post("/auth/login/resend-code", { challenge_id }),
 
+  // Forgot password: email code, then a new password
+  forgotPassword: (email: string) => api.post("/auth/forgot-password", { email }),
+  resendResetCode: (challenge_id: string) => api.post("/auth/forgot-password/resend", { challenge_id }),
+  resetPassword: (challenge_id: string, code: string, new_password: string) =>
+    api.post("/auth/forgot-password/reset", { challenge_id, code, new_password }),
+
   // Revokes this session's access token AND refresh token on the server
   logout: () =>
     api
