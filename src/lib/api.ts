@@ -133,7 +133,42 @@ function endSessionAndGoToLogin() {
   }
 }
 
-type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean };
+type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean; _ownerCode?: boolean };
+
+// Risky Super Admin actions answer 428 OWNER_CODE_REQUIRED (backend app/utils/owner_code.py).
+// The dashboard registers a box that asks for the code; "" = cancel, "resend" = send a new code.
+export type OwnerCodeAsk = { email_hint?: string; action?: string; is_owner?: boolean; wrong?: boolean };
+let askOwnerCode: ((ask: OwnerCodeAsk) => Promise<string>) | null = null;
+export const setOwnerCodeAsker = (fn: typeof askOwnerCode) => { askOwnerCode = fn; };
+
+async function withOwnerCode(error: AxiosError, original: RetriableConfig) {
+  type Err = { error?: { code?: string; message?: string; details?: Record<string, unknown> } };
+  let details = (error.response?.data as Err)?.error?.details || {};
+  let wrong = false;
+  for (;;) {
+    const code = await askOwnerCode!({ ...(details as OwnerCodeAsk), wrong });
+    const retry = { ...original, _ownerCode: true, headers: original.headers } as RetriableConfig;
+    retry.headers.delete?.("X-Owner-Code-Id");
+    retry.headers.delete?.("X-Owner-Code");
+    if (!code) {
+      const body = error.response?.data as Err;
+      if (body?.error) body.error.message = "Cancelled. Nothing was changed.";
+      throw error;
+    }
+    if (code !== "resend") {
+      retry.headers.set("X-Owner-Code-Id", String(details.challenge_id || ""));
+      retry.headers.set("X-Owner-Code", code);
+    }
+    try {
+      return await api(retry);
+    } catch (e) {
+      const err = (e as AxiosError).response?.data as Err;
+      if (err?.error?.code === "OWNER_CODE_WRONG") { wrong = true; continue; }
+      if (err?.error?.code === "OWNER_CODE_REQUIRED") { details = err.error.details || {}; wrong = false; continue; }
+      throw e;
+    }
+  }
+}
 
 api.interceptors.response.use(
   (response) => response,
@@ -142,6 +177,11 @@ api.interceptors.response.use(
     const url = original?.url || "";
     const isAuthCall = AUTH_PATHS_WITHOUT_REFRESH.some((p) => url.includes(p));
     const hadToken = Boolean(original?.headers?.Authorization);
+
+    const errCode = (error.response?.data as { error?: { code?: string } })?.error?.code;
+    if (errCode === "OWNER_CODE_REQUIRED" && original && !original._ownerCode && askOwnerCode) {
+      return withOwnerCode(error, original);
+    }
 
     if (
       typeof window !== "undefined" &&

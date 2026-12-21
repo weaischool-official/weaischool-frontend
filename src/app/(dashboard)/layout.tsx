@@ -13,6 +13,7 @@ import { Header } from "@/components/layout/Header";
 import { Loader2, Menu } from "lucide-react";
 import { authStorage } from "@/lib/authStorage";
 import { PageGate } from "@/components/superadmin/PageGate";
+import { OwnerCodeDialog } from "@/components/superadmin/OwnerCodeDialog";
 
 export default function DashboardLayout({
   children,
@@ -89,6 +90,7 @@ export default function DashboardLayout({
         <main className="flex-1 overflow-y-auto bg-canvas p-4 sm:p-6 lg:p-8">
           <PageGate>{children}</PageGate>
         </main>
+        <OwnerCodeDialog />
       </div>
     </div>
   );
