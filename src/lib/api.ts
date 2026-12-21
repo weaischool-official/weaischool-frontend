@@ -689,6 +689,8 @@ export const platformApi = {
 // Super Admin → Members: the owner's team (backend routers/sa_members.py, owner only)
 export const membersApi = {
   list: () => api.get("/platform/members"),
+  emailCode: (email: string) => api.post("/platform/members/email-code", { email }),
+  resendEmailCode: (challenge_id: string) => api.post("/platform/members/email-code/resend", { challenge_id }),
   add: (body: object) => api.post("/platform/members", body),
   update: (id: string, body: object) => api.patch(`/platform/members/${id}`, body),
   setPassword: (id: string, password: string) => api.post(`/platform/members/${id}/password`, { password }),

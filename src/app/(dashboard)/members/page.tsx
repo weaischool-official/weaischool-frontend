@@ -45,6 +45,16 @@ export default function MembersPage() {
   const [newSections, setNewSections] = useState<Record<string, Level>>({});
   const [pwFor, setPwFor] = useState<string | null>(null);
   const [newPw, setNewPw] = useState("");
+  // Add member step 2: the code emailed to the new member's address
+  const [invite, setInvite] = useState<{ id: string; email: string; hint: string } | null>(null);
+  const [inviteCode, setInviteCode] = useState("");
+  const [resendIn, setResendIn] = useState(0);
+
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const t = setTimeout(() => setResendIn(resendIn - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendIn]);
 
   useEffect(() => {
     if (data) setDraft(Object.fromEntries(data.members.map((m: Member) => [m.id, m.sections])));
@@ -66,14 +76,49 @@ export default function MembersPage() {
     }
   };
 
+  const sendInvite = async () => {
+    setBusy("new");
+    try {
+      const res = await membersApi.emailCode(form.email.trim());
+      setInvite({ id: res.data.challenge_id, email: form.email.trim().toLowerCase(), hint: res.data.email_hint });
+      setInviteCode("");
+      setResendIn(res.data.resend_in ?? 60);
+      toast.success("Code sent to the member's email. Ask them for it.");
+    } catch (e) {
+      toast.error(errorText(e, "Could not send the code"));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (await act("new", () => membersApi.add({ ...form, sections: newSections }), "Member added. Share the email and password with them.")) {
+    if (form.password.length < 8) return toast.error("Password must be at least 8 characters.");
+    // A changed email needs a new code
+    if (!invite || invite.email !== form.email.trim().toLowerCase()) return sendInvite();
+    if (!/^\d{6}$/.test(inviteCode)) return toast.error("Enter the 6-digit code the member got by email.");
+    if (await act("new", () => membersApi.add({ ...form, sections: newSections, challenge_id: invite.id, code: inviteCode }),
+      "Member added. Share the email and password with them.")) {
       setForm(emptyForm);
       setNewSections({});
+      setInvite(null);
+      setInviteCode("");
       setShowAdd(false);
     }
   };
+
+  const resendInvite = async () => {
+    if (!invite) return;
+    try {
+      const res = await membersApi.resendEmailCode(invite.id);
+      setResendIn(res.data?.resend_in ?? 60);
+      toast.success("A new code has been sent");
+    } catch (e) {
+      toast.error(errorText(e, "Could not send the code"));
+    }
+  };
+
+  const codeStep = !!invite && invite.email === form.email.trim().toLowerCase();
 
   const same = (a: Record<string, Level> = {}, b: Record<string, Level> = {}) =>
     JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
@@ -109,11 +154,25 @@ export default function MembersPage() {
               <PasswordInput required minLength={8} placeholder="Password (min 8)" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className={inputCls} autoComplete="new-password" />
             </div>
             <SectionPicker sections={sections} value={newSections} onChange={setNewSections} />
+            {codeStep && (
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-indigo-200 bg-white p-3">
+                <p className="text-sm text-slate-600 flex-1 min-w-[220px]">
+                  We emailed a 6-digit code to <b>{invite.hint}</b>. Ask the member for it. It is valid for 10 minutes.
+                </p>
+                <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="Code" aria-label="Code from the member's email"
+                  value={inviteCode} onChange={(e) => setInviteCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  className={`${inputCls} w-32 text-center tracking-[0.3em]`} />
+                <button type="button" onClick={resendInvite} disabled={resendIn > 0}
+                  className="text-sm text-indigo-600 hover:text-indigo-800 disabled:text-slate-400">
+                  {resendIn > 0 ? `Resend in ${resendIn}s` : "Resend code"}
+                </button>
+              </div>
+            )}
             <div className="flex gap-2">
               <button type="submit" disabled={busy === "new"} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
-                {busy === "new" && <Loader2 className="w-4 h-4 animate-spin" />} Add member
+                {busy === "new" && <Loader2 className="w-4 h-4 animate-spin" />} {codeStep ? "Verify code and add member" : "Send code to member's email"}
               </button>
-              <button type="button" onClick={() => setShowAdd(false)} className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button type="button" onClick={() => { setShowAdd(false); setInvite(null); }} className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Cancel</button>
             </div>
           </form>
         )}
