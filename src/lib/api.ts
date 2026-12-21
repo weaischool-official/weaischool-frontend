@@ -338,22 +338,28 @@ export const adminApi = {
 // ═══════════════════════════════════════════════════════════
 export const godModeApi = {
   dashboard: () => api.get("/god-mode/dashboard"),
-  tenantStats: () => api.get("/god-mode/tenants/stats"),
-  systemHealth: () => api.get("/god-mode/system/health"),
-  systemVersion: () => api.get("/god-mode/system/version"),
+  // Control Room (owner only); every POST asks for the owner code (428 → OwnerCodeDialog)
+  status: () => api.get("/god-mode/status"),
+  live: () => api.get("/god-mode/live"),
+  schools: () => api.get("/god-mode/schools"),
+  controls: () => api.get("/god-mode/controls"),
+  setMaintenance: (data: { on: boolean; message?: string; reason: string }) =>
+    api.post("/god-mode/controls/maintenance", data),
+  setDisabledModules: (disabled: string[], reason: string) =>
+    api.post("/god-mode/controls/modules", { disabled, reason }),
+  killSessions: (data: { scope: "user" | "school" | "all"; user_id?: string; tenant_id?: string; reason: string }) =>
+    api.post("/god-mode/controls/sessions", data),
+  runJob: (job: string, reason: string) => api.post(`/god-mode/controls/jobs/${job}`, { reason }),
+  clearTenantCache: (tenantId: string, reason: string) =>
+    api.post(`/god-mode/cache/clear/${tenantId}`, { reason }),
   dbTables: () => api.get("/god-mode/db/tables"),
+  listMigrations: () => api.get("/god-mode/migrations"),
   redisKeys: (pattern = "*") =>
     api.get("/god-mode/redis/keys", { params: { pattern } }),
   getRedisValue: (key: string) =>
     api.get(`/god-mode/redis/key/${encodeURIComponent(key)}`),
   deleteRedisKey: (key: string) =>
     api.delete(`/god-mode/redis/key/${encodeURIComponent(key)}`),
-  flushRedis: () => api.post("/god-mode/redis/flush"),
-  listFiles: (path = "") =>
-    api.get("/god-mode/files", { params: { path } }),
-  listMigrations: () => api.get("/god-mode/migrations"),
-  clearTenantCache: (tenantId: string) =>
-    api.post(`/god-mode/cache/clear/${tenantId}`),
   auditSchools: (days: number, search = "") =>
     api.get("/god-mode/audit-logs/schools", { params: search ? { days, search } : { days } }),
   auditSchool: (tenantId: string, days: number) =>

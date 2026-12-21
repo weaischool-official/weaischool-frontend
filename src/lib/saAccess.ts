@@ -13,7 +13,7 @@ export const PAGE_SECTIONS: [string, string][] = [
   ["/schools", "schools"],
   ["/apps", "apps"],
   ["/finance", "finance"],
-  ["/god-mode", "god_mode"],
+  ["/god-mode", "owner"],
   ["/activity", "owner"],
   ["/settings", "owner"],
   ["/members", "owner"],
