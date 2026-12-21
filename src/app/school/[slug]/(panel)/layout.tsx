@@ -7,7 +7,7 @@ import { tenantApi } from "@/lib/api";
 import { PANEL_ROLES, useAuthStore } from "@/store/authStore";
 import { PAGE_MODULES, pageOn, useModules } from "@/lib/modules";
 import { Header } from "@/components/layout/Header";
-import {
+import { BookOpenCheck,
   LayoutDashboard,
   GraduationCap,
   Users,
@@ -51,6 +51,7 @@ const navItems = [
   { href: "finance-reports", label: "Finance Reports", icon: BarChart3, section: "finance" },
   { href: "attendance", label: "Attendance", icon: CalendarCheck, section: "operations" },
   { href: "exams", label: "Exams & Results", icon: FileText, section: "operations" },
+  { href: "syllabus", label: "Syllabus", icon: BookOpenCheck, section: "operations", admin: true },
   { href: "timetable", label: "Timetable", icon: Clock, section: "operations" },
   { href: "notices", label: "Notices", icon: Bell, section: "operations" },
   { href: "complaints", label: "Complaints", icon: MessageSquareWarning, section: "operations" },
