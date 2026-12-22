@@ -259,7 +259,7 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
   useEffect(() => {
     api.get(`/exam-portal/exams/${exam.id}/date-sheet`).then((r) => setRows(r.data.data.subjects))
       .catch((e) => toast.error(errMsg(e, "Failed to load date sheet")));
-    api.get("/timetable/subjects").then((r) => setAllSubjects(r.data || [])).catch(() => {});
+    api.get("/exam-portal/subjects").then((r) => setAllSubjects(r.data.data || [])).catch(() => {});
     // /staff gives at most 200 per page: load every page so big schools see all staff
     (async () => {
       const all: any[] = [];
@@ -308,9 +308,9 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
     const same = allSubjects.find((s) => s.name.toLowerCase() === name.toLowerCase());
     if (same) { if (!rows?.some((r) => r.subject_id === same.id)) addRow(same.id, same.name); setNewName(""); return; }
     try {
-      const r = await api.post("/timetable/subjects", { name });
-      setAllSubjects((a) => [...a, { id: r.data.id, name: r.data.name }]);
-      addRow(r.data.id, r.data.name);
+      const s = (await api.post("/exam-portal/subjects", { name })).data.data;
+      setAllSubjects((a) => a.some((x) => x.id === s.id) ? a : [...a, s]);
+      addRow(s.id, s.name);
       setNewName("");
     } catch (e) {
       toast.error(errMsg(e, "Could not create the subject"));

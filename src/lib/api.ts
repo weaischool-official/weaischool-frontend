@@ -179,8 +179,10 @@ api.interceptors.response.use(
     const hadToken = Boolean(original?.headers?.Authorization);
 
     // Backend errors are {"error": {"message"}}; many pages read `detail`, so give them the real reason.
-    const body = error.response?.data as { detail?: unknown; error?: { message?: string } } | undefined;
-    if (body && typeof body === "object" && body.detail === undefined && body.error?.message) body.detail = body.error.message;
+    const body = error.response?.data as { detail?: unknown; error?: { message?: string; details?: { errors?: { field?: string; message?: string }[] } } } | undefined;
+    const first = body?.error?.details?.errors?.[0]; // 422: say which field is wrong
+    if (body && typeof body === "object" && body.detail === undefined && body.error?.message)
+      body.detail = first?.message ? `${first.field ? first.field + ": " : ""}${first.message}` : body.error.message;
 
     const errCode = (error.response?.data as { error?: { code?: string } })?.error?.code;
     if (errCode === "OWNER_CODE_REQUIRED" && original && !original._ownerCode && askOwnerCode) {
