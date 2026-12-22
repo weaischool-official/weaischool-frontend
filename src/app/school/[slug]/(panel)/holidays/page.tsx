@@ -33,10 +33,8 @@ const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
-const todayYmd = () => {
-  const t = new Date();
-  return ymd(t.getFullYear(), t.getMonth(), t.getDate());
-};
+// India date, whatever the computer's own time zone is (same as the attendance page).
+const todayYmd = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 const isSunday = (date: string) => new Date(date + "T00:00:00").getDay() === 0;
 const fmt = (d: string) =>
   new Date(d + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
@@ -78,9 +76,9 @@ const inputCls =
   "w-full rounded-xl bg-white border border-slate-200 px-3 py-2 text-sm text-foreground placeholder:text-slate-500 focus:outline-none focus:border-indigo-500";
 
 export default function HolidaysPage() {
-  const now = new Date();
-  const [year, setYear] = useState(now.getFullYear());
-  const [month, setMonth] = useState(now.getMonth());
+  const [thisYear, thisMonth] = todayYmd().split("-").map(Number);
+  const [year, setYear] = useState(thisYear);
+  const [month, setMonth] = useState(thisMonth - 1);
   const [items, setItems] = useState<Holiday[]>([]); // all years: the calendar and search cross years
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -89,6 +87,8 @@ export default function HolidaysPage() {
   const [selected, setSelected] = useState<string>(todayYmd());
   const [query, setQuery] = useState("");
   const nameRef = useRef<HTMLInputElement>(null);
+  const [, tick] = useState(0);
+  useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 60_000); return () => clearInterval(t); }, []); // page left open past midnight
   const today = todayYmd();
 
   const load = async () => {
@@ -250,12 +250,12 @@ export default function HolidaysPage() {
           onChange={(e) => {
             const y = Number(e.target.value);
             setYear(y);
-            setMonth(y === now.getFullYear() ? now.getMonth() : 0);
+            setMonth(y === thisYear ? thisMonth - 1 : 0);
           }}
           className="rounded-xl bg-white border border-slate-200 px-3 py-2 text-sm"
         >
           {[-1, 0, 1, 2].map((d) => {
-            const y = now.getFullYear() + d;
+            const y = thisYear + d;
             return <option key={y} value={y}>{y}</option>;
           })}
         </select>
