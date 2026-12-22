@@ -83,9 +83,9 @@ export default function SchoolDetailPage() {
   // Delete mutation
   const deleteMutation = useMutation({
     mutationFn: () => tenantApi.delete(schoolId),
-    onSuccess: () => {
+    onSuccess: (res: any) => {
       queryClient.invalidateQueries({ queryKey: ["schools"] });
-      toast.success("School deleted! 🗑️");
+      toast.success(res?.data?.message || "School deleted.");
       router.push("/schools");
     },
     onError: () => toast.error("Delete failed!"),
@@ -447,13 +447,14 @@ export default function SchoolDetailPage() {
           ⚠️ Danger Zone
         </h3>
         <p className="text-slate-500 text-sm mb-4">
-          Deleting hides the school from your lists and logs out all its users at once. They cannot log in again.
+          Deleting stops everything for this school at once: website, app, notifications, card reader and GPS. All its
+          users are logged out and cannot log in. Its data is kept for 30 days, then removed for good.
         </p>
         <button
           onClick={() => {
             if (
               confirm(
-                "⚠️ FINAL WARNING: Are you sure you want to DELETE this school? This cannot be undone!"
+                "⚠️ FINAL WARNING: Delete this school? Everything stops now, and all its data is removed for good after 30 days."
               )
             ) {
               deleteMutation.mutate();
