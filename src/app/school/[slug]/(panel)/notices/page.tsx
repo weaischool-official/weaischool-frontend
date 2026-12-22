@@ -359,24 +359,25 @@ export default function NoticesPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="notice-files" className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Photos or PDF (optional)
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Photos or PDF (optional)</p>
+                  <label className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-within:ring-2 focus-within:ring-indigo-500 ${uploading || files.length >= MAX_FILES ? "pointer-events-none opacity-60" : ""}`}>
+                    <Paperclip className="h-4 w-4" />
+                    {uploading ? "Uploading..." : "Attach file"}
+                    <input
+                      type="file"
+                      multiple
+                      accept="application/pdf,image/jpeg,image/png"
+                      disabled={uploading || files.length >= MAX_FILES}
+                      onChange={(e) => {
+                        const picked = Array.from(e.target.files || []);
+                        e.target.value = "";
+                        attach(picked);
+                      }}
+                      className="sr-only"
+                    />
                   </label>
-                  <input
-                    id="notice-files"
-                    type="file"
-                    multiple
-                    accept="application/pdf,image/jpeg,image/png"
-                    disabled={uploading || files.length >= MAX_FILES}
-                    onChange={(e) => {
-                      const picked = Array.from(e.target.files || []);
-                      e.target.value = "";
-                      attach(picked);
-                    }}
-                    className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 disabled:opacity-60"
-                  />
                   <p className="text-xs text-slate-500">
-                    {uploading ? "Uploading..." : `Up to ${MAX_FILES} files, 10 MB each.`}
+                    {`Up to ${MAX_FILES} files, 10 MB each.`}
                   </p>
                   {files.map((f) => (
                     <div key={f.path} className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
