@@ -28,8 +28,6 @@ import {
   X,
   Plus,
   Key,
-  Copy,
-  Check,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -81,10 +79,6 @@ export default function StudentsPage() {
   const [statusFilter, setStatusFilter] = useState("active");
   const [page, setPage] = useState(1);
   const perPage = 50;
-
-  // Credential Modal State
-  const [credStudent, setCredStudent] = useState<StudentBrief | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const {
     data: studentsData,
@@ -177,20 +171,6 @@ export default function StudentsPage() {
     setPage(1);
   }
 
-  function getStudentEmail(admNumber: string) {
-    const clean = admNumber.replace(/\//g, ".").replace(/\s/g, "").toLowerCase();
-    return `${clean}@school.com`;
-  }
-
-  function copyCredentials(student: StudentBrief) {
-    const email = getStudentEmail(student.admission_number);
-    const textToCopy = `Student Mobile App Login:\nEmail: ${email}\nPassword: School@123`;
-    navigator.clipboard.writeText(textToCopy);
-    setCopied(true);
-    toast.success("Login credentials copied to clipboard!");
-    setTimeout(() => setCopied(false), 2000);
-  }
-
   return (
     <div className="max-w-7xl mx-auto space-y-6">
       {/* Header */}
@@ -201,7 +181,7 @@ export default function StudentsPage() {
             Students Management
           </h1>
           <p className="text-slate-500 text-sm mt-1">
-            Manage students section-wise. Auto-generated mobile login active.
+            Manage students section-wise.
           </p>
         </div>
 
@@ -217,6 +197,13 @@ export default function StudentsPage() {
           </button>
 
           {isAdmin && <>
+          <Link
+            href={`/school/${slug}/students/logins${selectedClassId ? `?class_id=${selectedClassId}&section_id=${selectedSectionId}` : ""}`}
+            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs text-slate-700 rounded-xl text-sm font-medium"
+          >
+            <Key className="w-4 h-4" />
+            Parent app logins
+          </Link>
           <button
             onClick={handleExport}
             disabled={!selectedClassId || students.length === 0}
@@ -364,7 +351,6 @@ export default function StudentsPage() {
               <StudentsTable
                 students={filteredStudents}
                 slug={slug}
-                onShowCreds={(s) => setCredStudent(s)}
                 onDelete={(id, name) => {
                   if (
                     confirm(
@@ -411,64 +397,6 @@ export default function StudentsPage() {
         </>
       )}
 
-      {/* CREDENTIAL MODAL */}
-      {credStudent && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-md w-full space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <div className="flex items-center gap-2">
-                <Key className="w-5 h-5 text-yellow-700" />
-                <h3 className="font-bold text-foreground text-lg">Student Login Key</h3>
-              </div>
-              <button
-                onClick={() => setCredStudent(null)}
-                className="text-slate-500 hover:text-foreground"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <p className="text-xs text-slate-500">
-              Parent or student can use these auto-generated credentials to log in to the Mobile App.
-            </p>
-
-            <div className="bg-slate-100 rounded-xl p-4 space-y-3 font-mono text-sm">
-              <div>
-                <span className="text-xs text-slate-500 block uppercase">Student Name</span>
-                <span className="text-foreground font-semibold">{credStudent.full_name}</span>
-              </div>
-              <div>
-                <span className="text-xs text-slate-500 block uppercase">Admission #</span>
-                <span className="text-indigo-700">{credStudent.admission_number}</span>
-              </div>
-              <div>
-                <span className="text-xs text-slate-500 block uppercase">Mobile App Email / Login</span>
-                <span className="text-green-700 select-all">{getStudentEmail(credStudent.admission_number)}</span>
-              </div>
-              <div>
-                <span className="text-xs text-slate-500 block uppercase">Default Password</span>
-                <span className="text-yellow-700 font-bold select-all">School@123</span>
-              </div>
-            </div>
-
-            <div className="flex gap-2 pt-2">
-              <button
-                onClick={() => copyCredentials(credStudent)}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium"
-              >
-                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                {copied ? "Copied!" : "Copy Login Info"}
-              </button>
-              <button
-                onClick={() => setCredStudent(null)}
-                className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -496,13 +424,11 @@ function StatCard({ icon: Icon, label, value, color }: any) {
 function StudentsTable({
   students,
   slug,
-  onShowCreds,
   onDelete,
   deletingId,
 }: {
   students: StudentBrief[];
   slug: string;
-  onShowCreds: (student: StudentBrief) => void;
   onDelete: (id: string, name: string) => void;
   deletingId: string | undefined;
 }) {
@@ -544,7 +470,6 @@ function StudentsTable({
                 key={student.id}
                 student={student}
                 slug={slug}
-                onShowCreds={onShowCreds}
                 onDelete={onDelete}
                 isDeleting={deletingId === student.id}
               />
@@ -559,13 +484,11 @@ function StudentsTable({
 function StudentRow({
   student,
   slug,
-  onShowCreds,
   onDelete,
   isDeleting,
 }: {
   student: StudentBrief;
   slug: string;
-  onShowCreds: (student: StudentBrief) => void;
   onDelete: (id: string, name: string) => void;
   isDeleting: boolean;
 }) {
@@ -662,14 +585,6 @@ function StudentRow({
 
       <td className="px-4 py-3">
         <div className="flex items-center justify-end gap-1">
-          <button
-            onClick={() => onShowCreds(student)}
-            className="p-2 text-yellow-700 hover:bg-yellow-400/10 rounded-lg"
-            title="View Mobile App Login Credentials"
-          >
-            <Key className="w-4 h-4" />
-          </button>
-
           <Link
             href={`/school/${slug}/students/${student.id}`}
             className="p-2 text-slate-500 hover:text-indigo-700 hover:bg-slate-100 rounded-lg"
