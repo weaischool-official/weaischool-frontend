@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { CalendarClock, ChevronRight, Settings } from "lucide-react";
+import { Building2, CalendarClock, ChevronRight, Settings } from "lucide-react";
 import { SecuritySettings } from "@/components/security/SecuritySettings";
 
 export default function SchoolSettingsPage() {
@@ -11,6 +11,15 @@ export default function SchoolSettingsPage() {
       <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-3">
         <Settings className="w-6 h-6 text-indigo-600" /> School Settings
       </h1>
+      <Link href={`/school/${slug}/settings/profile`}
+        className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 hover:border-indigo-300 hover:bg-indigo-50/40">
+        <div className="h-11 w-11 rounded-xl bg-indigo-50 grid place-items-center"><Building2 className="w-5 h-5 text-indigo-600" /></div>
+        <div className="flex-1">
+          <p className="font-semibold text-slate-900">School profile</p>
+          <p className="text-sm text-slate-500">Name, logo, address and affiliation number printed on report cards, receipts and slips.</p>
+        </div>
+        <ChevronRight className="w-5 h-5 text-slate-400" />
+      </Link>
       <Link href={`/school/${slug}/settings/session-change`}
         className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 hover:border-indigo-300 hover:bg-indigo-50/40">
         <div className="h-11 w-11 rounded-xl bg-indigo-50 grid place-items-center"><CalendarClock className="w-5 h-5 text-indigo-600" /></div>
