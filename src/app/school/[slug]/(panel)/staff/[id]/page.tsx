@@ -55,6 +55,12 @@ function findTenantId(slug: string): string {
   return "";
 }
 
+// Add Staff saves "Not provided" when the address is left empty.
+const staffAddress = (s: Record<string, unknown>) => {
+  const a = String(s.address_line1 || "");
+  return a === "Not provided" ? "" : a;
+};
+
 // UDISE+ teacher fields, kept in staff.extras. shortcut: options are the common UDISE+ ones; match to the official DCF when Yash gets it.
 const UDISE_FIELDS: { key: string; label: string; options?: string[]; type?: string }[] = [
   { key: "udise_teacher_code", label: "UDISE+ teacher code" },
@@ -150,12 +156,12 @@ export default function StaffDetailPage() {
       gender: staff.gender || "",
       blood_group: staff.blood_group || "",
       aadhaar_number: staff.aadhaar_number || "",
-      religion: staff.religion || "",
+      religion: ex.religion || staff.religion || "",
       category: ex.category || staff.category || "teaching",
-      designation: staff.designation || staff.role || "",
-      department: staff.department || "",
+      designation: ex.designation || staff.designation || "",
+      department: ex.department || staff.department || "",
       employee_id: staff.employee_id || "",
-      address: staff.address || "",
+      address: staffAddress(staff),
       city: staff.city || "",
       state: staff.state || "",
       pincode: staff.pincode || "",
@@ -232,17 +238,17 @@ export default function StaffDetailPage() {
         gender: form.gender || null,
         blood_group: form.blood_group || null,
         aadhaar_number: form.aadhaar_number || null,
-        religion: form.religion || null,
-        designation: form.designation || null,
-        department: form.department || null,
         employee_id: form.employee_id || null,
-        address: form.address || null,
+        address_line1: form.address || null,
         city: form.city || null,
         state: form.state || null,
         pincode: form.pincode || null,
         gross_salary: form.salary === "" || form.salary == null ? null : Number(form.salary),
         extras: {
           category: form.category || "teaching",
+          designation: form.designation || null,
+          department: form.department || null,
+          religion: form.religion || null,
           qualification: form.qualification || null,
           specialization: form.specialization || null,
           experience_years: form.experience_years ? Number(form.experience_years) : null,
@@ -335,8 +341,8 @@ export default function StaffDetailPage() {
 
   const fullName = `${staff.first_name || ""} ${staff.last_name || ""}`.trim() || "Staff";
   const initials = fullName.split(" ").map((n) => n[0]).join("").substring(0, 2).toUpperCase() || "ST";
-  const designation = String(staff.designation || staff.role || "Staff");
   const viewExtras = (staff.extras as Record<string, unknown>) || {};
+  const designation = String(viewExtras.designation || staff.designation || "Staff");
   const viewCategory = String(viewExtras.category || staff.category || "administrative");
   const viewIsSupport = viewCategory === "support";
 
@@ -413,7 +419,7 @@ export default function StaffDetailPage() {
         <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {staff.phone ? <InfoItem icon={Phone} label="Phone" value={String(staff.phone)} /> : null}
           {staff.email ? <InfoItem icon={Mail} label="Email" value={String(staff.email)} /> : null}
-          {staff.department ? <InfoItem icon={Briefcase} label="Department" value={String(staff.department)} /> : null}
+          {viewExtras.department ? <InfoItem icon={Briefcase} label="Department" value={String(viewExtras.department)} /> : null}
           {viewExtras.experience_years ? <InfoItem icon={Calendar} label="Experience" value={`${viewExtras.experience_years} years`} /> : null}
           {viewExtras.employment_type ? <InfoItem icon={FileText} label="Type" value={String(viewExtras.employment_type)} /> : null}
           {viewExtras.subjects ? <InfoItem icon={BookOpen} label="Subjects" value={String(viewExtras.subjects)} /> : null}
@@ -465,7 +471,7 @@ export default function StaffDetailPage() {
             <EditField label="Blood Group" value={isEditing ? String(editForm.blood_group || "") : String(staff.blood_group || "-")} editing={isEditing} onChange={(v) => setField("blood_group", v)} options={["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]} />
             <EditField label="Aadhaar" value={isEditing ? String(editForm.aadhaar_number || "") : String(staff.aadhaar_number || "-")} editing={isEditing} onChange={(v) => setField("aadhaar_number", v)} />
             <EditField label="Category" value={isEditing ? String(editForm.category || "") : String(viewCategory || "-")} editing={isEditing} onChange={(v) => setField("category", v)} options={["teaching", "administrative", "support"]} />
-            <EditField label="Religion" value={isEditing ? String(editForm.religion || "") : String(staff.religion || "-")} editing={isEditing} onChange={(v) => setField("religion", v)} />
+            <EditField label="Religion" value={isEditing ? String(editForm.religion || "") : String(viewExtras.religion || "-")} editing={isEditing} onChange={(v) => setField("religion", v)} />
           </div>
         )}
 
@@ -486,7 +492,7 @@ export default function StaffDetailPage() {
             <EditField label="Employee ID" value={isEditing ? String(editForm.employee_id || "") : String(staff.employee_id || "-")} editing={isEditing} onChange={(v) => setField("employee_id", v)} />
             <EditField label="Joining Date" value={isEditing ? String(editForm.join_date || "") : String(viewExtras.join_date || "-")} editing={isEditing} onChange={(v) => setField("join_date", v)} type="date" />
             <EditField label="Employment Type" value={isEditing ? String(editForm.employment_type || "") : String(viewExtras.employment_type || "-")} editing={isEditing} onChange={(v) => setField("employment_type", v)} options={["Permanent", "Contract", "Part-time", "Guest"]} />
-            <EditField label="Department" value={isEditing ? String(editForm.department || "") : String(staff.department || "-")} editing={isEditing} onChange={(v) => setField("department", v)} />
+            <EditField label="Department" value={isEditing ? String(editForm.department || "") : String(viewExtras.department || "-")} editing={isEditing} onChange={(v) => setField("department", v)} />
             <EditField label="Monthly salary" value={isEditing ? String(editForm.salary ?? "") : staff.gross_salary != null ? `₹${Number(staff.gross_salary).toLocaleString("en-IN")}` : "-"} editing={isEditing} onChange={(v) => setField("salary", v)} type="number" />
             <EditField label="PAN Number" value={isEditing ? String(editForm.pan_number || "") : String(viewExtras.pan_number || "-")} editing={isEditing} onChange={(v) => setField("pan_number", v)} />
           </div>
@@ -712,7 +718,7 @@ export default function StaffDetailPage() {
         {activeTab === "address" && (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-4">
             <div className="sm:col-span-2">
-              <EditField label="Full Address" value={isEditing ? String(editForm.address || "") : String(staff.address || "-")} editing={isEditing} onChange={(v) => setField("address", v)} />
+              <EditField label="Full Address" value={isEditing ? String(editForm.address || "") : String(staffAddress(staff) || "-")} editing={isEditing} onChange={(v) => setField("address", v)} />
             </div>
             <EditField label="City" value={isEditing ? String(editForm.city || "") : String(staff.city || "-")} editing={isEditing} onChange={(v) => setField("city", v)} />
             <EditField label="State" value={isEditing ? String(editForm.state || "") : String(staff.state || "-")} editing={isEditing} onChange={(v) => setField("state", v)} />

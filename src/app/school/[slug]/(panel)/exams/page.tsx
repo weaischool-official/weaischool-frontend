@@ -252,10 +252,14 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
   const [rows, setRows] = useState<Paper[] | null>(null);
   const [staff, setStaff] = useState<{ id: string; name: string }[]>([]);
   const [saving, setSaving] = useState(false);
+  const [allSubjects, setAllSubjects] = useState<{ id: string; name: string }[]>([]);
+  const [pick, setPick] = useState("");
+  const [newName, setNewName] = useState("");
 
   useEffect(() => {
     api.get(`/exam-portal/exams/${exam.id}/date-sheet`).then((r) => setRows(r.data.data.subjects))
       .catch((e) => toast.error(errMsg(e, "Failed to load date sheet")));
+    api.get("/timetable/subjects").then((r) => setAllSubjects(r.data || [])).catch(() => {});
     // /staff gives at most 200 per page: load every page so big schools see all staff
     (async () => {
       const all: any[] = [];
@@ -291,6 +295,25 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
       toast.error(errMsg(e, "Could not save date sheet"));
     } finally {
       setSaving(false);
+    }
+  };
+
+  // A new row is saved to the exam with "Save date sheet".
+  const addRow = (id: string, name: string) => setRows((rs) => [...(rs || []), {
+    subject_id: id, subject_name: name, exam_date: null, start_time: null, end_time: null,
+    max_theory_marks: 100, max_practical_marks: 0, pass_marks: 33, room: null, invigilator_staff_id: null, warnings: [],
+  }]);
+  const createSubject = async () => {
+    const name = newName.trim();
+    const same = allSubjects.find((s) => s.name.toLowerCase() === name.toLowerCase());
+    if (same) { if (!rows?.some((r) => r.subject_id === same.id)) addRow(same.id, same.name); setNewName(""); return; }
+    try {
+      const r = await api.post("/timetable/subjects", { name });
+      setAllSubjects((a) => [...a, { id: r.data.id, name: r.data.name }]);
+      addRow(r.data.id, r.data.name);
+      setNewName("");
+    } catch (e) {
+      toast.error(errMsg(e, "Could not create the subject"));
     }
   };
 
@@ -334,7 +357,20 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
           </tbody>
         </table>
       </div>
-      {!rows.length && <p className="text-sm text-slate-500 p-4">No subjects found for this class. Add subjects to the class first.</p>}
+      {!rows.length && <p className="text-sm text-slate-500 p-4">No subjects in this exam yet. Add them below, then save the date sheet.</p>}
+      {!locked && (
+        <div className="flex flex-wrap items-center gap-2 mt-3">
+          <select aria-label="Subject to add" className={`${input} max-w-[220px]`} value={pick} onChange={(e) => setPick(e.target.value)}>
+            <option value="">— Add a subject —</option>
+            {allSubjects.filter((s) => !rows.some((r) => r.subject_id === s.id)).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+          <button type="button" disabled={!pick} onClick={() => { addRow(pick, allSubjects.find((s) => s.id === pick)!.name); setPick(""); }}
+            className={`${btn} bg-slate-100 text-slate-700 hover:bg-slate-200`}><Plus className="w-4 h-4" /> Add</button>
+          <input aria-label="New subject name" className={`${input} max-w-[200px]`} placeholder="Or a new subject name" value={newName} onChange={(e) => setNewName(e.target.value)} />
+          <button type="button" disabled={newName.trim().length < 2} onClick={createSubject}
+            className={`${btn} bg-slate-100 text-slate-700 hover:bg-slate-200`}><Plus className="w-4 h-4" /> Create and add</button>
+        </div>
+      )}
       <button type="button" disabled={saving || locked} onClick={save} className={`${btn} mt-4 bg-indigo-600 text-white hover:bg-indigo-700`}>
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save date sheet
       </button>
@@ -475,7 +511,7 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
       setMissing([]);
       onChanged();
     } catch (e: any) {
-      if (e?.response?.status === 409) setMissing(e.response.data.detail.missing || []);
+      if (e?.response?.status === 409) setMissing(e.response.data?.error?.details?.missing || []);
       else toast.error(errMsg(e, "Could not publish results"));
     } finally {
       setBusy(false);
@@ -521,6 +557,7 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
           <div className="mt-4 rounded-xl bg-amber-500/10 border border-amber-500/20 p-3">
             <p className="text-sm font-semibold text-amber-700">Some marks are not entered yet:</p>
             <ul className="text-xs text-slate-700 mt-1 list-disc pl-5 max-h-40 overflow-y-auto">{missing.map((m) => <li key={m}>{m}</li>)}</ul>
+            <p className="text-xs text-slate-600 mt-2">If you publish now, a student with a paper missing gets the result "Withheld" (no %, no rank) until the marks are entered and results are published again.</p>
             <button type="button" disabled={busy} onClick={() => publish(true)} className={`${btn} mt-3 bg-amber-600 text-white hover:bg-amber-500`}>Publish anyway</button>
           </div>
         )}
@@ -545,7 +582,7 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
                   <td className="p-2 text-slate-700">{r.total_obtained}/{r.total_max}</td>
                   <td className="p-2 text-slate-700">{r.percentage}</td>
                   <td className="p-2 text-slate-700">{r.grade}</td>
-                  <td className={`p-2 font-semibold ${r.result_status === "PASS" ? "text-emerald-700" : "text-red-700"}`}>{r.result_status}</td>
+                  <td className={`p-2 font-semibold ${r.result_status === "PASS" ? "text-emerald-700" : r.result_status === "WITHHELD" ? "text-amber-700" : "text-red-700"}`}>{r.result_status}</td>
                 </tr>
               ))}
             </tbody>

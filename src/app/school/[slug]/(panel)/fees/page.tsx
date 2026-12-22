@@ -58,6 +58,7 @@ export default function FeesPage() {
   const [setup, setSetup] = useState<Setup | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [receipt, setReceipt] = useState<ReceiptFull | null>(null);
+  const [feesVersion, setFeesVersion] = useState(0); // bumped when a receipt is cancelled: the open student reloads
 
   const loadSetup = useCallback(async () => {
     try {
@@ -123,19 +124,19 @@ export default function FeesPage() {
         ))}
       </div>
 
-      {tab === "collect" && <CollectTab setup={setup} onReceipt={setReceipt} onOpenReceipt={openReceipt} onChanged={loadSummary} />}
+      {tab === "collect" && <CollectTab setup={setup} version={feesVersion} onReceipt={setReceipt} onOpenReceipt={openReceipt} onChanged={loadSummary} />}
       {tab === "dues" && <DuesTab setup={setup} onPick={() => setTab("collect")} />}
       {tab === "daybook" && <DayBookTab onOpenReceipt={openReceipt} />}
       {tab === "setup" && <SetupTab setup={setup} reload={() => { loadSetup(); loadSummary(); }} />}
 
-      {receipt && <ReceiptModal receipt={receipt} onClose={() => setReceipt(null)} onChanged={() => { loadSummary(); }} />}
+      {receipt && <ReceiptModal receipt={receipt} onClose={() => setReceipt(null)} onChanged={() => { loadSummary(); setFeesVersion((v) => v + 1); }} />}
     </div>
   );
 }
 
 // ═════════════════ COLLECT ═════════════════
-function CollectTab({ setup, onReceipt, onOpenReceipt, onChanged }: {
-  setup: Setup | null; onReceipt: (r: ReceiptFull) => void; onOpenReceipt: (no: string) => void; onChanged: () => void;
+function CollectTab({ setup, version, onReceipt, onOpenReceipt, onChanged }: {
+  setup: Setup | null; version: number; onReceipt: (r: ReceiptFull) => void; onOpenReceipt: (no: string) => void; onChanged: () => void;
 }) {
   const [q, setQ] = useState("");
   const [classId, setClassId] = useState("");
@@ -162,7 +163,8 @@ function CollectTab({ setup, onReceipt, onOpenReceipt, onChanged }: {
       setLoading(false);
     }
   }, [q, classId]);
-  useEffect(() => { const t = setTimeout(search, 300); return () => clearTimeout(t); }, [search]);
+  // version changes when a receipt is cancelled: the list reloads with the new balances
+  useEffect(() => { const t = setTimeout(search, 300); return () => clearTimeout(t); }, [search, version]);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
@@ -201,7 +203,7 @@ function CollectTab({ setup, onReceipt, onOpenReceipt, onChanged }: {
       </div>
 
       {sel ? (
-        <StudentFees key={sel.id} studentId={sel.id} modes={setup?.modes || Object.keys(MODE)} onReceipt={onReceipt}
+        <StudentFees key={`${sel.id}-${version}`} studentId={sel.id} modes={setup?.modes || Object.keys(MODE)} onReceipt={onReceipt}
           onOpenReceipt={onOpenReceipt} onChanged={() => { onChanged(); search(); }} />
       ) : (
         <div className={`${card} p-10 text-center`}>

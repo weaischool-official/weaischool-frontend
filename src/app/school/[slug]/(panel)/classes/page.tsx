@@ -686,11 +686,13 @@ function ClassGroup({
   cls,
   teachers,
   onAddSection,
+  onEdit,
   onDelete,
 }: {
   cls: ClassItem;
   teachers: TeacherOption[];
   onAddSection: (c: ClassItem) => void;
+  onEdit: (c: ClassItem) => void;
   onDelete: (id: string, name: string) => void;
 }) {
   const all = cls.sections ?? [];
@@ -722,6 +724,14 @@ function ClassGroup({
           >
             <Plus className="w-3.5 h-3.5" />
             Add Section
+          </button>
+          <button
+            type="button"
+            aria-label={`Edit class ${cls.name}`}
+            onClick={() => onEdit(cls)}
+            className="p-2 text-slate-500 hover:text-indigo-700 hover:bg-slate-100 rounded-lg transition-colors"
+          >
+            <Pencil className="w-4 h-4" />
           </button>
           <button
             type="button"
@@ -769,6 +779,8 @@ export default function ClassesPage() {
   const [showBulkSections, setShowBulkSections] = useState(false);
   const [addSectionFor, setAddSectionFor] = useState<ClassItem | null>(null);
   const [newClass, setNewClass] = useState({ name: "", numeric_level: 1 });
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const closeClassForm = () => { setShowAddForm(false); setEditingId(null); setNewClass({ name: "", numeric_level: 1 }); };
   const [bulkRange, setBulkRange] = useState({ from: 0, to: SCHOOL_CLASSES.length - 1 }); // indexes into SCHOOL_CLASSES
   const [bulkProgress, setBulkProgress] = useState({
     current: 0,
@@ -838,17 +850,18 @@ export default function ClassesPage() {
 
   const createMutation = useMutation({
     mutationFn: (data: typeof newClass) =>
-      classApi.create({
-        name: data.name,
-        numeric_level: data.numeric_level,
-        class_level: data.numeric_level,
-        academic_year_id: currentYear?.id,
-      }),
+      editingId
+        ? classApi.update(editingId, { name: data.name, numeric_level: data.numeric_level })
+        : classApi.create({
+            name: data.name,
+            numeric_level: data.numeric_level,
+            class_level: data.numeric_level,
+            academic_year_id: currentYear?.id,
+          }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["classes"] });
-      toast.success("Class created!");
-      setShowAddForm(false);
-      setNewClass({ name: "", numeric_level: 1 });
+      toast.success(editingId ? "Class saved" : "Class created!");
+      closeClassForm();
     },
     onError: (err: unknown) => toast.error(apiMsg(err, "Failed to create class")),
   });
@@ -1047,6 +1060,11 @@ export default function ClassesPage() {
               cls={cls}
               teachers={teachers}
               onAddSection={setAddSectionFor}
+              onEdit={(c) => {
+                setEditingId(c.id);
+                setNewClass({ name: c.name, numeric_level: classRank(c.name, c.numeric_level ?? c.class_level) });
+                setShowAddForm(true);
+              }}
               onDelete={(id, name) => {
                 if (confirm(`Delete class "${name}"? This cannot be undone.`)) {
                   deleteMutation.mutate(id);
@@ -1067,11 +1085,11 @@ export default function ClassesPage() {
           <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md">
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
               <h3 id="add-class-title" className="text-lg font-bold text-foreground">
-                Add New Class
+                {editingId ? "Edit Class" : "Add New Class"}
               </h3>
               <button
                 type="button"
-                onClick={() => setShowAddForm(false)}
+                onClick={closeClassForm}
                 aria-label="Close"
                 className="p-2 text-slate-500 hover:text-foreground hover:bg-slate-100 rounded-lg"
               >
@@ -1087,7 +1105,10 @@ export default function ClassesPage() {
                 <input
                   id="class-name"
                   value={newClass.name}
-                  onChange={(e) => setNewClass({ ...newClass, name: e.target.value })}
+                  onChange={(e) => {
+                    const lv = classRank(e.target.value);
+                    setNewClass({ name: e.target.value, numeric_level: lv === 99 ? newClass.numeric_level : lv });
+                  }}
                   placeholder="e.g. Class 1, Nursery, LKG"
                   className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
@@ -1095,7 +1116,7 @@ export default function ClassesPage() {
 
               <div className="space-y-2">
                 <label htmlFor="class-level" className="text-sm font-medium text-slate-700">
-                  Numeric Level <span className="text-red-700">*</span>
+                  Class number <span className="text-red-700">*</span>
                 </label>
                 <input
                   id="class-level"
@@ -1127,12 +1148,12 @@ export default function ClassesPage() {
                       Creating...
                     </>
                   ) : (
-                    "Create Class"
+                    editingId ? "Save" : "Create Class"
                   )}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setShowAddForm(false)}
+                  onClick={closeClassForm}
                   className="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors"
                 >
                   Cancel

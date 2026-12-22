@@ -533,7 +533,7 @@ export default function TimetablePage() {
     setNewSubjName("");
     setNewSubjPeriods(6);
     setShowSuggestions(false);
-    toast.success(`Subject "${name}" added (${weeklyTarget} periods/week)`);
+    toast.success(`Subject "${name}" added (${weeklyTarget} periods/week). Press Save timetable to keep it.`);
   }, [newSubjName, newSubjPeriods, subjects, totalPeriodsUsed, numPeriods]);
 
   const removeSubject = useCallback(

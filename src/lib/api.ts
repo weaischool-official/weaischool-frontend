@@ -178,6 +178,10 @@ api.interceptors.response.use(
     const isAuthCall = AUTH_PATHS_WITHOUT_REFRESH.some((p) => url.includes(p));
     const hadToken = Boolean(original?.headers?.Authorization);
 
+    // Backend errors are {"error": {"message"}}; many pages read `detail`, so give them the real reason.
+    const body = error.response?.data as { detail?: unknown; error?: { message?: string } } | undefined;
+    if (body && typeof body === "object" && body.detail === undefined && body.error?.message) body.detail = body.error.message;
+
     const errCode = (error.response?.data as { error?: { code?: string } })?.error?.code;
     if (errCode === "OWNER_CODE_REQUIRED" && original && !original._ownerCode && askOwnerCode) {
       return withOwnerCode(error, original);
@@ -393,7 +397,7 @@ export const classApi = {
   get: (id: string) => api.get(`/classes/${id}`),
   create: (data: Record<string, unknown>) => api.post("/classes", data),
   update: (id: string, data: Record<string, unknown>) =>
-    api.put(`/classes/${id}`, data),
+    api.patch(`/classes/${id}`, data),
   delete: (id: string) => api.delete(`/classes/${id}`),
 };
 
