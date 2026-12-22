@@ -1,13 +1,13 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { FileText, Plus, Trash2, ArrowLeft, Loader2, Save, AlertTriangle, Eye, EyeOff, Settings } from "lucide-react";
+import { FileText, Plus, Trash2, ArrowLeft, Loader2, Save, AlertTriangle, Eye, EyeOff, Settings, Printer } from "lucide-react";
 import { byClassOrder } from "@/lib/classOrder";
 import { toast } from "sonner";
 import api from "@/lib/api";
 
 interface Exam {
-  id: string; name: string; exam_type: string; class_name: string;
+  id: string; name: string; exam_type: string; class_id: string; class_name: string;
   start_date: string | null; end_date: string | null; status: string;
   is_result_published: boolean; result_date: string | null;
   subjects: number; scheduled_subjects: number;
@@ -248,6 +248,50 @@ function ExamDetail({ exam, onBack, onChanged }: { exam: Exam; onBack: () => voi
   );
 }
 
+/** Report cards / admit cards for the whole class or one section: opens a printable page in a new tab */
+function PrintCards({ exam, items }: { exam: Exam; items: { label: string; path: string; params?: Record<string, unknown> }[] }) {
+  const [sections, setSections] = useState<{ id: string; name: string }[]>([]);
+  const [section, setSection] = useState("");
+  const [busy, setBusy] = useState("");
+  useEffect(() => {
+    api.get(`/sections`, { params: { class_id: exam.class_id } }).then((r) => setSections(list(r.data))).catch(() => {});
+  }, [exam.class_id]);
+
+  const open = async (label: string, path: string, params?: Record<string, unknown>) => {
+    const tab = window.open("", "_blank"); // opened on the click itself, or the browser blocks it as a pop-up
+    if (!tab) return toast.error("Allow pop-ups for this site to open the print page.");
+    tab.document.write("<p style='font:16px Arial;padding:24px'>Preparing cards…</p>");
+    try {
+      setBusy(label);
+      const r = await api.get(`/exam-portal/exams/${exam.id}/${path}`, { params: { ...params, section_id: section || undefined }, timeout: 60000 });
+      tab.document.open();
+      tab.document.write(r.data.data.html);
+      tab.document.close();
+    } catch (e) {
+      tab.close();
+      toast.error(errMsg(e, "Could not prepare the cards"));
+    } finally {
+      setBusy("");
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {sections.length > 1 && (
+        <select aria-label="Section to print" className={input} value={section} onChange={(e) => setSection(e.target.value)}>
+          <option value="">All sections</option>
+          {sections.map((s) => <option key={s.id} value={s.id}>Section {s.name}</option>)}
+        </select>
+      )}
+      {items.map((i) => (
+        <button key={i.label} type="button" disabled={!!busy} onClick={() => open(i.label, i.path, i.params)} className={`${btn} bg-slate-100 border border-slate-200 text-slate-800 hover:bg-slate-200`}>
+          {busy === i.label ? <Loader2 className="w-4 h-4 animate-spin" /> : <Printer className="w-4 h-4" />} {i.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
   const [rows, setRows] = useState<Paper[] | null>(null);
   const [staff, setStaff] = useState<{ id: string; name: string }[]>([]);
@@ -374,6 +418,12 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
       <button type="button" disabled={saving || locked} onClick={save} className={`${btn} mt-4 bg-indigo-600 text-white hover:bg-indigo-700`}>
         {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save date sheet
       </button>
+      {exam.scheduled_subjects > 0 && (
+        <div className="mt-4 pt-4 border-t border-slate-200">
+          <PrintCards exam={exam} items={[{ label: "Print admit cards", path: "admit-cards" }]} />
+          <p className="text-xs text-slate-500 mt-2">Uses the saved date sheet. Save your changes first.</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -541,6 +591,10 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
             <button type="button" disabled={busy} onClick={unpublish} className={`${btn} bg-slate-100 border border-slate-200 text-slate-800 hover:bg-slate-100`}>
               <EyeOff className="w-4 h-4" /> Unpublish
             </button>
+            <div className="w-full">
+              <PrintCards exam={exam} items={[{ label: "Print report cards", path: "report-cards" }, { label: "Print full session cards", path: "report-cards", params: { session: true } }]} />
+              <p className="text-xs text-slate-500 mt-2">Full session cards show every published exam of this class side by side. Parents can open their own child&apos;s card in the app.</p>
+            </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-end gap-3">
