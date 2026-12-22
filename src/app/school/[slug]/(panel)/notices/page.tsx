@@ -12,9 +12,20 @@ import {
   Clock,
   Send,
   Bell,
+  Paperclip,
 } from "lucide-react";
 import { toast } from "sonner";
-import api from "@/lib/api";
+import api, { API_BASE_URL } from "@/lib/api";
+
+// A photo or PDF on a notice. url is a signed link that expires, relative to the API host.
+interface Attachment {
+  path: string;
+  name: string;
+  type: "jpg" | "pdf";
+  url: string;
+}
+
+const MAX_FILES = 5; // same limit as the backend
 
 interface Notice {
   id: string;
@@ -25,6 +36,7 @@ interface Notice {
   publish_date: string;
   created_at: string;
   creator_name: string;
+  attachments: Attachment[];
 }
 
 export default function NoticesPage() {
@@ -40,6 +52,8 @@ export default function NoticesPage() {
   const [content, setContent] = useState("");
   const [noticeType, setNoticeType] = useState("general");
   const [audience, setAudience] = useState("all");
+  const [files, setFiles] = useState<Attachment[]>([]);
+  const [uploading, setUploading] = useState(false);
 
   const fetchNotices = async () => {
     try {
@@ -58,6 +72,28 @@ export default function NoticesPage() {
     fetchNotices();
   }, [slug]);
 
+  const attach = async (picked: File[]) => {
+    const room = MAX_FILES - files.length;
+    if (picked.length > room) toast.error(`You can attach up to ${MAX_FILES} files.`);
+    setUploading(true);
+    try {
+      for (const file of picked.slice(0, room)) {
+        const form = new FormData();
+        form.append("file", file);
+        const res = await api.post("/notices/attachments", form, {
+          headers: { "Content-Type": "multipart/form-data" },
+          timeout: 120000,
+        });
+        setFiles((prev) => [...prev, res.data.data]);
+      }
+    } catch (error: any) {
+      const detail = error?.response?.data?.detail || error?.response?.data?.error?.message;
+      toast.error(typeof detail === "string" ? detail : "Could not attach the file. Try again.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleCreateNotice = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !content.trim()) {
@@ -72,6 +108,7 @@ export default function NoticesPage() {
         content: content.trim(),
         notice_type: noticeType,
         audience,
+        attachments: files,
       });
 
       toast.success("Notice broadcasted successfully!");
@@ -80,6 +117,7 @@ export default function NoticesPage() {
       setContent("");
       setNoticeType("general");
       setAudience("all");
+      setFiles([]);
       await fetchNotices();
     } catch (error: any) {
       console.error("Failed to create notice:", error);
@@ -197,6 +235,23 @@ export default function NoticesPage() {
               <p className="text-sm text-slate-500 leading-relaxed line-clamp-3 flex-1 mb-5">
                 {notice.content}
               </p>
+              {notice.attachments?.length > 0 && (
+                <ul className="mb-4 space-y-1.5">
+                  {notice.attachments.map((a) => (
+                    <li key={a.path}>
+                      <a
+                        href={`${API_BASE_URL.replace("/api/v1", "")}${a.url}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex max-w-full items-center gap-1.5 text-sm font-medium text-indigo-700 hover:underline"
+                      >
+                        <Paperclip className="h-4 w-4 shrink-0" />
+                        <span className="truncate">{a.name}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
 
               <div className="mt-auto flex items-center justify-between border-t border-slate-200 pt-4 text-xs text-slate-500">
                 <span className="font-medium text-slate-500">{notice.creator_name || "Admin"}</span>
@@ -218,7 +273,7 @@ export default function NoticesPage() {
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => !submitting && setIsModalOpen(false)}
           />
-          <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-black/50">
+          <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-black/50">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4">
               <div className="flex items-center gap-3">
@@ -302,6 +357,42 @@ export default function NoticesPage() {
                     className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-foreground placeholder:text-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
                   />
                 </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="notice-files" className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Photos or PDF (optional)
+                  </label>
+                  <input
+                    id="notice-files"
+                    type="file"
+                    multiple
+                    accept="application/pdf,image/jpeg,image/png"
+                    disabled={uploading || files.length >= MAX_FILES}
+                    onChange={(e) => {
+                      const picked = Array.from(e.target.files || []);
+                      e.target.value = "";
+                      attach(picked);
+                    }}
+                    className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 disabled:opacity-60"
+                  />
+                  <p className="text-xs text-slate-500">
+                    {uploading ? "Uploading..." : `Up to ${MAX_FILES} files, 10 MB each.`}
+                  </p>
+                  {files.map((f) => (
+                    <div key={f.path} className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                      <Paperclip className="h-4 w-4 shrink-0" />
+                      <span className="flex-1 truncate">{f.name}</span>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${f.name}`}
+                        onClick={() => setFiles((prev) => prev.filter((x) => x.path !== f.path))}
+                        className="rounded p-1 text-slate-500 hover:bg-slate-200"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-3 border-t border-slate-200 bg-white px-5 py-4">
@@ -315,7 +406,7 @@ export default function NoticesPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || uploading}
                   className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
                 >
                   {submitting ? (
