@@ -10,12 +10,13 @@ import { toast } from "sonner";
 import api from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
 import { StatCard } from "@/components/shared/StatCard";
+import { OnlinePayments, PayLink } from "@/components/school/fees/OnlinePayments";
 
 // ─── Types (shapes from backend /fees, routers/fee_desk.py) ───
 interface Head { id: string; name: string; frequency: string; is_mandatory: boolean }
 interface Structure { id: string; fee_head_id: string; class_id: string | null; class_name: string; amount: number; due_day: number | null; late_fee: number; late_fee_daily: boolean; late_fee_max: number }
 interface ClassItem { id: string; name: string }
-interface Setup { year: { id: string; name: string; start_date: string; end_date: string }; bus_students: number; heads: Head[]; structures: Structure[]; classes: ClassItem[]; modes: string[] }
+interface Setup { year: { id: string; name: string; start_date: string; end_date: string }; bus_students: number; heads: Head[]; structures: Structure[]; classes: ClassItem[]; modes: string[]; online: "" | "test" | "live" }
 interface StudentRow { id: string; name: string; admission_number: string; class_name: string; section_name: string; phone: string; due: number; overdue: number; old_due: number; status: string }
 interface FeeRecord { id: string; fee_name: string; label: string; due_date: string | null; amount: number; late_fee: number; discount: number; net: number; paid: number; balance: number; status: string; overdue: boolean; discount_reason: string; waiver_reason: string; from_bill: boolean; year: string; old: boolean; later: boolean }
 interface Concession { id: string; kind: string; is_percent: boolean; value: number; note: string; fee_name: string; since: string; student_id: string; student_name: string; admission_number: string; class_name: string; section_name: string }
@@ -28,7 +29,7 @@ const where = (s: { class_name: string; section_name: string; status?: string })
 interface Summary { today: number; this_month: number; outstanding: number; overdue: number; overdue_students: number; later: number }
 
 const FREQ: Record<string, string> = { one_time: "One time", monthly: "Monthly", quarterly: "Quarterly", half_yearly: "Half-yearly", annual: "Yearly" };
-const MODE: Record<string, string> = { cash: "Cash", upi: "UPI", cheque: "Cheque", bank_transfer: "Bank transfer", dd: "Demand draft", advance: "From advance" };
+const MODE: Record<string, string> = { cash: "Cash", upi: "UPI", cheque: "Cheque", bank_transfer: "Bank transfer", dd: "Demand draft", online: "Online", advance: "From advance" };
 const ADMIN = ["SUPER_ADMIN", "SCHOOL_ADMIN"];
 const SLIP: Record<ReceiptFull["kind"], string> = { payment: "Fee receipt", adjust: "Advance used", refund: "Refund voucher" };
 const STATUS: Record<string, string> = {
@@ -56,10 +57,11 @@ const btnPrimary = "inline-flex items-center justify-center gap-2 h-10 rounded-l
 const btnSecondary = "inline-flex items-center justify-center gap-2 h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-4 text-sm font-medium text-slate-700 disabled:opacity-50";
 const card = "bg-white border border-slate-200 rounded-xl shadow-sm";
 
-type Tab = "collect" | "dues" | "daybook" | "setup";
+type Tab = "collect" | "dues" | "daybook" | "setup" | "online";
 
 export default function FeesPage() {
   const [tab, setTab] = useState<Tab>("collect");
+  const isAdmin = ADMIN.includes(useAuthStore((s) => s.user?.role) || "");
   const [setup, setSetup] = useState<Setup | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [receipt, setReceipt] = useState<ReceiptFull | null>(null);
@@ -97,6 +99,7 @@ export default function FeesPage() {
     { key: "dues", label: "Pending dues" },
     { key: "daybook", label: "Day book" },
     { key: "setup", label: "Fee setup" },
+    ...(isAdmin ? [{ key: "online" as const, label: "Online payment" }] : []),
   ];
 
   return (
@@ -133,6 +136,8 @@ export default function FeesPage() {
       {tab === "dues" && <DuesTab setup={setup} onPick={() => setTab("collect")} />}
       {tab === "daybook" && <DayBookTab onOpenReceipt={openReceipt} />}
       {tab === "setup" && <SetupTab setup={setup} reload={() => { loadSetup(); loadSummary(); }} />}
+
+      {tab === "online" && <OnlinePayments onOpenReceipt={openReceipt} onChanged={() => { loadSetup(); loadSummary(); }} />}
 
       {receipt && <ReceiptModal receipt={receipt} onClose={() => setReceipt(null)} onChanged={() => { loadSummary(); setFeesVersion((v) => v + 1); }} />}
     </div>
@@ -443,6 +448,7 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
               Save and print receipt
             </button>
           </div>
+          {setup?.online && openRecords.length ? <PayLink key={amount} studentId={studentId} name={s.name} phone={s.phone} amount={amount} test={setup.online === "test"} /> : null}
         </div>
       ) : null}
 
@@ -450,7 +456,7 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
         onAdd={(body) => act(() => api.post("/fees/concessions", { ...body, student_id: studentId }))}
         onEnd={(c) => confirm(`Stop the ${c.kind} concession? Unpaid dues from next month go back to the full fee.`) && act(() => api.delete(`/fees/concessions/${c.id}`))} />
 
-      {isAdmin ? <RefundBox advance={data.advance} paid={data.records.filter((r) => r.paid > 0 && !r.from_bill)} modes={modes} busy={busy}
+      {isAdmin ? <RefundBox advance={data.advance} paid={data.records.filter((r) => r.paid > 0 && !r.from_bill)} modes={[...modes, "online"]} busy={busy}
         onSave={async (body) => {
           const slip = (await act(() => api.post("/fees/refund", { ...body, student_id: studentId }))) as ReceiptFull | null;
           if (slip) onReceipt(slip);
