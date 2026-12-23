@@ -85,6 +85,13 @@ function useLive() {
   return useQuery({ queryKey: ["gm-live"], queryFn: () => godModeApi.live().then((r) => r.data), refetchInterval: 10_000 });
 }
 
+function useAppCrashes() {
+  return useQuery({ queryKey: ["gm-app-crashes"], refetchInterval: 60_000, queryFn: async () => {
+    const list: any[] = (await godModeApi.appCrashes()).data.crashes;
+    return { list, last24h: list.filter((c) => Date.now() - new Date(c.last_at).getTime() < 86_400_000).length };
+  } });
+}
+
 function Box({ title, right, children }: { title: string; right?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="bg-white border border-slate-200 rounded-xl">
@@ -112,17 +119,19 @@ function Overview() {
     queryKey: ["gm-status"], queryFn: () => godModeApi.status().then((r) => r.data), refetchInterval: 15_000,
   });
   const { data: live } = useLive();
+  const { data: crashes } = useAppCrashes();
   if (!data) return <p className="text-slate-500 text-sm">Checking every service…</p>;
   const groups: [string, string][] = [["core", "Core"], ["service", "Services"], ["school", "School tools"],
     ["provider", "Deploys and builds"], ["security", "Security"]];
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <Stat label="Down" value={data.summary.down} tone={data.summary.down ? "text-red-700" : "text-slate-900"} />
         <Stat label="Need a look" value={data.summary.warn} tone={data.summary.warn ? "text-amber-700" : "text-slate-900"} />
         <Stat label="Requests / min" value={live?.per_minute ?? "…"} />
         <Stat label="Server errors (60 min)" value={live?.last_60_min?.c5xx ?? "…"}
           tone={live?.last_60_min?.c5xx ? "text-red-700" : "text-slate-900"} />
+        <Stat label="App crashes (24 h)" value={crashes?.last24h ?? "…"} tone={crashes?.last24h ? "text-red-700" : "text-slate-900"} />
         <Stat label="Online now" value={live?.online_count ?? "…"} />
       </div>
       {groups.map(([g, label]) => {
@@ -226,7 +235,38 @@ function Traffic() {
           </div>
         )}
       </Box>
+      <AppCrashes />
     </div>
+  );
+}
+
+// Sent by the school phone apps (JavaScript errors). Crashes inside Android itself are in Google Play Console.
+function AppCrashes() {
+  const { data: crashes, isError } = useAppCrashes();
+  const data = crashes?.list;
+  return (
+    <Box title={`Phone app crashes, last 30 days (${data?.length ?? "…"})`}
+      right={<span className="text-xs text-slate-400">Same crash in one school = one line</span>}>
+      {isError ? <p className="text-sm text-red-700">Could not load the crashes.</p>
+        : !data ? <p className="text-sm text-slate-500">Loading…</p>
+        : data.length === 0 ? <p className="text-sm text-slate-500">No crashes reported.</p> : (
+          <ul className="divide-y divide-slate-100">
+            {data.map((c: any) => (
+              <li key={`${c.school_name}${c.fingerprint}`} className="py-2.5">
+                <details>
+                  <summary className="cursor-pointer text-sm text-slate-900 break-words">
+                    {c.message} <span className="text-red-700 font-medium">× {c.times}</span>
+                    <span className="block text-xs text-slate-500 mt-0.5">
+                      {c.school_name} · last {ago(c.last_at)} · first {ago(c.first_at)} · {c.platform} · app {c.app_version}
+                    </span>
+                  </summary>
+                  <pre className="mt-2 max-h-64 overflow-auto rounded-lg bg-slate-50 p-3 text-xs text-slate-700">{c.stack || "No code path was sent."}</pre>
+                </details>
+              </li>
+            ))}
+          </ul>
+        )}
+    </Box>
   );
 }
 

@@ -16,6 +16,7 @@ const COLLECT: [string, string][] = [
   ["Teacher and staff", "Name, contact details, date of birth, photo, job details, attendance, leave and salary. If the school enters them: Aadhaar, PAN, PF and UAN numbers."],
   ["Admission form", "The details a parent types in a school's online admission form."],
   ["Device and sign-in", "Login ID, a protected (hashed) form of the password, device type, IP address, sign-in times and a notification token, so we can keep accounts safe and send notifications."],
+  ["App crash report", "If the app breaks: the error, where in the app it happened, the school, the Android version and the app version. No name or login. Removed 30 days after that error last happened."],
 ];
 
 const SHARE: [string, string][] = [
