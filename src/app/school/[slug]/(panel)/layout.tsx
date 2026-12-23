@@ -36,6 +36,7 @@ import { BookOpenCheck,
   Banknote,
   BarChart3,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 
 const navItems = [
@@ -55,6 +56,7 @@ const navItems = [
   { href: "attendance", label: "Attendance", icon: CalendarCheck, section: "operations" },
   { href: "exams", label: "Exams & Results", icon: FileText, section: "operations" },
   { href: "syllabus", label: "Syllabus", icon: BookOpenCheck, section: "operations", admin: true },
+  { href: "ai", label: "AI Assistant", icon: Sparkles, section: "operations", admin: true },
   { href: "timetable", label: "Timetable", icon: Clock, section: "operations" },
   { href: "notices", label: "Notices", icon: Bell, section: "operations" },
   { href: "messages", label: "SMS & WhatsApp", icon: MessageSquareText, section: "operations", admin: true },

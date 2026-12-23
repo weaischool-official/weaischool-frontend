@@ -25,6 +25,7 @@ const SHARE: [string, string][] = [
   ["Resend", "Sends emails such as sign-in codes."],
   ["MSG91", "Sends SMS or WhatsApp messages, only if the school turns this on."],
   ["Razorpay", "Takes online fee payments, only if the school turns this on. Card and UPI details are typed on Razorpay's page and never reach us."],
+  ["Anthropic (Claude)", "Writes drafts such as question papers and notices for teachers, only if the school turns this on. It gets the class, subject, chapter names and the text a teacher types. We never send it student records."],
 ];
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {

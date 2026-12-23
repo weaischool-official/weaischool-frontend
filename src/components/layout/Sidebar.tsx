@@ -17,6 +17,7 @@ import {
   LogOut,
   ShieldAlert,
   Smartphone,
+  Sparkles,
   Users,
   X,
 } from "lucide-react";
@@ -46,6 +47,11 @@ const mainNavItems = [
     title: "Finance",
     href: "/finance",
     icon: IndianRupee,
+  },
+  {
+    title: "AI",
+    href: "/ai",
+    icon: Sparkles,
   },
   {
     title: "Activity Log",

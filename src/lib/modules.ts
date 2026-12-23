@@ -10,7 +10,7 @@ export const PAGE_MODULES: Record<string, string> = {
   attendance: "attendance", fees: "fees", exams: "exams", timetable: "timetable",
   notices: "notices", holidays: "holidays", leaves: "leaves", complaints: "complaints",
   print: "print", admissions: "admissions", expenses: "expenses", salaries: "salary", inventory: "inventory",
-  sales: "item_sales", "finance-reports": "finance_reports", udise: "udise", transport: "transport", messages: "messages", syllabus: "homework",
+  sales: "item_sales", "finance-reports": "finance_reports", udise: "udise", transport: "transport", messages: "messages", syllabus: "homework", ai: "ai_tools",
 };
 
 /** Own school's switches; Super Admin passes a school id to see that school's. */

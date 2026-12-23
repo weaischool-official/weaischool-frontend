@@ -13,9 +13,13 @@ import {
   Send,
   Bell,
   Paperclip,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import api, { API_BASE_URL } from "@/lib/api";
+import { aiError, aiGenerate, useAiInfo } from "@/lib/ai";
+import { moduleOn, useModules } from "@/lib/modules";
+import { useAuthStore } from "@/store/authStore";
 
 // A photo or PDF on a notice. url is a signed link that expires, relative to the API host.
 interface Attachment {
@@ -54,6 +58,28 @@ export default function NoticesPage() {
   const [audience, setAudience] = useState("all");
   const [files, setFiles] = useState<Attachment[]>([]);
   const [uploading, setUploading] = useState(false);
+
+  // "Write with AI": turns the points typed in the message box into a title and a message
+  const role = useAuthStore((s) => s.user?.role); // office logins have no AI access
+  const { data: modules } = useModules();
+  const { data: ai } = useAiInfo(role === "SCHOOL_ADMIN" && !!modules && moduleOn(modules, "ai_tools"));
+  const aiOn = !!ai?.connected && ai.tools.some((t) => t.key === "notice");
+  const [language, setLanguage] = useState("english");
+  const [writing, setWriting] = useState(false);
+  const [points, setPoints] = useState<string | null>(null); // what was typed before the AI rewrote it
+  const writeWithAi = async () => {
+    setWriting(true);
+    try {
+      const d = await aiGenerate({ tool: "notice", text: content, options: { audience, language } });
+      setPoints(content);
+      if (d.heading) setTitle(d.heading);
+      setContent(d.body || d.output);
+    } catch (e) {
+      toast.error(aiError(e, "Could not write the notice. Please try again."));
+    } finally {
+      setWriting(false);
+    }
+  };
 
   const fetchNotices = async () => {
     try {
@@ -118,6 +144,7 @@ export default function NoticesPage() {
       setNoticeType("general");
       setAudience("all");
       setFiles([]);
+      setPoints(null);
       await fetchNotices();
     } catch (error: any) {
       console.error("Failed to create notice:", error);
@@ -353,9 +380,25 @@ export default function NoticesPage() {
                     rows={5}
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
-                    placeholder="Write the full announcement..."
+                    readOnly={writing}
+                    placeholder={aiOn ? "Write the full announcement, or a few points and press Write with AI" : "Write the full announcement..."}
                     className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-foreground placeholder:text-slate-500 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
                   />
+                  {aiOn && (
+                    <>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button type="button" onClick={writeWithAi} disabled={writing || submitting || content.trim().length < 5}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50 disabled:opacity-50">
+                          <Sparkles className="h-4 w-4" /> {writing ? "Writing…" : "Write with AI"}
+                        </button>
+                        <select aria-label="Language" value={language} onChange={(e) => setLanguage(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-700">
+                          <option value="english">English</option><option value="hindi">Hindi</option><option value="hinglish">Hinglish</option>
+                        </select>
+                        {points !== null && !writing && <button type="button" onClick={() => { setContent(points); setPoints(null); }} className="text-sm font-medium text-slate-600 underline">Bring back my points</button>}
+                      </div>
+                      <p className="text-xs text-slate-500">Check it and fill any blank before you send. Do not write names or phone numbers of students: this text goes to the AI company.</p>
+                    </>
+                  )}
                 </div>
 
                 <div className="space-y-1.5">
@@ -407,7 +450,7 @@ export default function NoticesPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting || uploading}
+                  disabled={submitting || uploading || writing}
                   className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
                 >
                   {submitting ? (

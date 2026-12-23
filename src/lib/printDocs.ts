@@ -218,6 +218,17 @@ export function buildPages(slips: string[], p: Paper): string {
   </style></head><body>${pages.join("")}</body></html>`;
 }
 
+/** A long text (question paper, lesson plan) under the school's name, over as many A4 pages as it needs. The answer key gets its own page. */
+export function textPaper(school: School | null, title: string, body: string): string {
+  const key = body.search(/^\W*(answer key|उत्तर कुंजी|उत्तरमाला).*$/im);
+  const parts = key > 0 ? [body.slice(0, key), body.slice(key)] : [body];
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+    @page{size:A4;margin:15mm} body{margin:0;font-family:Arial,sans-serif;font-size:11.5pt;line-height:1.55;color:#000}
+    .head{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;border-bottom:1.5px solid #000;padding-bottom:8px;margin-bottom:14px}
+    .head img{height:52px} h1{font-size:18pt;margin:0} .muted{font-size:9pt} .text{white-space:pre-wrap;overflow-wrap:anywhere} .text+.text{break-before:page}
+  </style></head><body>${school ? head(school) : ""}${parts.map((p) => `<div class="text">${esc(p.trim())}</div>`).join("")}</body></html>`;
+}
+
 /** Shrinks the text of slips that are too full. Returns how many still do not fit (they would be cut on paper). */
 export function fitSlips(doc: Document): number {
   let bad = 0;
