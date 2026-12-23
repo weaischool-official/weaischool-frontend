@@ -7,7 +7,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Bell, CheckCircle2, Circle, Copy, Download, ExternalLink, Hammer, History, Loader2, RefreshCw, Search, Smartphone, Square, Trash2, Upload, XCircle } from "lucide-react";
+import { ArrowLeft, Bell, CheckCircle2, ChevronDown, Circle, Copy, Download, ExternalLink, Hammer, History, Loader2, RefreshCw, Search, Smartphone, Square, Trash2, Upload, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { appsApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -71,8 +71,9 @@ function Jobs({ jobs, showSchool, onCancel }: { jobs: Any[]; showSchool?: boolea
   );
 }
 
-// Slide-over with every build and OTA push of one school. Its data is the school query, which polls while a job runs.
-function HistoryPanel({ jobs, open, onOpenChange }: { jobs: Any[]; open: boolean; onOpenChange: (o: boolean) => void }) {
+// Slide-down history inside the "Push an update" card: every build and OTA push of one school.
+// Its data is the school query, which polls every 15 s while a job runs.
+function HistorySection({ jobs, open }: { jobs: Any[]; open: boolean }) {
   const [q, setQ] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -87,27 +88,28 @@ function HistoryPanel({ jobs, open, onOpenChange }: { jobs: Any[]; open: boolean
   });
   const live = (j: Any) => j.status === "queued" || j.status === "building";
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="top-0 left-auto right-0 h-dvh max-h-dvh w-full max-w-md sm:max-w-md translate-x-0 translate-y-0 rounded-none content-start grid-rows-[auto_auto_1fr] gap-4 overflow-hidden data-open:zoom-in-100 data-closed:zoom-out-100 data-open:slide-in-from-right data-closed:slide-out-to-right">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><History className="w-4 h-4" /> Update and build history</DialogTitle>
-          <DialogDescription>
+    <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`} aria-hidden={!open} inert={!open}>
+      <div className="overflow-hidden">
+      <div className="mt-3 pt-3 border-t border-slate-200 space-y-3">
+        <div>
+          <p className="font-medium text-slate-800 flex items-center gap-2"><History className="w-4 h-4" /> Update and build history</p>
+          <p className="text-xs text-slate-500 mt-0.5">
             {running(jobs) ? "Something is processing. This list refreshes by itself every 15 seconds." : "Newest first."}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-2">
-          <div className="relative">
+          </p>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <div className="relative flex-1">
             <Search className="w-4 h-4 absolute left-2.5 top-2.5 text-slate-400" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search kind, message, who…" className="h-9 pl-8" />
           </div>
-          <div className="flex items-center gap-2 text-xs text-slate-600">
+          <div className="flex items-center gap-2 text-xs text-slate-600 sm:w-96">
             <input type="date" aria-label="Date (from)" value={from} onChange={(e) => setFrom(e.target.value)} className={field} />
             <span>to</span>
             <input type="date" aria-label="To date (optional)" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className={field} />
             {(from || to || q) && <button type="button" onClick={() => { setQ(""); setFrom(""); setTo(""); }} className="text-indigo-700 whitespace-nowrap">Clear</button>}
           </div>
         </div>
-        <ul className="overflow-y-auto -mx-6 px-6 divide-y divide-slate-100 min-h-0">
+        <ul className="max-h-96 overflow-y-auto rounded-lg border border-slate-200 divide-y divide-slate-100 px-3">
           {!shown.length && <li className="py-8 text-center text-slate-500">{jobs.length ? "Nothing matches." : "No builds or updates yet."}</li>}
           {shown.map((j) => (
             <li key={j.id} className="py-3 space-y-1">
@@ -135,8 +137,9 @@ function HistoryPanel({ jobs, open, onOpenChange }: { jobs: Any[]; open: boolean
             </li>
           ))}
         </ul>
-      </DialogContent>
-    </Dialog>
+      </div>
+      </div>
+    </div>
   );
 }
 
@@ -540,8 +543,10 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
       <div className={`${card} p-4 space-y-2`}>
         <div className="flex items-center justify-between gap-2">
           <p className="font-medium text-slate-900">Push an update (no new APK)</p>
-          <Button variant="outline" size="icon-sm" aria-label="Update history" title="Update history" onClick={() => setHistory(true)}>
-            <History className={running(d.jobs) ? "text-sky-600" : ""} />
+          <Button variant="ghost" size="icon-sm" aria-label={history ? "Hide update history" : "Show update history"} aria-expanded={history}
+                  title="Update history" onClick={() => setHistory(!history)}>
+            {running(d.jobs) && !history && <Loader2 className="text-sky-600 animate-spin" />}
+            <ChevronDown className={`transition-transform duration-300 ${history ? "rotate-180" : ""}`} />
           </Button>
         </div>
         <p className="text-sm text-slate-600">Sends the latest app code to this school&apos;s app in about 2 minutes. Phones get it after the app is opened twice. Channel: <span className="font-mono">{d.channel}</span></p>
@@ -549,18 +554,13 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
           <RefreshCw className="w-4 h-4 mr-1" /> Push update
         </Button>
         {!d.built && !d.legacy && <p className="text-xs text-slate-500">Needs one finished build first.</p>}
+        <HistorySection jobs={d.jobs} open={history} />
       </div>
 
       <div className={card}>
-        <div className="flex items-center justify-between px-4 pt-4">
-          <p className="font-medium text-slate-800">All builds and updates</p>
-          <button type="button" onClick={() => setHistory(true)} className="text-sm text-indigo-700 inline-flex items-center gap-1">
-            <History className="w-4 h-4" /> Full history
-          </button>
-        </div>
+        <p className="font-medium text-slate-800 px-4 pt-4">All builds and updates</p>
         <Jobs jobs={d.jobs.slice(0, 20)} onCancel={(id) => cancel.mutate(id)} />
       </div>
-      <HistoryPanel jobs={d.jobs} open={history} onOpenChange={setHistory} />
 
       <Dialog open={updating} onOpenChange={setUpdating}>
         <DialogContent>
