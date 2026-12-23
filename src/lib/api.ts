@@ -135,9 +135,9 @@ function endSessionAndGoToLogin() {
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean; _ownerCode?: boolean };
 
-// Risky Super Admin actions answer 428 OWNER_CODE_REQUIRED (backend app/utils/owner_code.py).
+// Risky Super Admin and school panel actions answer 428 OWNER_CODE_REQUIRED (backend app/utils/owner_code.py).
 // The dashboard registers a box that asks for the code; "" = cancel, "resend" = send a new code.
-export type OwnerCodeAsk = { email_hint?: string; action?: string; is_owner?: boolean; wrong?: boolean };
+export type OwnerCodeAsk = { email_hint?: string; action?: string; is_owner?: boolean; school?: boolean; wrong?: boolean };
 let askOwnerCode: ((ask: OwnerCodeAsk) => Promise<string>) | null = null;
 export const setOwnerCodeAsker = (fn: typeof askOwnerCode) => { askOwnerCode = fn; };
 
@@ -220,6 +220,30 @@ api.interceptors.response.use(
  * retries, exactly like the axios interceptor above.
  */
 export async function authFetch(input: string, init: RequestInit = {}): Promise<Response> {
+  let res = await authFetchOnce(input, init);
+  // Same approval-code box as withOwnerCode above, for pages that use fetch
+  let details: Record<string, unknown> = {};
+  while (askOwnerCode && (res.status === 428 || res.status === 400)) {
+    const body = await res.clone().json().catch(() => null);
+    const wrong = body?.error?.code === "OWNER_CODE_WRONG";
+    if (!wrong && body?.error?.code !== "OWNER_CODE_REQUIRED") return res;
+    if (!wrong) details = body.error.details || {};
+    const code = await askOwnerCode({ ...(details as OwnerCodeAsk), wrong });
+    if (!code) {
+      body.error.message = "Cancelled. Nothing was changed.";
+      return new Response(JSON.stringify(body), { status: res.status, headers: { "Content-Type": "application/json" } });
+    }
+    const headers = new Headers(init.headers);
+    if (code !== "resend") {
+      headers.set("X-Owner-Code-Id", String(details.challenge_id || ""));
+      headers.set("X-Owner-Code", code);
+    }
+    res = await authFetchOnce(input, { ...init, headers });
+  }
+  return res;
+}
+
+async function authFetchOnce(input: string, init: RequestInit = {}): Promise<Response> {
   const res = await fetch(input, init);
   const auth = new Headers(init.headers).get("Authorization") || "";
   const hadToken = /^Bearer\s+(?!null$|undefined$)\S+$/.test(auth);
@@ -324,6 +348,9 @@ export const tenantApi = {
   ) => api.patch(`/tenants/${id}/plan`, data),
 
   delete: (id: string) => api.delete(`/tenants/${id}`),
+  // Step 1 of Create school: checks the form and emails a code to the new school's admin
+  emailCode: (data: object) => api.post("/tenants/email-code", data),
+  resendEmailCode: (challenge_id: string) => api.post("/tenants/email-code/resend", { challenge_id }),
   // Logged in the Activity Log; a suspended school cannot log in or use the API
   suspend: (id: string, reason: string) => api.post(`/tenants/${id}/suspend`, { reason }),
   activate: (id: string) => api.post(`/tenants/${id}/activate`),

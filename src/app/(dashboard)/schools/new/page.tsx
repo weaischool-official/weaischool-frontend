@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { platformApi, tenantApi } from "@/lib/api";
@@ -94,12 +94,39 @@ export default function NewSchoolPage() {
     setForm((prev) => ({ ...prev, school_code: code }));
   };
 
+  // Step 2: the code emailed to the school admin. A changed admin email needs a new code
+  const [sent, setSent] = useState<{ id: string; email: string } | null>(null);
+  const [code, setCode] = useState("");
+  const [resendIn, setResendIn] = useState(0);
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const t = setTimeout(() => setResendIn(resendIn - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendIn]);
+  const adminEmail = form.admin_email.trim().toLowerCase();
+  const codeStep = sent !== null && sent.email === adminEmail;
+
   const createMutation = useMutation({
-    // An empty admin phone is left out (the API reads "" as a wrong number on older servers)
-    mutationFn: (data: typeof form) => tenantApi.create({
-      ...data, admin_phone: data.admin_phone.trim() || undefined, rate_per_student: data.rate_per_student === "" ? undefined : Number(data.rate_per_student),
-    }),
-    onSuccess: () => {
+    mutationFn: async (data: typeof form) => {
+      const body = {
+        // An empty admin phone is left out (the API reads "" as a wrong number on older servers)
+        ...data, admin_phone: data.admin_phone.trim() || undefined, rate_per_student: data.rate_per_student === "" ? undefined : Number(data.rate_per_student),
+      };
+      if (codeStep) {
+        await tenantApi.create({ ...body, challenge_id: sent.id, code });
+        return true;
+      }
+      const r = await tenantApi.emailCode(body);
+      setSent({ id: r.data.challenge_id, email: adminEmail });
+      setCode("");
+      setResendIn(r.data.resend_in ?? 60);
+      return false;
+    },
+    onSuccess: (created) => {
+      if (!created) {
+        toast.success("Code sent to the school admin's email. Ask them for it.");
+        return;
+      }
       queryClient.invalidateQueries({ queryKey: ["schools"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       toast.success("School created successfully! 🎉");
@@ -121,6 +148,16 @@ export default function NewSchoolPage() {
     },
   });
 
+  const resend = async () => {
+    try {
+      const r = await tenantApi.resendEmailCode(sent!.id);
+      setResendIn(r.data.resend_in ?? 60);
+      toast.success("A new code has been sent");
+    } catch (e: any) {
+      toast.error(e?.response?.data?.error?.message || "Could not send the code");
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -135,6 +172,11 @@ export default function NewSchoolPage() {
     }
     if (!/^\d{10}$/.test(form.phone)) {
       toast.error("Phone number must be 10 digits.");
+      return;
+    }
+
+    if (codeStep && !/^\d{6}$/.test(code)) {
+      toast.error("Enter the 6-digit code the school admin got by email.");
       return;
     }
 
@@ -488,6 +530,21 @@ export default function NewSchoolPage() {
           </div>
         </div>
 
+        {codeStep && (
+          <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-indigo-200 bg-indigo-50/40 p-6">
+            <p className="flex-1 min-w-[240px] text-sm text-slate-700">
+              We emailed a 6-digit code to <b>{sent.email}</b>. Ask the school admin for it. It is valid for 10 minutes.
+              The school&apos;s approval codes will also go to this email.
+            </p>
+            <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="Code" aria-label="Code from the school admin's email" autoFocus
+              value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              className="w-36 px-4 py-3 bg-white border border-slate-300 rounded-xl text-center tracking-[0.3em] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" onClick={resend} disabled={resendIn > 0} className="text-sm text-indigo-600 hover:text-indigo-800 disabled:text-slate-500">
+              {resendIn > 0 ? `Resend in ${resendIn}s` : "Resend code"}
+            </button>
+          </div>
+        )}
+
         {/* Actions */}
         <div className="flex items-center gap-4">
           <button
@@ -498,12 +555,12 @@ export default function NewSchoolPage() {
             {createMutation.isPending ? (
               <>
                 <Loader2 className="w-5 h-5 animate-spin" />
-                Creating School...
+                {codeStep ? "Creating School..." : "Sending code..."}
               </>
             ) : (
               <>
                 <Save className="w-5 h-5" />
-                Create School
+                {codeStep ? "Verify code and create school" : "Send code to admin's email"}
               </>
             )}
           </button>

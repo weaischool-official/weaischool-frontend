@@ -310,7 +310,7 @@ export default function StaffDetailPage() {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error((data as any)?.detail || "Delete failed");
+        throw new Error((data as any)?.detail || (data as any)?.error?.message || "Delete failed");
       }
       return true;
     },

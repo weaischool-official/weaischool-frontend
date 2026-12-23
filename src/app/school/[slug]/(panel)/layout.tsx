@@ -7,6 +7,7 @@ import { tenantApi } from "@/lib/api";
 import { PANEL_ROLES, useAuthStore } from "@/store/authStore";
 import { PAGE_MODULES, pageOn, useModules } from "@/lib/modules";
 import { Header } from "@/components/layout/Header";
+import { OwnerCodeDialog } from "@/components/superadmin/OwnerCodeDialog";
 import { BookOpenCheck,
   LayoutDashboard,
   GraduationCap,
@@ -315,6 +316,7 @@ export default function SchoolPanelLayout({
           )}
         </div>
       </main>
+      <OwnerCodeDialog />
     </div>
   );
 }

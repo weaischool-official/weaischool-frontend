@@ -1,6 +1,6 @@
 "use client";
 
-// The box for the owner's approval code on risky actions (see setOwnerCodeAsker in lib/api.ts)
+// The box for the approval code on risky actions, in the Super Admin panel (owner's email) and school panels (school admin's email) (see setOwnerCodeAsker in lib/api.ts)
 import { useEffect, useRef, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { setOwnerCodeAsker, type OwnerCodeAsk } from "@/lib/api";
@@ -32,7 +32,7 @@ export function OwnerCodeDialog() {
         className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl space-y-4">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-5 w-5 text-indigo-600" />
-          <h2 id="owner-code-title" className="text-base font-semibold text-slate-900">Owner approval needed</h2>
+          <h2 id="owner-code-title" className="text-base font-semibold text-slate-900">{ask.school ? "Approval code needed" : "Owner approval needed"}</h2>
         </div>
         <p className="text-sm text-slate-600">
           <b>{ask.action || "This action"}</b> needs a 6-digit code.{" "}

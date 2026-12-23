@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Building2, CalendarClock, ChevronRight, Settings } from "lucide-react";
+import { ApprovalCodes } from "@/components/security/ApprovalCodes";
 import { SecuritySettings } from "@/components/security/SecuritySettings";
 
 export default function SchoolSettingsPage() {
@@ -29,6 +30,7 @@ export default function SchoolSettingsPage() {
         </div>
         <ChevronRight className="w-5 h-5 text-slate-400" />
       </Link>
+      <ApprovalCodes />
       <SecuritySettings scope="school" />
     </div>
   );
