@@ -7,7 +7,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Bell, CheckCircle2, Circle, Copy, Download, ExternalLink, Hammer, RefreshCw, Smartphone, Square, Trash2, Upload, XCircle } from "lucide-react";
+import { ArrowLeft, Bell, CheckCircle2, Circle, Copy, Download, ExternalLink, Hammer, History, Loader2, RefreshCw, Search, Smartphone, Square, Trash2, Upload, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { appsApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -48,7 +48,7 @@ function Jobs({ jobs, showSchool, onCancel }: { jobs: Any[]; showSchool?: boolea
           {j.kind === "update" && j.message && <span className="text-slate-500">“{j.message}”</span>}
           <span className="text-slate-400 text-xs">{when(j.created_at)}</span>
           <span className="ml-auto flex gap-3">
-            {onCancel && (j.status === "queued" || j.status === "building") && (
+            {onCancel && j.kind !== "update" && (j.status === "queued" || j.status === "building") && (
               <button type="button" onClick={() => onCancel(j.id)} className="text-red-600 inline-flex items-center gap-1">
                 <Square className="w-4 h-4" /> Stop
               </button>
@@ -68,6 +68,75 @@ function Jobs({ jobs, showSchool, onCancel }: { jobs: Any[]; showSchool?: boolea
         </li>
       ))}
     </ul>
+  );
+}
+
+// Slide-over with every build and OTA push of one school. Its data is the school query, which polls while a job runs.
+function HistoryPanel({ jobs, open, onOpenChange }: { jobs: Any[]; open: boolean; onOpenChange: (o: boolean) => void }) {
+  const [q, setQ] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const day = (s: string) => new Date(s).toLocaleDateString("en-CA"); // YYYY-MM-DD in the browser's time zone
+  const needle = q.trim().toLowerCase();
+  const shown = jobs.filter((j) => {
+    const d = day(j.created_at);
+    if (from && d < from) return false;
+    if (from ? d > (to || from) : to && d > to) return false; // one date = that day only
+    return !needle || [KIND[j.kind] ?? j.kind, j.schools, j.message, j.by, j.status]
+      .some((v) => v && String(v).toLowerCase().includes(needle));
+  });
+  const live = (j: Any) => j.status === "queued" || j.status === "building";
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="top-0 left-auto right-0 h-dvh max-h-dvh w-full max-w-md sm:max-w-md translate-x-0 translate-y-0 rounded-none content-start grid-rows-[auto_auto_1fr] gap-4 overflow-hidden data-open:zoom-in-100 data-closed:zoom-out-100 data-open:slide-in-from-right data-closed:slide-out-to-right">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><History className="w-4 h-4" /> Update and build history</DialogTitle>
+          <DialogDescription>
+            {running(jobs) ? "Something is processing. This list refreshes by itself every 15 seconds." : "Newest first."}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-2">
+          <div className="relative">
+            <Search className="w-4 h-4 absolute left-2.5 top-2.5 text-slate-400" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search kind, message, who…" className="h-9 pl-8" />
+          </div>
+          <div className="flex items-center gap-2 text-xs text-slate-600">
+            <input type="date" aria-label="Date (from)" value={from} onChange={(e) => setFrom(e.target.value)} className={field} />
+            <span>to</span>
+            <input type="date" aria-label="To date (optional)" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className={field} />
+            {(from || to || q) && <button type="button" onClick={() => { setQ(""); setFrom(""); setTo(""); }} className="text-indigo-700 whitespace-nowrap">Clear</button>}
+          </div>
+        </div>
+        <ul className="overflow-y-auto -mx-6 px-6 divide-y divide-slate-100 min-h-0">
+          {!shown.length && <li className="py-8 text-center text-slate-500">{jobs.length ? "Nothing matches." : "No builds or updates yet."}</li>}
+          {shown.map((j) => (
+            <li key={j.id} className="py-3 space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="font-medium text-slate-800">{KIND[j.kind] ?? j.kind}</span>
+                {live(j)
+                  ? <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-sky-50 text-sky-700"><Loader2 className="w-3 h-3 animate-spin" /> Processing</span>
+                  : j.status === "finished"
+                    ? <span className="rounded-full px-2 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700">Success</span>
+                    : <span className="rounded-full px-2 py-0.5 text-xs font-medium bg-red-50 text-red-700">Failed</span>}
+                <span className="ml-auto text-xs text-slate-500 whitespace-nowrap">
+                  {new Date(j.created_at).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}
+                </span>
+              </div>
+              {j.message && <p className="text-slate-600">“{j.message}”</p>}
+              <p className="text-xs text-slate-500">
+                {j.by ? `By ${j.by}` : "By —"}
+                {j.kind === "update" && j.schools?.includes(",") && <> · sent to {j.schools.split(",").length} apps</>}
+              </p>
+              <div className="flex gap-3 text-xs">
+                {j.artifact_url && <a href={j.artifact_url} target="_blank" rel="noreferrer" className="text-indigo-700 inline-flex items-center gap-1"><Download className="w-3 h-3" /> Download</a>}
+                {j.eas_url && <a href={j.eas_url} target="_blank" rel="noreferrer" className="text-slate-600 inline-flex items-center gap-1"><ExternalLink className="w-3 h-3" /> Expo</a>}
+              </div>
+              {j.error && <p className="text-xs text-red-600 whitespace-pre-wrap break-words">{j.error}</p>}
+            </li>
+          ))}
+        </ul>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -277,6 +346,7 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
     onError: (e) => toast.error(errMsg(e)),
   });
   const [updating, setUpdating] = useState(false);
+  const [history, setHistory] = useState(false);
   const [msg, setMsg] = useState("");
   const update = useMutation({
     mutationFn: () => appsApi.update(msg.trim(), [tenantId]),
@@ -291,7 +361,7 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
 
   if (isLoading || !d || !f) return <div className={`${card} h-64 animate-pulse bg-slate-50`} />;
   const set = (k: string) => (e: Any) => setF({ ...f, [k]: e.target.value });
-  const busy = running(d.jobs);
+  const busy = running(d.jobs.filter((j: Any) => j.kind !== "update")); // a running OTA update does not block builds
   const step = (k: string) => d.checklist.find((c: Any) => c.key === k) ?? {};
   const done = (k: string) => !!step(k).done;
   const PLAY = ["play_account", "play_access", "play_app", "uploaded", "listing", "live"];
@@ -468,7 +538,12 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
       <p className="text-sm font-medium text-slate-500 uppercase tracking-wide pt-2">After it is on phones</p>
 
       <div className={`${card} p-4 space-y-2`}>
-        <p className="font-medium text-slate-900">Push an update (no new APK)</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-medium text-slate-900">Push an update (no new APK)</p>
+          <Button variant="outline" size="icon-sm" aria-label="Update history" title="Update history" onClick={() => setHistory(true)}>
+            <History className={running(d.jobs) ? "text-sky-600" : ""} />
+          </Button>
+        </div>
         <p className="text-sm text-slate-600">Sends the latest app code to this school&apos;s app in about 2 minutes. Phones get it after the app is opened twice. Channel: <span className="font-mono">{d.channel}</span></p>
         <Button variant="outline" disabled={d.legacy || !d.built || update.isPending} onClick={() => setUpdating(true)}>
           <RefreshCw className="w-4 h-4 mr-1" /> Push update
@@ -477,9 +552,15 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
       </div>
 
       <div className={card}>
-        <p className="font-medium text-slate-800 px-4 pt-4">All builds and updates</p>
-        <Jobs jobs={d.jobs} onCancel={(id) => cancel.mutate(id)} />
+        <div className="flex items-center justify-between px-4 pt-4">
+          <p className="font-medium text-slate-800">All builds and updates</p>
+          <button type="button" onClick={() => setHistory(true)} className="text-sm text-indigo-700 inline-flex items-center gap-1">
+            <History className="w-4 h-4" /> Full history
+          </button>
+        </div>
+        <Jobs jobs={d.jobs.slice(0, 20)} onCancel={(id) => cancel.mutate(id)} />
       </div>
+      <HistoryPanel jobs={d.jobs} open={history} onOpenChange={setHistory} />
 
       <Dialog open={updating} onOpenChange={setUpdating}>
         <DialogContent>
