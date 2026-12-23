@@ -9,7 +9,7 @@ export type ModuleState = { key: string; label: string; plan: "basic" | "advance
 export const PAGE_MODULES: Record<string, string> = {
   attendance: "attendance", fees: "fees", exams: "exams", timetable: "timetable",
   notices: "notices", holidays: "holidays", leaves: "leaves", complaints: "complaints",
-  print: "print", expenses: "expenses", salaries: "salary", inventory: "inventory",
+  print: "print", admissions: "admissions", expenses: "expenses", salaries: "salary", inventory: "inventory",
   sales: "item_sales", "finance-reports": "finance_reports", udise: "udise", transport: "transport", messages: "messages", syllabus: "homework",
 };
 

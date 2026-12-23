@@ -1,6 +1,6 @@
 "use client";
 
-import { API_BASE_URL, authFetch } from "@/lib/api";
+import api, { API_BASE_URL, authFetch } from "@/lib/api";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -344,6 +344,7 @@ export default function AddStudentPage() {
 
   const prefillClassId = searchParams.get("class_id") || "";
   const prefillSectionId = searchParams.get("section_id") || "";
+  const enquiryId = searchParams.get("enquiry") || "";
 
   const [activeTab, setActiveTab] = useState("basic");
   const [tenantId, setTenantId] = useState<string>("");
@@ -404,6 +405,24 @@ export default function AddStudentPage() {
   const classes = useMemo(() => extractArrayFromResponse(classesRaw), [classesRaw]);
   const sections = useMemo(() => extractArrayFromResponse(sectionsRaw), [sectionsRaw]);
 
+  // Opened with "Admit" on an enquiry (Admissions page): fill what the parent already told
+  const [enquiry, setEnquiry] = useState<{ seq: number; child_name: string; parent_name: string; relation: string; phone: string; class_name: string; status: string } | null>(null);
+  useEffect(() => {
+    if (!enquiryId) return;
+    api.get(`/admissions/${enquiryId}`).then(({ data: { data: e } }) => {
+      const [first, ...rest] = e.child_name.split(" ");
+      const parent = e.relation === "mother" ? { mother_name: e.parent_name, mother_mobile: e.phone }
+        : e.relation === "father" ? { father_name: e.parent_name, father_mobile: e.phone } : { guardian_name: e.parent_name };
+      setForm((p) => ({ ...p, first_name: first, last_name: rest.join(" "), date_of_birth: e.date_of_birth || "", gender: GENDERS.find((g) => g.toLowerCase() === e.gender) || "",
+        ...parent, address: e.address, family_email: e.email, previous_school_name: e.previous_school }));
+      setEnquiry(e);
+    }).catch((e) => toast.error(e?.response?.data?.detail || "Could not load the enquiry"));
+  }, [enquiryId]);
+  useEffect(() => {
+    const id = enquiry && classes.find((c) => c.name === enquiry.class_name)?.id;
+    if (id) setForm((p) => (p.class_id ? p : { ...p, class_id: String(id) }));
+  }, [enquiry, classes]);
+
   const tabCompletions = useMemo(
     () =>
       TABS.map((tab) => ({
@@ -433,7 +452,7 @@ export default function AddStudentPage() {
       console.log("🚀 ═══ CREATING STUDENT ═══");
       console.log("📤 PAYLOAD:", JSON.stringify(payload, null, 2));
       
-      const res = await authFetch(`${API_BASE}/students/`, {
+      const res = await authFetch(`${API_BASE}/students/${enquiryId ? `?enquiry_id=${encodeURIComponent(enquiryId)}` : ""}`, {
         method: "POST",
         headers: getAuthHeaders(tenantId),
         body: JSON.stringify(payload),
@@ -662,6 +681,13 @@ export default function AddStudentPage() {
           </Button>
         </div>
       </div>
+
+      {enquiry ? (
+        <p className={`rounded-lg border p-3 text-sm ${enquiry.status === "admitted" ? "border-red-200 bg-red-50 text-red-800" : "border-indigo-200 bg-indigo-50 text-indigo-900"}`}>
+          {enquiry.status === "admitted" ? `Enquiry no. ${enquiry.seq} is already admitted.`
+            : `From enquiry no. ${enquiry.seq}: ${enquiry.parent_name} (${enquiry.relation}), ${enquiry.phone}${enquiry.class_name ? `, ${enquiry.class_name}` : ""}. Check the details and pick the section.`}
+        </p>
+      ) : null}
 
       {/* TAB NAVIGATION */}
       <div className="border-b border-border">
