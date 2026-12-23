@@ -32,8 +32,10 @@ const STATUS: Record<string, string> = {
 };
 const running = (jobs: Any[] = []) => jobs.some((j) => j.status === "queued" || j.status === "building");
 
+const LABEL: Record<string, string> = { queued: "Processing", building: "Processing", finished: "Success", errored: "Failed" };
+
 function Status({ s }: { s: string }) {
-  return <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${STATUS[s] ?? STATUS.queued}`}>{s}</span>;
+  return <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${STATUS[s] ?? STATUS.queued}`}>{LABEL[s] ?? s}</span>;
 }
 
 function Jobs({ jobs, showSchool, onCancel }: { jobs: Any[]; showSchool?: boolean; onCancel?: (id: string) => void }) {
@@ -65,6 +67,7 @@ function Jobs({ jobs, showSchool, onCancel }: { jobs: Any[]; showSchool?: boolea
             )}
           </span>
           {j.error && <p className="w-full text-xs text-red-600 whitespace-pre-wrap break-words">{j.error}</p>}
+          {j.note && <p className="w-full text-xs text-amber-700 whitespace-pre-wrap break-words">{j.note}</p>}
         </li>
       ))}
     </ul>
@@ -134,6 +137,7 @@ function HistorySection({ jobs, open }: { jobs: Any[]; open: boolean }) {
                 {j.eas_url && <a href={j.eas_url} target="_blank" rel="noreferrer" className="text-slate-600 inline-flex items-center gap-1"><ExternalLink className="w-3 h-3" /> Expo</a>}
               </div>
               {j.error && <p className="text-xs text-red-600 whitespace-pre-wrap break-words">{j.error}</p>}
+              {j.note && <p className="text-xs text-amber-700 whitespace-pre-wrap break-words">{j.note}</p>}
             </li>
           ))}
         </ul>
