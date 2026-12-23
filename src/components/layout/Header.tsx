@@ -6,7 +6,7 @@
 "use client";
 
 import { useRouter, useParams } from "next/navigation";
-import { LogOut, User, ChevronDown } from "lucide-react";
+import { KeyRound, LogOut, User, ChevronDown } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { authApi } from "@/lib/api";
 import {
@@ -99,6 +99,13 @@ export function Header({ leading }: { leading?: React.ReactNode } = {}) {
             <p className="mt-1 text-[11px] text-slate-500 pl-5">Role: {({ SUPER_ADMIN: "Super admin", SCHOOL_ADMIN: "School admin", NON_TEACHING_STAFF: "Management" } as Record<string, string>)[user?.role ?? ""] ?? user?.role ?? "Admin"}</p>
           </div>
           <DropdownMenuSeparator />
+          {/* The Super Admin changes it with the emailed code on the sign-in page */}
+          {slug && user?.role !== "SUPER_ADMIN" && (
+            <DropdownMenuItem className="cursor-pointer" onClick={() => router.push(`/school/${slug}/change-password`)}>
+              <KeyRound className="w-4 h-4 mr-2" />
+              Change password
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem
             className="text-red-600 focus:bg-red-50 focus:text-red-700 cursor-pointer"
             onClick={handleLogout}

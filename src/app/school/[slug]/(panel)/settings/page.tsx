@@ -16,7 +16,7 @@ export default function SchoolSettingsPage() {
         <div className="h-11 w-11 rounded-xl bg-indigo-50 grid place-items-center"><Building2 className="w-5 h-5 text-indigo-600" /></div>
         <div className="flex-1">
           <p className="font-semibold text-slate-900">School profile</p>
-          <p className="text-sm text-slate-500">Name, logo, address and affiliation number printed on report cards, receipts and slips.</p>
+          <p className="text-sm text-slate-500">Name, logo, principal's signature, address and affiliation number printed on report cards, receipts and slips.</p>
         </div>
         <ChevronRight className="w-5 h-5 text-slate-400" />
       </Link>

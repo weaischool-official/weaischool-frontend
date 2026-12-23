@@ -974,11 +974,12 @@ function ReceiptModal({ receipt, onClose, onChanged }: { receipt: ReceiptFull; o
     const rows = r.items.map((i) => `<tr><td>${esc(i.fee_name)}${i.label ? " · " + esc(i.label) : ""}</td><td class="r">${rupees(i.amount)}</td></tr>`).join("");
     w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(r.receipt_no)}</title><style>
       body{font-family:Inter,Arial,sans-serif;color:#0f172a;margin:32px} h1{font-size:20px;margin:0} .muted{color:#64748b;font-size:12px}
+      .head{display:flex;align-items:center;gap:14px} .head img{height:56px;max-width:90px;object-fit:contain}
       .row{display:flex;justify-content:space-between;margin-top:16px;font-size:13px} table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}
       td,th{border-bottom:1px solid #e2e8f0;padding:8px 4px;text-align:left} .r{text-align:right} .total td{font-weight:700;border-bottom:2px solid #0f172a}
       .stamp{color:#b91c1c;border:2px solid #b91c1c;display:inline-block;padding:4px 10px;font-weight:700;margin-top:12px} .sign{margin-top:48px;text-align:right;font-size:12px}
     </style></head><body>
-      <h1>${esc(r.school.name)}</h1><div class="muted">${esc(r.school.address)}${r.school.phone ? " · " + esc(r.school.phone) : ""}</div>
+      <div class="head">${r.school.logo_url ? `<img src="${esc(new URL(r.school.logo_url, api.defaults.baseURL).href)}" alt="">` : ""}<div><h1>${esc(r.school.name)}</h1><div class="muted">${esc(r.school.address)}${r.school.phone ? " · " + esc(r.school.phone) : ""}</div></div></div>
       <div class="row"><b>${SLIP[r.kind]} ${esc(r.receipt_no)}</b><span>${niceDate(r.paid_on)}</span></div>
       <div class="row"><span>${esc(r.student.name)} · ${esc(r.student.class_name)}${r.student.section_name ? "-" + esc(r.student.section_name) : ""}</span><span>Adm. no ${esc(r.student.admission_number || "—")}</span></div>
       <table><thead><tr><th>Fee</th><th class="r">Amount</th></tr></thead><tbody>${rows}<tr class="total"><td>Total</td><td class="r">${rupees(r.total)}</td></tr></tbody></table>

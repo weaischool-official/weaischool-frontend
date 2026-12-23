@@ -2,7 +2,7 @@
 
 export interface School {
   school_name: string; address: string; city: string; state: string; pincode: string; phone: string; email: string;
-  logo_url: string; affiliation_number: string; school_code: string;
+  logo_url: string; affiliation_number: string; school_code: string; signature?: string; // the principal's, a data: address
 }
 export interface Receipt {
   receipt_no: string; paid_on: string; mode: string; reference: string; student_name: string; admission_number: string;

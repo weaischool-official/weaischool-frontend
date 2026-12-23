@@ -10,7 +10,7 @@ import api from "@/lib/api";
 // Shape of backend GET /school-profile (routers/school_profile.py)
 const KEYS = ["school_name", "phone", "address", "city", "state", "pincode", "board_type", "affiliation_number", "established_year"] as const;
 type Form = Record<(typeof KEYS)[number], string>;
-type Fixed = { email: string; school_code: string | null; logo_url: string | null };
+type Fixed = { email: string; school_code: string | null; logo_url: string | null; signature: string | null };
 
 const BOARDS = [["CBSE", "CBSE"], ["ICSE", "ICSE"], ["STATE", "State board"], ["IB", "IB"], ["IGCSE", "IGCSE"], ["OTHER", "Other"]];
 const card = "rounded-2xl border border-slate-200 bg-white p-6";
@@ -26,10 +26,10 @@ const errMsg = (e: unknown, fallback: string) => {
 export default function SchoolProfilePage() {
   const { slug } = useParams() as { slug: string };
   const [form, setForm] = useState<Form | null>(null);
-  const [fixed, setFixed] = useState<Fixed>({ email: "", school_code: null, logo_url: null });
+  const [fixed, setFixed] = useState<Fixed>({ email: "", school_code: null, logo_url: null, signature: null });
   const [failed, setFailed] = useState("");
   const [saving, setSaving] = useState(false);
-  const [logoBusy, setLogoBusy] = useState(false);
+  const [picBusy, setPicBusy] = useState(false);
 
   const show = (d: Record<string, unknown>) => {
     setForm(Object.fromEntries(KEYS.map((k) => [k, d[k] == null ? "" : String(d[k])])) as Form);
@@ -57,22 +57,22 @@ export default function SchoolProfilePage() {
     }
   };
 
-  // Only the logo is taken from the answer, so details typed but not saved yet stay
-  const changeLogo = async (file: File | null) => {
-    if (!file && !confirm("Remove the school logo from all printed papers?")) return;
-    setLogoBusy(true);
+  // Only the pictures are taken from the answer, so details typed but not saved yet stay
+  const changePicture = async (kind: "logo" | "signature", file: File | null) => {
+    if (!file && !confirm(`Remove the ${kind} from all printed papers?`)) return;
+    setPicBusy(true);
     try {
       const body = new FormData();
       if (file) body.append("file", file);
       const r = file
-        ? await api.post("/school-profile/logo", body, { headers: { "Content-Type": "multipart/form-data" }, timeout: 60000 })
-        : await api.delete("/school-profile/logo");
-      setFixed((f) => ({ ...f, logo_url: r.data.data.logo_url }));
-      toast.success(file ? "Logo saved" : "Logo removed");
+        ? await api.post(`/school-profile/${kind}`, body, { headers: { "Content-Type": "multipart/form-data" }, timeout: 60000 })
+        : await api.delete(`/school-profile/${kind}`);
+      setFixed((f) => ({ ...f, logo_url: r.data.data.logo_url, signature: r.data.data.signature }));
+      toast.success(`${kind === "logo" ? "Logo" : "Signature"} ${file ? "saved" : "removed"}`);
     } catch (e) {
-      toast.error(errMsg(e, "Could not change the logo"));
+      toast.error(errMsg(e, `Could not change the ${kind}`));
     } finally {
-      setLogoBusy(false);
+      setPicBusy(false);
     }
   };
 
@@ -91,24 +91,29 @@ export default function SchoolProfilePage() {
 
       {failed ? <p className="text-sm text-red-700">{failed}</p> : !form ? <div className="py-16 grid place-items-center"><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div> : (
         <>
-          <section className={`${card} flex flex-wrap items-center gap-5`}>
-            <div className="h-24 w-24 rounded-xl border border-slate-200 bg-slate-50 grid place-items-center overflow-hidden flex-shrink-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {fixed.logo_url ? <img src={fixed.logo_url} alt="School logo" className="h-full w-full object-contain" /> : <ImagePlus className="w-7 h-7 text-slate-400" aria-hidden="true" />}
-            </div>
-            <div className="flex-1 min-w-[220px]">
-              <h2 className="font-semibold text-slate-900">Logo</h2>
-              <p className="text-sm text-slate-500">PNG or JPG, up to 5 MB. A PNG with no background prints best.</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <label className={`${btn} cursor-pointer focus-within:border-indigo-500 ${logoBusy ? "opacity-60 pointer-events-none" : ""}`}>
-                  {logoBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />}{fixed.logo_url ? "Change logo" : "Upload logo"}
-                  <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" disabled={logoBusy}
-                    onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) changeLogo(f); }} />
-                </label>
-                {fixed.logo_url ? <button type="button" className={btn} disabled={logoBusy} onClick={() => changeLogo(null)}><Trash2 className="w-4 h-4" />Remove</button> : null}
+          {([
+            ["logo", "Logo", fixed.logo_url, "PNG or JPG, up to 5 MB. A PNG with no background prints best."],
+            ["signature", "Principal's signature", fixed.signature, "Printed above \"Principal\" on report cards, admit cards and ID cards. Sign on white paper and take a close, clear photo (up to 5 MB). Certificates and TCs stay signed by hand."],
+          ] as const).map(([kind, title, src, hint]) => (
+            <section key={kind} className={`${card} flex flex-wrap items-center gap-5`}>
+              <div className="h-24 w-24 rounded-xl border border-slate-200 bg-slate-50 grid place-items-center overflow-hidden flex-shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {src ? <img src={src} alt={title} className="h-full w-full object-contain" /> : <ImagePlus className="w-7 h-7 text-slate-400" aria-hidden="true" />}
               </div>
-            </div>
-          </section>
+              <div className="flex-1 min-w-[220px]">
+                <h2 className="font-semibold text-slate-900">{title}</h2>
+                <p className="text-sm text-slate-500">{hint}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <label className={`${btn} cursor-pointer focus-within:border-indigo-500 ${picBusy ? "opacity-60 pointer-events-none" : ""}`}>
+                    {picBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />}{src ? `Change ${kind}` : `Upload ${kind}`}
+                    <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" disabled={picBusy}
+                      onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) changePicture(kind, f); }} />
+                  </label>
+                  {src ? <button type="button" className={btn} disabled={picBusy} onClick={() => changePicture(kind, null)}><Trash2 className="w-4 h-4" />Remove</button> : null}
+                </div>
+              </div>
+            </section>
+          ))}
 
           <form onSubmit={save} className={`${card} grid sm:grid-cols-2 gap-4`}>
             <label className={`${label} sm:col-span-2`}>School name<input {...bind("school_name")} required minLength={3} maxLength={200} /></label>

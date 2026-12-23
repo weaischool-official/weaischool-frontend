@@ -42,7 +42,7 @@ export function IdCards({ school, classes }: { school: School; classes: { id: st
   const shown = useMemo(() => (rows || []).filter((r) => !section || r.section === section), [rows, section]);
   const chosen = shown.filter((r) => picked.has(r.id));
   const noPhoto = chosen.filter((r) => !r.photo).length;
-  const html = chosen.length ? cardSheets(chosen.map((c) => idCard(school, c, who === "staff", style)), sheet, style.color) : "";
+  const html = chosen.length ? cardSheets(chosen.map((c) => idCard(school, c, who === "staff", style)), sheet, style.color, school.signature) : "";
   const all = shown.length > 0 && shown.every((r) => picked.has(r.id));
   const flip = (id: string) => { const n = new Set(picked); if (!n.delete(id)) n.add(id); setPicked(n); };
 

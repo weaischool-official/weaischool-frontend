@@ -263,6 +263,9 @@ export const authApi = {
   resendLoginCode: (challenge_id: string) =>
     api.post("/auth/login/resend-code", { challenge_id }),
 
+  changePassword: (current_password: string, new_password: string) =>
+    api.post("/auth/change-password", { current_password, new_password }),
+
   // Forgot password: email code, then a new password
   forgotPassword: (email: string, tenant_slug?: string) =>
     api.post("/auth/forgot-password", { email, ...(tenant_slug ? { tenant_slug } : {}) }),

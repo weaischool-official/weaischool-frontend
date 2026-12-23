@@ -18,10 +18,10 @@ export function idCard(school: School, c: Card, staff: boolean, o: CardStyle): s
     <div class="photo">${c.photo ? `<img src="${esc(c.photo)}" alt="" onerror="this.remove()">` : ""}<i>Photo</i></div>
     <div class="name">${esc(c.name)}</div><div class="sub">${esc(sub)}</div>
     <table>${rows.filter(([, v]) => v).map(([k, v]) => `<tr><td>${k}</td><td>${esc(v!)}</td></tr>`).join("")}</table>
-    <div class="foot"><span>${o.validTill ? `Valid till ${esc(niceDate(o.validTill))}` : ""}</span><span class="sign">${esc(o.signer)}</span></div>`;
+    <div class="foot"><span>${o.validTill ? `Valid till ${esc(niceDate(o.validTill))}` : ""}</span><span class="sign">${/^principal$/i.test(o.signer.trim()) ? '<i class="sig"></i>' : ""}<u>${esc(o.signer)}</u></span></div>`;
 }
 
-export function cardSheets(cards: string[], sheet: "a4" | "card", color: string): string {
+export function cardSheets(cards: string[], sheet: "a4" | "card", color: string, signature = ""): string {
   const ink = /^#[0-9a-f]{6}$/i.test(color) ? color : "#4f46e5";
   const [w, h, each] = sheet === "a4" ? [210, 297, 9] : [54, 86, 1];
   const pages: string[] = [];
@@ -36,7 +36,8 @@ export function cardSheets(cards: string[], sheet: "a4" | "card", color: string)
     .photo i{font-style:normal;color:#94a3b8} .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     .name{margin-top:1.2mm;padding:0 2mm;font-size:9pt;font-weight:700;text-align:center;line-height:1.1} .sub{color:${ink};font-weight:700;font-size:7.5pt;margin-top:.4mm}
     table{width:100%;border-collapse:collapse;margin-top:1mm;padding:0 3mm;display:block} td{padding:.15mm 0;vertical-align:top;overflow-wrap:anywhere} td:first-child{color:#475569;white-space:nowrap;padding-right:2mm} td:last-child{font-weight:700}
-    .foot{width:100%;margin-top:auto;padding:0 3mm 1.5mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:6pt} .sign{border-top:.2mm solid #0f172a;padding-top:.3mm;min-width:16mm;text-align:center}
+    .foot{width:100%;margin-top:auto;padding:0 3mm 1.5mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:6pt} .sign{min-width:16mm;text-align:center} .sign u{display:block;text-decoration:none;border-top:.2mm solid #0f172a;padding-top:.3mm}
+    ${signature ? `.sig{display:block;height:5mm;background:url(${signature}) center bottom/contain no-repeat}` : ""}
     @media screen{html{background:#e2e8f0} .page{margin:12px auto;box-shadow:0 1px 4px #0003}}
   </style></head><body>${pages.join("")}</body></html>`;
 }
