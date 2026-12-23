@@ -25,7 +25,7 @@ export function ApprovalCodes() {
       <div className="flex-1 min-w-[220px]">
         <p className="font-semibold text-slate-900">Approval codes by email {data.on && <span className="ml-1 text-sm font-medium text-emerald-700">On</span>}</p>
         <p className="text-sm text-slate-500">
-          Deleting a student, class or staff member, changing fees, cancelling a receipt, refunds, logins and session change
+          TC, deleting a student, class or staff member, changing fees or salaries, concessions, refunds, cancelling a receipt, publishing results, logins and session change
           {data.on ? " need" : " will need"} a 6-digit code sent to {data.email ?? "the school admin's email"}.
         </p>
       </div>
