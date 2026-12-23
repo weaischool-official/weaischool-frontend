@@ -31,7 +31,7 @@ export const rupees = (n: number) => "₹" + (n || 0).toLocaleString("en-IN", { 
 export const niceDate = (d: string) => (d ? d.split("-").reverse().join("-") : "");
 export const classOf = (s: { class_name: string; section_name: string }) => s.class_name + (s.section_name ? `-${s.section_name}` : "");
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
+export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
 const BLANK = "______________"; // missing detail: a line to fill by hand
 
 // ─── Dates in words (TC, date of birth certificate) ───

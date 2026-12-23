@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Award, Ban, BookMarked, FileText, Loader2, Printer, Receipt as ReceiptIcon, Search, UserMinus } from "lucide-react";
+import { Award, Ban, BookMarked, FileText, IdCard, Loader2, Printer, Receipt as ReceiptIcon, Search, UserMinus } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
+import { IdCards } from "@/components/school/IdCards";
 import { useAuthStore } from "@/store/authStore";
 import {
   buildPages, CERTS, certificateSlip, classOf, feeDueSlip, fitSlips, MODE, nextNumber, niceDate, PLACEHOLDERS, receiptSlip, rupees,
@@ -34,7 +35,7 @@ const card = "bg-white border border-slate-200 rounded-xl shadow-sm";
 const lab = "text-sm text-slate-700 font-medium space-y-1.5 block";
 
 export default function PrintPage() {
-  const [tab, setTab] = useState<"receipts" | "dues" | "certificates" | "register">("receipts");
+  const [tab, setTab] = useState<"receipts" | "dues" | "certificates" | "register" | "cards">("receipts");
   const [setup, setSetup] = useState<Setup | null>(null);
   const [failed, setFailed] = useState("");
 
@@ -46,10 +47,10 @@ export default function PrintPage() {
     <div className="max-w-7xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-3"><Printer className="w-6 h-6" />Print &amp; Certificates</h1>
-        <p className="text-sm text-slate-500 mt-1">Monthly fee receipts and fee due slips class-wise, TC, character and other certificates</p>
+        <p className="text-sm text-slate-500 mt-1">Monthly fee receipts and fee due slips class-wise, TC, character and other certificates, ID cards</p>
       </div>
-      <div className="flex gap-1 border-b border-slate-200" role="tablist">
-        {([["receipts", "Fee receipts", ReceiptIcon], ["dues", "Fee due slips", FileText], ["certificates", "Certificates", Award], ["register", "Certificate register", BookMarked]] as const).map(([key, label, Icon]) => (
+      <div className="flex gap-1 border-b border-slate-200 overflow-x-auto overflow-y-hidden" role="tablist">
+        {([["receipts", "Fee receipts", ReceiptIcon], ["dues", "Fee due slips", FileText], ["certificates", "Certificates", Award], ["register", "Certificate register", BookMarked], ["cards", "ID cards", IdCard]] as const).map(([key, label, Icon]) => (
           <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
             className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 -mb-px transition-colors ${tab === key ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-900"}`}>
             <Icon className="w-4 h-4" />{label}
@@ -58,7 +59,7 @@ export default function PrintPage() {
       </div>
       {failed ? <p className="text-sm text-red-700">{failed}</p>
         : !setup ? <div className="py-16 grid place-items-center"><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div>
-        : tab === "receipts" ? <ReceiptsTab setup={setup} /> : tab === "dues" ? <DueSlipsTab setup={setup} /> : tab === "certificates" ? <CertificatesTab setup={setup} /> : <RegisterTab setup={setup} />}
+        : tab === "receipts" ? <ReceiptsTab setup={setup} /> : tab === "dues" ? <DueSlipsTab setup={setup} /> : tab === "certificates" ? <CertificatesTab setup={setup} /> : tab === "cards" ? <IdCards school={setup.school} classes={setup.classes} /> : <RegisterTab setup={setup} />}
     </div>
   );
 }
