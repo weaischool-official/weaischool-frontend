@@ -13,7 +13,7 @@ interface StaffLeave {
   to_date: string;
   total_days: number;
   reason: string;
-  status: "pending" | "approved" | "rejected";
+  status: "pending" | "approved" | "rejected" | "cancelled";
   reject_reason: string;
   created_at: string | null;
   casual_leave_balance: number | null;
@@ -26,12 +26,14 @@ const FILTERS = [
   { value: "pending", label: "Pending" },
   { value: "approved", label: "Approved" },
   { value: "rejected", label: "Rejected" },
+  { value: "cancelled", label: "Cancelled" },
 ];
 
 const STATUS_CLASS: Record<string, string> = {
   pending: "bg-amber-500/15 text-amber-700 border-amber-500/30",
   approved: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30",
   rejected: "bg-rose-500/15 text-rose-700 border-rose-500/30",
+  cancelled: "bg-slate-100 text-slate-600 border-slate-200",
 };
 
 const day = (d?: string | null) =>
@@ -74,6 +76,20 @@ export default function StaffLeavesPage() {
       load();
     } catch (e: any) {
       toast.error(e?.response?.data?.detail || "Could not update leave");
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  const cancel = async (l: StaffLeave) => {
+    if (!confirm(`Cancel the approved leave of ${l.staff_name || "this person"} (${l.total_days} day${l.total_days === 1 ? "" : "s"})? The leave balance comes back and the On leave marks are removed from staff attendance.`)) return;
+    try {
+      setSaving(l.id);
+      await api.post(`/leaves/${l.id}/cancel`);
+      toast.success("Leave cancelled");
+      load();
+    } catch (e: any) {
+      toast.error(e?.response?.data?.detail || "Could not cancel leave");
     } finally {
       setSaving(null);
     }
@@ -141,6 +157,18 @@ export default function StaffLeavesPage() {
               </p>
               {l.status === "rejected" && l.reject_reason ? (
                 <p className="text-xs text-rose-700 mt-2">Rejected: {l.reject_reason}</p>
+              ) : null}
+
+              {l.status === "approved" ? (
+                <button
+                  type="button"
+                  disabled={saving === l.id}
+                  onClick={() => cancel(l)}
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl border border-rose-200 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-40"
+                >
+                  {saving === l.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
+                  Cancel leave
+                </button>
               ) : null}
 
               {l.status === "pending" ? (

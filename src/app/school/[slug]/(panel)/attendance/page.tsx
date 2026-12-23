@@ -270,6 +270,9 @@ export default function AttendancePage() {
       toast.error("Mark at least one person first");
       return;
     }
+    // Sunday is a day off; the admin can still say the school was open
+    const open_sunday = new Date(`${selectedDate}T00:00:00`).getDay() === 0;
+    if (open_sunday && !confirm("This is a Sunday. Was the school open on this day?")) return;
     setSaving(true);
     try {
       const url = activeRole === "students" ? `${API_BASE}/attendance/bulk-mark` : `${API_BASE}/staff-attendance/bulk-mark`;
@@ -277,10 +280,12 @@ export default function AttendancePage() {
         ? {
             section_id: selectedSectionId,
             attendance_date: selectedDate,
+            open_sunday,
             records: ids.map((id) => ({ student_id: id, status: toDb(attendance[id], activeRole), remarks: meta[id]?.remarks || null })),
           }
         : {
             attendance_date: selectedDate,
+            open_sunday,
             records: ids.map((id) => ({
               staff_id: id, status: toDb(attendance[id], activeRole), remarks: meta[id]?.remarks || null,
               check_in_time: meta[id]?.check_in_time || null, check_out_time: meta[id]?.check_out_time || null,

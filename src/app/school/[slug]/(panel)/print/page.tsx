@@ -206,11 +206,13 @@ function CertificatesTab({ setup }: { setup: Setup }) {
   // After the TC is printed: student leaves class lists, profile shows Transferred (undo from the profile)
   const markLeft = async () => {
     const leftOn = tc.leftOn || issuedOn;
-    if (!confirm(`Mark ${stillIn.length} student${stillIn.length > 1 ? "s" : ""} as left (TC issued, leaving date ${niceDate(leftOn)})? They leave their class, attendance and exam lists. Fee dues stay. You can undo from the student's profile.`)) return;
+    const owing = stillIn.filter((s) => s.due > 0);
+    if (owing.length && !confirm(`Fees are still due:\n${owing.slice(0, 5).map((s) => `${s.name}: ₹${s.due.toLocaleString("en-IN")}`).join("\n")}${owing.length > 5 ? `\nand ${owing.length - 5} more` : ""}\n\nIssue the TC anyway?`)) return;
+    if (!confirm(`Mark ${stillIn.length} student${stillIn.length > 1 ? "s" : ""} as left (TC issued, leaving date ${niceDate(leftOn)})? They leave their class, attendance and exam lists. Fee dues stay. The parent app login is turned off if no brother or sister is still here. You can undo from the student's profile.`)) return;
     try {
       setMarking(true);
       const r = await api.post("/print/tc-issued", {
-        left_on: leftOn, issued_on: issuedOn, reason: tc.reason,
+        left_on: leftOn, issued_on: issuedOn, reason: tc.reason, allow_dues: owing.length > 0,
         students: stillIn.map((s) => ({ student_id: s.id, tc_no: nextNumber(no.trim(), chosen.indexOf(s)) })),
       });
       toast.success(`${r.data.data.marked} marked as left (Transferred)`);

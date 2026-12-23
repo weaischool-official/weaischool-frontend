@@ -41,6 +41,7 @@ export default function AddTeacherSmartPage() {
     email: "",
     gender: "male",
     date_of_birth: "",
+    joining_date: new Date().toLocaleDateString("en-CA"),
     aadhaar_number: "",
     qualification: "",
     experience: "",
@@ -135,7 +136,7 @@ export default function AddTeacherSmartPage() {
       gender: form.gender,
       date_of_birth: form.date_of_birth,
       employee_id: form.employee_id,
-      joining_date: new Date().toISOString().split("T")[0],
+      joining_date: form.joining_date || undefined,
       staff_type: isTeacher ? "teaching" : form.kind === "support" ? "support" : "non_teaching",
       gross_salary: form.monthly ? Number(form.monthly) : undefined,
       employment_type: "permanent",
@@ -254,6 +255,17 @@ export default function AddTeacherSmartPage() {
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="space-y-2">
+            <Label htmlFor="joining-date" className="text-slate-700">Joining date</Label>
+            <Input
+              id="joining-date"
+              type="date"
+              value={form.joining_date}
+              onChange={(e) => updateField("joining_date", e.target.value)}
+              className="bg-white border-slate-300 text-foreground"
+            />
+            <p className="text-xs text-slate-500">Salary can be paid from this month on.</p>
+          </div>
           <div className="space-y-2">
             <Label className="text-slate-700">Staff type <span className="text-red-600">*</span></Label>
             <select

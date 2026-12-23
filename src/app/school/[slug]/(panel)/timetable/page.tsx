@@ -456,8 +456,15 @@ export default function TimetablePage() {
       const res = await api.post("/timetable/save", payload);
       return res.data;
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       toast.success("Timetable saved successfully!");
+      const clashes: string[] = data?.clashes || [];
+      if (clashes.length) {
+        toast.warning(`Same teacher in two classes at one time (${clashes.length})`, {
+          description: clashes.slice(0, 6).join(" · ") + (clashes.length > 6 ? ` · and ${clashes.length - 6} more` : ""),
+          duration: 15000,
+        });
+      }
       queryClient.invalidateQueries({
         queryKey: ["timetable", selectedClassId, selectedSectionId],
       });

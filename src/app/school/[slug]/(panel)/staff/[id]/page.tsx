@@ -169,7 +169,7 @@ export default function StaffDetailPage() {
       specialization: ex.specialization || "",
       experience_years: ex.experience_years || "",
       previous_school: ex.previous_school || "",
-      join_date: ex.join_date || "",
+      join_date: ex.join_date || staff.joining_date || "",
       employment_type: ex.employment_type || "",
       salary: staff.gross_salary ?? "",
       pan_number: ex.pan_number || "",
@@ -239,6 +239,7 @@ export default function StaffDetailPage() {
         blood_group: form.blood_group || null,
         aadhaar_number: form.aadhaar_number || null,
         employee_id: form.employee_id || null,
+        ...(form.join_date ? { joining_date: form.join_date } : {}),
         address_line1: form.address || null,
         city: form.city || null,
         state: form.state || null,
@@ -465,10 +466,10 @@ export default function StaffDetailPage() {
             <EditField label="First Name" value={isEditing ? String(editForm.first_name || "") : String(staff.first_name || "-")} editing={isEditing} onChange={(v) => setField("first_name", v)} />
             <EditField label="Last Name" value={isEditing ? String(editForm.last_name || "") : String(staff.last_name || "-")} editing={isEditing} onChange={(v) => setField("last_name", v)} />
             <EditField label="Date of Birth" value={isEditing ? String(editForm.date_of_birth || "") : String(staff.date_of_birth || "-")} editing={isEditing} onChange={(v) => setField("date_of_birth", v)} type="date" />
-            <EditField label="Gender" value={isEditing ? String(editForm.gender || "") : String(staff.gender || "-")} editing={isEditing} onChange={(v) => setField("gender", v)} options={["Male", "Female", "Other"]} />
+            <EditField label="Gender" value={isEditing ? String(editForm.gender || "") : String(staff.gender || "-")} editing={isEditing} onChange={(v) => setField("gender", v)} options={["male", "female", "other"]} />
             <EditField label="Mobile" value={isEditing ? String(editForm.phone || "") : String(staff.phone || "-")} editing={isEditing} onChange={(v) => setField("phone", v)} />
             <EditField label="Email" value={isEditing ? String(editForm.email || "") : String(staff.email || "-")} editing={isEditing} onChange={(v) => setField("email", v)} type="email" />
-            <EditField label="Blood Group" value={isEditing ? String(editForm.blood_group || "") : String(staff.blood_group || "-")} editing={isEditing} onChange={(v) => setField("blood_group", v)} options={["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]} />
+            <EditField label="Blood Group" value={isEditing ? String(editForm.blood_group || "") : String(staff.blood_group || "-")} editing={isEditing} onChange={(v) => setField("blood_group", v)} options={["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "unknown"]} />
             <EditField label="Aadhaar" value={isEditing ? String(editForm.aadhaar_number || "") : String(staff.aadhaar_number || "-")} editing={isEditing} onChange={(v) => setField("aadhaar_number", v)} />
             <EditField label="Category" value={isEditing ? String(editForm.category || "") : String(viewCategory || "-")} editing={isEditing} onChange={(v) => setField("category", v)} options={["teaching", "administrative", "support"]} />
             <EditField label="Religion" value={isEditing ? String(editForm.religion || "") : String(viewExtras.religion || "-")} editing={isEditing} onChange={(v) => setField("religion", v)} />
@@ -490,7 +491,7 @@ export default function StaffDetailPage() {
         {activeTab === "employment" && (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-4">
             <EditField label="Employee ID" value={isEditing ? String(editForm.employee_id || "") : String(staff.employee_id || "-")} editing={isEditing} onChange={(v) => setField("employee_id", v)} />
-            <EditField label="Joining Date" value={isEditing ? String(editForm.join_date || "") : String(viewExtras.join_date || "-")} editing={isEditing} onChange={(v) => setField("join_date", v)} type="date" />
+            <EditField label="Joining Date" value={isEditing ? String(editForm.join_date || "") : String(viewExtras.join_date || staff.joining_date || "-")} editing={isEditing} onChange={(v) => setField("join_date", v)} type="date" />
             <EditField label="Employment Type" value={isEditing ? String(editForm.employment_type || "") : String(viewExtras.employment_type || "-")} editing={isEditing} onChange={(v) => setField("employment_type", v)} options={["Permanent", "Contract", "Part-time", "Guest"]} />
             <EditField label="Department" value={isEditing ? String(editForm.department || "") : String(viewExtras.department || "-")} editing={isEditing} onChange={(v) => setField("department", v)} />
             <EditField label="Monthly salary" value={isEditing ? String(editForm.salary ?? "") : staff.gross_salary != null ? `₹${Number(staff.gross_salary).toLocaleString("en-IN")}` : "-"} editing={isEditing} onChange={(v) => setField("salary", v)} type="number" />
@@ -781,7 +782,7 @@ function EditField({
             <option value="">-- Select --</option>
             {options.map((o) => (
               <option key={o} value={o}>
-                {o}
+                {o.charAt(0).toUpperCase() + o.slice(1)}
               </option>
             ))}
           </select>
