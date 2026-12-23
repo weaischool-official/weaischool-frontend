@@ -106,8 +106,10 @@ export default function PrivacyPage() {
         <Section title="Children">
           <p>
             Our apps hold information about children because schools need it. Accounts are given by the school, not opened
-            by children themselves. The school is responsible for getting the consent of a parent or guardian where the law
-            asks for it.
+            by children themselves. Before the parent app opens, a parent or guardian is shown what is kept and why, and has
+            to agree. We keep a record of who agreed, when, and from which device and IP address. The consent can be withdrawn
+            at any time in the app: Profile, then Privacy consent. The app then closes for that login; the school still keeps
+            the records it must keep. The school is responsible for any other consent the law asks for.
           </p>
         </Section>
 

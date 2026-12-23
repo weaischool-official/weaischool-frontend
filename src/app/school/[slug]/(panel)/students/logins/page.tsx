@@ -14,7 +14,7 @@ import ClassSectionSelector from "@/components/school/students/ClassSectionSelec
 
 interface Row {
   student_id: string; name: string; admission_number: string; class_name: string; section_name: string; parent_name: string; mobile: string;
-  login: { user_id: string; login: string; active: boolean } | null;
+  login: { user_id: string; login: string; active: boolean; consent: "" | "agreed" | "withdrawn"; consent_at: string | null } | null;
 }
 interface Asked { user_id: string; login: string; parent_name: string; children: string[]; class_name: string; section_name: string; asked_at: string }
 interface Slip { login: string; password: string; parent_name: string; class_name: string; section_name: string; children: string[] }
@@ -23,6 +23,7 @@ interface Skipped { student_id: string; name: string; reason: string }
 const errorText = (e: any) => e?.response?.data?.error?.message || e?.response?.data?.detail || "Something went wrong. Please try again.";
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
 const classOf = (s: { class_name: string; section_name: string }) => s.class_name + (s.section_name ? `-${s.section_name}` : "");
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 const small = "rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40";
 
 function printSlips(slips: Slip[], school: string) {
@@ -142,6 +143,7 @@ export default function ParentLoginsPage() {
         </h1>
         <p className="text-slate-500 text-sm mt-1">
           Parents sign in with their mobile number (the father&apos;s, else the mother&apos;s, from the student form). Brothers and sisters with the same number share one login.
+          The app asks each parent to agree to the privacy notice before it opens.
         </p>
       </div>
 
@@ -221,7 +223,7 @@ export default function ParentLoginsPage() {
         <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
             <p className="text-sm text-slate-600">
-              {rows.length} students · {rows.filter((r) => r.login).length} with a login{noMobile ? ` · ${noMobile} without a valid mobile number` : ""}
+              {rows.length} students · {rows.filter((r) => r.login).length} with a login · {rows.filter((r) => r.login?.consent === "agreed").length} with consent{noMobile ? ` · ${noMobile} without a valid mobile number` : ""}
             </p>
             <button onClick={() => create(waiting, "all")} disabled={!!busy || !waiting.length}
               className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-40">
@@ -232,7 +234,7 @@ export default function ParentLoginsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-slate-50 text-left text-xs text-slate-500">
-                <tr><th className="px-4 py-3">Student</th><th className="px-4 py-3">Parent mobile</th><th className="px-4 py-3">Login</th><th className="px-4 py-3"><span className="sr-only">Actions</span></th></tr>
+                <tr><th className="px-4 py-3">Student</th><th className="px-4 py-3">Parent mobile</th><th className="px-4 py-3">Login</th><th className="px-4 py-3">Privacy consent</th><th className="px-4 py-3"><span className="sr-only">Actions</span></th></tr>
               </thead>
               <tbody>
                 {rows.map((r) => (
@@ -241,6 +243,10 @@ export default function ParentLoginsPage() {
                     <td className="px-4 py-3">{r.mobile ? <>{r.mobile}<span className="block text-xs text-slate-500">{r.parent_name}</span></> : (
                       <Link href={`/school/${slug}/students/${r.student_id}`} className="text-red-700 underline">Add mobile number</Link>)}</td>
                     <td className="px-4 py-3">{r.login ? <><span className="font-mono">{r.login.login}</span><span className={`block text-xs font-medium ${r.login.active ? "text-green-700" : "text-red-700"}`}>{r.login.active ? "On" : "Off"}</span></> : <span className="text-slate-400">No login</span>}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">{!r.login ? null
+                      : r.login.consent === "agreed" ? <span className="text-green-700">Agreed {day(r.login.consent_at!)}</span>
+                      : r.login.consent === "withdrawn" ? <span className="text-red-700">Withdrawn {day(r.login.consent_at!)}</span>
+                      : <span className="text-slate-500">Not yet</span>}</td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap justify-end gap-2">
                         {busy === r.student_id && <Loader2 className="w-4 h-4 animate-spin text-slate-400 self-center" />}
@@ -253,7 +259,7 @@ export default function ParentLoginsPage() {
                     </td>
                   </tr>
                 ))}
-                {!rows.length && <tr><td colSpan={4} className="px-4 py-10 text-center text-slate-500">No active students in this class.</td></tr>}
+                {!rows.length && <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-500">No active students in this class.</td></tr>}
               </tbody>
             </table>
           </div>
