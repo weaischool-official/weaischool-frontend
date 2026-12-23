@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   AlertTriangle, ArrowRight, BarChart3, Bell, BookOpen, Boxes, Calendar, CalendarDays, ClipboardList, FileText, GraduationCap,
-  IndianRupee, Loader2, MessageSquareWarning, Printer, Receipt, RefreshCw, ShoppingBag, UserCog, Users, Wallet, Clock, CheckCircle2,
+  IndianRupee, KeyRound, Loader2, MessageSquareWarning, Printer, Receipt, RefreshCw, ShoppingBag, UserCog, Users, Wallet, Clock, CheckCircle2,
 } from "lucide-react";
 import api from "@/lib/api";
 import { pageOn, useModules } from "@/lib/modules";
@@ -18,7 +18,7 @@ interface Dash {
   sales: { today: number; this_month: number; bills_today: number; bills_month: number; to_fees_month: number };
   stock: { items: number; out: number; low: number; value: number; short: { name: string; stock: number }[] };
   attendance: { sections_marked: number; students_marked: number; present: number; absent: number; staff_present: number; staff_absent: number; staff_on_leave: number };
-  alerts: { leaves_pending: number; complaints_open: number; complaints_in_progress: number };
+  alerts: { leaves_pending: number; complaints_open: number; complaints_in_progress: number; password_requests?: number };
   exams: { date: string; exam: string; class_name: string; subject: string }[];
   holidays: { name: string; from: string; to: string }[];
   trend: { date: string; fees: number; sales: number }[];
@@ -59,6 +59,7 @@ export default function SchoolDashboardPage() {
     d.stock.low > 0 && { href: `${base}/inventory`, text: `${d.stock.low} item${d.stock.low > 1 ? "s" : ""} running low`, icon: Boxes },
     d.alerts.leaves_pending > 0 && { href: `${base}/leaves`, text: `${d.alerts.leaves_pending} staff leave request${d.alerts.leaves_pending > 1 ? "s" : ""} to approve`, icon: CalendarDays },
     d.alerts.complaints_open > 0 && { href: `${base}/complaints`, text: `${d.alerts.complaints_open} open complaint${d.alerts.complaints_open > 1 ? "s" : ""}`, icon: MessageSquareWarning },
+    (d.alerts.password_requests ?? 0) > 0 && { href: `${base}/students/logins`, text: `${d.alerts.password_requests} parent${d.alerts.password_requests! > 1 ? "s" : ""} asked for a new app password`, icon: KeyRound },
     d.school.sections_with_students > 0 && d.attendance.sections_marked < d.school.sections_with_students && {
       href: `${base}/attendance`, text: `Attendance not marked in ${d.school.sections_with_students - d.attendance.sections_marked} of ${d.school.sections_with_students} sections today`, icon: Calendar },
   ].filter(Boolean).filter((a) => on((a as { href: string }).href.split("/").pop() || "")) as { href: string; text: string; icon: React.ElementType }[] : [];

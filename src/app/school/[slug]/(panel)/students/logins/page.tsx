@@ -16,6 +16,7 @@ interface Row {
   student_id: string; name: string; admission_number: string; class_name: string; section_name: string; parent_name: string; mobile: string;
   login: { user_id: string; login: string; active: boolean } | null;
 }
+interface Asked { user_id: string; login: string; parent_name: string; children: string[]; class_name: string; section_name: string; asked_at: string }
 interface Slip { login: string; password: string; parent_name: string; class_name: string; section_name: string; children: string[] }
 interface Skipped { student_id: string; name: string; reason: string }
 
@@ -61,6 +62,11 @@ export default function ParentLoginsPage() {
     enabled: !!classId,
     queryFn: () => api.get("/parent-logins", { params: { class_id: classId, section_id: sectionId || undefined } }).then((r) => r.data.data as Row[]),
   });
+  // Parents who tapped "Forgot password?" in the app
+  const { data: asked = [] } = useQuery({
+    queryKey: ["parent-logins", "requests"],
+    queryFn: () => api.get("/parent-logins/requests").then((r) => r.data.data as Asked[]),
+  });
   const waiting = rows.filter((r) => !r.login && r.mobile);
   const noMobile = rows.filter((r) => !r.login && !r.mobile).length;
 
@@ -99,6 +105,19 @@ export default function ParentLoginsPage() {
       toast.success("New password made. Print or note it now.");
     });
   };
+  const answer = (a: Asked) => {
+    if (!confirm(`Give a new password for ${a.login}? Share it only with the parent: if you are not sure who asked, call this number first.`)) return;
+    run(a.user_id, async () => {
+      const { data } = await api.patch(`/parent-logins/${a.user_id}`, { new_password: true });
+      setSlips((old) => [...old.filter((s) => s.login !== data.data.login),
+        { login: data.data.login, password: data.data.password, parent_name: a.parent_name, class_name: a.class_name, section_name: a.section_name, children: a.children }]);
+      toast.success("New password made. Print or note it now.");
+    });
+  };
+  const ignore = (a: Asked) => run(a.user_id, async () => {
+    await api.patch(`/parent-logins/${a.user_id}`, { ignore_request: true });
+    toast.success("Request removed. The old password still works.");
+  });
   const toggle = (r: Row) => run(r.student_id, async () => {
     await api.patch(`/parent-logins/${r.login!.user_id}`, { active: !r.login!.active });
     toast.success(r.login!.active ? "Login turned off." : "Login turned on.");
@@ -125,6 +144,30 @@ export default function ParentLoginsPage() {
           Parents sign in with their mobile number (the father&apos;s, else the mother&apos;s, from the student form). Brothers and sisters with the same number share one login.
         </p>
       </div>
+
+      {asked.length > 0 && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <h2 className="text-sm font-semibold text-slate-900 flex items-center gap-2"><KeyRound className="w-4 h-4 text-amber-600" aria-hidden="true" /> Forgot password ({asked.length})</h2>
+          <p className="mt-1 text-xs text-slate-500">These parents asked from the app. Give the new password only to the parent.</p>
+          <ul className="mt-3 divide-y divide-slate-100">
+            {asked.map((a) => (
+              <li key={a.user_id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                <div>
+                  <span className="font-medium text-slate-900">{a.parent_name || "Parent"}</span> <span className="font-mono text-slate-700">{a.login}</span>
+                  <span className="block text-xs text-slate-500">
+                    {a.children.length ? `${a.children.join(", ")} · ${classOf(a)} · ` : ""}{new Date(a.asked_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  {busy === a.user_id && <Loader2 className="w-4 h-4 animate-spin text-slate-400" />}
+                  <button className={small} disabled={!!busy} onClick={() => answer(a)}>New password</button>
+                  <button className={small} disabled={!!busy} onClick={() => ignore(a)}>Ignore</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <ClassSectionSelector selectedClassId={classId} selectedSectionId={sectionId} showStudentCount
         onClassChange={(id) => { setClassId(id); setSectionId(""); setSkipped([]); }} onSectionChange={(id) => { setSectionId(id); setSkipped([]); }} />
