@@ -89,6 +89,8 @@ interface TimetableEntry {
   subject_name: string;
   teacher_id?: string | null;
   teacher_name?: string | null;
+  start_time?: string | null;
+  end_time?: string | null;
 }
 
 interface PeriodConfig {
@@ -234,6 +236,12 @@ export default function TimetablePage() {
     }
   }, [selectedClassId, BASE_STORAGE_KEY]);
 
+  // What the server keeps: period -> start / end. Breaks have no slots, so they stay in this browser.
+  const periodTimes = () => Object.fromEntries(
+    activePeriods.filter((p) => !periodConfigs[p]?.isBreak)
+      .map((p) => [p, { start: periodConfigs[p]?.startTime || null, end: periodConfigs[p]?.endTime || null }])
+  );
+
   const updatePeriodConfig = (p: number, field: keyof PeriodConfig, val: any) => {
     setPeriodConfigs(prev => {
       const next = { ...prev, [p]: { ...(prev[p] || {}), [field]: val } };
@@ -254,12 +262,18 @@ export default function TimetablePage() {
     }
   };
 
-  const handleCopyTimings = () => {
+  const handleCopyTimings = async () => {
     if (targetClasses.length === 0) {
       toast.error("Please select at least one class to copy to.");
       return;
     }
     
+    try {
+      await api.put("/timetable/period-times", { class_ids: targetClasses, period_times: periodTimes() });
+    } catch (err: any) {
+      toast.error(err?.response?.data?.error?.message || "Could not copy the timings. Please try again.");
+      return;
+    }
     targetClasses.forEach(clsId => {
       localStorage.setItem(`${BASE_STORAGE_KEY}_${clsId}`, JSON.stringify(periodConfigs));
     });
@@ -412,6 +426,20 @@ export default function TimetablePage() {
 
     setGrid(newGrid);
     setSubjects(Array.from(subjectMap.values()));
+    // Times saved on the server win over this browser's copy
+    const timed = entries.filter((e) => e.start_time && e.end_time);
+    if (timed.length) {
+      setPeriodConfigs((prev) => {
+        const next = { ...prev };
+        for (const e of timed) {
+          next[e.period_number] = {
+            ...(prev[e.period_number] || { isBreak: false, label: "" }),
+            startTime: e.start_time!.slice(0, 5), endTime: e.end_time!.slice(0, 5),
+          };
+        }
+        return next;
+      });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timetableRaw]);
 
@@ -443,6 +471,7 @@ export default function TimetablePage() {
         class_id: selectedClassId,
         section_id: selectedSectionId || null,
         entries,
+        period_times: periodTimes(),
         slots: entries.map(e => ({
           day_of_week: DAYS[e.day_of_week].toUpperCase(),
           period_number: e.period_number,
@@ -470,7 +499,7 @@ export default function TimetablePage() {
       });
     },
     onError: (err: any) => {
-      let errMsg = err?.response?.data?.message || err?.response?.data?.error || err?.response?.data?.detail;
+      let errMsg = err?.response?.data?.message || err?.response?.data?.error?.message || err?.response?.data?.error || err?.response?.data?.detail;
       if (typeof errMsg === 'object') {
         if (Array.isArray(errMsg)) {
            errMsg = errMsg.map((e: any) => e.msg || JSON.stringify(e)).join(", ");
@@ -1145,6 +1174,9 @@ export default function TimetablePage() {
                         </div>
                       )}
 
+                      <p className="text-sm text-slate-600 mb-4">
+                        Same times for every section of this class. Press Save to show them in the teacher and parent apps.
+                      </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                         {activePeriods.map(p => (
                           <div key={p} className={`bg-white border rounded-xl p-4 space-y-3 transition-colors ${periodConfigs[p]?.isBreak ? 'border-amber-500/50 shadow-[0_0_10px_rgba(245,158,11,0.1)]' : 'border-slate-200'}`}>
