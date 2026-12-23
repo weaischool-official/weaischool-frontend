@@ -643,26 +643,6 @@ export const staffApi = {
 };
 
 // ═══════════════════════════════════════════════════════════
-// COMMUNICATIONS APIs
-// ═══════════════════════════════════════════════════════════
-export const communicationsApi = {
-  getConfig: () => api.get("/communications/config"),
-  updateConfig: (data: Record<string, unknown>) =>
-    api.put("/communications/config", data),
-  sendSms: (data: { phone: string; message: string }) =>
-    api.post("/communications/sms/send", data),
-  sendWhatsapp: (data: { phone: string; message: string }) =>
-    api.post("/communications/whatsapp/send", data),
-  sendEmail: (data: { to: string; subject: string; body: string }) =>
-    api.post("/communications/email/send", data),
-  getLogs: (page = 1, perPage = 20) =>
-    api.get("/communications/logs", {
-      params: { page, per_page: perPage },
-    }),
-  getStats: () => api.get("/communications/stats"),
-};
-
-// ═══════════════════════════════════════════════════════════
 // HEALTH CHECK APIs
 // ═══════════════════════════════════════════════════════════
 export const healthApi = {
