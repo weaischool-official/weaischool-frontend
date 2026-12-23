@@ -15,6 +15,8 @@ interface Holiday {
   end_date: string;
   description: string;
   audience: Audience;
+  notify: boolean; // the admin wants an app notification
+  notified: boolean; // it has gone out
 }
 
 interface Form {
@@ -35,6 +37,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
 // India date, whatever the computer's own time zone is (same as the attendance page).
 const todayYmd = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+// The app tells everyone 72 hours before (PUSH_DAYS_BEFORE in the backend).
+const pushDay = (start: string) => {
+  const d = new Date(start + "T00:00:00");
+  d.setDate(d.getDate() - 3);
+  return ymd(d.getFullYear(), d.getMonth(), d.getDate());
+};
 const isSunday = (date: string) => new Date(date + "T00:00:00").getDay() === 0;
 const fmt = (d: string) =>
   new Date(d + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
@@ -138,7 +146,7 @@ export default function HolidaysPage() {
   const markFestival = (f: Festival) => fill({ ...EMPTY, name: f.name, start_date: f.date, end_date: f.date });
   const markDate = (date: string) => fill({ ...EMPTY, start_date: date, end_date: date });
   const edit = (h: Holiday) =>
-    fill({ id: h.id, name: h.name, start_date: h.start_date, end_date: h.end_date, description: h.description, audience: h.audience, notify: true });
+    fill({ id: h.id, name: h.name, start_date: h.start_date, end_date: h.end_date, description: h.description, audience: h.audience, notify: h.notify });
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -152,9 +160,12 @@ export default function HolidaysPage() {
     };
     try {
       setSaving(true);
+      const wasTold = items.find((h) => h.id === form.id)?.notified;
       if (form.id) await api.put(`/holidays/${form.id}`, body);
       else await api.post("/holidays", body);
-      const told = form.notify && body.end_date >= today ? " — the app tells parents and staff" : "";
+      const sendOn = pushDay(body.start_date);
+      const told = !form.notify || wasTold || body.end_date < today ? ""
+        : sendOn > today ? ` — the app tells everyone on ${fmt(sendOn)}` : " — the app is telling everyone now";
       toast.success((form.id ? "Holiday updated" : "Holiday added") + told);
       closeForm();
       goTo(body.start_date);
@@ -168,8 +179,8 @@ export default function HolidaysPage() {
 
   const remove = async (h: Holiday) => {
     if (!confirm(`Delete "${h.name}"?`)) return;
-    // Only upcoming holidays: ask whether the app should say it is cancelled.
-    const notify = h.end_date >= today && confirm("Send a notification to parents and staff in the app that this holiday is cancelled?");
+    // Only if people were already told: ask whether the app should say it is cancelled.
+    const notify = h.notified && h.end_date >= today && confirm("Send a notification to parents and staff in the app that this holiday is cancelled?");
     try {
       await api.delete(`/holidays/${h.id}`, { params: { notify } });
       setItems((list) => list.filter((x) => x.id !== h.id));
@@ -480,7 +491,9 @@ export default function HolidaysPage() {
                 <span>
                   Send a notification in the app
                   <span className="block text-[11px] text-slate-500">
-                    {form.id ? "Only if the name, days or who is off change." : "To parents, students and staff. Not sent for past dates."}
+                    {items.find((h) => h.id === form.id)?.notified
+                      ? "Already sent. A change of name, days or who is off is sent at once."
+                      : "To parents, students and staff, 72 hours before the holiday (at once if it is closer)."}
                   </span>
                 </span>
               </label>
@@ -591,6 +604,11 @@ export default function HolidaysPage() {
                   {fmt(h.start_date)}
                   {h.end_date !== h.start_date ? ` – ${fmt(h.end_date)}` : ""}
                 </p>
+                {title === "Coming up" && (
+                  <p className="text-xs text-slate-500">
+                    {h.notified ? "Notification sent" : h.notify ? `Notification goes out on ${fmt(pushDay(h.start_date))}` : "No notification"}
+                  </p>
+                )}
                 {h.description ? <p className="text-xs text-slate-500 mt-1">{h.description}</p> : null}
               </div>
               <button type="button" onClick={() => edit(h)} aria-label={`Edit ${h.name}`}
