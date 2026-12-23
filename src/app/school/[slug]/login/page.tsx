@@ -174,7 +174,9 @@ export default function SchoolLoginPage() {
           </form>
         </div>
 
-        <p className="text-center text-xs text-slate-400 mt-6">Powered by WeAISchool Tec</p>
+        <p className="text-center text-xs text-slate-500 mt-6">
+          Powered by WeAISchool Tec · <a href="/privacy" className="underline">Privacy Policy</a>
+        </p>
       </div>
     </div>
   );

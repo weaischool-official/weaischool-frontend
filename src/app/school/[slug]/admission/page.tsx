@@ -108,7 +108,7 @@ export default function AdmissionFormPage() {
                 <div className="absolute -left-[9999px]" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={set("website")} /></label></div>
                 <label className="flex items-start gap-3 text-sm text-slate-700">
                   <input type="checkbox" required className="mt-0.5 h-4 w-4 accent-indigo-600" checked={f.agree} onChange={(e) => setF({ ...f, agree: e.target.checked })} />
-                  <span>I am the parent or guardian. {form.school_name} may keep these details and contact me about this admission.</span>
+                  <span>I am the parent or guardian. {form.school_name} may keep these details and contact me about this admission. <a href="/privacy" target="_blank" className="font-medium text-indigo-700 underline">Privacy Policy</a></span>
                 </label>
                 {error ? <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p> : null}
                 <button disabled={busy} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 font-medium text-white hover:bg-indigo-700 disabled:opacity-60">
