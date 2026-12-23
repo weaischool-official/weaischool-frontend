@@ -123,7 +123,7 @@ export default function SchoolDashboardPage() {
                 lines={[`Salary ${rupees(d.money.salary_month)} · expenses ${rupees(d.money.expenses_month)}`,
                   `Left this month ${rupees(d.money.left_month)}`]} warn={d.money.left_month < 0} />
             ) : on("fees") && (
-              <Kpi href={`${base}/fees`} icon={AlertTriangle} label="Fee dues (all)" value={rupees(d.fees.outstanding)}
+              <Kpi href={`${base}/fees`} icon={AlertTriangle} label="Fee dues till this month" value={rupees(d.fees.outstanding)}
                 lines={[`Overdue ${rupees(d.fees.overdue)}`, `${d.fees.overdue_students} students overdue`]} />
             )}
           </div>
