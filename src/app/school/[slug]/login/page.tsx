@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuthStore } from "@/store/authStore";
 import { authApi } from "@/lib/api";
+import ForgotPassword from "@/components/auth/ForgotPassword";
 import { toast } from "sonner";
 
 export default function SchoolLoginPage() {
@@ -19,6 +20,7 @@ export default function SchoolLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [forgot, setForgot] = useState(false);
   // Each option lets in only its own role, so a management login cannot use the admin sign-in and the other way round.
   const [kind, setKind] = useState<"admin" | "management">("admin");
   const ROLE = { admin: "SCHOOL_ADMIN", management: "NON_TEACHING_STAFF" } as const;
@@ -104,6 +106,9 @@ export default function SchoolLoginPage() {
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+          {forgot ? (
+            <ForgotPassword slug={slug} onDone={() => setForgot(false)} />
+          ) : (<>
           <div role="tablist" aria-label="Sign in as" className="grid grid-cols-2 gap-1 p-1 mb-5 bg-slate-100 rounded-lg">
             {([["admin", "School admin", School], ["management", "Management", Briefcase]] as const).map(([k, label, Icon]) => (
               <button
@@ -171,7 +176,11 @@ export default function SchoolLoginPage() {
                 </>
               )}
             </Button>
+            <button type="button" onClick={() => setForgot(true)} className="block w-full text-center text-sm text-indigo-600 hover:text-indigo-800">
+              Forgot password?
+            </button>
           </form>
+          </>)}
         </div>
 
         <p className="text-center text-xs text-slate-500 mt-6">

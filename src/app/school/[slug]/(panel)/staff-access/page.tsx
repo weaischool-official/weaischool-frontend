@@ -38,6 +38,7 @@ export default function ManagementPage() {
   const [form, setForm] = useState(emptyForm);
   const [pwFor, setPwFor] = useState<string | null>(null);
   const [newPw, setNewPw] = useState("");
+  const [newEmail, setNewEmail] = useState("");
 
   const load = async () => {
     try {
@@ -93,6 +94,12 @@ export default function ManagementPage() {
     if (await act(s.user_id, () => api.patch(`/staff/office-access/${s.user_id}`, { password: newPw }), `Password changed for ${s.name}.`)) {
       setPwFor(null);
       setNewPw("");
+    }
+  };
+  const changeEmail = async (e: React.FormEvent, s: Login) => {
+    e.preventDefault();
+    if (await act(s.user_id, () => api.patch(`/staff/office-access/${s.user_id}`, { email: newEmail }), `Login email changed for ${s.name}. The password stays the same.`)) {
+      setPwFor(null);
     }
   };
 
@@ -167,10 +174,10 @@ export default function ManagementPage() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => { setPwFor(pwFor === s.user_id ? null : s.user_id); setNewPw(""); }}
+                    onClick={() => { setPwFor(pwFor === s.user_id ? null : s.user_id); setNewPw(""); setNewEmail(s.email || ""); }}
                     className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
                   >
-                    Change password
+                    Change email / password
                   </button>
                   <button
                     type="button"
@@ -189,14 +196,20 @@ export default function ManagementPage() {
                     {busy === s.user_id && <Loader2 className="w-4 h-4 animate-spin" />} Save
                   </button>
                 </div>
-                {pwFor === s.user_id && (
+                {pwFor === s.user_id && (<>
+                  <form onSubmit={(e) => changeEmail(e, s)} className="flex flex-wrap gap-2 mb-2">
+                    <input required type="email" aria-label="Login email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className={`${inputCls} flex-1 min-w-[220px]`} autoComplete="off" />
+                    <button type="submit" disabled={busy === s.user_id || newEmail.trim().toLowerCase() === s.email} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
+                      Save email
+                    </button>
+                  </form>
                   <form onSubmit={(e) => changePassword(e, s)} className="flex flex-wrap gap-2 mb-3">
                     <PasswordInput required minLength={8} placeholder="New password (min 8)" value={newPw} onChange={(e) => setNewPw(e.target.value)} className={inputCls} wrapperClassName="flex-1 min-w-[220px]" autoComplete="new-password" />
                     <button type="submit" disabled={busy === s.user_id} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
                       Set password
                     </button>
                   </form>
-                )}
+                </>)}
                 <div className="flex flex-wrap gap-2">
                   {shown.map((p) => (
                     <label

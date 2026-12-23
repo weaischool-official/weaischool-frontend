@@ -236,10 +236,15 @@ export default function TimetablePage() {
     }
   }, [selectedClassId, BASE_STORAGE_KEY]);
 
-  // What the server keeps: period -> start / end. Breaks have no slots, so they stay in this browser.
+  // What the server keeps: period -> start / end, and the breaks of the class.
   const periodTimes = () => Object.fromEntries(
     activePeriods.filter((p) => !periodConfigs[p]?.isBreak)
       .map((p) => [p, { start: periodConfigs[p]?.startTime || null, end: periodConfigs[p]?.endTime || null }])
+  );
+
+  const breaks = () => Object.fromEntries(
+    activePeriods.filter((p) => periodConfigs[p]?.isBreak)
+      .map((p) => [p, { start: periodConfigs[p].startTime || null, end: periodConfigs[p].endTime || null, label: (periodConfigs[p].label || "").slice(0, 40) }])
   );
 
   const updatePeriodConfig = (p: number, field: keyof PeriodConfig, val: any) => {
@@ -269,7 +274,7 @@ export default function TimetablePage() {
     }
     
     try {
-      await api.put("/timetable/period-times", { class_ids: targetClasses, period_times: periodTimes() });
+      await api.put("/timetable/period-times", { class_ids: targetClasses, period_times: periodTimes(), breaks: breaks() });
     } catch (err: any) {
       toast.error(err?.response?.data?.error?.message || "Could not copy the timings. Please try again.");
       return;
@@ -358,15 +363,25 @@ export default function TimetablePage() {
   useEffect(() => {
     if (!timetableRaw) return;
     const entries = extractArray(timetableRaw) as unknown as TimetableEntry[];
-    
+    // Breaks saved on the server win over this browser's copy; null = never saved there, so the browser's copy stays
+    const saved = (timetableRaw as { breaks?: Record<string, { start: string | null; end: string | null; label: string }> | null }).breaks;
+    if (saved) {
+      setPeriodConfigs((prev) => {
+        const next: Record<number, PeriodConfig> = Object.fromEntries(Object.entries(prev).map(([p, c]) => [p, { ...c, isBreak: false }]));
+        for (const [p, b] of Object.entries(saved)) next[Number(p)] = { startTime: b.start || "", endTime: b.end || "", isBreak: true, label: b.label };
+        return next;
+      });
+    }
+    const lastBreak = Math.max(8, ...Object.keys(saved || {}).map(Number));
+
     if (entries.length === 0) {
-      setGrid(emptyGrid(8));
-      setNumPeriods(8);
+      setGrid(emptyGrid(lastBreak));
+      setNumPeriods(lastBreak);
       setSubjects([]); 
       return;
     }
 
-    let maxP = 8;
+    let maxP = lastBreak;
     for (const entry of entries) {
       if (entry.period_number > maxP) maxP = entry.period_number;
     }
@@ -472,6 +487,7 @@ export default function TimetablePage() {
         section_id: selectedSectionId || null,
         entries,
         period_times: periodTimes(),
+        breaks: breaks(),
         slots: entries.map(e => ({
           day_of_week: DAYS[e.day_of_week].toUpperCase(),
           period_number: e.period_number,
@@ -1220,7 +1236,8 @@ export default function TimetablePage() {
                                   placeholder="e.g. LUNCH BREAK" 
                                   value={periodConfigs[p]?.label || ""} 
                                   onChange={e => updatePeriodConfig(p, 'label', e.target.value)} 
-                                  className="w-full bg-amber-500/10 border border-amber-500/30 rounded-lg p-2 text-xs text-amber-100 placeholder-amber-700/50 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-all" 
+                                  maxLength={40}
+                                  className="w-full bg-amber-500/10 border border-amber-500/30 rounded-lg p-2 text-xs text-amber-900 placeholder-amber-700/50 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none transition-all" 
                                 />
                               </div>
                             )}

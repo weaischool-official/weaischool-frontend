@@ -1,6 +1,6 @@
 "use client";
 
-// Website / app login for one staff member: create it, reset its password, turn it on or off.
+// Website / app login for one staff member: create it, change its email or password, turn it on or off.
 import { PasswordInput } from "@/components/ui/password-input";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -25,6 +25,7 @@ export default function StaffLoginCard({ staffId, defaultEmail }: { staffId: str
   });
   const [email, setEmail] = useState(defaultEmail || "");
   const [password, setPassword] = useState("");
+  const [newEmail, setNewEmail] = useState<string | null>(null); // open while the login email is being changed
   const [busy, setBusy] = useState(false);
 
   const run = async (fn: () => Promise<{ data: Login }>, done: string) => {
@@ -33,6 +34,7 @@ export default function StaffLoginCard({ staffId, defaultEmail }: { staffId: str
       const res = await fn();
       qc.setQueryData(key, res.data);
       setPassword("");
+      setNewEmail(null);
       toast.success(done);
     } catch (e) {
       toast.error(errorText(e, "Could not save"));
@@ -48,6 +50,10 @@ export default function StaffLoginCard({ staffId, defaultEmail }: { staffId: str
   const reset = (e: React.FormEvent) => {
     e.preventDefault();
     run(() => api.patch(`/staff/${staffId}/login`, { password }), "Password changed.");
+  };
+  const changeEmail = (e: React.FormEvent) => {
+    e.preventDefault();
+    run(() => api.patch(`/staff/${staffId}/login`, { email: newEmail }), "Login email changed. The password stays the same.");
   };
   const toggle = () =>
     run(() => api.patch(`/staff/${staffId}/login`, { active: !login?.active }), login?.active ? "Login turned off." : "Login turned on.");
@@ -82,7 +88,18 @@ export default function StaffLoginCard({ staffId, defaultEmail }: { staffId: str
             <span className={login.active ? "text-green-700 font-medium" : "text-red-700 font-medium"}>
               {login.active ? "On" : "Off"}
             </span>
+            {newEmail === null && (
+              <button type="button" onClick={() => setNewEmail(login.email || "")} className="ml-3 text-indigo-600 hover:text-indigo-800 underline">Change email</button>
+            )}
           </p>
+          {newEmail !== null && (
+            <form onSubmit={changeEmail} className="flex flex-wrap gap-2 mb-4">
+              <input required type="email" aria-label="New login email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className={`${inputCls} flex-1 min-w-[220px]`} autoComplete="off" autoFocus />
+              <button type="submit" disabled={busy} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">Save email</button>
+              <button type="button" onClick={() => setNewEmail(null)} className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
+              <p className="w-full text-xs text-slate-500">They sign in with this email from now on. Password reset codes go to it too.</p>
+            </form>
+          )}
           <div className="flex flex-wrap gap-3 items-start">
             <form onSubmit={reset} className="flex gap-2 flex-1 min-w-[260px]">
               <PasswordInput required minLength={8} placeholder="New password (min 8)" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} wrapperClassName="flex-1" autoComplete="new-password" />
