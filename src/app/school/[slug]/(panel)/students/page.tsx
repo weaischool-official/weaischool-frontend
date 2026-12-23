@@ -135,7 +135,7 @@ export default function StudentsPage() {
       queryClient.invalidateQueries({ queryKey: ["students"] });
       toast.success("Student deleted successfully");
     },
-    onError: () => toast.error("Failed to delete student"),
+    onError: (e: any) => toast.error(e?.response?.data?.detail || "Could not delete the student"),
   });
 
   async function handleExport() {

@@ -117,7 +117,7 @@ export default function StudentDetailPage() {
       toast.success("Student deleted");
       router.push(`/school/${slug}/students`);
     },
-    onError: () => toast.error("Failed to delete"),
+    onError: (e: any) => toast.error(e?.response?.data?.detail || "Could not delete the student"),
   });
 
   // ── Photo upload mutation ──

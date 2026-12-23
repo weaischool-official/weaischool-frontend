@@ -347,6 +347,7 @@ function StudentFees({ studentId, modes, onReceipt, onOpenReceipt, onChanged }: 
                     <td className="px-3 py-2.5 text-slate-600">{niceDate(r.due_date)}</td>
                     <td className="px-3 py-2.5 text-right text-slate-700">
                       {rupees(r.net)}
+                      {r.late_fee ? <p className="text-xs text-red-700">incl. {rupees(r.late_fee)} late fee</p> : null}
                       {r.discount ? <p className="text-xs text-emerald-700" title={r.discount_reason}>−{rupees(r.discount)} off</p> : null}
                     </td>
                     <td className="px-3 py-2.5 text-right text-slate-700">{rupees(r.paid)}</td>
@@ -592,6 +593,7 @@ function SetupTab({ setup, reload }: { setup: Setup | null; reload: () => void }
   const [amtClasses, setAmtClasses] = useState<string[]>([]);
   const [amount, setAmount] = useState("");
   const [dueDay, setDueDay] = useState("10");
+  const [lateFee, setLateFee] = useState("");
   const [genDate, setGenDate] = useState(todayISO());
   const [genLabel, setGenLabel] = useState("");
   const [genClasses, setGenClasses] = useState<string[]>([]);
@@ -647,18 +649,20 @@ function SetupTab({ setup, reload }: { setup: Setup | null; reload: () => void }
       <section className={`${card} p-5`}>
         <h3 className="font-semibold text-slate-900">2. Amount per class ({setup.year.name})</h3>
         <p className="text-sm text-slate-500 mt-0.5">Pick a fee, the classes, and the amount for one due.</p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <select className={`${input} sm:col-span-3`} value={amtHead} onChange={(e) => setAmtHead(e.target.value)} aria-label="Fee type">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <select className={`${input} sm:col-span-2`} value={amtHead} onChange={(e) => setAmtHead(e.target.value)} aria-label="Fee type">
             <option value="">Choose fee type</option>
             {setup.heads.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
           </select>
-          <input className={input} inputMode="decimal" placeholder="Amount ₹" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))} aria-label="Amount" />
-          <input className={input} inputMode="numeric" placeholder="Due day (1-28)" value={dueDay} onChange={(e) => setDueDay(e.target.value.replace(/[^0-9]/g, ""))} aria-label="Due day of month" />
-          <button type="button" className={btnPrimary} disabled={!amtHead || !amtClasses.length || !amount || busy === "amt"}
-            onClick={() => run("amt", async () => { await api.post("/fees/structures", { fee_head_id: amtHead, class_ids: amtClasses, amount: Number(amount), due_day: dueDay ? Number(dueDay) : null }); return "Amounts saved"; })}>
+          <label className="text-sm text-slate-700 font-medium space-y-1.5">Amount ₹<input className={`${input} w-full`} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))} /></label>
+          <label className="text-sm text-slate-700 font-medium space-y-1.5">Due day (1-28)<input className={`${input} w-full`} inputMode="numeric" value={dueDay} onChange={(e) => setDueDay(e.target.value.replace(/[^0-9]/g, ""))} /></label>
+          <label className="text-sm text-slate-700 font-medium space-y-1.5">Late fee ₹ (optional)<input className={`${input} w-full`} inputMode="decimal" value={lateFee} onChange={(e) => setLateFee(e.target.value.replace(/[^0-9.]/g, ""))} /></label>
+          <button type="button" className={`${btnPrimary} self-end`} disabled={!amtHead || !amtClasses.length || !amount || busy === "amt"}
+            onClick={() => run("amt", async () => { await api.post("/fees/structures", { fee_head_id: amtHead, class_ids: amtClasses, amount: Number(amount), due_day: dueDay ? Number(dueDay) : null, late_fee: Number(lateFee) || 0 }); return "Amounts saved"; })}>
             Save
           </button>
         </div>
+        <p className="mt-2 text-xs text-slate-500">The late fee is added once to every due that is not fully paid by its due date, also to dues that are already late.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" className={chip(amtClasses.length === setup.classes.length && setup.classes.length > 0)}
             onClick={() => setAmtClasses(amtClasses.length === setup.classes.length ? [] : setup.classes.map((c) => c.id))}>All classes</button>
@@ -674,7 +678,7 @@ function SetupTab({ setup, reload }: { setup: Setup | null; reload: () => void }
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   {list.map((s) => (
                     <span key={s.id} className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 pl-2.5 pr-1 py-1 text-sm text-slate-700">
-                      {s.class_name}: <b className="text-slate-900">{rupees(s.amount)}</b>
+                      {s.class_name}: <b className="text-slate-900">{rupees(s.amount)}</b>{s.late_fee ? <span className="text-xs text-slate-500">+ {rupees(s.late_fee)} late</span> : null}
                       <button type="button" className="p-0.5 rounded text-slate-400 hover:text-red-600" aria-label={`Remove ${h.name} for ${s.class_name}`}
                         onClick={() => run("dels", async () => { await api.delete(`/fees/structures/${s.id}`); return "Removed"; })}>
                         <X className="w-3.5 h-3.5" />
@@ -692,7 +696,7 @@ function SetupTab({ setup, reload }: { setup: Setup | null; reload: () => void }
       <section className={`${card} p-5 lg:col-span-2`}>
         <h3 className="font-semibold text-slate-900">3. Create dues</h3>
         <p className="text-sm text-slate-500 mt-0.5">
-          Adds the fee to every active student of the chosen classes, for example &quot;April 2026&quot;. Doing it twice for the same date does not add it again.
+          Adds the fee to every active student of the chosen classes, for example &quot;April 2026&quot;. Doing it twice for the same date does not add it again. A one-time fee is added only once per student, and a yearly fee once per session.
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <label className="text-sm text-slate-700 font-medium space-y-1.5">Due date<input type="date" className={`${input} w-full`} value={genDate} onChange={(e) => setGenDate(e.target.value)} /></label>
