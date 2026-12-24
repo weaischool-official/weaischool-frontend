@@ -37,6 +37,7 @@ import { BookOpenCheck,
   BarChart3,
   ShieldCheck,
   Sparkles,
+  Replace,
 } from "lucide-react";
 
 const navItems = [
@@ -58,6 +59,7 @@ const navItems = [
   { href: "syllabus", label: "Syllabus", icon: BookOpenCheck, section: "operations", admin: true },
   { href: "ai", label: "AI Assistant", icon: Sparkles, section: "operations", admin: true },
   { href: "timetable", label: "Timetable", icon: Clock, section: "operations" },
+  { href: "substitutes", label: "Substitutes", icon: Replace, section: "operations", admin: true },
   { href: "notices", label: "Notices", icon: Bell, section: "operations" },
   { href: "messages", label: "SMS & WhatsApp", icon: MessageSquareText, section: "operations", admin: true },
   { href: "complaints", label: "Complaints", icon: MessageSquareWarning, section: "operations" },

@@ -7,7 +7,7 @@ export type ModuleState = { key: string; label: string; plan: "basic" | "advance
 
 // School panel page (URL segment) -> module key; pages not listed are core and always shown
 export const PAGE_MODULES: Record<string, string> = {
-  attendance: "attendance", fees: "fees", exams: "exams", timetable: "timetable",
+  attendance: "attendance", fees: "fees", exams: "exams", timetable: "timetable", substitutes: "timetable",
   notices: "notices", holidays: "holidays", events: "holidays", leaves: "leaves", complaints: "complaints",
   print: "print", admissions: "admissions", expenses: "expenses", salaries: "salary", inventory: "inventory",
   sales: "item_sales", "finance-reports": "finance_reports", udise: "udise", transport: "transport", messages: "messages", syllabus: "homework", ai: "ai_tools",
