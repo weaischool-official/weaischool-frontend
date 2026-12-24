@@ -7,11 +7,11 @@ export const metadata: Metadata = {
 };
 
 const EMAIL = "yashvar12356@gmail.com";
-const UPDATED = "23 December 2026";
+const UPDATED = "24 December 2026";
 
 const COLLECT: [string, string][] = [
   ["Student", "Name, date of birth, gender, photo, class, admission and roll number, contact details and address. If the school enters them: blood group, medical notes, religion, category, Aadhaar number, APAAR ID, PEN and uploaded documents."],
-  ["School record", "Attendance, homework, exam marks, report cards, leave requests, complaints, fees and receipts, transport stop."],
+  ["School record", "Attendance, homework, teachers' notes, exam and test marks, report cards, leave requests, complaints, fees and receipts, transport stop."],
   ["Parent or guardian", "Name, mobile number, email, address and relation to the student. If the school enters them: occupation, income, qualification, Aadhaar and PAN."],
   ["Teacher and staff", "Name, contact details, date of birth, photo, job details, attendance, leave and salary. If the school enters them: Aadhaar, PAN, PF and UAN numbers."],
   ["Admission form", "The details a parent types in a school's online admission form."],
