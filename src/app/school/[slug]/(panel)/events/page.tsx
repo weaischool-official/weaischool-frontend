@@ -10,13 +10,13 @@ import { byClassOrder } from "@/lib/classOrder";
 type Kind = "event" | "ptm" | "trip";
 interface SchoolEvent {
   id: string; kind: Kind; title: string; description: string; place: string; start_date: string; end_date: string;
-  start_time: string; end_time: string; reply_by: string | null; can_reply: boolean; class_ids: string[] | null;
+  start_time: string; end_time: string; reply_by: string | null; can_reply: boolean; class_ids: string[] | null; slot_minutes: number | null;
   class_names: string[]; students: number; yes: number; no: number;
 }
-interface Reply { student_id: string; name: string; roll_number: string; class_name: string; section_name: string; reply: "yes" | "no" | null; replied_name: string | null; replied_at: string | null }
-interface Form { id?: string; kind: Kind; title: string; description: string; place: string; start_date: string; end_date: string; start_time: string; end_time: string; reply_by: string; whole: boolean; class_ids: string[] }
+interface Reply { student_id: string; name: string; roll_number: string; class_name: string; section_name: string; reply: "yes" | "no" | null; replied_name: string | null; replied_at: string | null; slot: string | null }
+interface Form { id?: string; kind: Kind; title: string; description: string; place: string; start_date: string; end_date: string; start_time: string; end_time: string; reply_by: string; whole: boolean; class_ids: string[]; slot_minutes: number | null }
 
-const EMPTY: Form = { kind: "event", title: "", description: "", place: "", start_date: "", end_date: "", start_time: "", end_time: "", reply_by: "", whole: true, class_ids: [] };
+const EMPTY: Form = { kind: "event", title: "", description: "", place: "", start_date: "", end_date: "", start_time: "", end_time: "", reply_by: "", whole: true, class_ids: [], slot_minutes: null };
 const KINDS: Record<Kind, { label: string; hint: string; badge: string; yes: string; no: string }> = {
   event: { label: "Event", hint: "Sports day, annual function. Parents only see it.", badge: "bg-sky-50 text-sky-700 ring-sky-200", yes: "", no: "" },
   ptm: { label: "Parent-teacher meeting", hint: "Parents answer: coming or not coming.", badge: "bg-violet-50 text-violet-700 ring-violet-200", yes: "Coming", no: "Not coming" },
@@ -100,7 +100,7 @@ export default function EventsPage() {
                       <span className={`rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${KINDS[e.kind].badge}`}>{KINDS[e.kind].label}</span>
                     </div>
                     <p className="mt-1 text-sm text-slate-700">{when(e)}</p>
-                    <p className="text-sm text-slate-500">{e.class_ids ? `Class ${e.class_names.join(", ")}` : "Whole school"}{e.kind !== "event" && ` · answer by ${day(e.reply_by || e.start_date)}`}</p>
+                    <p className="text-sm text-slate-500">{e.class_ids ? `Class ${e.class_names.join(", ")}` : "Whole school"}{e.kind !== "event" && ` · answer by ${day(e.reply_by || e.start_date)}`}{e.slot_minutes ? ` · ${e.slot_minutes}-minute times` : ""}</p>
                     {e.description && <p className="mt-1 text-sm text-slate-500 whitespace-pre-line break-words">{e.description}</p>}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -151,18 +151,23 @@ function EventForm({ start, old, classes, onClose, onSaved }: { start: Form; old
   const [busy, setBusy] = useState(false);
   const set = (x: Partial<Form>) => setF((p) => ({ ...p, ...x }));
   const asks = f.kind !== "event";
+  const oneDay = !f.end_date || f.end_date === f.start_date;
+  const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const slot = f.kind === "ptm" ? f.slot_minutes : null;
+  const times = slot && oneDay && f.start_time && f.end_time ? Math.floor((minutes(f.end_time) - minutes(f.start_time)) / slot) : 0;
   // Same rule as the backend: these changes tell everybody and ask again
   const again = !!old && (old.start_date !== f.start_date || old.end_date !== (f.end_date || f.start_date) || old.start_time !== f.start_time || old.end_time !== f.end_time
-    || old.place !== f.place.trim() || (f.kind === "trip" && old.description !== f.description.trim()));
+    || old.place !== f.place.trim() || old.slot_minutes !== slot || (f.kind === "trip" && old.description !== f.description.trim()));
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!f.whole && !f.class_ids.length) return toast.error("Pick at least one class.");
+    if (slot && times < 1) return toast.error("Time slots need one day, a start time and an end time.");
     // Not from the counts on this page: parents may have answered since it was opened
     if (again && asks && !confirm("Answers given so far will be cleared and all parents asked again. Save?")) return;
     setBusy(true);
     const body = { kind: f.kind, title: f.title, description: f.description, place: f.place, start_date: f.start_date, end_date: f.end_date || null,
-      start_time: f.start_time, end_time: f.end_time, reply_by: (asks && f.reply_by) || null, class_ids: f.whole ? null : f.class_ids };
+      start_time: f.start_time, end_time: f.end_time, reply_by: (asks && f.reply_by) || null, class_ids: f.whole ? null : f.class_ids, slot_minutes: slot };
     try {
       if (f.id) await api.put(`/events/${f.id}`, body);
       else await api.post("/events", body);
@@ -200,6 +205,17 @@ function EventForm({ start, old, classes, onClose, onSaved }: { start: Form; old
           <label className={field}>Start time<input type="time" className={input} value={f.start_time} onChange={(e) => set({ start_time: e.target.value, ...(e.target.value ? {} : { end_time: "" }) })} /></label>
           <label className={field}>End time<input type="time" className={input} disabled={!f.start_time} value={f.end_time} onChange={(e) => set({ end_time: e.target.value })} /></label>
         </div>
+        {f.kind === "ptm" && (
+          <label className={field}>Time slots
+            <select className={input} value={f.slot_minutes ?? ""} onChange={(e) => set({ slot_minutes: Number(e.target.value) || null })}>
+              <option value="">No slots, parents come any time</option>
+              {[5, 10, 15, 20, 30].map((m) => <option key={m} value={m}>{m} minutes for each child</option>)}
+            </select>
+            {slot && <span className="block text-xs font-normal text-slate-500">{times > 0
+              ? `${times} ${times === 1 ? "time" : "times"} for each section, one child at a time. When all are taken, parents can still answer Coming without a time.`
+              : "Fill one day, a start time and an end time."}</span>}
+          </label>
+        )}
         <label className={field}>Place<input className={input} maxLength={150} value={f.place} onChange={(e) => set({ place: e.target.value })} placeholder="School ground" /></label>
         <label className={field}>Details for parents
           <textarea className={`${input} h-auto py-2`} rows={3} maxLength={2000} value={f.description} onChange={(e) => set({ description: e.target.value })}
@@ -247,6 +263,7 @@ function Answers({ event, onClose }: { event: SchoolEvent; onClose: () => void }
   const k = KINDS[event.kind];
   const count = (v: Reply["reply"]) => rows?.filter((r) => r.reply === v).length ?? 0;
   const list = rows?.filter((r) => show === "all" || r.reply === (show === "none" ? null : show));
+  if (show === "yes" && event.slot_minutes) list?.sort((a, b) => `${a.class_name}-${a.section_name}`.localeCompare(`${b.class_name}-${b.section_name}`, undefined, { numeric: true }) || (a.slot ?? "~").localeCompare(b.slot ?? "~"));
   return (
     <Modal title={`Answers: ${event.title}`} onClose={onClose}>
       {failed ? <p className="text-sm text-red-700">{failed}</p> : !rows || !list ? <Loader2 className="mx-auto w-6 h-6 animate-spin text-indigo-600" /> : (
@@ -265,7 +282,7 @@ function Answers({ event, onClose }: { event: SchoolEvent; onClose: () => void }
                     <p className="text-slate-900">{r.name} <span className="text-slate-500">· {[r.class_name, r.section_name].filter(Boolean).join("-")}{r.roll_number && `, roll ${r.roll_number}`}</span></p>
                     {r.reply && <p className="text-xs text-slate-500">{r.replied_name}, {new Date(r.replied_at!).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</p>}
                   </div>
-                  <span className={`shrink-0 font-medium ${r.reply === "yes" ? "text-emerald-700" : r.reply === "no" ? "text-rose-700" : "text-slate-400"}`}>{r.reply ? k[r.reply] : "No answer"}</span>
+                  <span className={`shrink-0 font-medium ${r.reply === "yes" ? "text-emerald-700" : r.reply === "no" ? "text-rose-700" : "text-slate-400"}`}>{r.reply ? k[r.reply] : "No answer"}{r.slot && `, ${clock(r.slot)}`}</span>
                 </li>
               ))}
             </ul>
