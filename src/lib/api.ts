@@ -377,6 +377,7 @@ export const godModeApi = {
   dashboard: () => api.get("/god-mode/dashboard"),
   // Control Room (owner only); every POST asks for the owner code (428 → OwnerCodeDialog)
   status: () => api.get("/god-mode/status"),
+  bills: () => api.get("/god-mode/bills"),
   live: () => api.get("/god-mode/live"),
   appCrashes: () => api.get("/god-mode/app-crashes"),
   schools: () => api.get("/god-mode/schools"),

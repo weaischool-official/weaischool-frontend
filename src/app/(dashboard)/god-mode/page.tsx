@@ -17,9 +17,10 @@ import { useSaSections } from "@/lib/saAccess";
 import { timeAgo } from "@/lib/utils";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-type Tab = "overview" | "traffic" | "people" | "schools" | "controls" | "internals";
+type Tab = "overview" | "bills" | "traffic" | "people" | "schools" | "controls" | "internals";
 const TABS: { id: Tab; label: string }[] = [
   { id: "overview", label: "Live status" },
+  { id: "bills", label: "APIs & bills" },
   { id: "traffic", label: "Traffic & errors" },
   { id: "people", label: "People & activity" },
   { id: "schools", label: "Schools" },
@@ -72,6 +73,7 @@ export default function ControlRoomPage() {
         ))}
       </div>
       {tab === "overview" && <Overview />}
+      {tab === "bills" && <Bills />}
       {tab === "traffic" && <Traffic />}
       {tab === "people" && <People />}
       {tab === "schools" && <Schools />}
@@ -179,6 +181,85 @@ function ServiceCard({ c }: { c: any }) {
           Open <ExternalLink className="w-3 h-3" />
         </a>
       )}
+    </div>
+  );
+}
+
+// ── APIs & bills ──────────────────────────────────────────────
+const BAR: Record<string, string> = { ok: "bg-green-500", warn: "bg-amber-500", down: "bg-red-500", off: "bg-slate-300" };
+
+function Bills() {
+  const { data, isFetching, refetch } = useQuery({
+    queryKey: ["gm-bills"], queryFn: () => godModeApi.bills().then((r) => r.data), refetchInterval: 60_000,
+  });
+  if (!data) return <p className="text-slate-500 text-sm">Reading the usage of every service…</p>;
+  const s = data.summary;
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Stat label="Over 95 % of a limit" value={s.over} tone={s.over ? "text-red-700" : "text-slate-900"} />
+        <Stat label="Over 80 % (look soon)" value={s.near} tone={s.near ? "text-amber-700" : "text-slate-900"} />
+        <Stat label="Read live" value={`${s.live} of ${s.total}`} />
+        <Stat label="On a free plan" value={`${data.items.filter((i: any) => i.cost.startsWith("₹0")).length} of ${s.total}`} />
+      </div>
+      <Box title="Every API and bill (closest to its limit first)" right={
+        <button onClick={() => refetch()} className="text-xs text-slate-500 flex items-center gap-1">
+          <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? "animate-spin" : ""}`} /> Checked {ago(data.checked_at)}
+        </button>}>
+        <p className="text-xs text-slate-500 mb-3">Amber at 80 %, red at 95 %. At 90 % you also get one email a day for that limit.</p>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          {data.items.map((i: any) => <BillCard key={i.key} i={i} />)}
+        </div>
+      </Box>
+    </div>
+  );
+}
+
+function BillCard({ i }: { i: any }) {
+  const st = STATUS[i.status] || STATUS.off;
+  return (
+    <div className={`border rounded-lg p-4 ${i.status === "down" ? "border-red-300" : i.status === "warn" ? "border-amber-300" : "border-slate-200"}`}>
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="font-medium text-sm text-slate-900 flex items-center gap-2">
+            <span className={`w-2.5 h-2.5 rounded-full ${st.dot}`} /> {i.name}
+          </p>
+          <p className="text-xs text-slate-500 mt-0.5">{i.what}</p>
+        </div>
+        <span className={`text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap ${i.live ? "bg-green-50 text-green-700" : "bg-slate-100 text-slate-500"}`}>
+          {i.live ? "Live" : "Plan only"}
+        </span>
+      </div>
+      <p className="text-xs text-slate-700 mt-2"><span className="font-medium">{i.plan}</span> · {i.cost}</p>
+      {i.meters.map((m: any) => (
+        <div key={m.label} className="mt-3">
+          <div className="flex justify-between text-xs">
+            <span className="text-slate-600">{m.label}</span>
+            <span className={`font-medium ${(STATUS[m.status] || STATUS.off).text}`}>
+              {m.used ?? "?"} / {m.limit?.toLocaleString("en-IN")} {m.unit} {m.pct != null && `· ${m.pct} %`}
+            </span>
+          </div>
+          <div className="h-2 bg-slate-100 rounded-full mt-1 overflow-hidden">
+            <div className={`h-full ${BAR[m.status] || BAR.off}`} style={{ width: `${Math.min(100, m.pct ?? 0)}%` }} />
+          </div>
+          {m.note && <p className="text-[11px] text-slate-400 mt-0.5">{m.note}</p>}
+        </div>
+      ))}
+      {i.notes.length > 0 && (
+        <ul className="mt-2 space-y-0.5 list-disc pl-4">
+          {i.notes.map((n: string) => <li key={n} className="text-xs text-slate-600">{n}</li>)}
+        </ul>
+      )}
+      <div className="flex gap-4 mt-3">
+        <a href={i.link} target="_blank" rel="noreferrer" className="text-xs text-indigo-600 inline-flex items-center gap-1">
+          Usage <ExternalLink className="w-3 h-3" />
+        </a>
+        {i.upgrade && (
+          <a href={i.upgrade} target="_blank" rel="noreferrer" className="text-xs text-indigo-600 inline-flex items-center gap-1">
+            Billing / upgrade <ExternalLink className="w-3 h-3" />
+          </a>
+        )}
+      </div>
     </div>
   );
 }
