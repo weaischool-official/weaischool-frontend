@@ -206,16 +206,17 @@ function Bills() {
         <button onClick={() => refetch()} className="text-xs text-slate-500 flex items-center gap-1">
           <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? "animate-spin" : ""}`} /> Checked {ago(data.checked_at)}
         </button>}>
-        <p className="text-xs text-slate-500 mb-3">Amber at 80 %, red at 95 %. At 90 % you also get one email a day for that limit.</p>
+        <p className="text-xs text-slate-500 mb-3">Amber at 80 %, red at 95 %. At 90 % you also get one email a day for that limit.
+          Pause stops a paid service for every school or one school; it asks for a reason and your approval code.</p>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          {data.items.map((i: any) => <BillCard key={i.key} i={i} />)}
+          {data.items.map((i: any) => <BillCard key={i.key} i={i} schools={data.schools} />)}
         </div>
       </Box>
     </div>
   );
 }
 
-function BillCard({ i }: { i: any }) {
+function BillCard({ i, schools }: { i: any; schools: { id: string; name: string }[] }) {
   const st = STATUS[i.status] || STATUS.off;
   return (
     <div className={`border rounded-lg p-4 ${i.status === "down" ? "border-red-300" : i.status === "warn" ? "border-amber-300" : "border-slate-200"}`}>
@@ -250,15 +251,78 @@ function BillCard({ i }: { i: any }) {
           {i.notes.map((n: string) => <li key={n} className="text-xs text-slate-600">{n}</li>)}
         </ul>
       )}
-      <div className="flex gap-4 mt-3">
-        <a href={i.link} target="_blank" rel="noreferrer" className="text-xs text-indigo-600 inline-flex items-center gap-1">
-          Usage <ExternalLink className="w-3 h-3" />
-        </a>
+      {i.pause && <PausePanel p={i.pause} schools={schools} />}
+      <div className="flex flex-wrap items-center gap-2 mt-3">
         {i.upgrade && (
-          <a href={i.upgrade} target="_blank" rel="noreferrer" className="text-xs text-indigo-600 inline-flex items-center gap-1">
-            Billing / upgrade <ExternalLink className="w-3 h-3" />
+          <a href={i.upgrade} target="_blank" rel="noreferrer"
+            className="text-xs font-medium bg-indigo-600 text-white rounded-md px-3 py-1.5 inline-flex items-center gap-1 hover:bg-indigo-700">
+            Pay / billing <ExternalLink className="w-3 h-3" />
           </a>
         )}
+        <a href={i.link} target="_blank" rel="noreferrer"
+          className="text-xs border border-slate-200 rounded-md px-3 py-1.5 text-slate-700 inline-flex items-center gap-1 hover:bg-slate-50">
+          Usage <ExternalLink className="w-3 h-3" />
+        </a>
+        {i.panel && (
+          <Link href={i.panel} className="text-xs border border-slate-200 rounded-md px-3 py-1.5 text-slate-700 hover:bg-slate-50">
+            Settings page
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function PausePanel({ p, schools }: { p: any; schools: { id: string; name: string }[] }) {
+  const qc = useQueryClient();
+  const [school, setSchool] = useState("");
+  const [busy, setBusy] = useState("");
+  const pausedIds = new Set(p.schools.map((s: any) => s.id));
+  const run = async (id: string, question: string, data: { tenant_id?: string; paused: boolean }) => {
+    const reason = askReason(question);
+    if (!reason) return;
+    setBusy(id);
+    try {
+      toast.success((await godModeApi.pauseService({ service: p.service, reason, ...data })).data.message);
+      setSchool("");
+      qc.invalidateQueries({ queryKey: ["gm-bills"] });
+    } catch (e) { toast.error(errorText(e, "Could not do it")); } finally { setBusy(""); }
+  };
+  return (
+    <div className={`mt-3 rounded-lg p-3 ${p.all ? "bg-red-50 border border-red-200" : "bg-slate-50"}`}>
+      <div className="flex items-center justify-between gap-2">
+        <p className={`text-xs font-medium ${p.all ? "text-red-700" : "text-slate-700"}`}>
+          {p.all ? "Paused for every school" : p.schools.length ? `Paused for ${p.schools.length} school(s)` : "Running for every school"}
+        </p>
+        <button disabled={!!busy} onClick={() => run("all", p.all ? "Start it again for every school?" : "Pause it for EVERY school?", { paused: !p.all })}
+          className={`text-xs rounded-md px-2.5 py-1 inline-flex items-center gap-1 disabled:opacity-50 ${p.all
+            ? "bg-green-600 text-white hover:bg-green-700" : "border border-red-300 text-red-700 hover:bg-red-50"}`}>
+          {busy === "all" ? <Loader2 className="w-3 h-3 animate-spin" /> : <Power className="w-3 h-3" />}
+          {p.all ? "Start for all" : "Pause for all"}
+        </button>
+      </div>
+      {p.schools.length > 0 && (
+        <ul className="mt-2 space-y-1">
+          {p.schools.map((s: any) => (
+            <li key={s.id} className="flex items-center justify-between text-xs text-slate-600">
+              <span>Paused: {s.name}</span>
+              <button disabled={!!busy} onClick={() => run(s.id, `Start it again for ${s.name}?`, { tenant_id: s.id, paused: false })}
+                className="text-green-700 hover:underline disabled:opacity-50">{busy === s.id ? "…" : "Start"}</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex gap-2 mt-2">
+        <select value={school} onChange={(e) => setSchool(e.target.value)} aria-label="School to pause"
+          className="flex-1 min-w-0 text-xs border border-slate-200 rounded-md px-2 py-1 bg-white">
+          <option value="">Pause for one school…</option>
+          {schools.filter((s) => !pausedIds.has(s.id)).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </select>
+        <button disabled={!school || !!busy}
+          onClick={() => run("one", `Pause it for ${schools.find((s) => s.id === school)?.name}?`, { tenant_id: school, paused: true })}
+          className="text-xs border border-red-300 text-red-700 rounded-md px-2.5 py-1 hover:bg-red-50 disabled:opacity-40">
+          {busy === "one" ? "…" : "Pause"}
+        </button>
       </div>
     </div>
   );
