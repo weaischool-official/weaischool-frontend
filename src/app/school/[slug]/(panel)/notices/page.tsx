@@ -13,7 +13,9 @@ import {
   Send,
   Bell,
   Paperclip,
+  Pencil,
   Sparkles,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import api, { API_BASE_URL } from "@/lib/api";
@@ -41,7 +43,14 @@ interface Notice {
   created_at: string;
   creator_name: string;
   attachments: Attachment[];
+  sent_to: string | null; // class notice: "5" or "5-A"
+  can_delete: boolean; // also: may correct it
 }
+
+interface SchoolClass { id: string; name: string; sections?: { id: string; name: string }[] }
+
+const AUDIENCE: Record<string, string> = { all: "Everyone", staff: "Staff", parents: "Parents", students: "Students" };
+const sentTo = (n: Notice) => (n.sent_to ? `Class ${n.sent_to}` : AUDIENCE[n.audience] || n.audience);
 
 export default function NoticesPage() {
   const params = useParams();
@@ -55,7 +64,12 @@ export default function NoticesPage() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [noticeType, setNoticeType] = useState("general");
-  const [audience, setAudience] = useState("all");
+  const [audience, setAudience] = useState("all"); // or "class": one class or section
+  const [classes, setClasses] = useState<SchoolClass[]>([]);
+  const [classId, setClassId] = useState("");
+  const [sectionId, setSectionId] = useState(""); // "" = the whole class
+  const sections = classes.find((c) => c.id === classId)?.sections || [];
+  const [editing, setEditing] = useState<Notice | null>(null);
   const [files, setFiles] = useState<Attachment[]>([]);
   const [uploading, setUploading] = useState(false);
 
@@ -70,7 +84,7 @@ export default function NoticesPage() {
   const writeWithAi = async () => {
     setWriting(true);
     try {
-      const d = await aiGenerate({ tool: "notice", text: content, options: { audience, language } });
+      const d = await aiGenerate({ tool: "notice", text: content, options: { audience: audience === "class" ? "parents" : audience, language } });
       setPoints(content);
       if (d.heading) setTitle(d.heading);
       setContent(d.body || d.output);
@@ -97,6 +111,37 @@ export default function NoticesPage() {
   useEffect(() => {
     fetchNotices();
   }, [slug]);
+
+  const openForm = (n?: Notice) => {
+    setEditing(n || null);
+    setTitle(n?.title || "");
+    setContent(n?.content || "");
+    setNoticeType(n?.notice_type || "general");
+    setAudience("all");
+    setClassId("");
+    setSectionId("");
+    setFiles(n?.attachments || []);
+    setPoints(null);
+    setIsModalOpen(true);
+    if (!n && !classes.length) {
+      api.get("/classes").then((r) => {
+        const d = r.data?.data ?? r.data;
+        setClasses(Array.isArray(d) ? d : d?.items || []);
+      }).catch(() => toast.error("Could not load the classes"));
+    }
+  };
+
+  const remove = async (n: Notice) => {
+    if (!confirm(`Delete "${n.title}"? It disappears from every app and from this page. A notification that already reached a phone cannot be called back.`)) return;
+    try {
+      await api.delete(`/notices/${n.id}`);
+      toast.success("Notice deleted.");
+      await fetchNotices();
+    } catch (error: any) {
+      const detail = error?.response?.data?.detail || error?.response?.data?.error?.message;
+      toast.error(typeof detail === "string" ? detail : "Could not delete the notice");
+    }
+  };
 
   const attach = async (picked: File[]) => {
     const room = MAX_FILES - files.length;
@@ -126,25 +171,22 @@ export default function NoticesPage() {
       toast.error("Title and message content are required.");
       return;
     }
+    if (!editing && audience === "class" && !classId) {
+      toast.error("Please pick the class.");
+      return;
+    }
 
     try {
       setSubmitting(true);
-      await api.post("/notices/", {
-        title: title.trim(),
-        content: content.trim(),
-        notice_type: noticeType,
-        audience,
-        attachments: files,
+      const body = { title: title.trim(), content: content.trim(), notice_type: noticeType, attachments: files };
+      if (editing) await api.patch(`/notices/${editing.id}`, body);
+      else await api.post("/notices/", {
+        ...body,
+        ...(audience === "class" ? { audience: "parents", class_id: classId, section_id: sectionId || null } : { audience }),
       });
 
-      toast.success("Notice broadcasted successfully!");
+      toast.success(editing ? "Notice corrected." : "Notice broadcasted successfully!");
       setIsModalOpen(false);
-      setTitle("");
-      setContent("");
-      setNoticeType("general");
-      setAudience("all");
-      setFiles([]);
-      setPoints(null);
       await fetchNotices();
     } catch (error: any) {
       console.error("Failed to create notice:", error);
@@ -203,7 +245,7 @@ export default function NoticesPage() {
         </div>
         <button
           type="button"
-          onClick={() => setIsModalOpen(true)}
+          onClick={() => openForm()}
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition-all"
         >
           <Plus className="w-4 h-4" />
@@ -227,7 +269,7 @@ export default function NoticesPage() {
           </p>
           <button
             type="button"
-            onClick={() => setIsModalOpen(true)}
+            onClick={() => openForm()}
             className="mt-6 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
           >
             <Plus className="w-4 h-4" />
@@ -252,7 +294,7 @@ export default function NoticesPage() {
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-700">
                   <Users className="w-3 h-3" />
-                  {notice.audience}
+                  {sentTo(notice)}
                 </span>
               </div>
 
@@ -288,6 +330,16 @@ export default function NoticesPage() {
                     : "—"}
                 </span>
               </div>
+              {notice.can_delete && (
+                <div className="mt-3 flex gap-2">
+                  <button type="button" onClick={() => openForm(notice)} aria-label={`Edit ${notice.title}`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                    <Pencil className="h-3.5 w-3.5" /> Edit
+                  </button>
+                  <button type="button" onClick={() => remove(notice)} aria-label={`Delete ${notice.title}`} className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50">
+                    <Trash2 className="h-3.5 w-3.5" /> Delete
+                  </button>
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -308,8 +360,8 @@ export default function NoticesPage() {
                   <Send className="h-5 w-5 text-indigo-700" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-foreground">Broadcast Message</h2>
-                  <p className="text-xs text-slate-500">Send to school audience</p>
+                  <h2 className="text-base font-bold text-foreground">{editing ? "Correct the notice" : "Broadcast Message"}</h2>
+                  <p className="text-xs text-slate-500">{editing ? `Sent to: ${sentTo(editing)}. No new notification is sent. For other people, send a new notice.` : "Send to school audience"}</p>
                 </div>
               </div>
               <button
@@ -340,7 +392,7 @@ export default function NoticesPage() {
                       <option value="holiday">Holiday Notice</option>
                     </select>
                   </div>
-                  <div className="space-y-1.5">
+                  {!editing && <div className="space-y-1.5">
                     <label className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                       Send To
                     </label>
@@ -353,8 +405,22 @@ export default function NoticesPage() {
                       <option value="staff">Only Staff & Teachers</option>
                       <option value="parents">Only Parents</option>
                       <option value="students">Only Students</option>
+                      <option value="class">One class or section</option>
                     </select>
-                  </div>
+                  </div>}
+                  {!editing && audience === "class" && (
+                    <>
+                      <select aria-label="Class" value={classId} onChange={(e) => { setClassId(e.target.value); setSectionId(""); }} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-foreground outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30">
+                        <option value="">Pick the class</option>
+                        {classes.map((c) => <option key={c.id} value={c.id}>Class {c.name}</option>)}
+                      </select>
+                      <select aria-label="Section" value={sectionId} onChange={(e) => setSectionId(e.target.value)} disabled={!classId} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-foreground outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30">
+                        <option value="">All sections</option>
+                        {sections.map((s) => <option key={s.id} value={s.id}>Section {s.name}</option>)}
+                      </select>
+                      <p className="text-xs text-slate-500 sm:col-span-2">Only the students and parents of this class see it and get the notification.</p>
+                    </>
+                  )}
                 </div>
 
                 <div className="space-y-1.5">
@@ -456,12 +522,12 @@ export default function NoticesPage() {
                   {submitting ? (
                     <>
                       <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-white" />
-                      Sending...
+                      {editing ? "Saving..." : "Sending..."}
                     </>
                   ) : (
                     <>
                       <Send className="h-4 w-4" />
-                      Send Broadcast
+                      {editing ? "Save changes" : "Send Broadcast"}
                     </>
                   )}
                 </button>
