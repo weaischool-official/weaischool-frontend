@@ -22,6 +22,8 @@ interface Paper {
 interface Progress { section_id: string; section_name: string; subject_id: string; subject_name: string; students: number; entered: number; teachers: string; complete: boolean }
 interface Result { student_id: string; student_name: string; roll_number: string; section_name: string; total_obtained: number; total_max: number; percentage: number; grade: string; class_rank: number | null; result_status: string; final_percentage?: number | null; final_grade?: string | null; final_rank?: number | null }
 interface Final { formula: string; waiting: string; uncounted: string[]; ready: boolean }
+interface CardNote { student_id: string; student_name: string; roll_number: string; grades: Record<string, string>; remark: string; dirty?: boolean }
+interface CardSheet { areas: string[]; grades: string[]; students: CardNote[] }
 interface Stats { students: number; entered: number; absent: number; appeared: number; average: number | null; average_percent: number | null; highest: number | null; lowest: number | null; passed: number | null; pass_percent: number | null }
 interface PaperStats extends Stats { subject_id: string; subject_name: string; max_marks: number; pass_marks: number; sections: (Stats & { section_id: string; section_name: string; teachers: string })[] }
 interface SheetStudent { student_id: string; student_name: string; roll_number: string; theory_marks: number | null; practical_marks: number | null; total_marks: number | null; grade: string | null; is_absent: boolean; remarks: string }
@@ -228,7 +230,7 @@ function CreateExam({ onDone }: { onDone: () => void }) {
 }
 
 function ExamDetail({ exam, onBack, onChanged }: { exam: Exam; onBack: () => void; onChanged: () => void }) {
-  const [tab, setTab] = useState<"sheet" | "marks" | "results" | "analysis">("sheet");
+  const [tab, setTab] = useState<"sheet" | "marks" | "remarks" | "results" | "analysis">("sheet");
   return (
     <div className="max-w-7xl mx-auto">
       <button type="button" onClick={onBack} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-foreground mb-4">
@@ -237,7 +239,7 @@ function ExamDetail({ exam, onBack, onChanged }: { exam: Exam; onBack: () => voi
       <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{exam.name} · {exam.class_name}</h1>
       <p className="text-sm text-slate-500 mt-1">{exam.exam_type} · {fmtDate(exam.start_date)} – {fmtDate(exam.end_date)}</p>
       <div className="flex flex-wrap gap-2 my-5">
-        {([["sheet", "Date sheet"], ["marks", "Marks entry"], ["results", "Results"], ["analysis", "Analysis"]] as const).map(([k, l]) => (
+        {([["sheet", "Date sheet"], ["marks", "Marks entry"], ["remarks", "Remarks & grades"], ["results", "Results"], ["analysis", "Analysis"]] as const).map(([k, l]) => (
           <button key={k} type="button" onClick={() => setTab(k)}
             className={`rounded-lg px-4 py-2 text-sm font-medium border ${tab === k ? "bg-indigo-600 border-indigo-500 text-white" : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-100"}`}>
             {l}
@@ -246,6 +248,7 @@ function ExamDetail({ exam, onBack, onChanged }: { exam: Exam; onBack: () => voi
       </div>
       {tab === "sheet" && <DateSheet exam={exam} onChanged={onChanged} />}
       {tab === "marks" && <MarksProgress exam={exam} />}
+      {tab === "remarks" && <CardNotes exam={exam} />}
       {tab === "results" && <Results exam={exam} onChanged={onChanged} />}
       {tab === "analysis" && <Analysis exam={exam} />}
     </div>
@@ -545,6 +548,88 @@ function MarksSheet({ exam, p, onClose }: { exam: Exam; p: Progress; onClose: ()
   );
 }
 
+/** Class teacher's remark and co-scholastic grades (Art, Discipline...) printed on the report card */
+function CardNotes({ exam }: { exam: Exam }) {
+  const [sections, setSections] = useState<{ id: string; name: string }[] | null>(null);
+  const [section, setSection] = useState("");
+  const [s, setS] = useState<CardSheet | null>(null);
+  const [saving, setSaving] = useState(false);
+  const url = `/exam-portal/exams/${exam.id}/card-notes`;
+
+  useEffect(() => {
+    api.get(`/sections`, { params: { class_id: exam.class_id } }).then((r) => { const l = list(r.data); setSections(l); setSection(l[0]?.id || ""); })
+      .catch((e) => toast.error(errMsg(e, "Failed to load sections")));
+  }, [exam.class_id]);
+  useEffect(() => {
+    if (!section) return;
+    let old = false;
+    api.get(url, { params: { section_id: section } }).then((r) => { if (!old) setS(r.data.data); }).catch((e) => toast.error(errMsg(e, "Failed to load remarks")));
+    return () => { old = true; };
+  }, [url, section]);
+
+  const dirty = s?.students.filter((x) => x.dirty) || [];
+  const set = (i: number, patch: Partial<CardNote>) => setS((x) => x && { ...x, students: x.students.map((n, j) => (j === i ? { ...n, ...patch, dirty: true } : n)) });
+  const save = async () => {
+    try {
+      setSaving(true);
+      const r = await api.post(url, { section_id: section, notes: dirty.map(({ student_id, grades, remark }) => ({ student_id, grades, remark })) });
+      setS(r.data.data);
+      toast.success("Saved");
+    } catch (e) {
+      toast.error(errMsg(e, "Could not save"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (sections && !sections.length) return <p className="text-sm text-slate-500 p-4">This class has no section yet.</p>;
+  return (
+    <div className={`${card} p-4`}>
+      <p className="text-sm text-slate-700">Printed on the report card. The class teacher can also fill this in the app: Exams &amp; Marks &gt; Report cards.</p>
+      <p className="text-xs text-slate-500 mt-1 mb-3">{exam.is_result_published ? "Results are published: the teacher cannot change this any more, you can. Parents see a change at once." : "The teacher can change this until the results are published."} The areas and grades are set in Exams &gt; Settings.</p>
+      {(sections?.length || 0) > 1 && (
+        <select aria-label="Section" className={`${input} mb-3`} value={section}
+          onChange={(e) => { if (dirty.length && !confirm("Leave this section without saving?")) return; setS(null); setSection(e.target.value); }}>
+          {sections!.map((x) => <option key={x.id} value={x.id}>Section {x.name}</option>)}
+        </select>
+      )}
+      {!s ? <div className="flex justify-center py-10"><Loader2 className="h-7 w-7 animate-spin text-indigo-700" /></div> : !s.students.length ? (
+        <p className="text-sm text-slate-500">No students in this section.</p>
+      ) : (
+        <>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm min-w-[640px]">
+              <thead className="text-left text-xs uppercase text-slate-500 align-bottom">
+                <tr><th className="p-2">Roll</th><th className="p-2">Student</th>{s.areas.map((a) => <th key={a} className="p-2 max-w-[120px]">{a}</th>)}<th className="p-2">Class teacher&apos;s remark</th></tr>
+              </thead>
+              <tbody>
+                {s.students.map((n, i) => (
+                  <tr key={n.student_id} className="border-t border-slate-200">
+                    <td className="p-2 text-slate-500">{n.roll_number}</td>
+                    <td className="p-2 text-foreground whitespace-nowrap">{n.student_name}</td>
+                    {s.areas.map((a) => (
+                      <td key={a} className="p-2">
+                        <select aria-label={`${a}, ${n.student_name}`} className={input} value={n.grades[a] || ""} onChange={(e) => set(i, { grades: { ...n.grades, [a]: e.target.value } })}>
+                          <option value="">—</option>
+                          {[...s.grades, ...(n.grades[a] && !s.grades.includes(n.grades[a]) ? [n.grades[a]] : [])].map((g) => <option key={g}>{g}</option>)}
+                        </select>
+                      </td>
+                    ))}
+                    <td className="p-2"><input aria-label={`Remark, ${n.student_name}`} maxLength={250} className={`${input} w-full min-w-[260px]`} value={n.remark} placeholder="e.g. Hard working, reads well" onChange={(e) => set(i, { remark: e.target.value })} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <button type="button" disabled={saving || !dirty.length} onClick={save} className={`${btn} mt-4 bg-indigo-600 text-white hover:bg-indigo-700`}>
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
 function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
   const [today] = useState(() => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10)); // IST
   const [rows, setRows] = useState<Result[] | null>(null);
@@ -723,6 +808,7 @@ function ExamSettings({ onBack }: { onBack: () => void }) {
       <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Exam settings</h1>
       <ExamTypes />
       <Grading />
+      <CoScholastic />
     </div>
   );
 }
@@ -772,6 +858,35 @@ function ExamTypes() {
               onClick={() => run(async () => { await api.post("/exam-types", { name: add.name.trim(), short_name: add.short_name.trim() || null }); setAdd({ name: "", short_name: "" }); }, "Exam type added")}
               className={`${btn} bg-indigo-600 text-white hover:bg-indigo-700`}><Plus className="w-4 h-4" /> Add</button>
           </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CoScholastic() {
+  const [f, setF] = useState<{ areas: string; grades: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const show = (r: any) => { const d = body(r); setF({ areas: d.areas.join("\n"), grades: d.grades.join(", ") }); };
+  useEffect(() => { api.get("/exam-portal/co-scholastic").then(show).catch((e) => toast.error(errMsg(e, "Failed to load co-scholastic areas"))); }, []);
+  const save = async () => {
+    try { setBusy(true); show(await api.put("/exam-portal/co-scholastic", { areas: f!.areas.split("\n"), grades: f!.grades.split(",") })); toast.success("Co-scholastic areas saved"); }
+    catch (e) { toast.error(errMsg(e, "Could not save")); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className={`${card} p-5`}>
+      <h2 className="text-lg font-semibold text-foreground">Co-scholastic areas</h2>
+      <p className="text-xs text-slate-500 mb-3">The class teacher gives each student a grade in these for every exam, and they print on the report card. At most 8. Leave the list empty if your school does not use them. Grades already given stay on their cards.</p>
+      {!f ? <Loader2 className="h-6 w-6 animate-spin text-indigo-700" /> : (
+        <div className="space-y-3">
+          <label className="block text-xs text-slate-500">Areas, one per line
+            <textarea rows={6} className={`${input} block mt-1 w-full max-w-md`} value={f.areas} onChange={(e) => setF({ ...f, areas: e.target.value })} />
+          </label>
+          <label className="block text-xs text-slate-500">Grades, best first, with a comma between
+            <input className={`${input} block mt-1 w-full max-w-md`} value={f.grades} onChange={(e) => setF({ ...f, grades: e.target.value })} />
+          </label>
+          <button type="button" disabled={busy} onClick={save} className={`${btn} bg-indigo-600 text-white hover:bg-indigo-700`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save</button>
         </div>
       )}
     </div>
