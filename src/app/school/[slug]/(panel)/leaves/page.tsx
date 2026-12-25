@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { CalendarOff, Check, X, Loader2 } from "lucide-react";
+import { CalendarOff, Check, Plus, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
 
@@ -21,6 +21,11 @@ interface StaffLeave {
   earned_leave_balance: number | null;
 }
 
+type StaffRow = { id: string; name: string; employee_id: string; casual: number | null; sick: number | null; earned: number | null };
+const TYPES = ["casual", "sick", "earned", "unpaid", "maternity", "paternity", "compensatory", "other"];
+const FIELD = "mt-1 w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-foreground placeholder:text-slate-500 focus:outline-none focus:border-indigo-500";
+const LABEL = "block text-xs font-semibold text-slate-600";
+
 const FILTERS = [
   { value: "", label: "All" },
   { value: "pending", label: "Pending" },
@@ -39,12 +44,79 @@ const STATUS_CLASS: Record<string, string> = {
 const day = (d?: string | null) =>
   d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
 
+// Leave for somebody who phoned or told the office: approved at once
+function AddLeave({ onSaved, onClose }: { onSaved: () => void; onClose: () => void }) {
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const [staff, setStaff] = useState<StaffRow[]>([]);
+  const [f, setF] = useState({ staff_id: "", leave_type: "casual", from_date: today, to_date: today, reason: "" });
+  const [saving, setSaving] = useState(false);
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
+  const who = staff.find((s) => s.id === f.staff_id);
+
+  useEffect(() => {
+    api.get("/leaves/staff").then((r) => setStaff(r.data.data)).catch(() => toast.error("Could not load the staff list"));
+  }, []);
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setSaving(true);
+      await api.post("/leaves/", f);
+      toast.success("Leave added");
+      onSaved();
+    } catch (err: any) {
+      const d = err?.response?.data?.detail;
+      toast.error(typeof d === "string" ? d : "Could not add the leave");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={save} className="mb-6 rounded-2xl border border-slate-200 bg-white p-5">
+      <h2 className="text-base font-bold text-foreground">Add leave</h2>
+      <p className="text-xs text-slate-500 mt-1">For staff who phoned or told the office. The leave is approved at once and marked in staff attendance.</p>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <label className={LABEL}>Staff member
+          <select required value={f.staff_id} onChange={set("staff_id")} className={FIELD}>
+            <option value="">Choose…</option>
+            {staff.map((s) => <option key={s.id} value={s.id}>{s.name}{s.employee_id ? ` (${s.employee_id})` : ""}</option>)}
+          </select>
+        </label>
+        <label className={LABEL}>Type
+          <select value={f.leave_type} onChange={set("leave_type")} className={`${FIELD} capitalize`}>
+            {TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+        </label>
+        <label className={LABEL}>From
+          <input type="date" required value={f.from_date} className={FIELD}
+            onChange={(e) => setF((x) => ({ ...x, from_date: e.target.value, to_date: x.to_date < e.target.value ? e.target.value : x.to_date }))} />
+        </label>
+        <label className={LABEL}>To
+          <input type="date" required min={f.from_date} value={f.to_date} onChange={set("to_date")} className={FIELD} />
+        </label>
+        <label className={`${LABEL} sm:col-span-2 lg:col-span-4`}>Reason
+          <input required minLength={3} maxLength={1000} value={f.reason} onChange={set("reason")} placeholder="For example: phoned at 7:30, has fever" className={FIELD} />
+        </label>
+      </div>
+      {who && <p className="mt-3 text-xs text-slate-500">Balance left: Casual {who.casual ?? "–"} · Sick {who.sick ?? "–"} · Earned {who.earned ?? "–"}</p>}
+      <div className="mt-4 flex gap-2">
+        <button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
+          {saving && <Loader2 className="w-4 h-4 animate-spin" />} Add leave
+        </button>
+        <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Close</button>
+      </div>
+    </form>
+  );
+}
+
 export default function StaffLeavesPage() {
   const [items, setItems] = useState<StaffLeave[]>([]);
   const [filter, setFilter] = useState("pending");
   const [loading, setLoading] = useState(true);
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
 
   const load = async () => {
     try {
@@ -104,10 +176,13 @@ export default function StaffLeavesPage() {
           </div>
           <div>
             <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">Staff Leaves</h1>
-            <p className="text-sm text-slate-500 mt-1">Leave applied by teachers from the app</p>
+            <p className="text-sm text-slate-500 mt-1">Leave applied by teachers from the app or added by the office</p>
           </div>
         </div>
         <div className="flex gap-2 flex-wrap">
+          <button type="button" onClick={() => setAdding(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700">
+            <Plus className="h-4 w-4" /> Add leave
+          </button>
           {FILTERS.map((f) => (
             <button
               key={f.value}
@@ -124,6 +199,8 @@ export default function StaffLeavesPage() {
           ))}
         </div>
       </div>
+
+      {adding && <AddLeave onClose={() => setAdding(false)} onSaved={() => { setAdding(false); if (filter !== "approved") setFilter("approved"); else load(); }} />}
 
       {loading ? (
         <div className="flex justify-center py-24">
