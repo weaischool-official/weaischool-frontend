@@ -623,9 +623,16 @@ function DuesTab({ setup }: { setup: Setup | null; onPick: () => void }) {
   const remind = async () => {
     if (!picked.length) return;
     setBusy(true);
+    let sent = 0, recent = 0, unreached = 0;
     try {
-      const res = await api.post("/fees/remind", { student_ids: picked });
-      toast.success(res.data.message || "Reminders sent");
+      for (let i = 0; i < picked.length; i += 300) { // the server takes no more at once
+        const d = (await api.post("/fees/remind", { student_ids: picked.slice(i, i + 300) })).data.data;
+        sent += d.reminded;
+        recent += d.recent.length;
+        unreached += d.unreached.length;
+      }
+      (sent ? toast.success : toast.info)([sent && `Reminder sent for ${sent} student${sent === 1 ? "" : "s"}`, recent && `${recent} already had one today`,
+        unreached && `${unreached} could not be reached (no app), please call`].filter(Boolean).join(". ") || "Nothing to pay any more");
       setPicked([]);
     } catch (e) {
       toast.error(err(e, "Could not send reminders"));
