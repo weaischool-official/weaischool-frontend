@@ -6,10 +6,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Loader2, Search, X } from "lucide-react";
 import { studentApi } from "@/lib/api";
 
-type Hit = { id: string; full_name: string; admission_number: string; roll_number: string | null; status: string; class_section?: string | null };
+export type Hit = { id: string; full_name: string; admission_number: string; roll_number: string | null; status: string; class_section?: string | null };
 
-// Find any student of the school by name or admission number, without picking a class first
-export function StudentQuickSearch({ slug }: { slug: string }) {
+// Find any student of the school by name or admission number, without picking a class first.
+// Opens the student's page, or hands the student to onPick.
+export function StudentQuickSearch({ slug, onPick }: { slug: string; onPick?: (s: Hit) => void }) {
   const [text, setText] = useState("");
   const [term, setTerm] = useState("");
   const [open, setOpen] = useState(false);
@@ -61,10 +62,8 @@ export function StudentQuickSearch({ slug }: { slug: string }) {
             <p className="px-3 py-3 text-sm text-slate-500">No student found.</p>
           ) : (
             <ul className="max-h-80 overflow-y-auto divide-y divide-slate-100">
-              {data.map((s) => (
-                <li key={s.id}>
-                  <Link href={`/school/${slug}/students/${s.id}`} onClick={() => setOpen(false)}
-                    className="block px-3 py-2 hover:bg-indigo-50">
+              {data.map((s) => {
+                const row = <>
                     <div className="flex items-center gap-2">
                       <p className="flex-1 min-w-0 text-sm font-medium text-slate-900 truncate">{s.full_name}</p>
                       <span className="flex-shrink-0 text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">
@@ -75,9 +74,17 @@ export function StudentQuickSearch({ slug }: { slug: string }) {
                       Adm. {s.admission_number}{s.roll_number ? ` · Roll ${s.roll_number}` : ""}
                       {s.status && s.status.toLowerCase() !== "active" ? ` · ${s.status}` : ""}
                     </p>
-                  </Link>
-                </li>
-              ))}
+                </>;
+                return (
+                  <li key={s.id}>
+                    {onPick ? (
+                      <button type="button" onClick={() => { setOpen(false); setText(""); setTerm(""); onPick(s); }} className="block w-full px-3 py-2 text-left hover:bg-indigo-50">{row}</button>
+                    ) : (
+                      <Link href={`/school/${slug}/students/${s.id}`} onClick={() => setOpen(false)} className="block px-3 py-2 hover:bg-indigo-50">{row}</Link>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

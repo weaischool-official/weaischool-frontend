@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import { CalendarOff, Check, Plus, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
+import { StudentLeaves } from "./StudentLeaves";
+import { day, FIELD, FILTERS, LABEL, STATUS_CLASS } from "./shared";
 
 interface StaffLeave {
   id: string;
@@ -23,26 +25,6 @@ interface StaffLeave {
 
 type StaffRow = { id: string; name: string; employee_id: string; casual: number | null; sick: number | null; earned: number | null };
 const TYPES = ["casual", "sick", "earned", "unpaid", "maternity", "paternity", "compensatory", "other"];
-const FIELD = "mt-1 w-full rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-foreground placeholder:text-slate-500 focus:outline-none focus:border-indigo-500";
-const LABEL = "block text-xs font-semibold text-slate-600";
-
-const FILTERS = [
-  { value: "", label: "All" },
-  { value: "pending", label: "Pending" },
-  { value: "approved", label: "Approved" },
-  { value: "rejected", label: "Rejected" },
-  { value: "cancelled", label: "Cancelled" },
-];
-
-const STATUS_CLASS: Record<string, string> = {
-  pending: "bg-amber-500/15 text-amber-700 border-amber-500/30",
-  approved: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30",
-  rejected: "bg-rose-500/15 text-rose-700 border-rose-500/30",
-  cancelled: "bg-slate-100 text-slate-600 border-slate-200",
-};
-
-const day = (d?: string | null) =>
-  d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
 
 // Leave for somebody who phoned or told the office: approved at once
 function AddLeave({ onSaved, onClose }: { onSaved: () => void; onClose: () => void }) {
@@ -110,7 +92,7 @@ function AddLeave({ onSaved, onClose }: { onSaved: () => void; onClose: () => vo
   );
 }
 
-export default function StaffLeavesPage() {
+function StaffLeaves() {
   const [items, setItems] = useState<StaffLeave[]>([]);
   const [filter, setFilter] = useState("pending");
   const [loading, setLoading] = useState(true);
@@ -281,6 +263,23 @@ export default function StaffLeavesPage() {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+export default function LeavesPage() {
+  const [tab, setTab] = useState<"staff" | "students">("staff");
+  return (
+    <div className="max-w-7xl mx-auto">
+      <div role="tablist" aria-label="Whose leave" className="mb-6 inline-flex rounded-xl border border-slate-200 bg-white p-1">
+        {([["staff", "Staff"], ["students", "Students"]] as const).map(([key, label]) => (
+          <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
+            className={`rounded-lg px-4 py-1.5 text-sm font-semibold ${tab === key ? "bg-indigo-600 text-white" : "text-slate-700 hover:bg-slate-100"}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === "staff" ? <StaffLeaves /> : <StudentLeaves />}
     </div>
   );
 }

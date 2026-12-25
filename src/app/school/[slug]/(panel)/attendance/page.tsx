@@ -33,7 +33,7 @@ const API_BASE = API_BASE_URL;
 // "leave" is excused (students) / on_leave (staff) in the database; other saved values (e.g. half_day) pass through
 type AttendanceStatus = string;
 type RoleType = "students" | "teachers" | "staff";
-type Meta = { remarks?: string | null; check_in_time?: string | null; check_out_time?: string | null; by_card?: boolean };
+type Meta = { remarks?: string | null; check_in_time?: string | null; check_out_time?: string | null; by_card?: boolean; on_leave?: boolean };
 
 const fromDb = (s: string) => {
   const v = String(s || "").toLowerCase().replace(/^.*\./, "");
@@ -217,10 +217,11 @@ export default function AttendancePage() {
 
   const markAllPresent = () => {
     const newAtt: Record<string, AttendanceStatus> = {};
-    allPeople.forEach((p: any) => { newAtt[p.id] = "present"; });
+    allPeople.forEach((p: any) => { newAtt[p.id] = meta[p.id]?.on_leave ? "leave" : "present"; });
     setAttendance(newAtt);
     setHasChanges(true);
-    toast.success(`Marked all ${allPeople.length} as Present`);
+    const away = Object.values(newAtt).filter((s) => s === "leave").length;
+    toast.success(`Marked ${allPeople.length - away} as Present${away ? `, ${away} on leave` : ""}`);
   };
 
   // Saved attendance for this class/date (or all staff for this date)
@@ -234,10 +235,13 @@ export default function AttendancePage() {
           { headers: getAuthHeaders(tenantId) }
         );
         const body = res.ok ? await res.json() : {};
-        return (body.records || []).map((r: any) => ({
-          id: String(r.student_id), status: r.status, remarks: r.remarks,
+        const away = new Set<string>((body.on_leave || []).map(String)); // approved leave on this day
+        const rows = (body.records || []).map((r: any) => ({
+          id: String(r.student_id), status: r.status, remarks: r.remarks, on_leave: away.has(String(r.student_id)),
           by_card: String(r.marked_by_mode || "").toLowerCase().includes("device"),
         }));
+        const marked = new Set(rows.map((r: any) => r.id));
+        return [...rows, ...[...away].filter((id) => !marked.has(id)).map((id) => ({ id, status: "excused", on_leave: true }))];
       }
       const res = await authFetch(`${API_BASE}/staff-attendance/?attendance_date=${selectedDate}&per_page=200`, {
         headers: getAuthHeaders(tenantId),
@@ -257,7 +261,7 @@ export default function AttendancePage() {
     const m: Record<string, Meta> = {};
     (saved || []).forEach((r: any) => {
       att[r.id] = fromDb(r.status);
-      m[r.id] = { remarks: r.remarks, check_in_time: r.check_in_time, check_out_time: r.check_out_time, by_card: r.by_card };
+      m[r.id] = { remarks: r.remarks, check_in_time: r.check_in_time, check_out_time: r.check_out_time, by_card: r.by_card, on_leave: r.on_leave };
     });
     setAttendance(att);
     setMeta(m);
@@ -554,6 +558,7 @@ function PersonRow({
           {idField || "No ID"}
           {person.designation && ` · ${person.designation}`}
         </p>
+        {meta?.on_leave && <p className="text-xs text-indigo-700 mt-0.5">Approved leave on this day</p>}
         {meta?.by_card && (
           <p className="text-xs text-indigo-700 inline-flex items-center gap-1 mt-0.5">
             <CreditCard className="w-3 h-3" />

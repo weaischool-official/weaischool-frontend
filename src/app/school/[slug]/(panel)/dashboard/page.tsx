@@ -72,7 +72,7 @@ export default function SchoolDashboardPage() {
     ["salaries", "Salary", "Staff salary", Receipt], ["finance-reports", "Finance Reports", "Money in / out, Excel", BarChart3],
     ["exams", "Exams & Results", "Date sheet, marks", BookOpen], ["timetable", "Timetable", "Periods", Clock],
     ["notices", "Notices", "Send to parents / staff", Bell], ["print", "Print & Certificates", "Receipts, TC", Printer],
-    ["udise", "UDISE+", "Government compliance", ClipboardList], ["leaves", "Staff Leaves", "Approve leave", CalendarDays],
+    ["udise", "UDISE+", "Government compliance", ClipboardList], ["leaves", "Leaves", "Approve leave", CalendarDays],
   ];
 
   const present = d && d.attendance.students_marked ? Math.round((d.attendance.present / d.attendance.students_marked) * 100) : null;

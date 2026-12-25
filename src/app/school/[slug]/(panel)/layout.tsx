@@ -65,7 +65,7 @@ const navItems = [
   { href: "notices", label: "Notices", icon: Bell, section: "operations" },
   { href: "messages", label: "SMS & WhatsApp", icon: MessageSquareText, section: "operations", admin: true },
   { href: "complaints", label: "Complaints", icon: MessageSquareWarning, section: "operations" },
-  { href: "leaves", label: "Staff Leaves", icon: CalendarOff, section: "operations" },
+  { href: "leaves", label: "Leaves", icon: CalendarOff, section: "operations" },
   { href: "holidays", label: "Holidays", icon: CalendarDays, section: "operations" },
   { href: "events", label: "Events", icon: CalendarHeart, section: "operations", admin: true },
   { href: "transport", label: "Transport", icon: Bus, section: "operations" },
