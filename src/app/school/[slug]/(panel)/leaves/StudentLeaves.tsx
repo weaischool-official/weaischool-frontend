@@ -45,7 +45,7 @@ function AddStudentLeave({ slug, onSaved, onClose }: { slug: string; onSaved: ()
   return (
     <form onSubmit={save} className="mb-6 rounded-2xl border border-slate-200 bg-white p-5">
       <h2 className="text-base font-bold text-foreground">Add leave for a student</h2>
-      <p className="text-xs text-slate-500 mt-1">For a family that phoned or told the office. The leave is approved at once and attendance shows the child as on leave. The family and the class teacher get a notification in the app.</p>
+      <p className="text-xs text-slate-500 mt-1">For a family that phoned or told the office. The leave is approved at once and attendance shows the child as on leave. The family and the class teacher get a notification in the app, and can read the reason there.</p>
       <div className="mt-4">
         {student ? (
           <p className="flex flex-wrap items-center gap-2 text-sm text-foreground">
