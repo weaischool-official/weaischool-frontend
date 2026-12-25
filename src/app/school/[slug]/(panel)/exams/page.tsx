@@ -20,7 +20,8 @@ interface Paper {
   remove?: boolean;
 }
 interface Progress { section_id: string; section_name: string; subject_id: string; subject_name: string; students: number; entered: number; teachers: string; complete: boolean }
-interface Result { student_id: string; student_name: string; roll_number: string; section_name: string; total_obtained: number; total_max: number; percentage: number; grade: string; class_rank: number | null; result_status: string }
+interface Result { student_id: string; student_name: string; roll_number: string; section_name: string; total_obtained: number; total_max: number; percentage: number; grade: string; class_rank: number | null; result_status: string; final_percentage?: number | null; final_grade?: string | null; final_rank?: number | null }
+interface Final { formula: string; waiting: string; ready: boolean }
 interface Stats { students: number; entered: number; absent: number; appeared: number; average: number | null; average_percent: number | null; highest: number | null; lowest: number | null; passed: number | null; pass_percent: number | null }
 interface PaperStats extends Stats { subject_id: string; subject_name: string; max_marks: number; pass_marks: number; sections: (Stats & { section_id: string; section_name: string; teachers: string })[] }
 interface SheetStudent { student_id: string; student_name: string; roll_number: string; theory_marks: number | null; practical_marks: number | null; total_marks: number | null; grade: string | null; is_absent: boolean; remarks: string }
@@ -547,11 +548,12 @@ function MarksSheet({ exam, p, onClose }: { exam: Exam; p: Progress; onClose: ()
 function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
   const [today] = useState(() => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10)); // IST
   const [rows, setRows] = useState<Result[] | null>(null);
+  const [final, setFinal] = useState<Final | null>(null);
   const [reveal, setReveal] = useState(exam.result_date || today);
   const [missing, setMissing] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
 
-  const load = () => api.get(`/exam-portal/exams/${exam.id}/results`).then((r) => setRows(r.data.data))
+  const load = () => api.get(`/exam-portal/exams/${exam.id}/results`).then((r) => { setRows(r.data.data); setFinal(r.data.final ?? null); })
     .catch((e) => toast.error(errMsg(e, "Failed to load results")));
   useEffect(() => { load(); }, [exam.id, exam.is_result_published]);
 
@@ -597,6 +599,11 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
             <div className="w-full">
               <PrintCards exam={exam} items={[{ label: "Print report cards", path: "report-cards" }, { label: "Print full session cards", path: "report-cards", params: { session: true } }]} />
               <p className="text-xs text-slate-500 mt-2">Full session cards show every published exam of this class side by side. Parents can open their own child&apos;s card in the app.</p>
+              {final && <p className={`text-xs mt-1 ${final.waiting ? "text-amber-700" : "text-slate-500"}`}>
+                {final.ready ? `Final result = ${final.formula}. It is also on the full session cards.`
+                  : final.waiting ? `No final result yet (${final.formula}). ${final.waiting}`
+                  : "To get one final result for the year, set how much each exam type counts: Exams > Settings > Exam types."}
+              </p>}
             </div>
           </div>
         ) : (
@@ -628,7 +635,7 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
         ) : (
           <table className="w-full text-sm min-w-[640px] whitespace-nowrap">
             <thead className="text-left text-xs uppercase text-slate-500">
-              <tr><th className="p-2">Rank</th><th className="p-2">Student</th><th className="p-2">Section</th><th className="p-2">Marks</th><th className="p-2">%</th><th className="p-2">Grade</th><th className="p-2">Result</th></tr>
+              <tr><th className="p-2">Rank</th><th className="p-2">Student</th><th className="p-2">Section</th><th className="p-2">Marks</th><th className="p-2">%</th><th className="p-2">Grade</th><th className="p-2">Result</th>{final?.ready && <><th className="p-2">Final %</th><th className="p-2">Final grade</th><th className="p-2">Final rank</th></>}</tr>
             </thead>
             <tbody>
               {rows.map((r) => (
@@ -640,6 +647,7 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
                   <td className="p-2 text-slate-700">{r.percentage}</td>
                   <td className="p-2 text-slate-700">{r.grade}</td>
                   <td className={`p-2 font-semibold ${r.result_status === "PASS" ? "text-emerald-700" : r.result_status === "WITHHELD" ? "text-amber-700" : "text-red-700"}`}>{r.result_status}</td>
+                  {final?.ready && <><td className="p-2 font-semibold text-foreground">{r.final_percentage ?? "—"}</td><td className="p-2 text-slate-700">{r.final_grade ?? "—"}</td><td className="p-2 text-slate-700">{r.final_rank ?? "—"}</td></>}
                 </tr>
               ))}
             </tbody>
@@ -700,7 +708,7 @@ function Analysis({ exam }: { exam: Exam }) {
   );
 }
 
-interface ExamType { id: string; name: string; short_name: string | null }
+interface ExamType { id: string; name: string; short_name: string | null; weightage_percent: number | string }
 interface Band { id: string; grade_name: string; min_marks: number | string; max_marks: number | string; grade_point: number | string | null; remark: string | null; dirty?: boolean }
 const BOARDS = [["cbse", "CBSE"], ["icse", "ICSE"], ["state", "State board"], ["ib", "IB"], ["igcse", "IGCSE"]] as const;
 const body = (r: any) => r.data?.data ?? r.data;
@@ -736,20 +744,25 @@ function ExamTypes() {
     <div className={`${card} p-5`}>
       <h2 className="text-lg font-semibold text-foreground">Exam types</h2>
       <p className="text-xs text-slate-500 mb-3">Shown as suggestions when you create an exam. A type used by an exam cannot be deleted.</p>
+      <p className="text-xs text-slate-500 mb-3"><b>Final %</b> is how much this type counts in the final result of the year, for all classes. The types a class sits must add up to 100. Two exams of one type share its part. Leave 0 for exams that do not count.</p>
       {!rows ? <Loader2 className="h-6 w-6 animate-spin text-indigo-700" /> : (
         <div className="space-y-2">
           {rows.map((t, i) => (
             <div key={t.id} className="flex flex-wrap items-center gap-2">
               <input aria-label="Exam type name" className={`${input} flex-1 min-w-[160px]`} value={t.name} onChange={(e) => set(i, { name: e.target.value })} />
               <input aria-label="Short name" className={`${input} w-24`} value={t.short_name || ""} placeholder="Short" onChange={(e) => set(i, { short_name: e.target.value })} />
+              <label className="flex items-center gap-1 text-xs text-slate-500">Final %
+                <input type="number" min={0} max={100} step="0.5" className={`${input} w-20`} value={t.weightage_percent} onChange={(e) => set(i, { weightage_percent: e.target.value })} />
+              </label>
               <button type="button" disabled={busy || !t.dirty || t.name.trim().length < 2} title="Save"
-                onClick={() => run(() => api.put(`/exam-types/${t.id}`, { name: t.name.trim(), short_name: t.short_name?.trim() || null }), "Exam type saved")}
+                onClick={() => run(() => api.put(`/exam-types/${t.id}`, { name: t.name.trim(), short_name: t.short_name?.trim() || null, weightage_percent: Number(t.weightage_percent) || 0 }), "Exam type saved")}
                 className="p-2 rounded-lg text-slate-500 hover:text-indigo-700 hover:bg-indigo-500/10 disabled:opacity-30"><Save className="w-4 h-4" /></button>
               <button type="button" disabled={busy} title="Delete"
                 onClick={() => confirm(`Delete exam type "${t.name}"?`) && run(() => api.delete(`/exam-types/${t.id}`), "Exam type deleted")}
                 className="p-2 rounded-lg text-slate-500 hover:text-red-700 hover:bg-red-500/10 disabled:opacity-30"><Trash2 className="w-4 h-4" /></button>
             </div>
           ))}
+          {rows.length > 0 && <p className="text-xs text-slate-700">All types together: <b>{rows.reduce((n, t) => n + (Number(t.weightage_percent) || 0), 0)}%</b></p>}
           {!rows.length && <p className="text-sm text-slate-500">No exam types yet. They are also added when you create an exam.</p>}
           <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-200">
             <input aria-label="New exam type name" className={`${input} flex-1 min-w-[160px]`} value={add.name} placeholder="e.g. Unit Test 1" onChange={(e) => setAdd({ ...add, name: e.target.value })} />
