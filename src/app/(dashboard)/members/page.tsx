@@ -9,6 +9,7 @@ import { Loader2, LogOut, Monitor, Smartphone, Trash2, UserPlus, Users } from "l
 import { toast } from "sonner";
 import { membersApi } from "@/lib/api";
 import { PasswordInput } from "@/components/ui/password-input";
+import { CodeAccess, CodeAccessSetup } from "./CodeAccess";
 
 type Level = "view" | "edit";
 interface Session { id: string; kind: string; label: string; ip: string; created_at: string; last_seen: string }
@@ -63,8 +64,10 @@ export default function MembersPage() {
   const act = async (id: string, fn: () => Promise<unknown>, done: string) => {
     try {
       setBusy(id);
-      await fn();
+      const res = (await fn()) as { data?: { warning?: string | null } };
       toast.success(done);
+      if (res?.data?.warning) toast.error(res.data.warning, { duration: 60000, closeButton: true });
+      qc.invalidateQueries({ queryKey: ["code-access"] });
       await qc.invalidateQueries({ queryKey: ["members"] });
       await qc.invalidateQueries({ queryKey: ["member-activity"] });
       return true;
@@ -135,7 +138,8 @@ export default function MembersPage() {
             <p className="text-sm text-slate-500 mt-1">
               Your team for this panel. Choose which sections each member can open: <b>View</b> = look only,{" "}
               <b>Edit</b> = can make changes. Sections not given are hidden and blocked. Members, Activity Log and
-              Settings are only for you. Everything members do is recorded below; they cannot see this log.
+              Settings are only for you. Everything members do is recorded below; they cannot see this log. <b>Code access</b>{" "}
+              lets a developer open the backend, website or app code on GitHub; turning a member off or deleting them removes it.
             </p>
           </div>
           <button type="button" onClick={() => setShowAdd((v) => !v)}
@@ -176,6 +180,8 @@ export default function MembersPage() {
             </div>
           </form>
         )}
+
+        <CodeAccessSetup />
 
         {isLoading ? (
           <div className="flex justify-center py-24"><Loader2 className="h-8 w-8 animate-spin text-indigo-600" /></div>
@@ -229,6 +235,8 @@ export default function MembersPage() {
                       {busy === m.id && <Loader2 className="w-4 h-4 animate-spin" />} Save access
                     </button>
                   </div>
+
+                  <CodeAccess memberId={m.id} name={name} active={m.active} />
 
                   <div className="rounded-xl bg-slate-50 p-3">
                     <div className="flex flex-wrap items-center gap-2 mb-2">

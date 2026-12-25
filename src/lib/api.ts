@@ -763,5 +763,7 @@ export const membersApi = {
   setPassword: (id: string, password: string) => api.post(`/platform/members/${id}/password`, { password }),
   signOut: (id: string) => api.post(`/platform/members/${id}/sign-out`),
   remove: (id: string) => api.delete(`/platform/members/${id}`),
+  codeAccess: () => api.get("/platform/members/code-access"),
+  setCodeAccess: (id: string, body: { username: string; access: Record<string, string> }) => api.put(`/platform/members/${id}/code-access`, body),
   activity: (params: Record<string, string | number | boolean>) => api.get("/platform/members/activity", { params }),
 };
