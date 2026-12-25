@@ -21,6 +21,8 @@ interface Paper {
 }
 interface Progress { section_id: string; section_name: string; subject_id: string; subject_name: string; students: number; entered: number; teachers: string; complete: boolean }
 interface Result { student_id: string; student_name: string; roll_number: string; section_name: string; total_obtained: number; total_max: number; percentage: number; grade: string; class_rank: number | null; result_status: string }
+interface Stats { students: number; entered: number; absent: number; appeared: number; average: number | null; average_percent: number | null; highest: number | null; lowest: number | null; passed: number | null; pass_percent: number | null }
+interface PaperStats extends Stats { subject_id: string; subject_name: string; max_marks: number; pass_marks: number; sections: (Stats & { section_id: string; section_name: string; teachers: string })[] }
 interface SheetStudent { student_id: string; student_name: string; roll_number: string; theory_marks: number | null; practical_marks: number | null; total_marks: number | null; grade: string | null; is_absent: boolean; remarks: string }
 interface Sheet { subject_id: string; subject_name: string; section_name: string; locked: boolean; max_theory_marks: number; max_practical_marks: number; students: SheetStudent[] }
 
@@ -225,7 +227,7 @@ function CreateExam({ onDone }: { onDone: () => void }) {
 }
 
 function ExamDetail({ exam, onBack, onChanged }: { exam: Exam; onBack: () => void; onChanged: () => void }) {
-  const [tab, setTab] = useState<"sheet" | "marks" | "results">("sheet");
+  const [tab, setTab] = useState<"sheet" | "marks" | "results" | "analysis">("sheet");
   return (
     <div className="max-w-7xl mx-auto">
       <button type="button" onClick={onBack} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-foreground mb-4">
@@ -233,8 +235,8 @@ function ExamDetail({ exam, onBack, onChanged }: { exam: Exam; onBack: () => voi
       </button>
       <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{exam.name} · {exam.class_name}</h1>
       <p className="text-sm text-slate-500 mt-1">{exam.exam_type} · {fmtDate(exam.start_date)} – {fmtDate(exam.end_date)}</p>
-      <div className="flex gap-2 my-5">
-        {([["sheet", "Date sheet"], ["marks", "Marks entry"], ["results", "Results"]] as const).map(([k, l]) => (
+      <div className="flex flex-wrap gap-2 my-5">
+        {([["sheet", "Date sheet"], ["marks", "Marks entry"], ["results", "Results"], ["analysis", "Analysis"]] as const).map(([k, l]) => (
           <button key={k} type="button" onClick={() => setTab(k)}
             className={`rounded-lg px-4 py-2 text-sm font-medium border ${tab === k ? "bg-indigo-600 border-indigo-500 text-white" : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-100"}`}>
             {l}
@@ -244,6 +246,7 @@ function ExamDetail({ exam, onBack, onChanged }: { exam: Exam; onBack: () => voi
       {tab === "sheet" && <DateSheet exam={exam} onChanged={onChanged} />}
       {tab === "marks" && <MarksProgress exam={exam} />}
       {tab === "results" && <Results exam={exam} onChanged={onChanged} />}
+      {tab === "analysis" && <Analysis exam={exam} />}
     </div>
   );
 }
@@ -642,6 +645,56 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
             </tbody>
           </table>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** Average, highest and pass % of every paper: the whole class first, then each section with its teacher */
+function Analysis({ exam }: { exam: Exam }) {
+  const [papers, setPapers] = useState<PaperStats[] | null>(null);
+  useEffect(() => {
+    api.get(`/exam-portal/exams/${exam.id}/analysis`).then((r) => setPapers(r.data.data))
+      .catch((e) => { setPapers([]); toast.error(errMsg(e, "Failed to load the analysis")); });
+  }, [exam.id]);
+
+  if (!papers) return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-indigo-700" /></div>;
+  if (!papers.some((p) => p.entered)) return <p className={`${card} p-6 text-sm text-slate-500`}>No marks yet. The numbers appear as soon as teachers enter marks.</p>;
+
+  const cells = (s: Stats, teachers: string) => (
+    <>
+      <td className="p-2 text-slate-700">{s.average === null ? "—" : `${s.average} (${s.average_percent}%)`}</td>
+      <td className="p-2 text-slate-700">{s.highest ?? "—"}</td>
+      <td className="p-2 text-slate-700">{s.lowest ?? "—"}</td>
+      <td className="p-2 text-slate-700">{s.pass_percent === null ? "—" : `${s.pass_percent}% (${s.passed} of ${s.appeared})`}</td>
+      <td className="p-2"><span className={s.entered >= s.students ? "text-emerald-700" : "text-amber-700"}>{s.entered}/{s.students}</span></td>
+      <td className="p-2 text-slate-700">{s.absent}</td>
+      <td className="p-2 text-slate-500">{teachers}</td>
+    </>
+  );
+  return (
+    <div className={`${card} p-4`}>
+      <p className="text-sm text-slate-700 mb-3">Average, highest, lowest and pass % count only the students who sat the paper. Absent students and marks not entered yet are left out.</p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm min-w-[820px] whitespace-nowrap">
+          <thead className="text-left text-xs uppercase text-slate-500">
+            <tr><th className="p-2">Subject</th><th className="p-2">Average</th><th className="p-2">Highest</th><th className="p-2">Lowest</th><th className="p-2">Passed</th><th className="p-2">Entered</th><th className="p-2">Absent</th><th className="p-2">Teacher</th></tr>
+          </thead>
+          {papers.map((p) => (
+            <tbody key={p.subject_id} className="border-t border-slate-200">
+              <tr>
+                <td className="p-2 font-semibold text-foreground">{p.subject_name}<span className="block text-xs font-normal text-slate-500">out of {p.max_marks}, pass {p.pass_marks}</span></td>
+                {cells(p, p.sections.length === 1 ? p.sections[0].teachers || "—" : "")}
+              </tr>
+              {p.sections.length > 1 && p.sections.map((s) => (
+                <tr key={s.section_id}>
+                  <td className="p-2 pl-6 text-slate-700">Section {s.section_name}</td>
+                  {cells(s, s.teachers || "—")}
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
       </div>
     </div>
   );
