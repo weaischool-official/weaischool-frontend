@@ -21,7 +21,7 @@ interface Paper {
 }
 interface Progress { section_id: string; section_name: string; subject_id: string; subject_name: string; students: number; entered: number; teachers: string; complete: boolean }
 interface Result { student_id: string; student_name: string; roll_number: string; section_name: string; total_obtained: number; total_max: number; percentage: number; grade: string; class_rank: number | null; result_status: string; final_percentage?: number | null; final_grade?: string | null; final_rank?: number | null }
-interface Final { formula: string; waiting: string; ready: boolean }
+interface Final { formula: string; waiting: string; uncounted: string[]; ready: boolean }
 interface Stats { students: number; entered: number; absent: number; appeared: number; average: number | null; average_percent: number | null; highest: number | null; lowest: number | null; passed: number | null; pass_percent: number | null }
 interface PaperStats extends Stats { subject_id: string; subject_name: string; max_marks: number; pass_marks: number; sections: (Stats & { section_id: string; section_name: string; teachers: string })[] }
 interface SheetStudent { student_id: string; student_name: string; roll_number: string; theory_marks: number | null; practical_marks: number | null; total_marks: number | null; grade: string | null; is_absent: boolean; remarks: string }
@@ -604,6 +604,7 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
                   : final.waiting ? `No final result yet (${final.formula}). ${final.waiting}`
                   : "To get one final result for the year, set how much each exam type counts: Exams > Settings > Exam types."}
               </p>}
+              {!!final?.uncounted.length && <p className="text-xs mt-1 text-amber-700">Not counted in the final result: {final.uncounted.join(", ")} (its exam type has Final % 0 in Settings).</p>}
             </div>
           </div>
         ) : (
@@ -744,7 +745,7 @@ function ExamTypes() {
     <div className={`${card} p-5`}>
       <h2 className="text-lg font-semibold text-foreground">Exam types</h2>
       <p className="text-xs text-slate-500 mb-3">Shown as suggestions when you create an exam. A type used by an exam cannot be deleted.</p>
-      <p className="text-xs text-slate-500 mb-3"><b>Final %</b> is how much this type counts in the final result of the year, for all classes. The types a class sits must add up to 100. Two exams of one type share its part. Leave 0 for exams that do not count.</p>
+      <p className="text-xs text-slate-500 mb-3"><b>Final %</b> is how much this type counts in the final result of the year, for all classes. The types a class sits must add up to 100. Two exams of one type share its part. Leave 0 for exams that do not count. Add every type of the year first, also the ones not held yet, or the final result comes too early.</p>
       {!rows ? <Loader2 className="h-6 w-6 animate-spin text-indigo-700" /> : (
         <div className="space-y-2">
           {rows.map((t, i) => (
