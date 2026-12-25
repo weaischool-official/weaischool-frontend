@@ -94,7 +94,7 @@ export default function SubstitutesPage() {
     <div className="max-w-5xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-3"><Replace className="w-6 h-6" />Substitutes</h1>
-        <p className="mt-1 text-sm text-slate-500">When a teacher is away, give the day&apos;s periods to other teachers. They are told in the app and see the period in their timetable.</p>
+        <p className="mt-1 text-sm text-slate-500">When a teacher is away, give the day&apos;s periods to other teachers. They are told in the app and see the period in their timetable. Whoever takes a period of the class teacher can also mark that section&apos;s attendance on that day.</p>
       </div>
       <div className="flex flex-wrap items-end gap-3">
         <label className="space-y-1.5 text-sm font-medium text-slate-700"><span className="block">Day</span>

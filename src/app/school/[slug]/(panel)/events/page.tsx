@@ -10,13 +10,14 @@ import { byClassOrder } from "@/lib/classOrder";
 type Kind = "event" | "ptm" | "trip";
 interface SchoolEvent {
   id: string; kind: Kind; title: string; description: string; place: string; start_date: string; end_date: string;
-  start_time: string; end_time: string; reply_by: string | null; can_reply: boolean; class_ids: string[] | null; slot_minutes: number | null;
+  start_time: string; end_time: string; reply_by: string | null; can_reply: boolean; class_ids: string[] | null; section_ids: string[] | null; slot_minutes: number | null;
   class_names: string[]; students: number; yes: number; no: number;
 }
 interface Reply { student_id: string; name: string; roll_number: string; class_name: string; section_name: string; reply: "yes" | "no" | null; replied_name: string | null; replied_at: string | null; slot: string | null }
-interface Form { id?: string; kind: Kind; title: string; description: string; place: string; start_date: string; end_date: string; start_time: string; end_time: string; reply_by: string; whole: boolean; class_ids: string[]; slot_minutes: number | null }
+interface Form { id?: string; kind: Kind; title: string; description: string; place: string; start_date: string; end_date: string; start_time: string; end_time: string; reply_by: string; whole: boolean; class_ids: string[]; section_ids: string[] | null; slot_minutes: number | null }
 
-const EMPTY: Form = { kind: "event", title: "", description: "", place: "", start_date: "", end_date: "", start_time: "", end_time: "", reply_by: "", whole: true, class_ids: [], slot_minutes: null };
+interface SchoolClass { id: string; name: string; sections?: { id: string; name: string }[] }
+const EMPTY: Form = { kind: "event", title: "", description: "", place: "", start_date: "", end_date: "", start_time: "", end_time: "", reply_by: "", whole: true, class_ids: [], section_ids: null, slot_minutes: null };
 const KINDS: Record<Kind, { label: string; hint: string; badge: string; yes: string; no: string }> = {
   event: { label: "Event", hint: "Sports day, annual function. Parents only see it.", badge: "bg-sky-50 text-sky-700 ring-sky-200", yes: "", no: "" },
   ptm: { label: "Parent-teacher meeting", hint: "Parents answer: coming or not coming.", badge: "bg-violet-50 text-violet-700 ring-violet-200", yes: "Coming", no: "Not coming" },
@@ -40,7 +41,7 @@ const when = (e: SchoolEvent) => [day(e.start_date) + (e.end_date !== e.start_da
 export default function EventsPage() {
   const [events, setEvents] = useState<SchoolEvent[] | null>(null);
   const [failed, setFailed] = useState("");
-  const [classes, setClasses] = useState<{ id: string; name: string }[]>([]);
+  const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [form, setForm] = useState<Form | null>(null);
   const [open, setOpen] = useState<SchoolEvent | null>(null); // answers of this one
 
@@ -146,7 +147,7 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   );
 }
 
-function EventForm({ start, old, classes, onClose, onSaved }: { start: Form; old?: SchoolEvent; classes: { id: string; name: string }[]; onClose: () => void; onSaved: () => void }) {
+function EventForm({ start, old, classes, onClose, onSaved }: { start: Form; old?: SchoolEvent; classes: SchoolClass[]; onClose: () => void; onSaved: () => void }) {
   const [f, setF] = useState(start);
   const [busy, setBusy] = useState(false);
   const set = (x: Partial<Form>) => setF((p) => ({ ...p, ...x }));
@@ -159,6 +160,17 @@ function EventForm({ start, old, classes, onClose, onSaved }: { start: Form; old
   const again = !!old && (old.start_date !== f.start_date || old.end_date !== (f.end_date || f.start_date) || old.start_time !== f.start_time || old.end_time !== f.end_time
     || old.place !== f.place.trim() || old.slot_minutes !== slot || (f.kind === "trip" && old.description !== f.description.trim()));
 
+  // section_ids stays null while every section of the picked classes is in, so a section added later is in too
+  const all = (ids: string[]) => classes.filter((c) => ids.includes(c.id)).flatMap((c) => (c.sections ?? []).map((s) => s.id));
+  const pick = (class_ids: string[], picked: string[]) => set({ class_ids, section_ids: all(class_ids).every((x) => picked.includes(x)) ? null : picked });
+  const chosen = f.section_ids ?? all(f.class_ids);
+  const toggleClass = (c: SchoolClass, on: boolean) => pick(on ? [...f.class_ids, c.id] : f.class_ids.filter((x) => x !== c.id),
+    on ? [...chosen, ...all([c.id])] : chosen.filter((x) => !all([c.id]).includes(x)));
+  const toggleSection = (c: SchoolClass, id: string, on: boolean) => {
+    const left = on ? [...chosen, id] : chosen.filter((x) => x !== id);
+    pick(all([c.id]).some((x) => left.includes(x)) ? f.class_ids : f.class_ids.filter((x) => x !== c.id), left);
+  };
+
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!f.whole && !f.class_ids.length) return toast.error("Pick at least one class.");
@@ -167,7 +179,7 @@ function EventForm({ start, old, classes, onClose, onSaved }: { start: Form; old
     if (again && asks && !confirm("Answers given so far will be cleared and all parents asked again. Save?")) return;
     setBusy(true);
     const body = { kind: f.kind, title: f.title, description: f.description, place: f.place, start_date: f.start_date, end_date: f.end_date || null,
-      start_time: f.start_time, end_time: f.end_time, reply_by: (asks && f.reply_by) || null, class_ids: f.whole ? null : f.class_ids, slot_minutes: slot };
+      start_time: f.start_time, end_time: f.end_time, reply_by: (asks && f.reply_by) || null, class_ids: f.whole ? null : f.class_ids, section_ids: f.whole ? null : f.section_ids, slot_minutes: slot };
     try {
       if (f.id) await api.put(`/events/${f.id}`, body);
       else await api.post("/events", body);
@@ -232,11 +244,19 @@ function EventForm({ start, old, classes, onClose, onSaved }: { start: Form; old
               {classes.map((c) => (
                 <label key={c.id} className={`cursor-pointer rounded-lg border px-3 py-1.5 text-sm focus-within:ring-2 focus-within:ring-indigo-500 ${f.class_ids.includes(c.id) ? "border-indigo-600 bg-indigo-50 text-indigo-800" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}>
                   <input type="checkbox" className="sr-only" checked={f.class_ids.includes(c.id)}
-                    onChange={(e) => set({ class_ids: e.target.checked ? [...f.class_ids, c.id] : f.class_ids.filter((x) => x !== c.id) })} />{c.name}
+                    onChange={(e) => toggleClass(c, e.target.checked)} />{c.name}
                 </label>
               ))}
             </div>
           )}
+          {!f.whole && classes.filter((c) => f.class_ids.includes(c.id) && (c.sections?.length ?? 0) > 1).map((c) => (
+            <div key={c.id} role="group" aria-label={`Sections of ${c.name}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-700">
+              <span className="text-slate-500">{c.name}, sections:</span>
+              {c.sections!.map((s) => (
+                <label key={s.id} className="flex items-center gap-1.5"><input type="checkbox" className="accent-indigo-600" checked={chosen.includes(s.id)} onChange={(e) => toggleSection(c, s.id, e.target.checked)} />{s.name || "Main"}</label>
+              ))}
+            </div>
+          ))}
         </fieldset>
         {asks && (
           <label className={field}>Last day to answer
