@@ -26,7 +26,7 @@ interface CardNote { student_id: string; student_name: string; roll_number: stri
 interface CardSheet { remarks?: string[]; areas: string[]; grades: string[]; students: CardNote[] }
 interface Stats { students: number; entered: number; absent: number; appeared: number; average: number | null; average_percent: number | null; highest: number | null; lowest: number | null; passed: number | null; pass_percent: number | null }
 interface PaperStats extends Stats { subject_id: string; subject_name: string; max_marks: number; pass_marks: number; sections: (Stats & { section_id: string; section_name: string; teachers: string })[] }
-interface SheetStudent { student_id: string; student_name: string; roll_number: string; theory_marks: number | null; practical_marks: number | null; total_marks: number | null; grade: string | null; is_absent: boolean; remarks: string }
+interface SheetStudent { student_id: string; student_name: string; roll_number: string; theory_marks: number | null; practical_marks: number | null; total_marks: number | null; grade: string | null; is_absent: boolean; is_exempted: boolean; remarks: string }
 interface Sheet { subject_id: string; subject_name: string; section_name: string; locked: boolean; max_theory_marks: number; max_practical_marks: number; students: SheetStudent[] }
 
 const input = "rounded-lg bg-white border border-slate-200 px-2 py-1.5 text-sm text-foreground placeholder:text-slate-500 focus:outline-none focus:border-indigo-500";
@@ -498,7 +498,7 @@ function MarksSheet({ exam, p, onClose }: { exam: Exam; p: Progress; onClose: ()
         subject_id: p.subject_id, section_id: p.section_id,
         marks: s!.students.map((st) => ({
           student_id: st.student_id, theory_marks: st.is_absent ? null : st.theory_marks,
-          practical_marks: st.is_absent ? null : st.practical_marks, is_absent: st.is_absent, remarks: st.remarks || null,
+          practical_marks: st.is_absent ? null : st.practical_marks, is_absent: st.is_absent, is_exempted: !!st.is_exempted, remarks: st.remarks || null,
         })),
       });
       setS(res.data.data);
@@ -517,23 +517,24 @@ function MarksSheet({ exam, p, onClose }: { exam: Exam; p: Progress; onClose: ()
     <div className={`${card} p-4`}>
       <button type="button" onClick={onClose} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-foreground mb-3"><ArrowLeft className="w-4 h-4" /> Back to progress</button>
       <h3 className="text-lg font-bold text-foreground">{s.subject_name} · Section {s.section_name}</h3>
-      <p className="text-xs text-slate-500 mb-3">Max theory {s.max_theory_marks}{prac ? ` · practical ${s.max_practical_marks}` : ""}. Clear a row to remove its marks.</p>
+      <p className="text-xs text-slate-500 mb-3">Max theory {s.max_theory_marks}{prac ? ` · practical ${s.max_practical_marks}` : ""}. Clear a row to remove its marks. Tick Not taken for a student who does not have this subject: it is left out of their total and percentage.</p>
       {s.locked && <p className="text-sm text-amber-700 mb-3">Results are published — marks are locked.</p>}
       <div className="overflow-x-auto">
         <table className="w-full text-sm min-w-[640px] whitespace-nowrap">
           <thead className="text-left text-xs uppercase text-slate-500">
-            <tr><th className="p-2">Roll</th><th className="p-2">Student</th><th className="p-2">Theory</th>{prac && <th className="p-2">Practical</th>}<th className="p-2">Absent</th><th className="p-2">Total</th><th className="p-2">Grade</th></tr>
+            <tr><th className="p-2">Roll</th><th className="p-2">Student</th><th className="p-2">Theory</th>{prac && <th className="p-2">Practical</th>}<th className="p-2">Absent</th><th className="p-2">Not taken</th><th className="p-2">Total</th><th className="p-2">Grade</th></tr>
           </thead>
           <tbody>
             {s.students.map((st, i) => (
               <tr key={st.student_id} className="border-t border-slate-200">
                 <td className="p-2 text-slate-500">{st.roll_number}</td>
                 <td className="p-2 text-foreground">{st.student_name}</td>
-                <td className="p-2"><input type="number" min={0} max={s.max_theory_marks} step="0.5" disabled={s.locked || st.is_absent} className={`${input} w-20`}
-                  value={st.theory_marks ?? ""} onChange={(e) => set(i, { theory_marks: num(e.target.value) })} /></td>
-                {prac && <td className="p-2"><input type="number" min={0} max={s.max_practical_marks} step="0.5" disabled={s.locked || st.is_absent} className={`${input} w-20`}
-                  value={st.practical_marks ?? ""} onChange={(e) => set(i, { practical_marks: num(e.target.value) })} /></td>}
-                <td className="p-2"><input type="checkbox" disabled={s.locked} checked={st.is_absent} onChange={(e) => set(i, { is_absent: e.target.checked })} /></td>
+                <td className="p-2"><input type="number" min={0} max={s.max_theory_marks} step="0.5" disabled={s.locked || st.is_absent || st.is_exempted} className={`${input} w-20`}
+                  value={st.is_absent || st.is_exempted ? "" : st.theory_marks ?? ""} onChange={(e) => set(i, { theory_marks: num(e.target.value) })} /></td>
+                {prac && <td className="p-2"><input type="number" min={0} max={s.max_practical_marks} step="0.5" disabled={s.locked || st.is_absent || st.is_exempted} className={`${input} w-20`}
+                  value={st.is_absent || st.is_exempted ? "" : st.practical_marks ?? ""} onChange={(e) => set(i, { practical_marks: num(e.target.value) })} /></td>}
+                <td className="p-2"><input type="checkbox" aria-label={`${st.student_name} absent`} disabled={s.locked || st.is_exempted} checked={st.is_absent} onChange={(e) => set(i, { is_absent: e.target.checked })} /></td>
+                <td className="p-2"><input type="checkbox" aria-label={`${st.student_name} does not take this subject`} disabled={s.locked} checked={!!st.is_exempted} onChange={(e) => set(i, { is_exempted: e.target.checked, ...(e.target.checked ? { is_absent: false } : {}) })} /></td>
                 <td className="p-2 text-slate-700">{st.total_marks ?? "—"}</td>
                 <td className="p-2 text-slate-700">{st.grade || "—"}</td>
               </tr>
