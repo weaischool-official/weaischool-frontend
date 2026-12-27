@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight, Loader2, NotebookPen, Paperclip } from "lucide-react";
 import api, { API_BASE_URL } from "@/lib/api";
 
 interface SectionRow { id: string; class_name: string; section_name: string; given: number; no_subject: number; without: string[] }
-interface TeacherRow { id: string; name: string; teaches: string; given: number; last_given: string | null }
-interface Overview { from: string; to: string; total: number; sections: SectionRow[]; teachers: TeacherRow[] }
+interface TeacherRow { id: string; name: string; teaches: string; given: number; last_given: string | null; away_days: number }
+interface Overview { from: string; to: string; total: number; school_days: number; sections: SectionRow[]; teachers: TeacherRow[] }
 interface Item {
   id: string; title: string; description: string; given_on: string; due_on: string; class_name: string; section_name: string;
   subject_name: string; teacher_name: string; done_count: number; not_done_count: number;
@@ -29,7 +29,11 @@ const lastDays = (n: number): Range => {
 const nice = (s: string) => new Date(`${s}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 const PRESETS = [["Today", 1], ["Last 7 days", 7], ["Last 30 days", 30]] as const;
 
-function Count({ n }: { n: number }) {
+/** Nothing to give: no school in these days, or the teacher was away on all of them. */
+const excuse = (schoolDays: number, awayDays = 0) => (!schoolDays ? "No school day" : awayDays >= schoolDays ? "Away" : "");
+
+function Count({ n, excuse }: { n: number; excuse: string }) {
+  if (!n && excuse) return <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">{excuse}</span>;
   return n ? <span className="font-semibold text-slate-900 tabular-nums">{n}</span>
     : <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">None</span>;
 }
@@ -71,6 +75,42 @@ function Items({ range, filter }: { range: Range; filter: { section_id?: string;
   );
 }
 
+/** Asks the teachers who gave none. The server picks them again and leaves out who is away. */
+function Remind({ range, count }: { range: Range; count: number }) {
+  const [asking, setAsking] = useState(false);
+  const send = useMutation({
+    mutationFn: () => api.post("/homework/remind", range).then((r) => r.data.data as { told: string[]; recent: string[]; away: string[]; no_phone: string[] }),
+    onSettled: () => setAsking(false),
+  });
+  const d = send.data;
+  const said = !d ? [] : [
+    d.told.length ? `Reminder sent to ${d.told.join(", ")}.` : "",
+    d.recent.length ? `Already had one today: ${d.recent.join(", ")}.` : "",
+    d.no_phone.length ? `Not reminded, the app is not in use on their phone: ${d.no_phone.join(", ")}.` : "",
+    d.away.length ? `Not reminded, away: ${d.away.join(", ")}.` : "",
+  ].filter(Boolean);
+  const plural = count === 1 ? "" : "s";
+  return (
+    <div className="mb-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="min-w-0 flex-1">
+          {asking ? `Send a notification to the ${count} teacher${plural} without homework in these days? One a day for each. Who is away today is left out.`
+            : `${count} teacher${plural} gave no homework in these days.`}
+        </span>
+        {asking && <button type="button" disabled={send.isPending} onClick={() => setAsking(false)} className="rounded-lg border border-slate-200 px-3 py-1.5 font-medium hover:bg-slate-50">Cancel</button>}
+        <button type="button" disabled={send.isPending} onClick={() => (asking ? send.mutate() : (send.reset(), setAsking(true)))}
+                className="rounded-lg bg-indigo-600 px-3 py-1.5 font-medium text-white hover:bg-indigo-700 disabled:opacity-60">
+          {send.isPending ? "Sending…" : asking ? "Send" : "Send homework reminder"}
+        </button>
+      </div>
+      <div role="status">
+        {send.error ? <p className="mt-2 text-red-700">{errMsg(send.error, "Could not send the reminder")}</p>
+          : d ? <p className="mt-2">{said.join(" ") || "Every teacher has given homework now."}</p> : null}
+      </div>
+    </div>
+  );
+}
+
 export default function HomeworkPage() {
   const [range, setRange] = useState<Range>(() => lastDays(7));
   const [tab, setTab] = useState<"classes" | "teachers">("classes");
@@ -82,12 +122,15 @@ export default function HomeworkPage() {
   });
 
   const rows = !data ? [] : tab === "classes"
-    ? data.sections.map((s) => ({ id: s.id, name: `Class ${s.class_name}-${s.section_name}`, given: s.given,
+    ? data.sections.map((s) => ({ id: s.id, name: `Class ${s.class_name}-${s.section_name}`, given: s.given, excuse: excuse(data.school_days),
         note: [s.without.length ? `No homework in: ${s.without.join(", ")}` : s.given > s.no_subject ? "Every subject had homework" : "",
           s.no_subject ? `${s.no_subject} given without a subject` : ""].filter(Boolean).join(" · ") }))
-    : data.teachers.map((t) => ({ id: t.id, name: t.name, given: t.given,
-        note: `${t.teaches} · ${t.last_given ? `Last homework: ${nice(t.last_given)}` : "No homework given so far"}` }));
-  const none = data ? { classes: data.sections.filter((s) => !s.given).length, teachers: data.teachers.filter((t) => !t.given).length } : null;
+    : data.teachers.map((t) => ({ id: t.id, name: t.name, given: t.given, excuse: excuse(data.school_days, t.away_days),
+        note: `${t.teaches} · ${t.last_given ? `Last homework: ${nice(t.last_given)}` : "No homework given so far"}${t.away_days && !t.given ? ` · Away ${t.away_days} of ${data.school_days} school days` : ""}` }));
+  const none = data ? {
+    classes: data.sections.filter((s) => !s.given && !excuse(data.school_days)).length,
+    teachers: data.teachers.filter((t) => !t.given && !excuse(data.school_days, t.away_days)).length,
+  } : null;
 
   return (
     <div className="mx-auto max-w-7xl">
@@ -132,6 +175,7 @@ export default function HomeworkPage() {
                       className={`rounded-lg px-3 py-1.5 text-sm font-medium ${tab === k ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}>{label}</button>
             ))}
           </div>
+          {tab === "teachers" && none.teachers > 0 && <Remind key={`${range.from} ${range.to}`} range={range} count={none.teachers} />}
           {rows.length === 0 ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
               {tab === "classes" ? "No classes yet." : "No teacher has a class yet. Build the timetable or give teachers their subjects first."}
@@ -147,7 +191,7 @@ export default function HomeworkPage() {
                       <span className="block text-sm font-medium text-slate-900">{r.name}</span>
                       <span className="block text-xs text-slate-500">{r.note}</span>
                     </span>
-                    <Count n={r.given} />
+                    <Count n={r.given} excuse={r.excuse} />
                   </button>
                   {open === r.id && r.given > 0 && (
                     <div className="border-t border-slate-100 bg-slate-50/50">
@@ -158,7 +202,7 @@ export default function HomeworkPage() {
               ))}
             </ul>
           )}
-          {tab === "teachers" && <p className="mt-3 text-xs text-slate-500">Lists teachers who have a class in the timetable or a subject assigned. Leave and holidays are not taken into account.</p>}
+          {tab === "teachers" && <p className="mt-3 text-xs text-slate-500">Lists teachers who have a class in the timetable or a subject assigned. Sundays, holidays and days away are left out.</p>}
         </>
       )}
     </div>
