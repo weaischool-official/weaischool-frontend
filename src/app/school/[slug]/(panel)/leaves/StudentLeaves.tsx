@@ -93,11 +93,27 @@ export function StudentLeaves() {
   const [saving, setSaving] = useState("");
   const [adding, setAdding] = useState(false);
 
+  const [older, setOlder] = useState(false); // the server gives 300 at a time
+  const [loadingOlder, setLoadingOlder] = useState(false);
+
   const load = useCallback(() => {
     setFailed(false);
-    return api.get("/teacher/leaves").then((r) => setItems(r.data.data)).catch((e) => { setFailed(true); toast.error(why(e, "Could not load student leaves")); });
+    return api.get("/teacher/leaves").then((r) => { setItems(r.data.data); setOlder(r.data.data.length === 300); }).catch((e) => { setFailed(true); toast.error(why(e, "Could not load student leaves")); });
   }, []);
   useEffect(() => { load(); }, [load]);
+
+  const loadOlder = async () => {
+    try {
+      setLoadingOlder(true);
+      const more: Leave[] = (await api.get("/teacher/leaves", { params: { skip: items!.length } })).data.data;
+      setItems((x) => [...x!, ...more.filter((m) => !x!.some((l) => l.id === m.id))]);
+      setOlder(more.length === 300);
+    } catch (e) {
+      toast.error(why(e, "Could not load older leaves"));
+    } finally {
+      setLoadingOlder(false);
+    }
+  };
 
   const act = async (id: string, call: () => Promise<unknown>, done: string) => {
     try {
@@ -203,6 +219,11 @@ export function StudentLeaves() {
             );
           })}
         </div>
+      )}
+      {older && items && (
+        <button type="button" disabled={loadingOlder} onClick={loadOlder} className="mt-6 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">
+          {loadingOlder && <Loader2 className="w-4 h-4 animate-spin" />} Show older leaves
+        </button>
       )}
     </>
   );

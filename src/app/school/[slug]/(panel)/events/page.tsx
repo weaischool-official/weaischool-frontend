@@ -11,7 +11,7 @@ type Kind = "event" | "ptm" | "trip";
 interface SchoolEvent {
   id: string; kind: Kind; title: string; description: string; place: string; start_date: string; end_date: string;
   start_time: string; end_time: string; reply_by: string | null; can_reply: boolean; class_ids: string[] | null; section_ids: string[] | null; slot_minutes: number | null;
-  class_names: string[]; students: number; yes: number; no: number;
+  class_names: string[]; version: number; students: number; yes: number; no: number;
 }
 interface Reply { student_id: string; name: string; roll_number: string; class_name: string; section_name: string; reply: "yes" | "no" | null; replied_name: string | null; replied_at: string | null; slot: string | null }
 interface Form { id?: string; kind: Kind; title: string; description: string; place: string; start_date: string; end_date: string; start_time: string; end_time: string; reply_by: string; whole: boolean; class_ids: string[]; section_ids: string[] | null; slot_minutes: number | null }
@@ -277,9 +277,25 @@ function Answers({ event, onClose }: { event: SchoolEvent; onClose: () => void }
   const [rows, setRows] = useState<Reply[] | null>(null);
   const [failed, setFailed] = useState("");
   const [show, setShow] = useState<"all" | "yes" | "no" | "none">("all");
-  useEffect(() => {
-    api.get(`/events/${event.id}/replies`).then((r) => setRows(r.data.data.students)).catch((e) => setFailed(errText(e, "Could not load the answers")));
-  }, [event.id]);
+  const [slots, setSlots] = useState<string[]>([]); // times still to come
+  const [busy, setBusy] = useState("");
+  const load = useCallback(() => api.get(`/events/${event.id}/replies`)
+    .then((r) => { setRows(r.data.data.students); setSlots(r.data.data.event.slots || []); })
+    .catch((e) => setFailed(errText(e, "Could not load the answers"))), [event.id]);
+  useEffect(() => { load(); }, [load]);
+  const give = async (r: Reply, slot: string) => {
+    if (!confirm(`Note ${r.name} as coming${slot === "any" ? ", no fixed time" : ` at ${clock(slot)}`}? The family gets a notification.`)) return;
+    try {
+      setBusy(r.student_id);
+      await api.put(`/events/${event.id}/replies/${r.student_id}`, { slot: slot === "any" ? null : slot, version: event.version });
+      toast.success("Saved. The family gets a notification.");
+    } catch (e) {
+      toast.error(errText(e, "Could not save the time"));
+    }
+    await load();
+    setBusy("");
+  };
+  const free = (r: Reply) => slots.filter((t) => !rows!.some((o) => o.slot === t && o.student_id !== r.student_id && o.class_name === r.class_name && o.section_name === r.section_name));
   const k = KINDS[event.kind];
   const count = (v: Reply["reply"]) => rows?.filter((r) => r.reply === v).length ?? 0;
   const list = rows?.filter((r) => show === "all" || r.reply === (show === "none" ? null : show));
@@ -303,6 +319,14 @@ function Answers({ event, onClose }: { event: SchoolEvent; onClose: () => void }
                     {r.reply && <p className="text-xs text-slate-500">{r.replied_name}, {new Date(r.replied_at!).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</p>}
                   </div>
                   <span className={`shrink-0 font-medium ${r.reply === "yes" ? "text-emerald-700" : r.reply === "no" ? "text-rose-700" : "text-slate-400"}`}>{r.reply ? k[r.reply] : "No answer"}{r.slot && `, ${clock(r.slot)}`}</span>
+                  {slots.length > 0 && (
+                    <select aria-label={`Give a time to ${r.name}`} disabled={!!busy} value="" onChange={(e) => give(r, e.target.value)}
+                      className="h-9 w-28 shrink-0 rounded-lg border border-slate-300 bg-white px-2 text-sm text-slate-700">
+                      <option value="" disabled>{busy === r.student_id ? "Saving…" : r.slot ? "Change" : "Give time"}</option>
+                      {free(r).filter((t) => t !== r.slot).map((t) => <option key={t} value={t}>{clock(t)}</option>)}
+                      <option value="any">No fixed time</option>
+                    </select>
+                  )}
                 </li>
               ))}
             </ul>

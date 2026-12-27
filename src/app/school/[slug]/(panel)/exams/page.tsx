@@ -23,7 +23,7 @@ interface Progress { section_id: string; section_name: string; subject_id: strin
 interface Result { student_id: string; student_name: string; roll_number: string; section_name: string; total_obtained: number; total_max: number; percentage: number; grade: string; class_rank: number | null; result_status: string; final_percentage?: number | null; final_grade?: string | null; final_rank?: number | null }
 interface Final { formula: string; waiting: string; uncounted: string[]; ready: boolean }
 interface CardNote { student_id: string; student_name: string; roll_number: string; grades: Record<string, string>; remark: string; dirty?: boolean }
-interface CardSheet { areas: string[]; grades: string[]; students: CardNote[] }
+interface CardSheet { remarks?: string[]; areas: string[]; grades: string[]; students: CardNote[] }
 interface Stats { students: number; entered: number; absent: number; appeared: number; average: number | null; average_percent: number | null; highest: number | null; lowest: number | null; passed: number | null; pass_percent: number | null }
 interface PaperStats extends Stats { subject_id: string; subject_name: string; max_marks: number; pass_marks: number; sections: (Stats & { section_id: string; section_name: string; teachers: string })[] }
 interface SheetStudent { student_id: string; student_name: string; roll_number: string; theory_marks: number | null; practical_marks: number | null; total_marks: number | null; grade: string | null; is_absent: boolean; remarks: string }
@@ -597,6 +597,7 @@ function CardNotes({ exam }: { exam: Exam }) {
         <p className="text-sm text-slate-500">No students in this section.</p>
       ) : (
         <>
+          <datalist id="ready-remarks">{(s.remarks || []).map((r) => <option key={r} value={r} />)}</datalist>
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
               <thead className="text-left text-xs uppercase text-slate-500 align-bottom">
@@ -615,7 +616,7 @@ function CardNotes({ exam }: { exam: Exam }) {
                         </select>
                       </td>
                     ))}
-                    <td className="p-2"><input aria-label={`Remark, ${n.student_name}`} maxLength={250} className={`${input} w-full min-w-[260px]`} value={n.remark} placeholder="e.g. Hard working, reads well" onChange={(e) => set(i, { remark: e.target.value })} /></td>
+                    <td className="p-2"><input list="ready-remarks" aria-label={`Remark, ${n.student_name}`} maxLength={250} className={`${input} w-full min-w-[260px]`} value={n.remark} placeholder="e.g. Hard working, reads well" onChange={(e) => set(i, { remark: e.target.value })} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -887,18 +888,18 @@ function FamilyView() {
 }
 
 function CoScholastic() {
-  const [f, setF] = useState<{ areas: string; grades: string } | null>(null);
+  const [f, setF] = useState<{ areas: string; grades: string; remarks: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const show = (r: any) => { const d = body(r); setF({ areas: d.areas.join("\n"), grades: d.grades.join(", ") }); };
+  const show = (r: any) => { const d = body(r); setF({ areas: d.areas.join("\n"), grades: d.grades.join(", "), remarks: (d.remarks || []).join("\n") }); };
   useEffect(() => { api.get("/exam-portal/co-scholastic").then(show).catch((e) => toast.error(errMsg(e, "Failed to load co-scholastic areas"))); }, []);
   const save = async () => {
-    try { setBusy(true); show(await api.put("/exam-portal/co-scholastic", { areas: f!.areas.split("\n"), grades: f!.grades.split(",") })); toast.success("Co-scholastic areas saved"); }
+    try { setBusy(true); show(await api.put("/exam-portal/co-scholastic", { areas: f!.areas.split("\n"), grades: f!.grades.split(","), remarks: f!.remarks.split("\n") })); toast.success("Saved"); }
     catch (e) { toast.error(errMsg(e, "Could not save")); }
     finally { setBusy(false); }
   };
   return (
     <div className={`${card} p-5`}>
-      <h2 className="text-lg font-semibold text-foreground">Co-scholastic areas</h2>
+      <h2 className="text-lg font-semibold text-foreground">Co-scholastic areas and remarks</h2>
       <p className="text-xs text-slate-500 mb-3">The class teacher gives each student a grade in these for every exam, and they print on the report card. At most 8. Leave the list empty if your school does not use them. Grades already given stay on their cards.</p>
       {!f ? <Loader2 className="h-6 w-6 animate-spin text-indigo-700" /> : (
         <div className="space-y-3">
@@ -907,6 +908,9 @@ function CoScholastic() {
           </label>
           <label className="block text-xs text-slate-500">Grades, best first, with a comma between
             <input className={`${input} block mt-1 w-full max-w-md`} value={f.grades} onChange={(e) => setF({ ...f, grades: e.target.value })} />
+          </label>
+          <label className="block text-xs text-slate-500">Ready remarks for class teachers, one per line. They tap one in the app instead of writing it.
+            <textarea rows={8} className={`${input} block mt-1 w-full max-w-md`} value={f.remarks} onChange={(e) => setF({ ...f, remarks: e.target.value })} />
           </label>
           <button type="button" disabled={busy} onClick={save} className={`${btn} bg-indigo-600 text-white hover:bg-indigo-700`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save</button>
         </div>

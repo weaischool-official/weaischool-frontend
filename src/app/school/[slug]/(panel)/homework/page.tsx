@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ChevronDown, ChevronRight, Loader2, NotebookPen, Paperclip } from "lucide-react";
+import { ChevronDown, ChevronRight, Download, Loader2, NotebookPen, Paperclip } from "lucide-react";
 import api, { API_BASE_URL } from "@/lib/api";
+import { downloadBlob } from "@/lib/studentHelpers";
 
 interface SectionRow { id: string; class_name: string; section_name: string; given: number; no_subject: number; without: string[] }
 interface TeacherRow { id: string; name: string; teaches: string; given: number; last_given: string | null; away_days: number }
@@ -72,6 +73,32 @@ function Items({ range, filter }: { range: Range; filter: { section_id?: string;
       ))}
       {data.more && <li className="py-3 text-xs text-slate-500">Only the newest {data.data.length} are shown. Pick fewer days to see the rest.</li>}
     </ul>
+  );
+}
+
+// A cell that starts like a formula gets a ' in front, so Excel shows it as text
+const cell = (v: string | number) => `"${String(v).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
+
+/** Every homework of these days in one file that Excel opens. */
+function Export({ range }: { range: Range }) {
+  const file = useMutation({
+    mutationFn: async () => {
+      const { data, more } = (await api.get("/homework", { params: { ...range, export: true } })).data as { data: Item[]; more: boolean };
+      const rows = [["Given on", "Due on", "Class", "Section", "Subject", "Teacher", "Homework", "Details", "Done", "Not done"],
+        ...data.map((h) => [h.given_on, h.due_on || "", h.class_name, h.section_name || "All", h.subject_name, h.teacher_name || "School admin", h.title, h.description, h.done_count, h.not_done_count])];
+      downloadBlob(new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" }), `homework-${range.from}-to-${range.to}.csv`);
+      return more;
+    },
+  });
+  return (
+    <>
+      <button type="button" disabled={file.isPending} onClick={() => file.mutate()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60">
+        {file.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Excel file
+      </button>
+      {file.error ? <span role="status" className="text-sm text-red-700">{errMsg(file.error, "Could not make the file")}</span>
+        : file.data ? <span role="status" className="text-sm text-amber-700">Only the newest 5000 are in the file. Pick fewer days.</span> : null}
+    </>
   );
 }
 
@@ -157,6 +184,7 @@ export default function HomeworkPage() {
         <span className="text-sm text-slate-500">to</span>
         <input type="date" aria-label="To" value={range.to} min={range.from} onChange={(e) => setRange({ ...range, to: e.target.value })}
                className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm" />
+        {!!data?.total && <Export range={range} />}
         {isFetching && <Loader2 className="h-4 w-4 animate-spin text-slate-400" />}
       </div>
 
