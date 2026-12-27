@@ -809,6 +809,7 @@ function ExamSettings({ onBack }: { onBack: () => void }) {
       <ExamTypes />
       <Grading />
       <CoScholastic />
+          <FamilyView />
     </div>
   );
 }
@@ -860,6 +861,27 @@ function ExamTypes() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function FamilyView() {
+  const [on, setOn] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { api.get("/exam-portal/family-view").then((r) => setOn(body(r).class_marks)).catch((e) => toast.error(errMsg(e, "Failed to load what families see"))); }, []);
+  const save = async (v: boolean) => {
+    try { setBusy(true); setOn(body(await api.put("/exam-portal/family-view", { class_marks: v })).class_marks); toast.success(v ? "Families now see the class marks" : "Families no longer see the class marks"); }
+    catch (e) { toast.error(errMsg(e, "Could not save")); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className={`${card} p-5`}>
+      <h2 className="text-lg font-semibold text-foreground">What families see</h2>
+      <label className="mt-3 flex items-start gap-3 text-sm text-slate-700">
+        <input type="checkbox" className="mt-0.5 h-4 w-4 accent-indigo-600" checked={!!on} disabled={on === null || busy} onChange={(e) => save(e.target.checked)} />
+        <span>Show the class average and the highest marks of each subject in the parent and student app
+          <span className="block text-xs text-slate-500">No names are shown. A subject with fewer than 5 marks never shows them.</span></span>
+      </label>
     </div>
   );
 }
