@@ -209,6 +209,8 @@ function CertificatesTab({ setup }: { setup: Setup }) {
     const leftOn = tc.leftOn || issuedOn;
     const owing = stillIn.filter((s) => s.due > 0);
     if (owing.length && !confirm(`Fees are still due:\n${owing.slice(0, 5).map((s) => `${s.name}: ₹${s.due.toLocaleString("en-IN")}`).join("\n")}${owing.length > 5 ? `\nand ${owing.length - 5} more` : ""}\n\nIssue the TC anyway?`)) return;
+    const books = stillIn.filter((s) => s.books?.length);
+    if (books.length && !confirm(`Library books are not given back:\n${books.slice(0, 5).map((s) => `${s.name}: ${s.books!.join(", ")}`).join("\n")}${books.length > 5 ? `\nand ${books.length - 5} more` : ""}\n\nIssue the TC anyway?`)) return;
     if (!confirm(`Mark ${stillIn.length} student${stillIn.length > 1 ? "s" : ""} as left (TC issued, leaving date ${niceDate(leftOn)})? They leave their class, attendance and exam lists. Fee dues stay. The parent app login is turned off if no brother or sister is still here. You can undo from the student's profile.`)) return;
     try {
       setMarking(true);

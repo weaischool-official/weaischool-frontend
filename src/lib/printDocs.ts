@@ -18,7 +18,7 @@ export interface CertStudent {
   id: string; name: string; admission_number: string; roll_number: string; pen: string; date_of_birth: string;
   admission_date: string; gender: string; category: string; nationality: string; status: string;
   father_name: string; mother_name: string; address: string; class_name: string; section_name: string;
-  admission_class: string; session: string; due: number;
+  admission_class: string; session: string; due: number; books?: string[];
   // filled by /print/students so nothing has to be typed
   religion?: string; mother_tongue?: string; class_level?: number | null; previous_school?: string; left_on?: string; leave_reason?: string;
   tc_no?: string; last_exam?: string; last_result?: string; last_percentage?: number | null; next_class?: string;

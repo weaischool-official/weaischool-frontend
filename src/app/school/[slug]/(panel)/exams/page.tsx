@@ -23,7 +23,7 @@ interface Progress { section_id: string; section_name: string; subject_id: strin
 interface Result { student_id: string; student_name: string; roll_number: string; section_name: string; total_obtained: number; total_max: number; percentage: number; grade: string; class_rank: number | null; result_status: string; final_percentage?: number | null; final_grade?: string | null; final_rank?: number | null }
 interface Final { formula: string; waiting: string; uncounted: string[]; ready: boolean }
 interface CardNote { student_id: string; student_name: string; roll_number: string; grades: Record<string, string>; remark: string; dirty?: boolean }
-interface CardSheet { remarks?: string[]; areas: string[]; grades: string[]; students: CardNote[] }
+interface CardSheet { remarks?: string[]; areas: string[]; removed?: string[]; grades: string[]; students: CardNote[] }
 interface Stats { students: number; entered: number; absent: number; appeared: number; average: number | null; average_percent: number | null; highest: number | null; lowest: number | null; passed: number | null; pass_percent: number | null }
 interface PaperStats extends Stats { subject_id: string; subject_name: string; max_marks: number; pass_marks: number; sections: (Stats & { section_id: string; section_name: string; teachers: string })[] }
 interface SheetStudent { student_id: string; student_name: string; roll_number: string; theory_marks: number | null; practical_marks: number | null; total_marks: number | null; grade: string | null; is_absent: boolean; is_exempted: boolean; remarks: string }
@@ -602,7 +602,7 @@ function CardNotes({ exam }: { exam: Exam }) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
               <thead className="text-left text-xs uppercase text-slate-500 align-bottom">
-                <tr><th className="p-2">Roll</th><th className="p-2">Student</th>{s.areas.map((a) => <th key={a} className="p-2 max-w-[120px]">{a}</th>)}<th className="p-2">Class teacher&apos;s remark</th></tr>
+                <tr><th className="p-2">Roll</th><th className="p-2">Student</th>{s.areas.map((a) => <th key={a} className="p-2 max-w-[120px]">{a}{s.removed?.includes(a) && <span className="block normal-case text-amber-700">Not used any more</span>}</th>)}<th className="p-2">Class teacher&apos;s remark</th></tr>
               </thead>
               <tbody>
                 {s.students.map((n, i) => (
@@ -613,7 +613,7 @@ function CardNotes({ exam }: { exam: Exam }) {
                       <td key={a} className="p-2">
                         <select aria-label={`${a}, ${n.student_name}`} className={input} value={n.grades[a] || ""} onChange={(e) => set(i, { grades: { ...n.grades, [a]: e.target.value } })}>
                           <option value="">—</option>
-                          {[...s.grades, ...(n.grades[a] && !s.grades.includes(n.grades[a]) ? [n.grades[a]] : [])].map((g) => <option key={g}>{g}</option>)}
+                          {[...(s.removed?.includes(a) ? [] : s.grades), ...(n.grades[a] && (s.removed?.includes(a) || !s.grades.includes(n.grades[a])) ? [n.grades[a]] : [])].map((g) => <option key={g}>{g}</option>)}
                         </select>
                       </td>
                     ))}

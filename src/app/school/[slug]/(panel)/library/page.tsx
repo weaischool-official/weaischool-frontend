@@ -255,6 +255,19 @@ export default function LibraryPage() {
     }
     load();
   };
+  const undo = async (i: Issue) => {
+    if (!confirm(`${i.name} still has “${i.title}”? It goes back to the given out list${i.fine ? `, and the fine of ₹${i.fine} is taken away` : ""}.`)) return;
+    try {
+      setBusy(true);
+      await api.post(`/library/issues/${i.id}/undo`);
+      toast.success("Back in the given out list");
+    } catch (e) {
+      toast.error(why(e, "Could not undo"));
+    } finally {
+      setBusy(false);
+    }
+    load();
+  };
   const remind = async () => {
     try {
       setBusy(true);
@@ -360,6 +373,7 @@ export default function LibraryPage() {
               {!i.returned_on && !(open?.kind === "back" && open.id === i.id) && (
                 <button type="button" onClick={() => setOpen({ kind: "back", id: i.id })} className={PLAIN}>Take back</button>
               )}
+              {i.returned_on && <button type="button" disabled={busy} onClick={() => undo(i)} aria-label={`Undo ${i.title}, ${i.name}`} className={PLAIN}>Undo</button>}
               {open?.kind === "back" && open.id === i.id && <ReturnForm key={i.id} issue={i} onDone={done} onClose={() => setOpen(null)} />}
             </li>
           ))}
