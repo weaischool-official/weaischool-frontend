@@ -38,6 +38,7 @@ import { BookOpenCheck,
   ShieldCheck,
   Sparkles,
   Replace,
+  DoorOpen,
   NotebookPen,
 } from "lucide-react";
 
@@ -66,6 +67,7 @@ const navItems = [
   { href: "messages", label: "SMS & WhatsApp", icon: MessageSquareText, section: "operations", admin: true },
   { href: "complaints", label: "Complaints", icon: MessageSquareWarning, section: "operations" },
   { href: "leaves", label: "Leaves", icon: CalendarOff, section: "operations" },
+  { href: "gate", label: "Gate Register", icon: DoorOpen, section: "operations" },
   { href: "holidays", label: "Holidays", icon: CalendarDays, section: "operations" },
   { href: "events", label: "Events", icon: CalendarHeart, section: "operations", admin: true },
   { href: "transport", label: "Transport", icon: Bus, section: "operations" },
