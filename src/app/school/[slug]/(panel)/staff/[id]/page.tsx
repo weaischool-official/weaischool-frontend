@@ -1,6 +1,6 @@
 "use client";
 
-import { API_BASE_URL, authFetch } from "@/lib/api";
+import api, { API_BASE_URL, authFetch } from "@/lib/api";
 import { useState, useEffect, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -71,6 +71,8 @@ const UDISE_FIELDS: { key: string; label: string; options?: string[]; type?: str
   { key: "trained_computer", label: "Trained in computer use", options: ["Yes", "No"] },
   { key: "disability", label: "Disability", options: ["None", "Locomotor", "Visual", "Hearing", "Other"] },
 ];
+
+const LEFT: Record<string, string> = { resigned: "Resigned", retired: "Retired", terminated: "Removed from the job", inactive: "Left the school" };
 
 export default function StaffDetailPage() {
   const params = useParams();
@@ -321,6 +323,18 @@ export default function StaffDetailPage() {
     onError: (err: Error) => toast.error(err.message),
   });
 
+  const [leaving, setLeaving] = useState<{ status: string; day: string } | null>(null);
+  const statusMutation = useMutation({
+    mutationFn: (body: { status: string; resignation_date?: string }) => api.patch(`/staff/${staffId}`, body),
+    onSuccess: (_, body) => {
+      toast.success(body.status === "active" ? "Working here again. Turn on the login below." : "Saved. The login is off.");
+      setLeaving(null);
+      setIsEditing(false);
+      queryClient.invalidateQueries();
+    },
+    onError: (e: any) => toast.error(e.response?.data?.error?.message || "Could not save. Try again."),
+  });
+
   if (isLoading) {
     return (
       <div className="flex justify-center py-20">
@@ -340,6 +354,8 @@ export default function StaffDetailPage() {
     );
   }
 
+  const status = String(staff.status || "active");
+  const hasLeft = !["active", "on_leave"].includes(status);
   const fullName = `${staff.first_name || ""} ${staff.last_name || ""}`.trim() || "Staff";
   const initials = fullName.split(" ").map((n) => n[0]).join("").substring(0, 2).toUpperCase() || "ST";
   const viewExtras = (staff.extras as Record<string, unknown>) || {};
@@ -426,9 +442,41 @@ export default function StaffDetailPage() {
           {viewExtras.subjects ? <InfoItem icon={BookOpen} label="Subjects" value={String(viewExtras.subjects)} /> : null}
         </div>
 
-        {isEditing && isAdmin && (
-          <div className="mt-4 pt-4 border-t border-slate-100 flex justify-end">
-            <Button variant="outline" onClick={() => { if (confirm("Remove this staff member?")) deleteMutation.mutate(); }}
+        {hasLeft && (
+          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm text-amber-900">
+            <span>{LEFT[status] || "Left the school"}{staff.resignation_date ? `, last day ${new Date(`${staff.resignation_date}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}` : ""}. The login is off.</span>
+            {isAdmin && (
+              <Button variant="outline" disabled={statusMutation.isPending} className="border-amber-300 text-amber-900 hover:bg-amber-100"
+                onClick={() => { if (confirm(`Is ${fullName} working here again?`)) statusMutation.mutate({ status: "active" }); }}>
+                Working here again
+              </Button>
+            )}
+          </div>
+        )}
+        {leaving && (
+          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3 text-sm">
+            <p className="text-slate-700">After this {fullName} cannot log in and is no longer a class teacher. The periods stay in the timetable, and show in Substitutes, until you give them to someone else. Salary, attendance and other records are kept.</p>
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="space-y-1"><span className="block text-slate-500">Reason</span>
+                <select value={leaving.status} onChange={(e) => setLeaving({ ...leaving, status: e.target.value })} className="h-9 rounded-md border border-slate-300 bg-white px-3">
+                  {Object.entries(LEFT).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </select>
+              </label>
+              <label className="space-y-1"><span className="block text-slate-500">Last working day</span>
+                <input type="date" value={leaving.day} onChange={(e) => setLeaving({ ...leaving, day: e.target.value })} className="h-9 rounded-md border border-slate-300 bg-white px-3" />
+              </label>
+              <Button disabled={!leaving.day || statusMutation.isPending} className="bg-indigo-600 hover:bg-indigo-700 text-white"
+                onClick={() => statusMutation.mutate({ status: leaving.status, resignation_date: leaving.day })}>Mark as left</Button>
+              <Button variant="outline" onClick={() => setLeaving(null)}>Cancel</Button>
+            </div>
+          </div>
+        )}
+        {isEditing && isAdmin && !leaving && (
+          <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap justify-end gap-2">
+            {!hasLeft && (
+              <Button variant="outline" onClick={() => setLeaving({ status: "resigned", day: new Date().toLocaleDateString("en-CA") })}>Has left the school</Button>
+            )}
+            <Button variant="outline" onClick={() => { if (confirm("Remove this staff member? This is for an entry added by mistake. Somebody who stopped working here: use Has left the school.")) deleteMutation.mutate(); }}
               disabled={deleteMutation.isPending} className="gap-2 text-red-700 hover:text-red-700 border-red-200 hover:bg-red-50">
               {deleteMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
               Remove staff member

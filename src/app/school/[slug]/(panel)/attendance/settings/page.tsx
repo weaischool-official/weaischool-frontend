@@ -75,7 +75,7 @@ export default function AttendanceSettingsPage() {
         </div>
       </div>
 
-      <div className="flex gap-1 overflow-x-auto border-b border-slate-200 mb-6" role="tablist">
+      <div className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-slate-200 mb-6" role="tablist">
         {tabs.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap ${

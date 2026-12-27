@@ -653,7 +653,8 @@ function Controls() {
       <Box title="Background jobs">
         <div className="space-y-2">
           {Object.entries(data.jobs).map(([key, label]: [string, any]) => {
-            const runs = Object.entries(live?.jobs || {}).filter(([k]) => k === key || (key === "results_push" && k === "notices_push")).map(([, v]) => v as any);
+            const runs = Object.entries(live?.jobs || {}).filter(([k]) => k === key || (key === "results_push" && k.includes("push"))).map(([, v]) => v as any)
+              .sort((a, b) => Number(a.last_ok) - Number(b.last_ok)); // a failed one is shown first
             const j = runs[0];
             return (
               <div key={key} className="flex flex-wrap items-center justify-between gap-2 border border-slate-200 rounded-lg px-3 py-2">

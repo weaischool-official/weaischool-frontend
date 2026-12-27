@@ -100,7 +100,7 @@ export default function SalaryPage() {
         <StatCard title="Advance not cut yet" value={rupees(data?.advance_left ?? 0)} icon={HandCoins} />
       </div>
 
-      <div className="flex gap-1 border-b border-slate-200 overflow-x-auto" role="tablist">
+      <div className="flex gap-1 border-b border-slate-200 overflow-x-auto overflow-y-hidden" role="tablist">
         {tabs.map((x) => (
           <button key={x.key} type="button" role="tab" aria-selected={tab === x.key} onClick={() => setTab(x.key)}
             className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px whitespace-nowrap ${tab === x.key ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-800"}`}>

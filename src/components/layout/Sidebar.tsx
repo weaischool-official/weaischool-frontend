@@ -22,7 +22,8 @@ import {
   X,
 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
-import { authApi } from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { authApi, healthApi } from "@/lib/api";
 import { toast } from "sonner";
 import { authStorage } from "@/lib/authStorage";
 import { canOpen, sectionFor, useSaSections } from "@/lib/saAccess";
@@ -80,6 +81,7 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
   const router = useRouter();
   const { logout } = useAuthStore();
   const { data: sections } = useSaSections();
+  const health = useQuery({ queryKey: ["backend-health"], queryFn: () => healthApi.check().then((r) => r.data), refetchInterval: 60000, retry: 1 });
 
   const handleSuperAdminLogout = async () => {
     try {
@@ -151,8 +153,8 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
       {/* Bottom: backend status and logout */}
       <div className="p-3 border-t border-white/10 space-y-1">
         <div className="flex items-center gap-2.5 px-3 py-2 text-xs text-slate-400">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20" aria-hidden="true" />
-          Backend online
+          <span className={`w-2 h-2 rounded-full ring-4 ${health.isError ? "bg-rose-400 ring-rose-400/20" : health.isSuccess ? "bg-emerald-400 ring-emerald-400/20" : "bg-slate-400 ring-slate-400/20"}`} aria-hidden="true" />
+          {health.isError ? "Backend not answering" : health.isSuccess ? "Backend online" : "Checking backend…"}
         </div>
         <button
           type="button"

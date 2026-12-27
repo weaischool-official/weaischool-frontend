@@ -319,7 +319,7 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
         all.push(...list(r.data));
         if (page >= (r.data?.total_pages || 1)) break;
       }
-      setStaff(all.map((s: any) => ({ id: s.id, name: `${s.first_name || ""} ${s.last_name || ""}`.trim() || s.email })));
+      setStaff(all.filter((s: any) => ["active", "on_leave"].includes(s.status)).map((s: any) => ({ id: s.id, name: `${s.first_name || ""} ${s.last_name || ""}`.trim() || s.email })));
     })().catch(() => {});
   }, [exam.id]);
 

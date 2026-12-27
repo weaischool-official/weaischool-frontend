@@ -116,7 +116,7 @@ export default function FinanceReportsPage() {
         <p className="text-sm text-slate-500 mt-1">Money in and out, expenses, salaries, item sales and stock. Print or download as Excel.</p>
       </div>
 
-      <div className="flex gap-1 border-b border-slate-200 overflow-x-auto" role="tablist">
+      <div className="flex gap-1 border-b border-slate-200 overflow-x-auto overflow-y-hidden" role="tablist">
         {REPORTS.map((t) => (
           <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
             className={`inline-flex shrink-0 items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px ${tab === t.key ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-800"}`}>

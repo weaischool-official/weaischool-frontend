@@ -123,7 +123,7 @@ export default function FeesPage() {
         <StatCard title="Overdue" value={rupees(summary?.overdue ?? 0)} subtitle={`${summary?.overdue_students ?? 0} students`} icon={AlertTriangle} />
       </div>
 
-      <div className="flex gap-1 border-b border-slate-200 overflow-x-auto" role="tablist">
+      <div className="flex gap-1 border-b border-slate-200 overflow-x-auto overflow-y-hidden" role="tablist">
         {TABS.map((t) => (
           <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
             className={`px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 -mb-px transition-colors ${tab === t.key ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-900"}`}>
@@ -425,7 +425,7 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
           <p className="text-sm text-slate-500 mt-0.5">
             {picked.length ? `For ${picked.length} selected due${picked.length > 1 ? "s" : ""} (${rupees(pickedTotal)}).` : "Fills the oldest dues first. Tick dues above to pay only those. Money beyond all dues can stay as an advance."}
           </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <label className="text-sm text-slate-700 font-medium space-y-1.5">Amount received
               <input className={`${input} w-full`} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))} />
             </label>

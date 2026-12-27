@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { classApi, academicYearApi, sectionApi, staffApi } from "@/lib/api";
+import { useAuthStore } from "@/store/authStore";
 import { toast } from "sonner";
 import { SCHOOL_CLASSES, classRank, byClassOrder } from "@/lib/classOrder";
 import {
@@ -521,6 +522,7 @@ function SectionCard({
       : "Whole class · no sections"
     : `Section ${sec.name}`;
   const queryClient = useQueryClient();
+  const isAdmin = useIsAdmin();
   const [editing, setEditing] = useState(false);
   const [choice, setChoice] = useState(sec.class_teacher?.staff_id ?? "");
   const ct = sec.class_teacher;
@@ -559,7 +561,7 @@ function SectionCard({
             <p className="text-xs text-slate-500">{subtitle}</p>
           </div>
         </div>
-        {!isMain && (
+        {!isMain && isAdmin && (
         <button
           type="button"
           aria-label={`Delete ${cls.name} section ${sec.name}`}
@@ -596,7 +598,7 @@ function SectionCard({
             <UserCheck className="w-3.5 h-3.5" />
             Class Teacher
           </span>
-          {!editing && (
+          {!editing && isAdmin && (
             <button
               type="button"
               onClick={() => {
@@ -627,7 +629,7 @@ function SectionCard({
             </div>
           ) : (
             <p className="text-sm text-slate-500">
-              Not assigned — add Period 1 for this {isMain ? "class" : "section"} in the timetable, or click Edit.
+              Not assigned — add Period 1 for this {isMain ? "class" : "section"} in the timetable{isAdmin ? ", or click Edit" : ""}.
             </p>
           )
         ) : (
@@ -695,6 +697,7 @@ function ClassGroup({
   onEdit: (c: ClassItem) => void;
   onDelete: (id: string, name: string) => void;
 }) {
+  const isAdmin = useIsAdmin();
   const all = cls.sections ?? [];
   const sections = all.filter((s) => !s.is_main).sort((a, b) => a.name.localeCompare(b.name));
   const main = all.find((s) => s.is_main);
@@ -716,7 +719,7 @@ function ClassGroup({
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        {isAdmin && <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => onAddSection(cls)}
@@ -741,16 +744,17 @@ function ClassGroup({
           >
             <Trash2 className="w-4 h-4" />
           </button>
-        </div>
+        </div>}
       </div>
 
       {cards.length === 0 ? (
         <button
           type="button"
+          disabled={!isAdmin}
           onClick={() => onAddSection(cls)}
           className="w-full border border-dashed border-slate-300 hover:border-indigo-500/50 rounded-2xl py-6 text-sm text-slate-500 hover:text-indigo-700 transition-colors"
         >
-          No sections yet — click to add the first section
+          {isAdmin ? "No sections yet — click to add the first section" : "No sections yet"}
         </button>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -769,10 +773,14 @@ function ClassGroup({
   );
 }
 
+// Office staff only look: classes, sections and class teachers are changed by an admin (server rule too)
+const useIsAdmin = () => ["SUPER_ADMIN", "SCHOOL_ADMIN"].includes(useAuthStore((st) => st.user?.role) || "");
+
 // Indian sessions run April to March: in Jan-Mar the running session began last year
 const sessionStartYear = () => { const d = new Date(); return d.getMonth() < 3 ? d.getFullYear() - 1 : d.getFullYear(); };
 
 export default function ClassesPage() {
+  const isAdmin = useIsAdmin();
   const queryClient = useQueryClient();
   const [showAddForm, setShowAddForm] = useState(false);
   const [showBulkClassForm, setShowBulkClassForm] = useState(false);
@@ -989,7 +997,7 @@ export default function ClassesPage() {
             <RefreshCw className="w-4 h-4" />
             Refresh
           </button>
-          {sortedClasses.length > 0 && (
+          {isAdmin && sortedClasses.length > 0 && (
             <button
               type="button"
               onClick={() => setShowBulkSections(true)}
@@ -999,7 +1007,7 @@ export default function ClassesPage() {
               Bulk Add Sections
             </button>
           )}
-          <button
+          {isAdmin && <><button
             type="button"
             onClick={() => setShowBulkClassForm(true)}
             className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs text-slate-700 rounded-xl transition-colors text-sm font-medium"
@@ -1014,7 +1022,7 @@ export default function ClassesPage() {
           >
             <Plus className="w-4 h-4" />
             Add Class
-          </button>
+          </button></>}
         </div>
       </div>
 
@@ -1029,9 +1037,9 @@ export default function ClassesPage() {
           <BookOpen className="w-16 h-16 text-gray-700 mx-auto mb-4" />
           <h3 className="text-xl font-bold text-foreground mb-2">No Classes Yet</h3>
           <p className="text-slate-500 mb-6">
-            Create classes to get started. Use Auto Create to add Play Group to Class 12 instantly.
+            {isAdmin ? "Create classes to get started. Use Auto Create to add Play Group to Class 12 instantly." : "The school admin adds the classes."}
           </p>
-          <div className="flex gap-3 justify-center flex-wrap">
+          <div className={isAdmin ? "flex gap-3 justify-center flex-wrap" : "hidden"}>
             <button
               type="button"
               onClick={() => setShowBulkClassForm(true)}

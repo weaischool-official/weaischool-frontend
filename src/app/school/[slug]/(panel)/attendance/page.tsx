@@ -337,12 +337,12 @@ export default function AttendancePage() {
               Reports
             </Button>
           </Link>
-          <Link href={`/school/${slug}/attendance/settings`}>
+          {isAdmin && <Link href={`/school/${slug}/attendance/settings`}>
             <Button variant="outline" className="gap-2">
               <Settings className="w-4 h-4" />
               Settings
             </Button>
-          </Link>
+          </Link>}
         </div>
       </div>
 
@@ -394,9 +394,9 @@ export default function AttendancePage() {
             <Hand className="w-3 h-3" /> Manual marking
           </span>
         )}
-        <Link href={`/school/${slug}/attendance/settings`} className="text-xs text-indigo-700 hover:underline">
+        {isAdmin && <Link href={`/school/${slug}/attendance/settings`} className="text-xs text-indigo-700 hover:underline">
           Change in Settings
-        </Link>
+        </Link>}
       </div>
 
       {/* SELECTORS */}

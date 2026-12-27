@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import api from "@/lib/api";
+import { useAuthStore } from "@/store/authStore";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // TYPES & HELPERS
@@ -36,6 +37,8 @@ interface Staff {
   extras?: Record<string, unknown>;
   [key: string]: unknown;
 }
+
+const hasLeft = (s: Staff) => !["active", "on_leave"].includes(String(s.status || "active"));
 
 function extractArray(data: unknown): Array<Record<string, unknown>> {
   if (!data) return [];
@@ -57,18 +60,28 @@ export default function StaffListPage() {
   const router = useRouter();
   const slug = params.slug as string;
 
+  const isAdmin = ["SUPER_ADMIN", "SCHOOL_ADMIN"].includes(useAuthStore((st) => st.user?.role) || "");
+
   const [search, setSearch] = useState("");
 
   const { data: staffRaw, isLoading } = useQuery({
     queryKey: ["staff-list", slug],
     queryFn: async () => {
-      // Backend automatically attaches X-Tenant-ID via interceptors
-      const res = await api.get("/staff", { params: { per_page: 100 } });
-      return res.data;
+      // At most 200 per page: load every page so big schools see all staff
+      const all: any[] = [];
+      for (let page = 1; page <= 50; page++) {
+        const { data } = await api.get("/staff", { params: { per_page: 200, page } });
+        all.push(...extractArray(data));
+        if (page >= (data?.total_pages || 1)) break;
+      }
+      return all;
     },
   });
 
-  const allStaff = useMemo(() => extractArray(staffRaw) as Staff[], [staffRaw]);
+  const [showLeft, setShowLeft] = useState(false);
+  const everyone = useMemo(() => extractArray(staffRaw) as Staff[], [staffRaw]);
+  const leftCount = everyone.filter(hasLeft).length;
+  const allStaff = useMemo(() => everyone.filter((s) => hasLeft(s) === showLeft), [everyone, showLeft]);
 
   // Filtering Logic
   const filteredStaff = useMemo(() => {
@@ -102,14 +115,16 @@ export default function StaffListPage() {
             Staff Management
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Total Staff Members: {allStaff.length}
+            {showLeft ? "Staff who left" : "Total Staff Members"}: {allStaff.length}
           </p>
         </div>
-        <Link href={`/school/${slug}/staff/new`}>
-          <Button className="bg-indigo-600 hover:bg-indigo-700 w-full sm:w-auto">
-            <Plus className="w-4 h-4 mr-2" /> Add Teacher / Staff
-          </Button>
-        </Link>
+        {isAdmin && (
+          <Link href={`/school/${slug}/staff/new`}>
+            <Button className="bg-indigo-600 hover:bg-indigo-700 w-full sm:w-auto">
+              <Plus className="w-4 h-4 mr-2" /> Add Teacher / Staff
+            </Button>
+          </Link>
+        )}
       </div>
 
       {/* SEARCH BAR */}
@@ -123,6 +138,11 @@ export default function StaffListPage() {
             className="pl-10 bg-white border-slate-200"
           />
         </div>
+        {(leftCount > 0 || showLeft) && (
+          <Button variant="outline" className="ml-3" onClick={() => setShowLeft(!showLeft)}>
+            {showLeft ? "Working staff" : `Staff who left (${leftCount})`}
+          </Button>
+        )}
       </div>
 
       {/* LIST */}
@@ -135,14 +155,14 @@ export default function StaffListPage() {
         <div className="border border-dashed border-slate-200 rounded-xl p-12 text-center bg-card">
           <Users className="w-16 h-16 text-muted-foreground/30 mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-foreground mb-2">
-            {allStaff.length === 0 ? "No Staff Yet" : "No Results Found"}
+            {everyone.length === 0 ? "No Staff Yet" : "No Results Found"}
           </h3>
           <p className="text-sm text-muted-foreground mb-6">
-            {allStaff.length === 0
+            {everyone.length === 0
               ? "Start by adding your first teacher or staff member."
               : "Try adjusting your search query."}
           </p>
-          {allStaff.length === 0 && (
+          {everyone.length === 0 && isAdmin && (
             <Link href={`/school/${slug}/staff/new`}>
               <Button className="gap-2 bg-indigo-600 hover:bg-indigo-700">
                 <Plus className="w-4 h-4" />
