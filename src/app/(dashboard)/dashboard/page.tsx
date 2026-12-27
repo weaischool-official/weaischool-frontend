@@ -271,7 +271,7 @@ export default function DashboardPage() {
                     );
                   })}
                   {deleted.map((a) => (
-                    <li key={a.text} className="px-5 py-3 flex items-center justify-between gap-3 text-sm text-slate-600">
+                    <li key={a.deleted_id || a.text} className="px-5 py-3 flex items-center justify-between gap-3 text-sm text-slate-600">
                       {a.text}
                       {a.deleted_id && mayEdit("schools") && (
                         <Button variant="outline" size="sm" className="shrink-0" disabled={restore.isPending}
