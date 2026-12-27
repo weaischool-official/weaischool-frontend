@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { CalendarOff, Check, Plus, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
+import { ChangeDates } from "./ChangeDates";
 import { StudentLeaves } from "./StudentLeaves";
 import { day, FIELD, FILTERS, LABEL, STATUS_CLASS } from "./shared";
 
@@ -219,6 +220,9 @@ function StaffLeaves() {
               ) : null}
 
               {l.status === "approved" ? (
+                <>
+                <ChangeDates url={`/leaves/${l.id}/dates`} from={l.from_date} to={l.to_date} onSaved={load}
+                  note="The leave balance and staff attendance follow the new dates. The teacher gets a notification." />
                 <button
                   type="button"
                   disabled={saving === l.id}
@@ -228,6 +232,7 @@ function StaffLeaves() {
                   {saving === l.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
                   Cancel leave
                 </button>
+                </>
               ) : null}
 
               {l.status === "pending" ? (

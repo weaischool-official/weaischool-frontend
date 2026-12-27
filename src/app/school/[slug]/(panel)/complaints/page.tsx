@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { MessageSquareWarning, Plus, Send, Loader2 } from "lucide-react";
+import { MessageSquareWarning, Pencil, Plus, Send, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
 
@@ -136,6 +136,45 @@ function NoteComplaint({ onSaved, onClose }: { onSaved: () => void; onClose: () 
   );
 }
 
+// Only for a complaint the office noted: correct the text
+function CorrectComplaint({ c, onSaved, onClose }: { c: Complaint; onSaved: (x: Partial<Complaint>) => void; onClose: () => void }) {
+  const [f, setF] = useState({ category: c.category, subject: c.subject, body: c.body });
+  const [saving, setSaving] = useState(false);
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setSaving(true);
+      onSaved((await api.put(`/complaints/${c.id}`, f)).data.data);
+      toast.success("Complaint corrected");
+    } catch (err: any) {
+      const d = err?.response?.data?.detail;
+      toast.error(typeof d === "string" ? d : "Could not save the complaint");
+      setSaving(false);
+    }
+  };
+  return (
+    <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
+      <label className={LABEL}>About
+        <select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} className={FIELD}>
+          {CATEGORIES.map((x) => <option key={x}>{x}</option>)}
+        </select>
+      </label>
+      <label className={LABEL}>Subject
+        <input required minLength={2} maxLength={200} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} className={FIELD} />
+      </label>
+      <label className={`${LABEL} sm:col-span-2`}>Details
+        <textarea required minLength={2} maxLength={4000} rows={4} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} className={FIELD} />
+      </label>
+      <div className="flex gap-2 sm:col-span-2">
+        <button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
+          {saving && <Loader2 className="w-4 h-4 animate-spin" />} Save
+        </button>
+        <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Close</button>
+      </div>
+    </form>
+  );
+}
+
 export default function ComplaintsPage() {
   const [items, setItems] = useState<Complaint[]>([]);
   const [filter, setFilter] = useState("");
@@ -143,6 +182,27 @@ export default function ComplaintsPage() {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState("");
+  const [find, setFind] = useState("");
+  const words = find.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = items.filter((c) => {
+    const all = [c.subject, c.body, c.student_name, c.class_section, c.raised_by, c.category].join(" ").toLowerCase();
+    return words.every((w) => all.includes(w));
+  });
+
+  const remove = async (c: Complaint) => {
+    if (!confirm(`Delete the complaint "${c.subject}"? It is removed for good, with its note.`)) return;
+    try {
+      setSaving(c.id);
+      await api.delete(`/complaints/${c.id}`);
+      setItems((list) => list.filter((x) => x.id !== c.id));
+      toast.success("Complaint deleted");
+    } catch (e: any) {
+      toast.error(e?.response?.data?.detail || "Could not delete the complaint");
+    } finally {
+      setSaving(null);
+    }
+  };
 
   const load = async () => {
     try {
@@ -214,6 +274,11 @@ export default function ComplaintsPage() {
 
       {adding && <NoteComplaint onClose={() => setAdding(false)} onSaved={() => { setAdding(false); if (filter) setFilter(""); else load(); }} />}
 
+      {items.length > 0 && (
+        <input type="search" value={find} onChange={(e) => setFind(e.target.value)} aria-label="Search complaints"
+          placeholder="Search by name, phone, student or words…" className={`${FIELD} mb-4 max-w-md`} />
+      )}
+
       {loading ? (
         <div className="flex justify-center py-24">
           <div className="h-9 w-9 animate-spin rounded-full border-2 border-indigo-500/30 border-t-indigo-500" />
@@ -225,7 +290,8 @@ export default function ComplaintsPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {items.map((c) => (
+          {!shown.length && <p className="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500">No complaint matches your search.</p>}
+          {shown.map((c) => (
             <div key={c.id} className="rounded-2xl border border-slate-200 bg-white p-5">
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 <span className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold uppercase ${STATUS_CLASS[c.status] || ""}`}>
@@ -236,12 +302,25 @@ export default function ComplaintsPage() {
                 </span>
                 <span className="text-xs text-slate-500 ml-auto">{fmt(c.created_at)}</span>
               </div>
-              <h3 className="text-base font-bold text-foreground">{c.subject}</h3>
-              <p className="text-sm text-slate-700 mt-1 whitespace-pre-wrap">{c.body}</p>
+              {editing === c.id ? (
+                <CorrectComplaint c={c} onClose={() => setEditing("")}
+                  onSaved={(x) => { setItems((list) => list.map((y) => (y.id === c.id ? { ...y, ...x } : y))); setEditing(""); }} />
+              ) : (
+                <>
+                  <h3 className="text-base font-bold text-foreground">{c.subject}</h3>
+                  <p className="text-sm text-slate-700 mt-1 whitespace-pre-wrap">{c.body}</p>
+                </>
+              )}
               <p className="text-xs text-slate-500 mt-2">
                 Student: {c.student_name || "—"}
                 {c.class_section ? ` (${c.class_section})` : ""} · {c.by_office ? "Noted by" : "From"}: {c.raised_by || (c.by_office ? "Office" : "Parent")}
               </p>
+              {c.by_office && editing !== c.id && (
+                <div className="mt-2 flex gap-4 text-xs font-semibold">
+                  <button type="button" onClick={() => setEditing(c.id)} className="inline-flex items-center gap-1 text-indigo-700 hover:underline"><Pencil className="h-3.5 w-3.5" /> Edit</button>
+                  <button type="button" disabled={saving === c.id} onClick={() => remove(c)} className="inline-flex items-center gap-1 text-rose-700 hover:underline disabled:opacity-40"><Trash2 className="h-3.5 w-3.5" /> Delete</button>
+                </div>
+              )}
 
               {c.admin_reply ? (
                 <div className="mt-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-3">

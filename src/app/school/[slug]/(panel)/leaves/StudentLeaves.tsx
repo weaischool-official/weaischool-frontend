@@ -6,6 +6,7 @@ import { Check, GraduationCap, Loader2, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
 import { StudentQuickSearch, type Hit } from "@/components/school/StudentQuickSearch";
+import { ChangeDates } from "./ChangeDates";
 import { day, FIELD, FILTERS, LABEL, STATUS_CLASS } from "./shared";
 
 interface Leave {
@@ -174,10 +175,14 @@ export function StudentLeaves() {
                 {l.remarks ? <p className="text-xs text-slate-500 mt-2">Answer: {l.remarks}</p> : null}
 
                 {st === "approved" ? (
+                  <>
+                  <ChangeDates url={`/leaves/students/${l.id}/dates`} from={l.start_date} to={l.end_date} onSaved={load}
+                    note="Attendance follows the new dates. The family and the class teacher get a notification." />
                   <button type="button" disabled={!!saving} onClick={() => cancel(l)}
                     className="mt-4 inline-flex items-center gap-2 rounded-xl border border-rose-200 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-40">
                     {saving === l.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />} Cancel leave
                   </button>
+                  </>
                 ) : null}
                 {st === "pending" ? (
                   <div className="mt-4 flex flex-col md:flex-row gap-2">
