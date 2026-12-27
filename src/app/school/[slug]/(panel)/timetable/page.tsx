@@ -55,6 +55,8 @@ interface SectionItem {
   current_strength: number;
 }
 
+const hasLeft = (s: StaffMember) => !["active", "on_leave"].includes(String(s.status || "active"));
+
 interface StaffMember {
   id: string;
   first_name?: string;
@@ -324,14 +326,14 @@ export default function TimetablePage() {
   const { data: staffRaw, isLoading: staffLoading } = useQuery({
     queryKey: ["staff-list", "timetable"],
     queryFn: async () => {
-      // At most 200 per page: load every page, and leave out those who left the school
+      // At most 200 per page: load every page
       const all: any[] = [];
       for (let page = 1; page <= 50; page++) {
         const { data } = await api.get("/staff", { params: { per_page: 200, page } });
         all.push(...extractArray(data));
         if (page >= (data?.total_pages || 1)) break;
       }
-      return all.filter((s) => ["active", "on_leave"].includes(s.status));
+      return all;
     },
   });
   const allStaff = useMemo(() => extractArray(staffRaw) as StaffMember[], [staffRaw]);
@@ -1069,8 +1071,9 @@ export default function TimetablePage() {
                               <option value="">
                                 -- Assign a teacher --
                               </option>
-                              {allStaff.map((s) => {
-                                const sName = getStaffName(s);
+                              {/* Someone who left is offered only where they are still chosen */}
+                              {allStaff.filter((s) => !hasLeft(s) || s.id === subj.teacherId).map((s) => {
+                                const sName = getStaffName(s) + (hasLeft(s) ? " · left the school" : "");
                                 const desig =
                                   s.designation ||
                                   String((s.extras as Record<string, unknown>)?.designation || "Teacher");

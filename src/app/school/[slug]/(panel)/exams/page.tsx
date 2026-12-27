@@ -301,7 +301,7 @@ function PrintCards({ exam, items }: { exam: Exam; items: { label: string; path:
 
 function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
   const [rows, setRows] = useState<Paper[] | null>(null);
-  const [staff, setStaff] = useState<{ id: string; name: string }[]>([]);
+  const [staff, setStaff] = useState<{ id: string; name: string; left: boolean }[]>([]);
   const [saving, setSaving] = useState(false);
   const [allSubjects, setAllSubjects] = useState<{ id: string; name: string }[]>([]);
   const [pick, setPick] = useState("");
@@ -319,7 +319,7 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
         all.push(...list(r.data));
         if (page >= (r.data?.total_pages || 1)) break;
       }
-      setStaff(all.filter((s: any) => ["active", "on_leave"].includes(s.status)).map((s: any) => ({ id: s.id, name: `${s.first_name || ""} ${s.last_name || ""}`.trim() || s.email })));
+      setStaff(all.map((s: any) => ({ id: s.id, left: !["active", "on_leave"].includes(s.status), name: `${s.first_name || ""} ${s.last_name || ""}`.trim() || s.email })));
     })().catch(() => {});
   }, [exam.id]);
 
@@ -394,7 +394,7 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
                   <td className="p-2">
                     <select disabled={locked} className={`${input} max-w-[170px]`} value={r.invigilator_staff_id || ""} onChange={(e) => set(i, { invigilator_staff_id: e.target.value || null })}>
                       <option value="">— None —</option>
-                      {staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                      {staff.filter((s) => !s.left || s.id === r.invigilator_staff_id).map((s) => <option key={s.id} value={s.id}>{s.name}{s.left ? " · left the school" : ""}</option>)}
                     </select>
                   </td>
                   <td className="p-2"><input disabled={locked} className={`${input} w-24`} value={r.room || ""} placeholder="R-101" onChange={(e) => set(i, { room: e.target.value })} /></td>

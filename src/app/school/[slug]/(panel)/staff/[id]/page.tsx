@@ -463,9 +463,9 @@ export default function StaffDetailPage() {
                 </select>
               </label>
               <label className="space-y-1"><span className="block text-slate-500">Last working day</span>
-                <input type="date" value={leaving.day} onChange={(e) => setLeaving({ ...leaving, day: e.target.value })} className="h-9 rounded-md border border-slate-300 bg-white px-3" />
+                <input type="date" value={leaving.day} max={new Date().toLocaleDateString("en-CA")} onChange={(e) => setLeaving({ ...leaving, day: e.target.value })} className="h-9 rounded-md border border-slate-300 bg-white px-3" />
               </label>
-              <Button disabled={!leaving.day || statusMutation.isPending} className="bg-indigo-600 hover:bg-indigo-700 text-white"
+              <Button disabled={!leaving.day || leaving.day > new Date().toLocaleDateString("en-CA") || statusMutation.isPending} className="bg-indigo-600 hover:bg-indigo-700 text-white"
                 onClick={() => statusMutation.mutate({ status: leaving.status, resignation_date: leaving.day })}>Mark as left</Button>
               <Button variant="outline" onClick={() => setLeaving(null)}>Cancel</Button>
             </div>
