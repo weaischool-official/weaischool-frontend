@@ -34,10 +34,11 @@ function remindedText(d: Reminded): string {
 }
 
 /** Which sections have attendance today; the same as "Attendance today" in the principal app. */
-export default function TodaySections({ onOpen }: { onOpen: (classId: string, sectionId: string) => void }) {
+export default function TodaySections({ tenantId, onOpen }: { tenantId: string; onOpen: (classId: string, sectionId: string) => void }) {
   const { data, error, refetch } = useQuery({
-    queryKey: ["attendance-today"],
+    queryKey: ["attendance-today", tenantId],
     queryFn: () => api.get("/attendance/today").then((r) => r.data.data as { off: string; sections: Section[] }),
+    enabled: !!tenantId,
     staleTime: 0,
   });
   const remind = useMutation({

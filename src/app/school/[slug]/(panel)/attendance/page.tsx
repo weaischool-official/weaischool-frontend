@@ -463,7 +463,7 @@ export default function AttendancePage() {
 
       {/* If students but no section selected */}
       {isAdmin && activeRole === "students" && !selectedClassId && selectedDate === localToday() ? (
-        <TodaySections onOpen={(classId, sectionId) => { setSelectedClassId(classId); setSelectedSectionId(sectionId); }} />
+        <TodaySections tenantId={tenantId} onOpen={(classId, sectionId) => { setSelectedClassId(classId); setSelectedSectionId(sectionId); }} />
       ) : activeRole === "students" && !selectedSectionId ? (
         <div className="border border-dashed border-border rounded-xl p-12 text-center">
           <Calendar className="w-16 h-16 text-muted-foreground/30 mx-auto mb-4" />
