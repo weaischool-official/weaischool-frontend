@@ -40,6 +40,7 @@ import { BookOpenCheck,
   Replace,
   DoorOpen,
   NotebookPen,
+  LibraryBig,
 } from "lucide-react";
 
 const navItems = [
@@ -71,6 +72,7 @@ const navItems = [
   { href: "holidays", label: "Holidays", icon: CalendarDays, section: "operations" },
   { href: "events", label: "Events", icon: CalendarHeart, section: "operations", admin: true },
   { href: "transport", label: "Transport", icon: Bus, section: "operations" },
+  { href: "library", label: "Library", icon: LibraryBig, section: "operations" },
   { href: "staff-access", label: "Management", icon: ShieldCheck, section: "management", admin: true },
   { href: "settings", label: "Settings", icon: Settings, section: "settings" , admin: true },
 ];
