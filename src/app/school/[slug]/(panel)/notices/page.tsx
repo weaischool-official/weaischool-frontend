@@ -52,6 +52,10 @@ interface SchoolClass { id: string; name: string; sections?: { id: string; name:
 const AUDIENCE: Record<string, string> = { all: "Everyone", staff: "Staff", parents: "Parents", students: "Students" };
 const sentTo = (n: Notice) => (n.sent_to ? `Class ${n.sent_to}` : AUDIENCE[n.audience] || n.audience);
 
+const localToday = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD
+const later = (d?: string) => !!d && d.slice(0, 10) > localToday();
+const niceDay = (d: string) => new Date(`${d.slice(0, 10)}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+
 export default function NoticesPage() {
   const params = useParams();
   const slug = params.slug as string;
@@ -64,11 +68,11 @@ export default function NoticesPage() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [noticeType, setNoticeType] = useState("general");
-  const [audience, setAudience] = useState("all"); // or "class": one class or section
+  const [audience, setAudience] = useState("all"); // or "class": chosen classes or sections
   const [classes, setClasses] = useState<SchoolClass[]>([]);
-  const [classId, setClassId] = useState("");
-  const [sectionId, setSectionId] = useState(""); // "" = the whole class
-  const sections = classes.find((c) => c.id === classId)?.sections || [];
+  const [picked, setPicked] = useState<string[]>([]); // "class" or "class/section"
+  const toggle = (k: string) => setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p.filter((x) => !x.startsWith(`${k}/`)), k]));
+  const [day, setDay] = useState(""); // "" = now
   const [editing, setEditing] = useState<Notice | null>(null);
   const [files, setFiles] = useState<Attachment[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -118,8 +122,8 @@ export default function NoticesPage() {
     setContent(n?.content || "");
     setNoticeType(n?.notice_type || "general");
     setAudience("all");
-    setClassId("");
-    setSectionId("");
+    setPicked([]);
+    setDay("");
     setFiles(n?.attachments || []);
     setPoints(null);
     setIsModalOpen(true);
@@ -132,7 +136,7 @@ export default function NoticesPage() {
   };
 
   const remove = async (n: Notice) => {
-    if (!confirm(`Delete "${n.title}"? It disappears from every app and from this page. A notification that already reached a phone cannot be called back.`)) return;
+    if (!confirm(`Delete "${n.title}"? ${later(n.publish_date) ? "It will not be sent." : "It disappears from every app and from this page. A notification that already reached a phone cannot be called back."}`)) return;
     try {
       await api.delete(`/notices/${n.id}`);
       toast.success("Notice deleted.");
@@ -171,8 +175,8 @@ export default function NoticesPage() {
       toast.error("Title and message content are required.");
       return;
     }
-    if (!editing && audience === "class" && !classId) {
-      toast.error("Please pick the class.");
+    if (!editing && audience === "class" && !picked.length) {
+      toast.error("Please pick the classes.");
       return;
     }
 
@@ -182,10 +186,11 @@ export default function NoticesPage() {
       if (editing) await api.patch(`/notices/${editing.id}`, body);
       else await api.post("/notices/", {
         ...body,
-        ...(audience === "class" ? { audience: "parents", class_id: classId, section_id: sectionId || null } : { audience }),
+        ...(audience === "class" ? { audience: "parents", targets: picked.map((k) => ({ class_id: k.split("/")[0], section_id: k.split("/")[1] || null })) } : { audience }),
+        ...(later(day) ? { publish_date: day } : {}),
       });
 
-      toast.success(editing ? "Notice corrected." : "Notice broadcasted successfully!");
+      toast.success(editing ? "Notice corrected." : later(day) ? `Saved. It goes out on ${niceDay(day)}.` : "Notice broadcasted successfully!");
       setIsModalOpen(false);
       await fetchNotices();
     } catch (error: any) {
@@ -325,9 +330,9 @@ export default function NoticesPage() {
               <div className="mt-auto flex items-center justify-between border-t border-slate-200 pt-4 text-xs text-slate-500">
                 <span className="font-medium text-slate-500">{notice.creator_name || "Admin"}</span>
                 <span>
-                  {notice.publish_date
-                    ? new Date(notice.publish_date).toLocaleDateString()
-                    : "—"}
+                  {later(notice.publish_date)
+                    ? <b className="text-amber-700">Goes out on {niceDay(notice.publish_date)}</b>
+                    : notice.publish_date ? niceDay(notice.publish_date) : "—"}
                 </span>
               </div>
               {notice.can_delete && (
@@ -361,7 +366,7 @@ export default function NoticesPage() {
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-foreground">{editing ? "Correct the notice" : "Broadcast Message"}</h2>
-                  <p className="text-xs text-slate-500">{editing ? `Sent to: ${sentTo(editing)}. No new notification is sent. For other people, send a new notice.` : "Send to school audience"}</p>
+                  <p className="text-xs text-slate-500">{editing ? later(editing.publish_date) ? `To: ${sentTo(editing)}. Goes out on ${niceDay(editing.publish_date)}. To change the day or the people, delete it and write it again.` : `Sent to: ${sentTo(editing)}. No new notification is sent. For other people, send a new notice.` : "Send to school audience"}</p>
                 </div>
               </div>
               <button
@@ -405,21 +410,36 @@ export default function NoticesPage() {
                       <option value="staff">Only Staff & Teachers</option>
                       <option value="parents">Only Parents</option>
                       <option value="students">Only Students</option>
-                      <option value="class">One class or section</option>
+                      <option value="class">Chosen classes or sections</option>
                     </select>
                   </div>}
+                  {!editing && (
+                    <div className="space-y-1.5">
+                      <label htmlFor="notice-day" className="text-xs font-semibold uppercase tracking-wide text-slate-500">Send On</label>
+                      <input id="notice-day" type="date" min={localToday()} value={day} onChange={(e) => setDay(e.target.value)}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-foreground outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30" />
+                      <p className="text-xs text-slate-500">{later(day) ? "Goes out on this day after 7 am." : "Empty: now."}</p>
+                    </div>
+                  )}
                   {!editing && audience === "class" && (
-                    <>
-                      <select aria-label="Class" value={classId} onChange={(e) => { setClassId(e.target.value); setSectionId(""); }} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-foreground outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30">
-                        <option value="">Pick the class</option>
-                        {classes.map((c) => <option key={c.id} value={c.id}>Class {c.name}</option>)}
-                      </select>
-                      <select aria-label="Section" value={sectionId} onChange={(e) => setSectionId(e.target.value)} disabled={!classId} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-foreground outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30">
-                        <option value="">All sections</option>
-                        {sections.map((s) => <option key={s.id} value={s.id}>Section {s.name}</option>)}
-                      </select>
-                      <p className="text-xs text-slate-500 sm:col-span-2">Only the students and parents of this class see it and get the notification.</p>
-                    </>
+                    <fieldset className="sm:col-span-2">
+                      <legend className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">Classes</legend>
+                      <div className="max-h-52 space-y-2 overflow-y-auto rounded-xl border border-slate-200 p-3">
+                        {classes.map((c) => (
+                          <div key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-700">
+                            <label className="flex min-w-28 items-center gap-2 font-medium">
+                              <input type="checkbox" className="accent-indigo-600" checked={picked.includes(c.id)} onChange={() => toggle(c.id)} /> Class {c.name}
+                            </label>
+                            {(c.sections?.length || 0) > 1 && !picked.includes(c.id) && c.sections!.map((x) => (
+                              <label key={x.id} className="flex items-center gap-1.5">
+                                <input type="checkbox" className="accent-indigo-600" checked={picked.includes(`${c.id}/${x.id}`)} onChange={() => toggle(`${c.id}/${x.id}`)} /> {c.name}-{x.name}
+                              </label>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                      <p className="mt-1.5 text-xs text-slate-500">Only the students and parents of these classes see it and get the notification.</p>
+                    </fieldset>
                   )}
                 </div>
 
