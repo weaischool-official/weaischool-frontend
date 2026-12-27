@@ -19,6 +19,8 @@ interface AttSettings {
   late_threshold_minutes: number;
   auto_absent_enabled: boolean;
   auto_absent_time: string;
+  remind_attendance_at: string; // HH:MM, "" = off
+  remind_homework_at: string;
 }
 interface Reader {
   id: string; name: string; location: string; device_token: string; is_active: boolean; last_ping: string | null;
@@ -177,6 +179,32 @@ function ModeTab() {
             card taps at all (reader or internet down). A late tap afterwards still marks them Present / Late.
           </p>
         </div>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+        <h3 className="font-semibold text-foreground">Automatic reminders to teachers</h3>
+        {([
+          ["remind_attendance_at", "10:00", "Attendance not marked", "Goes to the class teacher (or the substitute) of each section still open."],
+          ["remind_homework_at", "15:30", "No homework today", "Goes to teachers who have a period that day and gave no homework."],
+        ] as const).map(([field, start, label, hint]) => (
+          <div key={field} className="rounded-xl border border-slate-200 p-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <input type="checkbox" className="accent-indigo-600" checked={!!s[field]}
+                  onChange={(e) => setS({ ...s, [field]: e.target.checked ? start : "" })} />
+                {label}
+              </label>
+              {s[field] && (
+                <input type="time" required value={s[field]} aria-label={`${label}: time of the reminder`} className={inputCls}
+                  onChange={(e) => e.target.value && setS({ ...s, [field]: e.target.value })} />
+              )}
+            </div>
+            <p className="text-xs text-slate-500 mt-2">{hint}</p>
+          </div>
+        ))}
+        <p className="text-xs text-slate-500">
+          Sent once a day to the phone app, within a few minutes of the time. Not on Sundays and holidays, and not to teachers who are away.
+        </p>
       </div>
 
       <button onClick={save} disabled={saving} className={btnCls}>
