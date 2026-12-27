@@ -3,7 +3,8 @@
 
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Check, Crown, IndianRupee, Receipt, Repeat, School, TrendingUp, Wallet } from "lucide-react";
 import { toast } from "sonner";
@@ -140,9 +141,16 @@ const useBilling = (month: string) =>
 /* ── Page ─────────────────────────────────────────────────── */
 
 export default function FinancePage() {
-  const [tab, setTab] = useState<Tab>("Overview");
+  // useSearchParams needs a Suspense boundary (Next docs: use-search-params, Prerendering)
+  return <Suspense><Finance /></Suspense>;
+}
+
+function Finance() {
+  const pay = useSearchParams().get("pay"); // from the Dashboard: "Record payment" for this school
+  const [tab, setTab] = useState<Tab>(pay ? "Payments" : "Overview");
   const [month, setMonth] = useState(thisMonth());
-  const [payFor, setPayFor] = useState<string | null>(null); // open "Record payment" for this school
+  const [payFor, setPayFor] = useState<string | null>(pay); // open "Record payment" for this school
+  const billing = useBilling(month);
 
   const recordPayment = (tenantId: string) => { setPayFor(tenantId); setTab("Payments"); };
 
@@ -173,7 +181,8 @@ export default function FinancePage() {
 
       {tab === "Overview" && <Overview month={month} onRecord={recordPayment} goSchools={() => setTab("Schools")} />}
       {tab === "Schools" && <Schools month={month} onRecord={recordPayment} />}
-      {tab === "Payments" && <Payments month={month} payFor={payFor} />}
+      {tab === "Payments" && payFor && billing.isPending && <Loading />}
+      {tab === "Payments" && !(payFor && billing.isPending) && <Payments month={month} payFor={payFor} />}
       {tab === "Expenses" && <Expenses month={month} />}
       {tab === "Plans" && <Plans />}
     </div>
@@ -387,7 +396,7 @@ function Payments({ month, payFor }: { month: string; payFor: string | null }) {
       period_to: s.plan_id ? addCycle(from, s.billing_cycle) : f.period_to };
   };
   const blank = { tenant_id: "", amount: "", paid_on: today(), mode: "upi", reference: "", period_from: "", period_to: "", note: "" };
-  // Opened from "Record payment" on Overview / Schools: the school list is already cached there.
+  // Opened from "Record payment": the page waits for the school list first.
   const [form, setForm] = useState<Any | null>(() => (payFor ? fill(blank, payFor, today()) : null));
 
   const save = useMutation({

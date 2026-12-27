@@ -6,11 +6,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import {
   Activity, AlertTriangle, Building2, CalendarClock, CheckCircle2, GraduationCap, IndianRupee, Plus, RefreshCw, School, Smartphone,
 } from "lucide-react";
-import { appsApi, godModeApi, platformApi } from "@/lib/api";
+import api, { appsApi, godModeApi, platformApi } from "@/lib/api";
 import { canOpen, useSaSections } from "@/lib/saAccess";
 import { Button } from "@/components/ui/button";
 import { formatCurrency, formatIndianNumber, getStatusColor, timeAgo } from "@/lib/utils";
@@ -22,7 +23,7 @@ interface SchoolRow {
 }
 interface Dashboard {
   total_tenants: number; active_tenants: number; suspended_tenants: number; total_students: number; total_staff: number;
-  schools: SchoolRow[]; attention: { school_id: string | null; text: string }[];
+  schools: SchoolRow[]; attention: { school_id: string | null; deleted_id?: string | null; text: string }[];
 }
 interface Billing { tenant_id: string; plan_id: string | null; ends_at: string | null; days_left: number | null; unpaid: boolean }
 interface AppRow { tenant_id: string; school_name: string; last_job: { kind: string; status: string; at: string } | null }
@@ -171,6 +172,12 @@ export default function DashboardPage() {
     .sort((a, b) => RANK[a.problems[0].tone] - RANK[b.problems[0].tone]);
   const deleted = (d?.attention ?? []).filter((a) => !a.school_id); // deleted schools waiting for their data to go
 
+  const restore = useMutation({
+    mutationFn: (id: string) => api.post(`/tenants/${id}/restore`),
+    onSuccess: (r) => { toast.success(r.data.message); shown.forEach((q) => q.refetch()); },
+    onError: (e: { response?: { data?: { error?: { message?: string } } } }) => toast.error(e.response?.data?.error?.message || "Could not restore the school"),
+  });
+
   const onPlan = (billing.data ?? []).filter((b) => b.plan_id);
   const unpaid = onPlan.filter((b) => b.unpaid).length;
   const ended = onPlan.filter((b) => b.days_left !== null && b.days_left < 0).length;
@@ -184,7 +191,7 @@ export default function DashboardPage() {
   const button = (s: SchoolRow) => {
     const b = billOf(s.id);
     const due = !!b && (b.unpaid || (b.days_left !== null && b.days_left <= 30));
-    if (due && mayEdit("finance")) return { href: "/finance", text: "Record payment" };
+    if (due && mayEdit("finance")) return { href: `/finance?pay=${s.id}`, text: "Record payment" };
     if (may("schools")) return { href: `/schools/${s.id}`, text: "Open" };
     return null;
   };
@@ -263,7 +270,15 @@ export default function DashboardPage() {
                       </li>
                     );
                   })}
-                  {deleted.map((a) => <li key={a.text} className="px-5 py-3 text-sm text-slate-600">{a.text}</li>)}
+                  {deleted.map((a) => (
+                    <li key={a.text} className="px-5 py-3 flex items-center justify-between gap-3 text-sm text-slate-600">
+                      {a.text}
+                      {a.deleted_id && mayEdit("schools") && (
+                        <Button variant="outline" size="sm" className="shrink-0" disabled={restore.isPending}
+                          onClick={() => { if (confirm("Restore this school? All its logins and its app work again.")) restore.mutate(a.deleted_id!); }}>Restore</Button>
+                      )}
+                    </li>
+                  ))}
                 </ul>
                 <ShowAll total={actions.length} all={allActions} toggle={() => setAllActions(!allActions)} />
               </>
