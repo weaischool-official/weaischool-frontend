@@ -27,6 +27,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import TodaySections from "./TodaySections";
 
 const API_BASE = API_BASE_URL;
 
@@ -446,8 +447,21 @@ export default function AttendancePage() {
         </div>
       </div>
 
+      {activeRole === "students" && selectedClassId && selectedDate === localToday() && (
+        <button type="button" className="text-sm text-indigo-700 hover:underline"
+          onClick={() => {
+            if (hasChanges && !confirm("Leave without saving the marks?")) return;
+            setSelectedClassId("");
+            setSelectedSectionId("");
+          }}>
+          ← All sections today
+        </button>
+      )}
+
       {/* If students but no section selected */}
-      {activeRole === "students" && !selectedSectionId ? (
+      {activeRole === "students" && !selectedClassId && selectedDate === localToday() ? (
+        <TodaySections onOpen={(classId, sectionId) => { setSelectedClassId(classId); setSelectedSectionId(sectionId); }} />
+      ) : activeRole === "students" && !selectedSectionId ? (
         <div className="border border-dashed border-border rounded-xl p-12 text-center">
           <Calendar className="w-16 h-16 text-muted-foreground/30 mx-auto mb-4" />
           <h3 className="text-lg font-semibold mb-2">Select Class & Section</h3>
