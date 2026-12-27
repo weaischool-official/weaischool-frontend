@@ -569,6 +569,7 @@ function CardNotes({ exam }: { exam: Exam }) {
   }, [url, section]);
 
   const dirty = s?.students.filter((x) => x.dirty) || [];
+  const cols = s ? [...new Set([...s.areas, ...(s.removed || [])])] : [];
   const set = (i: number, patch: Partial<CardNote>) => setS((x) => x && { ...x, students: x.students.map((n, j) => (j === i ? { ...n, ...patch, dirty: true } : n)) });
   const save = async () => {
     try {
@@ -602,14 +603,14 @@ function CardNotes({ exam }: { exam: Exam }) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[640px]">
               <thead className="text-left text-xs uppercase text-slate-500 align-bottom">
-                <tr><th className="p-2">Roll</th><th className="p-2">Student</th>{s.areas.map((a) => <th key={a} className="p-2 max-w-[120px]">{a}{s.removed?.includes(a) && <span className="block normal-case text-amber-700">Not used any more</span>}</th>)}<th className="p-2">Class teacher&apos;s remark</th></tr>
+                <tr><th className="p-2">Roll</th><th className="p-2">Student</th>{cols.map((a) => <th key={a} className="p-2 max-w-[120px]">{a}{s.removed?.includes(a) && <span className="block normal-case text-amber-700">Not used any more</span>}</th>)}<th className="p-2">Class teacher&apos;s remark</th></tr>
               </thead>
               <tbody>
                 {s.students.map((n, i) => (
                   <tr key={n.student_id} className="border-t border-slate-200">
                     <td className="p-2 text-slate-500">{n.roll_number}</td>
                     <td className="p-2 text-foreground whitespace-nowrap">{n.student_name}</td>
-                    {s.areas.map((a) => (
+                    {cols.map((a) => (
                       <td key={a} className="p-2">
                         <select aria-label={`${a}, ${n.student_name}`} className={input} value={n.grades[a] || ""} onChange={(e) => set(i, { grades: { ...n.grades, [a]: e.target.value } })}>
                           <option value="">—</option>
