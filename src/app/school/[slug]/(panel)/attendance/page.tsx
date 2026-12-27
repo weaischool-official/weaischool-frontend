@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import TodaySections from "./TodaySections";
+import { useAuthStore } from "@/store/authStore";
 
 const API_BASE = API_BASE_URL;
 
@@ -95,6 +96,8 @@ export default function AttendancePage() {
   const params = useParams();
   const slug = params.slug as string;
 
+  // The server gives today's list to the school admin only, like the reports
+  const isAdmin = useAuthStore((s) => s.user?.role) !== "NON_TEACHING_STAFF";
   const queryClient = useQueryClient();
   const [tenantId, setTenantId] = useState("");
   const [activeRole, setActiveRole] = useState<RoleType>("students");
@@ -447,7 +450,7 @@ export default function AttendancePage() {
         </div>
       </div>
 
-      {activeRole === "students" && selectedClassId && selectedDate === localToday() && (
+      {isAdmin && activeRole === "students" && selectedClassId && selectedDate === localToday() && (
         <button type="button" className="text-sm text-indigo-700 hover:underline"
           onClick={() => {
             if (hasChanges && !confirm("Leave without saving the marks?")) return;
@@ -459,7 +462,7 @@ export default function AttendancePage() {
       )}
 
       {/* If students but no section selected */}
-      {activeRole === "students" && !selectedClassId && selectedDate === localToday() ? (
+      {isAdmin && activeRole === "students" && !selectedClassId && selectedDate === localToday() ? (
         <TodaySections onOpen={(classId, sectionId) => { setSelectedClassId(classId); setSelectedSectionId(sectionId); }} />
       ) : activeRole === "students" && !selectedSectionId ? (
         <div className="border border-dashed border-border rounded-xl p-12 text-center">
