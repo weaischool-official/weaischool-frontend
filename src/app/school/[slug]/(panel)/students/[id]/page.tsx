@@ -36,6 +36,7 @@ interface UdiseIssue {
 }
 import StudentFormTabs from "@/components/school/students/StudentFormTabs";
 import StudentDocuments from "@/components/school/students/StudentDocuments";
+import MoveClass, { useClassOf } from "@/components/school/students/MoveClass";
 import { pageOn, useModules } from "@/lib/modules";
 
 export default function StudentDetailPage() {
@@ -60,6 +61,7 @@ export default function StudentDetailPage() {
 
   const isAdmin = ["SUPER_ADMIN", "SCHOOL_ADMIN"].includes(useAuthStore((st) => st.user?.role) || "");
   const [editing, setEditing] = useState(false);
+  const className = useClassOf(student?.current_section_id);
   const [imgBroken, setImgBroken] = useState(false);
   const [showUdise, setShowUdise] = useState(false);
   const undoTc = async () => {
@@ -255,6 +257,7 @@ export default function StudentDetailPage() {
                     {student.age} years old
                   </span>
                 )}
+                {className && <span className="text-sm font-medium text-slate-700">{className}</span>}
                 {student.roll_number && (
                   <span className="text-sm text-slate-500">
                     Roll #{student.roll_number}
@@ -407,6 +410,11 @@ export default function StudentDetailPage() {
             Delete student
           </button>
         </div>
+      )}
+
+      {/* ─── EDIT: class and section ─── */}
+      {isAdmin && editing && student.status?.toLowerCase() === "active" && (
+        <MoveClass key={`${student.current_section_id}-${student.roll_number}`} studentId={studentId} sectionId={student.current_section_id} roll={student.roll_number || ""} />
       )}
 
       {/* ─── TABBED FORM (Main UDISE Sections) ─── */}

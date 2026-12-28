@@ -9,8 +9,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { toast } from "sonner";
 import {
   Eye,
@@ -29,19 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
-// ─── VALIDATION SCHEMA ──────────────────────────────────────
-const loginSchema = z.object({
-  email: z
-    .string()
-    .min(1, "Email is required")
-    .email("Enter a valid email (e.g., admin@weaischool.com)"),
-  password: z
-    .string()
-    .min(1, "Password is required")
-    .min(6, "Password must be at least 6 characters"),
-});
-
-type LoginFormData = z.infer<typeof loginSchema>;
+type LoginFormData = { email: string; password: string };
 
 // ─── LOGIN PAGE COMPONENT ───────────────────────────────────
 export default function LoginPage() {
@@ -67,7 +53,6 @@ export default function LoginPage() {
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
       password: "",
@@ -296,7 +281,10 @@ export default function LoginPage() {
                   placeholder="admin@school.com"
                   className="pl-9 h-10"
                   aria-invalid={!!errors.email}
-                  {...register("email")}
+                  {...register("email", {
+                    required: "Email is required",
+                    pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Enter a valid email (e.g., admin@weaischool.com)" },
+                  })}
                 />
               </div>
               {errors.email && <p className="text-red-600 text-xs">{errors.email.message}</p>}
@@ -312,7 +300,10 @@ export default function LoginPage() {
                   autoComplete="current-password"
                   className="pl-9 pr-10 h-10"
                   aria-invalid={!!errors.password}
-                  {...register("password")}
+                  {...register("password", {
+                    required: "Password is required",
+                    minLength: { value: 6, message: "Password must be at least 6 characters" },
+                  })}
                 />
                 <button
                   type="button"

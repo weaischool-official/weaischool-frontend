@@ -536,8 +536,7 @@ export const studentApi = {
     id: string,
     data: {
       new_section_id: string;
-      reason?: string;
-      transfer_date?: string;
+      roll_number?: string;
     }
   ) => api.post(`/students/${id}/transfer`, data),
 
