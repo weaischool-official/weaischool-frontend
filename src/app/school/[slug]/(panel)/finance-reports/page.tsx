@@ -84,11 +84,11 @@ export default function FinanceReportsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, from, to, month, staffId]);
 
-  const download = async () => {
+  const download = async (path: string = tab, extra: Record<string, string> = { format: "xlsx" }, fallback = `${tab}-report.xlsx`) => {
     setBusy(true);
     try {
-      const res = await api.get(`/finance/${tab}`, { params: { ...params, format: "xlsx" }, responseType: "blob" });
-      const name = /filename="([^"]+)"/.exec(res.headers["content-disposition"] || "")?.[1] || `${tab}-report.xlsx`;
+      const res = await api.get(`/finance/${path}`, { params: { ...params, ...extra }, responseType: "blob" });
+      const name = /filename="([^"]+)"/.exec(res.headers["content-disposition"] || "")?.[1] || fallback;
       const url = URL.createObjectURL(res.data);
       const a = document.createElement("a");
       a.href = url;
@@ -96,7 +96,7 @@ export default function FinanceReportsPage() {
       a.click();
       URL.revokeObjectURL(url);
     } catch {
-      toast.error("Could not download the Excel file");
+      toast.error("Could not download the file");
     } finally {
       setBusy(false);
     }
@@ -149,7 +149,7 @@ export default function FinanceReportsPage() {
         )}
         <div className="flex flex-wrap gap-2 sm:ml-auto">
           <button type="button" className={btnSecondary} onClick={() => r && printReport(r)} disabled={!r}><Printer className="w-4 h-4" />Print</button>
-          <button type="button" className={btnPrimary} onClick={download} disabled={!r || busy}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}Download Excel</button>
+          <button type="button" className={btnPrimary} onClick={() => download()} disabled={!r || busy}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}Download Excel</button>
         </div>
       </div>
 
@@ -160,9 +160,29 @@ export default function FinanceReportsPage() {
             {r.cards.map((c) => <StatCard key={c.label} title={c.label} value={show(c.value, c.type)} icon={BarChart3} />)}
           </div>
           {r.tables.map((t) => <ReportTable key={t.title} t={t} />)}
+          {tab === "money" ? <TallyBox busy={busy} onGet={(part, bank) => download("tally", { part, bank }, `tally-${part}-${from}-to-${to}.xml`)} /> : null}
           {r.note ? <p className="text-xs text-slate-500">{r.note}</p> : null}
         </>
       )}
+    </div>
+  );
+}
+
+function TallyBox({ busy, onGet }: { busy: boolean; onGet: (part: "masters" | "vouchers", bank: string) => void }) {
+  const [bank, setBank] = useState(() => localStorage.getItem("tally_bank") || "School Bank Account"); // this box shows only after the report has loaded, never on the server
+  const get = (part: "masters" | "vouchers") => { localStorage.setItem("tally_bank", bank.trim()); onGet(part, bank.trim()); };
+  return (
+    <div className={`${card} p-4 space-y-3`}>
+      <div>
+        <h2 className="text-sm font-semibold text-slate-900">Files for Tally</h2>
+        <p className="text-sm text-slate-500 mt-1">Every receipt, item bill and expense of these dates, for your accountant. Import the ledgers first, then the entries. Import the same dates only once, or the entries come twice.</p>
+      </div>
+      <div className="flex flex-wrap items-end gap-3">
+        <label className={`${label} w-full sm:w-72`}>Bank ledger name in Tally<input className={`${input} w-full block`} value={bank} maxLength={100} onChange={(e) => setBank(e.target.value)} /></label>
+        <button type="button" className={btnSecondary} disabled={busy || !bank.trim()} onClick={() => get("masters")}><Download className="w-4 h-4" />1. Ledgers</button>
+        <button type="button" className={btnSecondary} disabled={busy || !bank.trim()} onClick={() => get("vouchers")}><Download className="w-4 h-4" />2. Entries</button>
+      </div>
+      <p className="text-xs text-slate-500">Not yet tried in a real Tally. Take a Tally backup and try one day first. Cash goes to the Cash ledger, every other way of paying to the bank ledger.</p>
     </div>
   );
 }
