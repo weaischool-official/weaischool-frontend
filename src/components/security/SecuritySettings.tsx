@@ -10,7 +10,7 @@ import { Device, DeviceRow } from "./devices";
 type Security = {
   max_devices: number;
   max_allowed: number;
-  users: { id: string; email: string; name: string; role: string; sessions: Device[] }[];
+  users: { id: string; email: string; name: string; role: string; sessions: Device[]; protected?: boolean }[];
 };
 
 const ROLE: Record<string, string> = { SUPER_ADMIN: "Super admin", SCHOOL_ADMIN: "School admin", NON_TEACHING_STAFF: "Management" };
@@ -103,7 +103,7 @@ export function SecuritySettings({ scope }: { scope: "platform" | "school" }) {
                 ) : (
                   <div className="mt-1 divide-y divide-slate-100">
                     {u.sessions.map((d) => (
-                      <DeviceRow key={d.id} d={d} busy={signOut.isPending} onSignOut={() => signOut.mutate({ user: u.id, sid: d.id })} />
+                      <DeviceRow key={d.id} d={d} busy={signOut.isPending} onSignOut={u.protected ? undefined : () => signOut.mutate({ user: u.id, sid: d.id })} />
                     ))}
                   </div>
                 )}

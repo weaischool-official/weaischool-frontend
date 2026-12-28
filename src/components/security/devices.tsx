@@ -21,7 +21,7 @@ export function when(iso: string) {
 }
 
 // One device row: icon, name, signed-in time, and a Sign out button (none for this device)
-export function DeviceRow({ d, onSignOut, busy }: { d: Device; onSignOut: () => void; busy?: boolean }) {
+export function DeviceRow({ d, onSignOut, busy }: { d: Device; onSignOut?: () => void; busy?: boolean }) {
   return (
     <div className="flex items-center gap-3 py-2">
       <div className="h-8 w-8 rounded-lg bg-slate-100 grid place-items-center text-slate-600 flex-shrink-0">
@@ -36,7 +36,7 @@ export function DeviceRow({ d, onSignOut, busy }: { d: Device; onSignOut: () => 
           Signed in {when(d.created_at)} · last active {when(d.last_seen)}{d.ip ? ` · ${d.ip}` : ""}
         </p>
       </div>
-      {!d.current && (
+      {!d.current && onSignOut && (
         <button
           type="button"
           onClick={onSignOut}

@@ -36,6 +36,7 @@ interface UdiseIssue {
 }
 import StudentFormTabs from "@/components/school/students/StudentFormTabs";
 import StudentDocuments from "@/components/school/students/StudentDocuments";
+import StudentDiary from "@/components/school/students/StudentDiary";
 import MoveClass, { useClassOf } from "@/components/school/students/MoveClass";
 import { pageOn, useModules } from "@/lib/modules";
 
@@ -59,7 +60,8 @@ export default function StudentDetailPage() {
     enabled: !!studentId,
   });
 
-  const isAdmin = ["SUPER_ADMIN", "SCHOOL_ADMIN"].includes(useAuthStore((st) => st.user?.role) || "");
+  const role = useAuthStore((st) => st.user?.role) || "";
+  const isAdmin = ["SUPER_ADMIN", "SCHOOL_ADMIN"].includes(role);
   const [editing, setEditing] = useState(false);
   const className = useClassOf(student?.current_section_id);
   const [imgBroken, setImgBroken] = useState(false);
@@ -425,6 +427,9 @@ export default function StudentDetailPage() {
         readOnly={!isAdmin || !editing}
         issues={issueMap}
       />
+
+      {/* ─── DIARY: notes, awards, behaviour. The server knows only the school's own logins here ─── */}
+      {role === "SCHOOL_ADMIN" && pageOn(mods, "homework") && student.current_section_id && <StudentDiary studentId={studentId} />}
 
       {/* ─── DOCUMENTS ─── */}
       {isAdmin && <StudentDocuments studentId={studentId} />}
