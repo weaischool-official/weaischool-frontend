@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Loader2, UserPlus, CheckCircle2, X, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -47,9 +48,10 @@ export default function AddTeacherSmartPage() {
     experience: "",
     address: "",
     employee_id: "",
-    kind: "teaching", // teaching / administrative (office) / support
+    kind: "teaching", // teaching / administrative (office) / support / principal
     designation: "",
     monthly: "",
+    password: "", // principal only: their login is made with the staff record
   });
 
   // Smart Subjects State
@@ -95,11 +97,23 @@ export default function AddTeacherSmartPage() {
   // --- API Mutation ---
   const createMutation = useMutation({
     mutationFn: async (payload: any) => {
-      const res = await api.post("/staff", payload);
-      return res.data;
+      const { data: staff } = await api.post("/staff", payload);
+      if (form.kind !== "principal") return { id: staff.id };
+      try {
+        await api.post(`/staff/${staff.id}/login`, { email: payload.email, password: form.password, principal: true });
+        return { id: staff.id, login: true };
+      } catch (e: any) {
+        return { id: staff.id, loginError: e?.response?.data?.error?.message || e?.response?.data?.detail || "Could not make the login." };
+      }
     },
-    onSuccess: () => {
-      toast.success("Staff added successfully! 🎉");
+    onSuccess: ({ id, login, loginError }) => {
+      if (loginError) {
+        // The person is saved: their page has the Login card to try again
+        toast.error(`Staff saved, but there is no login yet: ${typeof loginError === "string" ? loginError : "check the email and password."} Tick Principal login in the Login card on this page and try again.`, { duration: 12000 });
+        router.push(`/school/${slug}/staff/${id}`);
+        return;
+      }
+      toast.success(login ? "Principal added. They can sign in to the app and the website with this email and password." : "Staff added successfully! 🎉");
       router.push(`/school/${slug}/staff`);
     },
     onError: (err: any) => {
@@ -124,6 +138,11 @@ export default function AddTeacherSmartPage() {
     }
     if (form.aadhaar_number && form.aadhaar_number.length !== 12) {
       toast.error("Aadhaar number must be exactly 12 digits.");
+      return;
+    }
+
+    if (form.kind === "principal" && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) || form.password.length < 8)) {
+      toast.error("A principal needs a login email and a password of at least 8 characters.");
       return;
     }
 
@@ -155,8 +174,8 @@ export default function AddTeacherSmartPage() {
             subjects: subjects.join(", "), // Array to comma separated string
           }
         : {
-            designation: form.designation.trim() || (form.kind === "support" ? "Support staff" : "Office staff"),
-            category: form.kind,
+            designation: form.designation.trim() || (form.kind === "support" ? "Support staff" : form.kind === "principal" ? "Principal" : "Office staff"),
+            category: form.kind === "principal" ? "administrative" : form.kind,
           },
     };
 
@@ -179,7 +198,7 @@ export default function AddTeacherSmartPage() {
               Add New Staff
             </h1>
             <p className="text-sm text-slate-500 mt-1">
-              Teacher, office staff (clerk, accountant) or support staff (peon, driver, guard).
+              Teacher, principal, office staff (clerk, accountant) or support staff (peon, driver, guard).
             </p>
           </div>
         </div>
@@ -274,6 +293,7 @@ export default function AddTeacherSmartPage() {
               className="h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-foreground"
             >
               <option value="teaching">Teacher</option>
+              <option value="principal">Principal / Admin (whole school)</option>
               <option value="administrative">Office (clerk, accountant)</option>
               <option value="support">Support (peon, driver, guard)</option>
             </select>
@@ -281,7 +301,7 @@ export default function AddTeacherSmartPage() {
           <div className="space-y-2">
             <Label className="text-slate-700">Designation</Label>
             <Input
-              placeholder={form.kind === "teaching" ? "e.g. PRT, TGT" : form.kind === "support" ? "e.g. Driver, Peon" : "e.g. Clerk, Accountant"}
+              placeholder={form.kind === "teaching" ? "e.g. PRT, TGT" : form.kind === "support" ? "e.g. Driver, Peon" : form.kind === "principal" ? "Principal" : "e.g. Clerk, Accountant"}
               maxLength={100}
               value={form.designation}
               onChange={(e) => updateField("designation", e.target.value)}
@@ -322,6 +342,40 @@ export default function AddTeacherSmartPage() {
             />
           </div>
         </div>
+
+        {form.kind === "principal" && (
+          <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 space-y-4">
+            <div className="text-sm text-slate-700 space-y-1">
+              <p><b>Login for the app and the website.</b> It opens the whole school, like your own login: students, staff, fees, everything.</p>
+              <p>Your own admin email and password already work in the app too, so you do not need to add yourself here.</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="space-y-2">
+                <Label htmlFor="login-email" className="text-slate-700">Login email <span className="text-red-600">*</span></Label>
+                <Input
+                  id="login-email"
+                  type="email"
+                  placeholder="principal@school.com"
+                  autoComplete="off"
+                  value={form.email}
+                  onChange={(e) => updateField("email", e.target.value)}
+                  className="bg-white border-slate-300 text-foreground"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="login-password" className="text-slate-700">Starting password <span className="text-red-600">*</span></Label>
+                <PasswordInput
+                  id="login-password"
+                  placeholder="At least 8 characters"
+                  autoComplete="new-password"
+                  value={form.password}
+                  onChange={(e) => updateField("password", e.target.value)}
+                  className="h-9 w-full rounded-md bg-white border border-slate-300 px-3 text-sm text-foreground"
+                />
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* SMART SUBJECTS INPUT (teachers only) */}
         {form.kind === "teaching" && (
@@ -404,16 +458,18 @@ export default function AddTeacherSmartPage() {
               className="bg-white border-slate-300 text-foreground"
             />
           </div>
-          <div className="space-y-2">
-            <Label className="text-slate-700">Email Address (Optional)</Label>
-            <Input
-              type="email"
-              placeholder="teacher@school.com"
-              value={form.email}
-              onChange={(e) => updateField("email", e.target.value)}
-              className="bg-white border-slate-300 text-foreground"
-            />
-          </div>
+          {form.kind !== "principal" && (
+            <div className="space-y-2">
+              <Label className="text-slate-700">Email Address (Optional)</Label>
+              <Input
+                type="email"
+                placeholder="teacher@school.com"
+                value={form.email}
+                onChange={(e) => updateField("email", e.target.value)}
+                className="bg-white border-slate-300 text-foreground"
+              />
+            </div>
+          )}
         </div>
         
         <div className="space-y-2">
