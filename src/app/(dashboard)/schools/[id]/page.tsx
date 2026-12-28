@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { schoolLoginUrl } from "@/lib/utils";
+import AdminEmailForm from "@/components/superadmin/AdminEmailForm";
 import { SchoolModules } from "@/components/superadmin/SchoolModules";
 
 export default function SchoolDetailPage() {
@@ -49,6 +50,7 @@ export default function SchoolDetailPage() {
 
   // Only sets a new password for the school's admin login (logged in the Activity Log); the school panel still needs that login
   const [newPw, setNewPw] = useState<string | null>(null);
+  const [emailOpen, setEmailOpen] = useState(false);
   const resetPwMutation = useMutation({
     mutationFn: (password: string) => tenantApi.resetAdminPassword(schoolId, password).then((r) => r.data),
     onSuccess: (d: { admin_email: string }) => {
@@ -212,6 +214,14 @@ export default function SchoolDetailPage() {
               Reset admin password
             </button>
 
+            <button
+              onClick={() => setEmailOpen(!emailOpen)}
+              className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-foreground rounded-xl transition-all"
+            >
+              <Mail className="w-4 h-4" />
+              Change admin email
+            </button>
+
             {/* Suspend / Activate */}
             {status === "ACTIVE" || status === "TRIAL" ? (
               <button
@@ -242,6 +252,7 @@ export default function SchoolDetailPage() {
             )}
           </div>
         </div>
+        {emailOpen && <AdminEmailForm schoolId={schoolId} onDone={() => setEmailOpen(false)} />}
         {newPw !== null && (
           <form
             className="mt-4 flex flex-wrap items-center gap-2"
