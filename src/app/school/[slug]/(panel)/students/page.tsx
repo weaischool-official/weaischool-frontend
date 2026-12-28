@@ -85,7 +85,6 @@ export default function StudentsPage() {
   // Ticked students belong to the list they were ticked in: another class, page or search starts empty
   const listKey = [selectedClassId, selectedSectionId, statusFilter, search, page].join("|");
   const [ticked, setTicked] = useState<{ key: string; ids: string[] }>({ key: "", ids: [] });
-  const picked = ticked.key === listKey ? ticked.ids : [];
   const setPicked = (ids: string[]) => setTicked({ key: listKey, ids });
 
   const {
@@ -117,6 +116,7 @@ export default function StudentsPage() {
   });
 
   const students: StudentBrief[] = studentsData?.items || [];
+  const picked = ticked.key === listKey ? students.filter((s) => isActive(s) && ticked.ids.includes(s.id)).map((s) => s.id) : [];
   const totalStudents = studentsData?.total || 0;
   const totalPages = studentsData?.total_pages || 1;
 
