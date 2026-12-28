@@ -14,7 +14,7 @@ const SECTIONS: Record<string, string> = {
   "academic-years": "Academic years", admissions: "Admissions", ai: "AI tools", attendance: "Attendance", "class-subjects": "Subjects of a class",
   classes: "Classes", complaints: "Complaints", devices: "Card readers", departments: "Departments", designations: "Designations", events: "Events and meetings",
   "exam-portal": "Exams", exams: "Exams", expenses: "Expenses", fees: "Fees", finance: "Items and sales", gate: "Gate register", holidays: "Holidays",
-  homework: "Homework", leaves: "Leave", library: "Library", messages: "SMS and WhatsApp", notices: "Notices", "parent-logins": "Parent logins",
+  homework: "Homework", "lesson-plans": "Lesson plans", leaves: "Leave", library: "Library", messages: "SMS and WhatsApp", notices: "Notices", "parent-logins": "Parent logins",
   print: "Printing and certificates", salaries: "Salaries", "school-profile": "School settings", sections: "Sections", "session-change": "Session change",
   staff: "Staff", "staff-attendance": "Staff attendance", students: "Students", subjects: "Subjects", syllabus: "Syllabus",
   teacher: "Classroom work", timetable: "Timetable", "timetable-grid": "Timetable", transport: "Transport", udise: "UDISE+",
