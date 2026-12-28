@@ -11,6 +11,7 @@ import api from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
 import { StatCard } from "@/components/shared/StatCard";
 import { OnlinePayments, PayLink } from "@/components/school/fees/OnlinePayments";
+import { FileImport } from "@/components/school/FileImport";
 
 // ─── Types (shapes from backend /fees, routers/fee_desk.py) ───
 interface Head { id: string; name: string; frequency: string; is_mandatory: boolean }
@@ -938,8 +939,31 @@ function SetupTab({ setup, reload }: { setup: Setup | null; reload: () => void }
           </button>
         </p>
       </section>
+      <OldBalances />
       <ConcessionList />
     </div>
+  );
+}
+
+function OldBalances() {
+  const [due, setDue] = useState(todayISO());
+  return (
+    <details className={`${card} p-5 lg:col-span-2`}>
+      <summary className="font-semibold text-slate-900 cursor-pointer">Old balances from your earlier software or register</summary>
+      <p className="text-sm text-slate-500 mt-2 mb-4">
+        One amount per student, found by admission number. It becomes a due called &quot;Old balance&quot;: you can collect it here and parents see it like any other fee. Each student can have it once.
+      </p>
+      <FileImport
+        path={{ template: "/fees/old-dues/template", check: "/fees/old-dues/check", save: "/fees/old-dues" }}
+        file="old_balance_template.csv"
+        columns={[["admission_number", "Admission no."], ["student_name", "Student"], ["class_name", "Class"], ["old_balance", "Old balance (₹)"], ["note", "Note"]]}
+        note={(c) => `Total old balance: ${rupees(c.total || 0)}`}
+        extra={<label className="text-sm text-slate-700 font-medium">Due date<input type="date" className={`${input} w-full mt-1.5`} value={due} onChange={(e) => setDue(e.target.value)} /></label>}
+        body={{ due_date: due }}
+        save={(c) => `Add ${rupees(c.total || 0)} for ${c.rows.length} students`}
+        onSaved={(n) => toast.success(`Old balance added for ${n} students`)}
+      />
+    </details>
   );
 }
 

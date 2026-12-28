@@ -119,11 +119,16 @@ export default function StaffListPage() {
           </p>
         </div>
         {isAdmin && (
-          <Link href={`/school/${slug}/staff/new`}>
-            <Button className="bg-indigo-600 hover:bg-indigo-700 w-full sm:w-auto">
-              <Plus className="w-4 h-4 mr-2" /> Add Teacher / Staff
-            </Button>
-          </Link>
+          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+            <Link href={`/school/${slug}/staff/import`} className="flex-1 sm:flex-none">
+              <Button variant="outline" className="w-full">Add from a file</Button>
+            </Link>
+            <Link href={`/school/${slug}/staff/new`} className="flex-1 sm:flex-none">
+              <Button className="bg-indigo-600 hover:bg-indigo-700 w-full">
+                <Plus className="w-4 h-4 mr-2" /> Add Teacher / Staff
+              </Button>
+            </Link>
+          </div>
         )}
       </div>
 
