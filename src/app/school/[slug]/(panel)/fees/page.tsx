@@ -951,7 +951,7 @@ function OldBalances() {
     <details className={`${card} p-5 lg:col-span-2`}>
       <summary className="font-semibold text-slate-900 cursor-pointer">Old balances from your earlier software or register</summary>
       <p className="text-sm text-slate-500 mt-2 mb-4">
-        One amount per student, found by admission number. It becomes a due called &quot;Old balance&quot;: you can collect it here and parents see it like any other fee. Each student can have it once.
+        One amount per student, found by admission number. It becomes a due called &quot;Old balance&quot;: you can collect it here and parents see it like any other fee. Each student can have it once. Wrong amount? Delete that due on the student in Collect fee, then add it again.
       </p>
       <FileImport
         path={{ template: "/fees/old-dues/template", check: "/fees/old-dues/check", save: "/fees/old-dues" }}
