@@ -9,8 +9,9 @@ import api from "@/lib/api";
 
 // Plan: docs/session-change-plan.html. Backend: routers/session_change.py
 interface Exam { id: string; name: string; type: string; published: boolean; results: number }
+interface Final { ready: boolean; formula: string; waiting: string; uncounted: string[] }
 interface Section { id: string; name: string; capacity: number | null }
-interface Cls { id: string; name: string; level: number; sections: Section[]; exams: Exam[]; default_exam_id: string | null }
+interface Cls { id: string; name: string; level: number; sections: Section[]; exams: Exam[]; default_exam_id: string | null; default_choice?: string | null; final?: Final }
 interface Year { id?: string; name: string; start_date: string; end_date: string }
 interface LastChange { from_year: string; to_year: string; students: number; can_undo: boolean; in_use: string[] }
 interface FeeCopy { from_year: string; rates: number; to_copy: number }
@@ -48,7 +49,7 @@ export default function SessionChangePage() {
     const d: Overview = body(r);
     setOv(d);
     setYear(d.next_year);
-    setExamIds(Object.fromEntries(d.classes.map((c) => [c.id, c.default_exam_id || ""])));
+    setExamIds(Object.fromEntries(d.classes.map((c) => [c.id, c.default_choice ?? c.default_exam_id ?? ""])));
     setRows(null);
   }).catch((e) => toast.error(errMsg(e, "Could not load session details")));
   useEffect(() => { load(); }, []);
@@ -183,15 +184,22 @@ export default function SessionChangePage() {
       </div>
 
       <div className={card}>
-        <h2 className="font-semibold text-slate-900">2. Which exam decides pass / fail</h2>
-        <p className="text-xs text-slate-500 mb-3">Pass → next class, same section. Fail → stays in the class. No result → promoted, and shown for you to check.</p>
+        <h2 className="font-semibold text-slate-900">2. What decides pass / fail</h2>
+        <p className="text-xs text-slate-500 mb-3">Pass → next class, same section. Fail → stays in the class. No result → promoted, and shown for you to check.
+          <br /><b>Final result of the year</b> counts every exam by its Final % (Exams &gt; Settings). A student passes when every subject and the total reach the pass mark over the whole year.</p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {ov.classes.map((c) => (
             <label key={c.id} className="text-xs text-slate-500">{c.name}
               <select className={`${input} w-full mt-1`} value={examIds[c.id] || ""} onChange={(e) => setExamIds({ ...examIds, [c.id]: e.target.value })}>
                 <option value="">No exam (decide by hand)</option>
+                {c.final?.formula && <option value="final" disabled={!c.final.ready}>Final result of the year{c.final.ready ? "" : " · not ready"}</option>}
                 {c.exams.map((x) => <option key={x.id} value={x.id} disabled={!x.published}>{x.name}{x.published ? ` · ${x.results} results` : " · not published"}</option>)}
               </select>
+              {c.final?.formula && (
+                <span className={`block mt-1 ${c.final.waiting || c.final.uncounted.length ? "text-amber-700" : ""}`}>
+                  {c.final.waiting || c.final.formula}{c.final.uncounted.length > 0 && `. Not counted: ${c.final.uncounted.join(", ")}`}
+                </span>
+              )}
             </label>
           ))}
         </div>

@@ -20,7 +20,7 @@ interface Paper {
   remove?: boolean;
 }
 interface Progress { section_id: string; section_name: string; subject_id: string; subject_name: string; students: number; entered: number; teachers: string; complete: boolean }
-interface Result { student_id: string; student_name: string; roll_number: string; section_name: string; total_obtained: number; total_max: number; percentage: number; grade: string; class_rank: number | null; result_status: string; final_percentage?: number | null; final_grade?: string | null; final_rank?: number | null }
+interface Result { student_id: string; student_name: string; roll_number: string; section_name: string; total_obtained: number; total_max: number; percentage: number; grade: string; class_rank: number | null; result_status: string; final_percentage?: number | null; final_grade?: string | null; final_rank?: number | null; final_passed?: boolean | null; final_failed?: string[] | null }
 interface Final { formula: string; waiting: string; uncounted: string[]; ready: boolean }
 interface CardNote { student_id: string; student_name: string; roll_number: string; grades: Record<string, string>; remark: string; dirty?: boolean }
 interface CardSheet { remarks?: string[]; areas: string[]; removed?: string[]; grades: string[]; students: CardNote[] }
@@ -688,7 +688,7 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
               <PrintCards exam={exam} items={[{ label: "Print report cards", path: "report-cards" }, { label: "Print full session cards", path: "report-cards", params: { session: true } }]} />
               <p className="text-xs text-slate-500 mt-2">Full session cards show every published exam of this class side by side. Parents can open their own child&apos;s card in the app.</p>
               {final && <p className={`text-xs mt-1 ${final.waiting ? "text-amber-700" : "text-slate-500"}`}>
-                {final.ready ? `Final result = ${final.formula}. It is also on the full session cards.`
+                {final.ready ? `Final result = ${final.formula}. It is also on the full session cards, with a year % for every subject. PASS / FAIL for the year is shown only here and in Session change.`
                   : final.waiting ? `No final result yet (${final.formula}). ${final.waiting}`
                   : "To get one final result for the year, set how much each exam type counts: Exams > Settings > Exam types."}
               </p>}
@@ -724,7 +724,7 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
         ) : (
           <table className="w-full text-sm min-w-[640px] whitespace-nowrap">
             <thead className="text-left text-xs uppercase text-slate-500">
-              <tr><th className="p-2">Rank</th><th className="p-2">Student</th><th className="p-2">Section</th><th className="p-2">Marks</th><th className="p-2">%</th><th className="p-2">Grade</th><th className="p-2">Result</th>{final?.ready && <><th className="p-2">Final %</th><th className="p-2">Final grade</th><th className="p-2">Final rank</th></>}</tr>
+              <tr><th className="p-2">Rank</th><th className="p-2">Student</th><th className="p-2">Section</th><th className="p-2">Marks</th><th className="p-2">%</th><th className="p-2">Grade</th><th className="p-2">Result</th>{final?.ready && <><th className="p-2">Final %</th><th className="p-2">Final grade</th><th className="p-2">Final rank</th><th className="p-2">Year</th></>}</tr>
             </thead>
             <tbody>
               {rows.map((r) => (
@@ -736,7 +736,8 @@ function Results({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
                   <td className="p-2 text-slate-700">{r.percentage}</td>
                   <td className="p-2 text-slate-700">{r.grade}</td>
                   <td className={`p-2 font-semibold ${r.result_status === "PASS" ? "text-emerald-700" : r.result_status === "WITHHELD" ? "text-amber-700" : "text-red-700"}`}>{r.result_status}</td>
-                  {final?.ready && <><td className="p-2 font-semibold text-foreground">{r.final_percentage ?? "—"}</td><td className="p-2 text-slate-700">{r.final_grade ?? "—"}</td><td className="p-2 text-slate-700">{r.final_rank ?? "—"}</td></>}
+                  {final?.ready && <><td className="p-2 font-semibold text-foreground">{r.final_percentage ?? "—"}</td><td className="p-2 text-slate-700">{r.final_grade ?? "—"}</td><td className="p-2 text-slate-700">{r.final_rank ?? "—"}</td>
+                    <td className={`p-2 font-semibold ${r.final_passed ? "text-emerald-700" : "text-red-700"}`}>{r.final_passed == null ? <span className="text-slate-400">—</span> : r.final_passed ? "PASS" : `FAIL: ${r.final_failed?.join(", ") || "total"}`}</td></>}
                 </tr>
               ))}
             </tbody>
