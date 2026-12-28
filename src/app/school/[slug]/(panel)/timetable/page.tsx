@@ -20,7 +20,9 @@ import {
   Check,
   Settings,
   Copy,
+  Wand2,
 } from "lucide-react";
+import Link from "next/link";
 import {
   classApi,
   academicYearApi,
@@ -738,14 +740,20 @@ export default function TimetablePage() {
             )}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => refetchClasses()}
-          className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors text-sm self-start"
-        >
-          <RefreshCw className="w-4 h-4" />
-          Refresh
-        </button>
+        <div className="flex flex-wrap gap-2 self-start">
+          <Link href={`/school/${slug}/timetable/auto`} className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition-colors text-sm font-medium">
+            <Wand2 className="w-4 h-4" />
+            Make it automatically
+          </Link>
+          <button
+            type="button"
+            onClick={() => refetchClasses()}
+            className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors text-sm"
+          >
+            <RefreshCw className="w-4 h-4" />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* ── CLASS + SECTION SELECTORS ── */}
