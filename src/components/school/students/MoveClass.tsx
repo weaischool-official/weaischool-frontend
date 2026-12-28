@@ -1,6 +1,6 @@
 "use client";
 
-// Move one student to another class or section. Unpaid dues from next month on follow the new class (done by the server).
+// Move one student, or several from the list, to another class or section. Unpaid dues from next month on follow the new class (done by the server).
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { GraduationCap, Loader2 } from "lucide-react";
@@ -28,6 +28,68 @@ export function useClassOf(sectionId?: string | null) {
 
 const input = "rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-500";
 
+const duesText = (d: { dues_moved: number; dues_removed: number }) => [
+  d.dues_moved ? `${d.dues_moved} unpaid dues now have the new class's fee.` : "",
+  d.dues_removed ? `${d.dues_removed} dues the new class does not have were taken away.` : "",
+].filter(Boolean).join(" ");
+
+const errText = (e: any, fallback: string) => e?.response?.data?.error?.message || e?.response?.data?.detail || fallback;
+
+const FeeNote = () => (
+  <p className="mt-3 text-sm text-amber-800">
+    Another class: unpaid class fees from next month on change to the new class&apos;s fee. Dues up to this month, bus fare and paid
+    fees stay as they are. If the new class has extra fees, open Fees &gt; Fee setup and use &quot;Create dues&quot; to add them.
+  </p>
+);
+
+/** Bar above the students list: the ticked students go to one section. */
+export function MoveMany({ ids, classId, onDone }: { ids: string[]; classId: string; onDone: () => void }) {
+  const qc = useQueryClient();
+  const { data: classes = [], isError } = useClasses();
+  const [to, setTo] = useState("");
+  const [busy, setBusy] = useState(false);
+  const target = classes.find((c) => (c.sections || []).some((s) => s.id === to));
+
+  const move = async () => {
+    setBusy(true);
+    try {
+      const { data } = await studentApi.moveMany(ids, to);
+      toast.success(`${data.moved} ${data.moved === 1 ? "student" : "students"} moved. ${duesText(data)}`.trim());
+      if (data.no_roll.length)
+        toast.warning(`Give a new roll number to: ${data.no_roll.join(", ")}. Their old number is already used in the new section.`, { duration: 30_000, closeButton: true });
+      qc.invalidateQueries();
+      onDone();
+    } catch (e: any) {
+      toast.error(errText(e, "Could not move the students"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="bg-white border border-indigo-200 rounded-2xl p-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="text-sm font-medium text-slate-800 mr-auto">{ids.length} selected</p>
+        <select aria-label="Move to" className={input} value={to} onChange={(e) => setTo(e.target.value)}>
+          <option value="">Move to...</option>
+          {classes.map((c) => (c.sections || []).map((s) => <option key={s.id} value={s.id}>{label(c, s)}</option>))}
+        </select>
+        <button type="button" onClick={move} disabled={busy || !to}
+          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
+          {busy && <Loader2 className="w-4 h-4 animate-spin" />} Move students
+        </button>
+        <button type="button" onClick={onDone} disabled={busy} className="px-3 py-2 text-sm text-slate-600 hover:text-slate-900">Cancel</button>
+      </div>
+      {isError && <p className="mt-3 text-sm text-red-700">The classes could not be loaded. Refresh the page.</p>}
+      {to && <p className="mt-3 text-sm text-slate-600">A roll number already used in the new section is left empty.</p>}
+      {target && target.id !== classId && <>
+        <FeeNote />
+        <p className="mt-2 text-sm text-amber-800">Promoting a class for the new school year? Use Settings &gt; Session change instead.</p>
+      </>}
+    </div>
+  );
+}
+
 export default function MoveClass({ studentId, sectionId, roll }: { studentId: string; sectionId?: string | null; roll: string }) {
   const qc = useQueryClient();
   const { data: classes = [], isError } = useClasses();
@@ -42,14 +104,10 @@ export default function MoveClass({ studentId, sectionId, roll }: { studentId: s
     setBusy(true);
     try {
       const { data } = await studentApi.transfer(studentId, { new_section_id: to, roll_number: newRoll.trim() });
-      const dues = [
-        data.dues_moved ? `${data.dues_moved} unpaid dues now have the new class's fee.` : "",
-        data.dues_removed ? `${data.dues_removed} dues the new class does not have were taken away.` : "",
-      ].filter(Boolean).join(" ");
-      toast.success(`Student moved. ${dues}`.trim());
+      toast.success(`Student moved. ${duesText(data)}`.trim());
       qc.invalidateQueries();
     } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message || e?.response?.data?.detail || "Could not move the student");
+      toast.error(errText(e, "Could not move the student"));
     } finally {
       setBusy(false);
     }
@@ -78,12 +136,7 @@ export default function MoveClass({ studentId, sectionId, roll }: { studentId: s
         </button>
       </div>
       {isError && <p className="mt-3 text-sm text-red-700">The classes could not be loaded. Refresh the page.</p>}
-      {otherClass && (
-        <p className="mt-3 text-sm text-amber-800">
-          Another class: unpaid class fees from next month on change to the new class&apos;s fee. Dues up to this month, bus fare and paid
-          fees stay as they are. If the new class has extra fees, open Fees &gt; Fee setup and use &quot;Create dues&quot; to add them.
-        </p>
-      )}
+      {otherClass && <FeeNote />}
     </div>
   );
 }

@@ -540,6 +540,12 @@ export const studentApi = {
     }
   ) => api.post(`/students/${id}/transfer`, data),
 
+  // All or nothing. no_roll: names whose roll number was already used in the new section
+  moveMany: (ids: string[], new_section_id: string) =>
+    api.post<{ moved: number; dues_moved: number; dues_removed: number; no_roll: string[] }>("/students/bulk-move", {
+      students: ids.map((student_id) => ({ student_id })), new_section_id,
+    }),
+
   downloadTemplate: () =>
     api.get("/students/template", { responseType: "blob" }),
 

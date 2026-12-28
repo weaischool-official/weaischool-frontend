@@ -32,6 +32,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import ClassSectionSelector from "@/components/school/students/ClassSectionSelector";
+import { MoveMany } from "@/components/school/students/MoveClass";
 import ComplianceBadge from "@/components/school/students/ComplianceBadge";
 import {
   getUdiseCompliance,
@@ -61,6 +62,8 @@ interface StudentBrief {
   [key: string]: unknown;
 }
 
+const isActive = (s: StudentBrief) => s.status?.toLowerCase() === "active"; // only they can be moved
+
 type ComplianceFilter = "all" | "complete" | "good" | "partial" | "pending";
 
 export default function StudentsPage() {
@@ -79,6 +82,11 @@ export default function StudentsPage() {
   const [statusFilter, setStatusFilter] = useState("active");
   const [page, setPage] = useState(1);
   const perPage = 50;
+  // Ticked students belong to the list they were ticked in: another class, page or search starts empty
+  const listKey = [selectedClassId, selectedSectionId, statusFilter, search, page].join("|");
+  const [ticked, setTicked] = useState<{ key: string; ids: string[] }>({ key: "", ids: [] });
+  const picked = ticked.key === listKey ? ticked.ids : [];
+  const setPicked = (ids: string[]) => setTicked({ key: listKey, ids });
 
   const {
     data: studentsData,
@@ -332,6 +340,8 @@ export default function StudentsPage() {
             </div>
           </div>
 
+          {isAdmin && picked.length > 0 && <MoveMany ids={picked} classId={selectedClassId} onDone={() => setPicked([])} />}
+
           {/* Table */}
           {isLoading ? (
             <div className="bg-white border border-slate-200 rounded-2xl p-16 text-center">
@@ -351,6 +361,8 @@ export default function StudentsPage() {
               <StudentsTable
                 students={filteredStudents}
                 slug={slug}
+                picked={picked}
+                onPick={setPicked}
                 onDelete={(id, name) => {
                   if (
                     confirm(
@@ -424,20 +436,33 @@ function StatCard({ icon: Icon, label, value, color }: any) {
 function StudentsTable({
   students,
   slug,
+  picked,
+  onPick,
   onDelete,
   deletingId,
 }: {
   students: StudentBrief[];
   slug: string;
+  picked: string[];
+  onPick: (ids: string[]) => void;
   onDelete: (id: string, name: string) => void;
   deletingId: string | undefined;
 }) {
+  const isAdmin = useIsAdmin();
+  const movable = students.filter(isActive).map((s) => s.id);
   return (
     <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] whitespace-nowrap">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-100">
+              {isAdmin && (
+                <th className="pl-4 py-3 w-8 text-left">
+                  <input type="checkbox" aria-label="Select all on this page" className="w-4 h-4 accent-indigo-600 align-middle"
+                    disabled={!movable.length} checked={movable.length > 0 && picked.length === movable.length}
+                    onChange={(e) => onPick(e.target.checked ? movable : [])} />
+                </th>
+              )}
               <th className="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">
                 Student
               </th>
@@ -470,6 +495,8 @@ function StudentsTable({
                 key={student.id}
                 student={student}
                 slug={slug}
+                picked={picked.includes(student.id)}
+                onPick={(on) => onPick(on ? [...picked, student.id] : picked.filter((id) => id !== student.id))}
                 onDelete={onDelete}
                 isDeleting={deletingId === student.id}
               />
@@ -484,11 +511,15 @@ function StudentsTable({
 function StudentRow({
   student,
   slug,
+  picked,
+  onPick,
   onDelete,
   isDeleting,
 }: {
   student: StudentBrief;
   slug: string;
+  picked: boolean;
+  onPick: (on: boolean) => void;
   onDelete: (id: string, name: string) => void;
   isDeleting: boolean;
 }) {
@@ -502,6 +533,12 @@ function StudentRow({
         isDeleting ? "opacity-40" : ""
       }`}
     >
+      {isAdmin && (
+        <td className="pl-4 py-3 w-8">
+          <input type="checkbox" aria-label={`Select ${student.full_name}`} className="w-4 h-4 accent-indigo-600 align-middle"
+            disabled={!isActive(student)} checked={picked} onChange={(e) => onPick(e.target.checked)} />
+        </td>
+      )}
       <td className="px-4 py-3">
         <Link
           href={`/school/${slug}/students/${student.id}`}
