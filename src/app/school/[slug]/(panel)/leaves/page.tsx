@@ -27,6 +27,65 @@ interface StaffLeave {
 type StaffRow = { id: string; name: string; employee_id: string; casual: number | null; sick: number | null; earned: number | null };
 const TYPES = ["casual", "sick", "earned", "unpaid", "maternity", "paternity", "compensatory", "other"];
 
+type Allowed = { casual: number; sick: number; earned: number };
+
+// Days everyone gets in a session; the session change starts the balances again
+function LeavesAllowed({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
+  const [a, setA] = useState<Record<keyof Allowed, string> | null>(null);
+  const [staff, setStaff] = useState<StaffRow[]>([]);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    api.get("/leaves/allowance").then((r) => setA({ casual: String(r.data.data.casual), sick: String(r.data.data.sick), earned: String(r.data.data.earned) })).catch(() => toast.error("Could not load the leave days"));
+    api.get("/leaves/staff").then((r) => setStaff(r.data.data)).catch(() => toast.error("Could not load the staff list"));
+  }, []);
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!a) return;
+    try {
+      setSaving(true);
+      await api.put("/leaves/allowance", { casual: Number(a.casual), sick: Number(a.sick), earned: Number(a.earned) });
+      toast.success("Leave days saved");
+      setStaff((await api.get("/leaves/staff")).data.data);
+      onSaved();
+    } catch (err: any) {
+      const d = err?.response?.data?.detail;
+      toast.error(typeof d === "string" ? d : "Could not save the leave days");
+    } finally {
+      setSaving(false);
+    }
+  };
+  if (!a) return null;
+  return (
+    <form onSubmit={save} className="mb-6 rounded-2xl border border-slate-200 bg-white p-5">
+      <h2 className="text-base font-bold text-foreground">Leave days for one session</h2>
+      <p className="text-xs text-slate-500 mt-1">Every staff member gets these days. When a new session starts, leave left over ends and everyone starts with these days again. If you change them now, each balance follows: the new number less the leave already taken this session.</p>
+      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        {(["casual", "sick", "earned"] as const).map((k) => (
+          <label key={k} className={`${LABEL} capitalize`}>{k}
+            <input type="number" required min={0} max={365} step={1} value={a[k]} onChange={(e) => setA({ ...a, [k]: e.target.value })} className={FIELD} />
+          </label>
+        ))}
+      </div>
+      <div className="mt-4 flex gap-2">
+        <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Save
+        </button>
+        <button type="button" onClick={onClose} className="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100">Close</button>
+      </div>
+      <div className="mt-5 max-h-80 overflow-auto rounded-lg border border-slate-200">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-50 text-xs text-slate-500">
+            <tr><th className="px-3 py-2 text-left font-medium">Days left now</th><th className="px-3 py-2 text-right font-medium">Casual</th><th className="px-3 py-2 text-right font-medium">Sick</th><th className="px-3 py-2 text-right font-medium">Earned</th></tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {staff.map((s) => <tr key={s.id}><td className="px-3 py-2 text-slate-900">{s.name}</td><td className="px-3 py-2 text-right">{s.casual ?? "–"}</td><td className="px-3 py-2 text-right">{s.sick ?? "–"}</td><td className="px-3 py-2 text-right">{s.earned ?? "–"}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </form>
+  );
+}
+
 // Leave for somebody who phoned or told the office: approved at once
 function AddLeave({ onSaved, onClose }: { onSaved: () => void; onClose: () => void }) {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -100,6 +159,7 @@ function StaffLeaves() {
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [allowed, setAllowed] = useState(false);
 
   const load = async () => {
     try {
@@ -166,6 +226,7 @@ function StaffLeaves() {
           <button type="button" onClick={() => setAdding(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700">
             <Plus className="h-4 w-4" /> Add leave
           </button>
+          <button type="button" onClick={() => setAllowed(true)} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">Leave days and balance</button>
           {FILTERS.map((f) => (
             <button
               key={f.value}
@@ -183,6 +244,7 @@ function StaffLeaves() {
         </div>
       </div>
 
+      {allowed && <LeavesAllowed onClose={() => setAllowed(false)} onSaved={load} />}
       {adding && <AddLeave onClose={() => setAdding(false)} onSaved={() => { setAdding(false); if (filter !== "approved") setFilter("approved"); else load(); }} />}
 
       {loading ? (

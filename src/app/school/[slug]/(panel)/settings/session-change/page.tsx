@@ -15,7 +15,7 @@ interface Cls { id: string; name: string; level: number; sections: Section[]; ex
 interface Year { id?: string; name: string; start_date: string; end_date: string }
 interface LastChange { from_year: string; to_year: string; students: number; can_undo: boolean; in_use: string[] }
 interface FeeCopy { from_year: string; rates: number; to_copy: number }
-interface Overview { current_year: Year; next_year: Year; classes: Cls[]; last_change: LastChange | null; fee_copy: FeeCopy | null }
+interface Overview { current_year: Year; next_year: Year; classes: Cls[]; last_change: LastChange | null; fee_copy: FeeCopy | null; leave_allowance?: { casual: number; sick: number; earned: number } }
 interface Row {
   id: string; name: string; admission_number: string; roll: string; class_id: string; section_id: string;
   exam_id: string | null; result: string | null; percentage: number | null;
@@ -90,7 +90,7 @@ export default function SessionChangePage() {
 
   const apply = async () => {
     if (!ov?.current_year.id || !rows) return;
-    if (!confirm(`Start session ${year.name}? ${rows.length} students will be moved as shown. You can undo only until the new session has attendance, fees or marks.`)) return;
+    if (!confirm(`Start session ${year.name}? ${rows.length} students will be moved as shown. Staff leave balances start again. You can undo only until the new session has attendance, fees or marks.`)) return;
     try {
       setBusy(true);
       const r = await api.post("/session-change/apply", {
@@ -265,6 +265,7 @@ export default function SessionChangePage() {
           <h2 className="font-semibold text-slate-900 mb-3">4. Start</h2>
           <label className="text-sm text-slate-700 flex items-center gap-2"><input type="checkbox" checked={renumber} onChange={(e) => setRenumber(e.target.checked)} /> New roll numbers in every section (A–Z by name)</label>
           <p className="text-xs text-slate-500 mt-2">After this: copy fee rates for {year.name || "the new session"} (shown above once you start). Timetable and bus routes carry over as they are. Unpaid fees of this session stay due.</p>
+          {ov.leave_allowance ? <p className="text-xs text-slate-500 mt-1">Staff leave starts again: casual {ov.leave_allowance.casual}, sick {ov.leave_allowance.sick}, earned {ov.leave_allowance.earned} days each. Leave left over from this session ends. Change the days in Leaves.</p> : null}
           {missing > 0 && <p className="text-sm text-amber-700 mt-3">Pick the new section for {missing} student{missing > 1 ? "s" : ""} first.</p>}
           <button type="button" disabled={busy || missing > 0 || !year.name.trim()} onClick={apply} className={`${btn} mt-4 bg-emerald-600 text-white hover:bg-emerald-700`}>
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />} Start new session {year.name}

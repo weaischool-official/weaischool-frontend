@@ -10,10 +10,12 @@ import { StatCard } from "@/components/shared/StatCard";
 interface StaffRow {
   id: string; name: string; employee_id: string; designation: string; group: "teacher" | "other"; monthly: number | null; status: string;
   absent: number; marked_days: number; unpaid_leave: number; advance_left: number;
+  cut: { days: number; amount: number | null; reason: string } | null; // what the school's rule cuts; null = rule off
   paid: { id: string; voucher_no: string; amount: number; paid_on: string } | null;
 }
 interface Group { paid: number; paid_count: number; pending: number; pending_count: number }
-interface MonthData { month: string; days_in_month: number; staff: StaffRow[]; totals: { teacher: Group; other: Group }; advance_left: number }
+interface MonthData { month: string; days_in_month: number; staff: StaffRow[]; totals: { teacher: Group; other: Group }; advance_left: number; cut_rule: Rule }
+interface Rule { on: boolean; free_days: number; beyond: "extra" | "all"; half: boolean; unpaid: boolean; day: "30" | "month" | "26" }
 interface Slip {
   id: string; voucher_no: string; kind: string; category: string; amount: number; paid_on: string; mode: string; reference: string; paid_to: string; note: string;
   entered_by: string; cancelled: boolean; cancel_reason: string; cancelled_by: string; cancelled_on: string | null;
@@ -120,7 +122,10 @@ export default function SalaryPage() {
       ) : tab === "advances" ? (
         <AdvancesTab reloadKey={reloadKey} onOpen={openSlip} />
       ) : (
-        <SetupTab onSaved={changed} />
+        <div className="space-y-4">
+          {data ? <CutRuleCard key={reloadKey} rule={data.cut_rule} onSaved={changed} /> : <Loader2 className="w-5 h-5 animate-spin text-indigo-600 mx-auto" />}
+          <SetupTab onSaved={changed} />
+        </div>
       )}
 
       {paying && data ? <PayModal s={paying} month={data.month} days={data.days_in_month} onClose={() => setPaying(null)} onSaved={(v) => { setPaying(null); setSlip(v); changed(); }} /> : null}
@@ -143,7 +148,7 @@ function GroupTable({ title, total, rows, days, onPay, onOpen }: { title: string
             <tr>
               <th className="text-left font-medium px-4 py-2.5">Name</th>
               <th className="text-right font-medium px-4 py-2.5">Monthly</th>
-              <th className="text-left font-medium px-4 py-2.5">Absent (hint)</th>
+              <th className="text-left font-medium px-4 py-2.5">Absent</th>
               <th className="text-right font-medium px-4 py-2.5">Advance left</th>
               <th className="text-right font-medium px-4 py-2.5">Salary</th>
             </tr>
@@ -161,6 +166,7 @@ function GroupTable({ title, total, rows, days, onPay, onOpen }: { title: string
                   <td className="px-4 py-3 text-slate-600 text-xs">
                     {off ? <span className="text-amber-800">{off} day{off === 1 ? "" : "s"}{s.unpaid_leave ? ` (${s.unpaid_leave} unpaid leave)` : ""}</span> : "0"}
                     <span className="text-slate-400"> · {s.marked_days}/{days} marked</span>
+                    {s.cut && off && !s.paid ? <p className={s.cut.days ? "text-rose-700" : "text-emerald-700"}>{!s.cut.days ? "Nothing cut" : s.cut.amount != null ? `Cut ${rupees(s.cut.amount)}` : `Cut ${s.cut.days} day${s.cut.days === 1 ? "" : "s"}`}</p> : null}
                   </td>
                   <td className="px-4 py-3 text-right text-slate-700">{s.advance_left ? rupees(s.advance_left) : "—"}</td>
                   <td className="px-4 py-3 text-right">
@@ -213,7 +219,7 @@ function PayFields({ f, set }: { f: { paid_on: string; mode: string; reference: 
 }
 
 function PayModal({ s, month, days, onClose, onSaved }: { s: StaffRow; month: string; days: number; onClose: () => void; onSaved: (v: Slip) => void }) {
-  const [f, setF] = useState({ base: s.monthly != null ? String(s.monthly) : "", extra: "", deduction: "", deduction_reason: "", advance_cut: "", paid_on: todayISO(), mode: "cash", reference: "", note: "" });
+  const [f, setF] = useState({ base: s.monthly != null ? String(s.monthly) : "", extra: "", deduction: s.cut?.amount ? String(s.cut.amount) : "", deduction_reason: s.cut?.amount ? s.cut.reason : "", advance_cut: "", paid_on: todayISO(), mode: "cash", reference: "", note: "" });
   const [saving, setSaving] = useState(false);
   const set = (k: keyof typeof f, v: string) => setF((x) => ({ ...x, [k]: v }));
   const n = (v: string) => Number(v) || 0;
@@ -241,8 +247,12 @@ function PayModal({ s, month, days, onClose, onSaved }: { s: StaffRow; month: st
           <p className="text-sm text-slate-500">{niceMonth(month)}{s.designation ? ` · ${s.designation}` : ""}</p>
           {off ? (
             <p className="rounded-md bg-amber-50 text-amber-900 ring-1 ring-amber-200 px-3 py-2 text-xs">
-              {off} day{off === 1 ? "" : "s"} absent / unpaid leave ({s.marked_days} of {days} days marked). At ₹{s.monthly ? Math.round(s.monthly / 30) : 0} a day that is about {rupees(suggest)}.{" "}
-              <button type="button" className="font-semibold underline" onClick={() => setF((x) => ({ ...x, deduction: String(suggest), deduction_reason: `${off} day${off === 1 ? "" : "s"} absent` }))}>Use this</button>
+              {off} day{off === 1 ? "" : "s"} absent / unpaid leave ({s.marked_days} of {days} days marked).{" "}
+              {!s.cut ? <>At ₹{s.monthly ? Math.round(s.monthly / 30) : 0} a day that is about {rupees(suggest)}.{" "}
+              <button type="button" className="font-semibold underline" onClick={() => setF((x) => ({ ...x, deduction: String(suggest), deduction_reason: `${off} day${off === 1 ? "" : "s"} absent` }))}>Use this</button></>
+                : !s.cut.days ? "By your rule nothing is cut."
+                : s.cut.amount == null ? `By your rule ${s.cut.days} day${s.cut.days === 1 ? "" : "s"} are cut. The monthly salary is not set, so type the deduction yourself.`
+                : `By your rule ${rupees(s.cut.amount)} is cut. You can change it below.`}
             </p>
           ) : null}
           <div className="grid sm:grid-cols-2 gap-4">
@@ -260,6 +270,7 @@ function PayModal({ s, month, days, onClose, onSaved }: { s: StaffRow; month: st
           <div className="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-700">
             {rupees(n(f.base))} + {rupees(n(f.extra))} − {rupees(n(f.deduction))}{s.advance_left ? ` − ${rupees(n(f.advance_cut))} advance` : ""} =
             <span className="block text-xl font-semibold text-slate-900 mt-1">Pay now {rupees(net)}</span>
+            {n(f.base) > 0 && net <= 0 ? <span className="block text-xs text-rose-700 mt-1">Nothing is left to pay, so there is no salary to save for this month. Lower the deduction if you want to pay something.</span> : null}
           </div>
         </div>
         <div className="flex justify-end gap-2 border-t border-slate-200 p-4">
@@ -407,6 +418,63 @@ function AdvancesTab({ reloadKey, onOpen }: { reloadKey: number; onOpen: (id: st
         </table>
       </div>
     </div>
+  );
+}
+
+const DAY_LABEL: Record<Rule["day"], string> = { "30": "Monthly salary ÷ 30", month: "Monthly salary ÷ days of that month", "26": "Monthly salary ÷ 26 (working days)" };
+
+function CutRuleCard({ rule, onSaved }: { rule: Rule; onSaved: () => void }) {
+  const [r, setR] = useState(rule);
+  const [free, setFree] = useState(String(rule.free_days));
+  const [saving, setSaving] = useState(false);
+  const n = Number(free) || 0;
+  const days = (x: number) => `${x} day${x === 1 ? "" : "s"}`;
+  const dirty = JSON.stringify({ ...r, free_days: n }) !== JSON.stringify(rule);
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await api.put("/salaries/cut-rule", { ...r, free_days: n });
+      toast.success("Rule saved");
+      onSaved();
+    } catch (x) {
+      toast.error(err(x, "Could not save the rule"));
+      setSaving(false);
+    }
+  };
+  return (
+    <form onSubmit={save} className={`${card} p-4 space-y-4`}>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-semibold text-slate-900 mb-2">Cut salary for absent days?</legend>
+        <label className="flex items-start gap-2 text-sm text-slate-700"><input type="radio" name="cut-on" className="mt-0.5" checked={!r.on} onChange={() => setR({ ...r, on: false })} />No. Nothing is cut by itself; you can still type a deduction when you pay.</label>
+        <label className="flex items-start gap-2 text-sm text-slate-700"><input type="radio" name="cut-on" className="mt-0.5" checked={r.on} onChange={() => setR({ ...r, on: true })} />Yes, by this rule</label>
+      </fieldset>
+      {r.on ? (
+        <>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <label className={label}>Absent days allowed a month<input required type="number" min="0" max="31" step="0.5" className={`${input} w-full`} value={free} onChange={(e) => setFree(e.target.value)} /></label>
+            <label className={label}>If absent more than that
+              <select className={`${input} w-full`} value={r.beyond} onChange={(e) => setR({ ...r, beyond: e.target.value as Rule["beyond"] })}>
+                <option value="extra">Cut only the extra days</option>
+                <option value="all">Cut all the absent days</option>
+              </select>
+            </label>
+            <label className={label}>One day&apos;s salary
+              <select className={`${input} w-full`} value={r.day} onChange={(e) => setR({ ...r, day: e.target.value as Rule["day"] })}>{Object.entries(DAY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+            </label>
+          </div>
+          <div className="space-y-2">
+            <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" className="mt-0.5" checked={r.half} onChange={(e) => setR({ ...r, half: e.target.checked })} />Count a half day as half an absent day</label>
+            <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" className="mt-0.5" checked={r.unpaid} onChange={(e) => setR({ ...r, unpaid: e.target.checked })} />Also cut approved unpaid leave. Every day of it is cut, Sundays too, and the allowed days do not cover it.</label>
+          </div>
+          <p className="rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">Example: {days(n + 2)} absent in a month = {days(r.beyond === "all" ? n + 2 : 2)} cut.{n ? ` ${days(n)} absent = nothing cut.` : ""} Casual, sick and earned leave is never cut.</p>
+        </>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="submit" className={btnPrimary} disabled={saving || !dirty}>{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}Save rule</button>
+        <p className="text-xs text-slate-500">The amount is filled in when you press Pay, and you can change it for any person. Salaries already paid stay as they are.</p>
+      </div>
+    </form>
   );
 }
 
