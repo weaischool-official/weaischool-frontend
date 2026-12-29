@@ -45,7 +45,7 @@ export default function SuperAdminShell({ title, sub, busy, wrong, welcome, chil
         </main>
       </div>
 
-      <div aria-hidden="true" className={`pointer-events-none absolute inset-0 bg-slate-50 transition-opacity duration-500 ease-in ${inside ? "opacity-100 delay-[1100ms]" : "opacity-0"}`} />
+      <div aria-hidden="true" className={`pointer-events-none absolute inset-0 bg-slate-50 transition-opacity duration-300 ease-in ${inside ? "opacity-100 delay-[700ms]" : "opacity-0"}`} />
     </div>
   );
 }

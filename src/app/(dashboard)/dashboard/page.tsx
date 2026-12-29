@@ -11,25 +11,13 @@ import { toast } from "sonner";
 import {
   Activity, AlertTriangle, Building2, CalendarClock, CheckCircle2, GraduationCap, IndianRupee, Plus, RefreshCw, School, Smartphone,
 } from "lucide-react";
-import api, { appsApi, godModeApi, platformApi } from "@/lib/api";
+import api from "@/lib/api";
+import { saQueries, type AppRow, type Billing, type SchoolRow } from "@/lib/panelQueries";
 import { canOpen, useSaSections } from "@/lib/saAccess";
 import { Button } from "@/components/ui/button";
 import { formatCurrency, formatIndianNumber, getStatusColor, timeAgo } from "@/lib/utils";
-import type { TenantStatus } from "@/types";
 import { Figures } from "@/components/shared/Figures";
 
-interface SchoolRow {
-  id: string; school_name: string; status: TenantStatus; students: number; staff: number; classes: number;
-  attendance_today: number; idle_days: number | null;
-}
-interface Dashboard {
-  total_tenants: number; active_tenants: number; suspended_tenants: number; total_students: number; total_staff: number;
-  schools: SchoolRow[]; attention: { school_id: string | null; deleted_id?: string | null; text: string }[];
-}
-interface Billing { tenant_id: string; plan_id: string | null; ends_at: string | null; days_left: number | null; unpaid: boolean }
-interface AppRow { tenant_id: string; school_name: string; last_job: { kind: string; status: string; at: string } | null }
-interface ServiceCard { key: string; name: string; status: "ok" | "warn" | "down" | "off" }
-interface LogRow { id: string; description: string; action: string; school_name: string; user_name: string; created_at: string }
 
 const SHOW = 8; // rows before "Show all"
 const card = "bg-white border border-slate-200 rounded-xl";
@@ -127,40 +115,14 @@ export default function DashboardPage() {
   const [allActions, setAllActions] = useState(false);
   const [allSchools, setAllSchools] = useState(false);
 
-  const main = useQuery({
-    queryKey: ["god-mode-dashboard"],
-    queryFn: () => godModeApi.dashboard().then((r) => r.data as Dashboard),
-  });
-  const billing = useQuery({
-    queryKey: ["platform-billing", "list"],
-    queryFn: () => platformApi.billing().then((r) => r.data.schools as Billing[]),
-  });
-  const money = useQuery({
-    queryKey: ["platform-overview", "dashboard"], enabled: may("finance"),
-    queryFn: () => platformApi.overview().then((r) => r.data as { received: number; mrr: number }),
-  });
-  const apps = useQuery({
-    queryKey: ["apps", "dashboard"], enabled: may("apps"),
-    queryFn: () => appsApi.list().then((r) => r.data.apps as AppRow[]),
-  });
-  const status = useQuery({
-    queryKey: ["gm-status", "dashboard"], enabled: owner,
-    queryFn: () => godModeApi.status().then((r) => r.data.cards as ServiceCard[]),
-  });
-  const live = useQuery({
-    queryKey: ["gm-live", "dashboard"], enabled: owner,
-    queryFn: () => godModeApi.live().then((r) => r.data as { last_60_min: { c5xx: number } }),
-  });
-  const crashes = useQuery({
-    queryKey: ["gm-crashes", "dashboard"], enabled: owner,
-    queryFn: () => godModeApi.appCrashes().then((r) => (r.data.crashes as { times: number }[]).reduce((n, c) => n + c.times, 0)),
-  });
-  const logs = useQuery({
-    queryKey: ["god-mode-audit", "dashboard"], enabled: owner,
-    // changes only: sign-ins and members' page views would push them out (the API has no such filter)
-    queryFn: () => godModeApi.auditLogs(1, 200, { scope: "platform" })
-      .then((r) => (r.data.logs as LogRow[]).filter((l) => !/^(LOGIN|LOGOUT|OWNER_CODE|VIEWED)/.test(l.action)).slice(0, 6)),
-  });
+  const main = useQuery(saQueries.main);
+  const billing = useQuery(saQueries.billing);
+  const money = useQuery({ ...saQueries.money, enabled: may("finance") });
+  const apps = useQuery({ ...saQueries.apps, enabled: may("apps") });
+  const status = useQuery({ ...saQueries.status, enabled: owner });
+  const live = useQuery({ ...saQueries.live, enabled: owner });
+  const crashes = useQuery({ ...saQueries.crashes, enabled: owner });
+  const logs = useQuery({ ...saQueries.logs, enabled: owner });
   const shown = [main, billing, ...(may("finance") ? [money] : []), ...(may("apps") ? [apps] : []), ...(owner ? [status, live, crashes, logs] : [])];
   const refreshing = shown.some((q) => q.isFetching);
 

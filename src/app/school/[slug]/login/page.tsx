@@ -1,13 +1,15 @@
 "use client";
 
 import { PasswordInput } from "@/components/ui/password-input";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
 import { School, Lock, Mail, Loader2, KeyRound, Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuthStore } from "@/store/authStore";
 import { authApi } from "@/lib/api";
+import { startSchoolPanel, wakeServer } from "@/lib/panelQueries";
 import ForgotPassword from "@/components/auth/ForgotPassword";
 import LoginShell from "@/components/auth/LoginShell";
 import { toast } from "sonner";
@@ -17,6 +19,7 @@ export default function SchoolLoginPage() {
   const router = useRouter();
   const slug = (params.slug as string) || "ppps";
 
+  const queryClient = useQueryClient();
   const { setTokens, setUser } = useAuthStore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,6 +29,11 @@ export default function SchoolLoginPage() {
   // Each option lets in only its own role, so a management login cannot use the admin sign-in and the other way round.
   const [kind, setKind] = useState<"admin" | "management">("admin");
   const ROLE = { admin: "SCHOOL_ADMIN", management: "NON_TEACHING_STAFF" } as const;
+
+  useEffect(() => {
+    wakeServer();
+    router.prefetch(`/school/${slug}/dashboard`);
+  }, [router, slug]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,6 +89,7 @@ export default function SchoolLoginPage() {
       if (user) {
         setUser(user);
       }
+      startSchoolPanel(queryClient, slug, user?.tenant_id || undefined);
 
       toast.success("Login successful! Welcome back.");
       router.replace(`/school/${slug}/dashboard`);

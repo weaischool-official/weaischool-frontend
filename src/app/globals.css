@@ -255,7 +255,7 @@ button:active:not(:disabled), a.bg-indigo-600:active {
 .login-eye { transition: transform 0.14s ease-out; }
 .login-wing { transform-box: fill-box; transform-origin: center; transition: transform 0.42s cubic-bezier(0.3, 1.4, 0.5, 1); }
 
-/* Super Admin sign-in: a rocket over the clouds at sunrise (LaunchScene). --fire is the power of the engine, 0 to 1. */
+/* Super Admin sign-in: a rocket over the clouds at sunrise (LaunchScene). */
 .sa-scene { background: linear-gradient(180deg, #0b0d33 0%, #2a2568 34%, #6a4fa3 58%, #e08a7e 78%, #ffc58f 92%); }
 .sa-stars, .sa-sun, .sa-drift { position: absolute; inset: 0; }
 .sa-stars {
@@ -263,30 +263,43 @@ button:active:not(:disabled), a.bg-indigo-600:active {
   background-image: radial-gradient(1.3px 1.3px at 40px 60px, #fff, transparent), radial-gradient(1px 1px at 210px 150px, #cfd6ff, transparent), radial-gradient(1.1px 1.1px at 130px 30px, #fff, transparent);
 }
 .sa-sun { background: radial-gradient(60rem 30rem at 66% 82%, rgb(255 214 150 / 0.85), rgb(255 160 110 / 0.35) 38%, transparent 70%); }
-.sa-back, .sa-front { position: absolute; left: -4%; right: -4%; will-change: transform; }
+.sa-back, .sa-front { position: absolute; left: -4%; right: -4%; }
+[data-depth] { transition: translate 0.7s cubic-bezier(0.2, 0.7, 0.3, 1); will-change: translate; }
 .sa-back { bottom: -3rem; height: max(74vh, 33rem); }
 .sa-front { bottom: -3.5rem; height: max(27vh, 12rem); }
 .sa-back .sa-drift { background: url("/login/clouds-back.webp") 62% bottom / auto 100% no-repeat; }
 .sa-front .sa-drift { background: url("/login/clouds-front.webp") center bottom / auto 100% no-repeat; }
-.sa-drift { animation: sa-drift 26s ease-in-out infinite alternate; }
+.sa-drift { animation: sa-drift 26s ease-in-out infinite alternate; will-change: translate; }
 .sa-front .sa-drift { animation-duration: 17s; animation-direction: alternate-reverse; }
-/* the clouds under the engine take the colour of the fire */
-.sa-front .sa-drift::after { content: ""; position: absolute; inset: 0; opacity: calc(var(--fire, 0) * 0.9); background: radial-gradient(26rem 13rem at 43% 12%, rgb(255 150 60 / 0.75), transparent 70%); mix-blend-mode: soft-light; mask: url("/login/clouds-front.webp") center bottom / auto 100% no-repeat; }
 @keyframes sa-drift { from { translate: -1.2% 0; } to { translate: 1.2% 0; } }
-.sa-rocket { position: absolute; left: 64%; top: 1.1rem; height: 14rem; aspect-ratio: 1000 / 1700; margin-left: -4.1rem; transform: rotate(6deg); background: url("/login/rocket.webp") center / contain no-repeat; will-change: transform; }
+.sa-rocket { --lean: 6deg; position: absolute; left: 64%; top: 1.1rem; height: 14rem; aspect-ratio: 1000 / 1700; margin-left: -4.1rem; }
+.sa-ship, .sa-ship > div, .sa-body { position: absolute; inset: 0; }
+.sa-ship { transform: rotate(var(--lean)); will-change: transform; }
+.sa-still, .sa-cough { will-change: transform; animation: sa-float 6s ease-in-out infinite alternate; }
+.sa-cough { animation: sa-cough 0.9s ease-out, sa-float 6s ease-in-out 0.9s infinite alternate; }
+.sa-rumble { animation: sa-rumble 0.12s linear infinite alternate; }
+.sa-launch { animation: sa-launch 1.15s cubic-bezier(0.6, 0, 0.9, 0.5) forwards; }
+.sa-body { background: url("/login/rocket.webp") center / contain no-repeat; }
+.sa-nozzle { position: absolute; left: 50%; top: 88.5%; }
+.sa-power { position: absolute; left: 34%; top: 87.6%; width: 32%; height: 42%; transform-origin: 50% 0; transition: transform 0.35s ease-out; will-change: transform; }
+.sa-halo { position: absolute; left: -160%; right: -160%; top: -30%; height: 170%; background: radial-gradient(closest-side, rgb(255 165 80 / 0.5), rgb(255 110 50 / 0.16) 45%, transparent); }
+.sa-flame { position: absolute; inset: 0; background: url("/login/flame.webp") center / 100% 100% no-repeat; transform-origin: 50% 0; will-change: transform; animation: sa-flicker 0.42s linear infinite; }
+@keyframes sa-float { from { transform: translateY(0.8%); } to { transform: translateY(-1.2%); } }
+@keyframes sa-flicker { 0%, 100% { transform: scale(1, 1); } 20% { transform: scale(0.95, 1.07); } 45% { transform: scale(1.04, 0.93); } 70% { transform: scale(0.97, 1.04); } 85% { transform: scale(1.02, 0.97); } }
+@keyframes sa-rumble { from { transform: rotate(var(--lean)) translate(-0.35%, 0.1%); } to { transform: rotate(var(--lean)) translate(0.35%, -0.1%); } }
+@keyframes sa-cough { 0% { transform: translateY(0); } 18% { transform: translateY(4%) rotate(-2.5deg); } 36% { transform: translateY(3%) rotate(2deg); } 54% { transform: translateY(1.5%) rotate(-1.2deg); } 100% { transform: translateY(0.8%); } }
+@keyframes sa-launch { from { transform: rotate(var(--lean)); } 14% { transform: rotate(var(--lean)) translateY(1.5%); } to { transform: rotate(var(--lean)) translateY(max(-240%, -170vh)); } }
 .sa-window { position: absolute; left: 41.4%; top: 32.8%; width: 17%; aspect-ratio: 1; overflow: hidden; border-radius: 50%; }
 .sa-window::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #e9ebf6, #b9bfdc); translate: 0 -102%; transition: translate 0.45s cubic-bezier(0.3, 1.2, 0.5, 1); box-shadow: inset 0 -3px 3px rgb(49 46 129 / 0.35); }
 .sa-shut::before { translate: 0 0; }
 @media (min-width: 1024px) {
-  .sa-rocket { left: 44%; top: 9vh; height: min(66vh, 40rem); margin-left: calc(min(66vh, 40rem) * -0.294); transform: rotate(9deg); }
+  .sa-rocket { --lean: 9deg; left: 44%; top: 9vh; height: min(66vh, 40rem); margin-left: calc(min(66vh, 40rem) * -0.294); }
   .sa-back .sa-drift, .sa-front .sa-drift { background-size: 100% 100%; }
-  .sa-front .sa-drift::after { mask-size: 100% 100%; }
 }
 .sa-glass {
-  background: linear-gradient(160deg, rgb(34 32 92 / 0.74), rgb(14 14 48 / 0.86));
+  background: linear-gradient(160deg, rgb(34 32 92 / 0.9), rgb(14 14 48 / 0.94));
   border: 1px solid rgb(199 210 254 / 0.2);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 40px 90px rgb(2 6 23 / 0.6);
-  backdrop-filter: blur(18px);
 }
 .sa-glass :is(.text-slate-500, .text-slate-700) { color: #cbd5e1; }
 .sa-glass button:is(.text-slate-500, .text-indigo-600):not([type="submit"]) { color: #c7d2fe; }
@@ -311,4 +324,5 @@ button:active:not(:disabled), a.bg-indigo-600:active {
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   *:not(.animate-spin), ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  .sa-ship { animation: none !important; }
 }

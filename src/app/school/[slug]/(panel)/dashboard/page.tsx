@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -9,23 +9,8 @@ import {
 } from "lucide-react";
 import api from "@/lib/api";
 import { pageOn, useModules } from "@/lib/modules";
+import { schoolDashboardQuery } from "@/lib/panelQueries";
 import { Figures } from "@/components/shared/Figures";
-
-// Shape of GET /dashboard (backend routers/dashboard.py); money is null for office staff
-interface Dash {
-  today: string;
-  school: { students: number; new_this_month: number; left_this_month: number; staff: number; classes: number; sections_with_students: number };
-  fees: { today: number; this_month: number; this_year: number; receipts_today: number; outstanding: number; overdue: number; overdue_students: number; due_this_month: number };
-  sales: { today: number; this_month: number; bills_today: number; bills_month: number; to_fees_month: number };
-  stock: { items: number; out: number; low: number; value: number; short: { name: string; stock: number }[] };
-  attendance: { sections_marked: number; students_marked: number; present: number; absent: number; staff_present: number; staff_absent: number; staff_on_leave: number };
-  alerts: { leaves_pending: number; complaints_open: number; complaints_in_progress: number; password_requests?: number; new_enquiries?: number; salary_requests?: number };
-  exams: { date: string; exam: string; class_name: string; subject: string }[];
-  holidays: { name: string; from: string; to: string }[];
-  trend: { date: string; fees: number; sales: number }[];
-  setup: { attendance_started: boolean; fees_configured: boolean };
-  money: { out_today: number; out_month: number; salary_month: number; advance_month: number; expenses_month: number; in_month: number; left_month: number } | null;
-}
 
 const rupees = (n: number) => (n < 0 ? "-₹" : "₹") + Math.abs(Math.round(n || 0)).toLocaleString("en-IN");
 const day = (d: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }) => new Date(d + "T00:00:00").toLocaleDateString("en-IN", opts);
@@ -34,25 +19,18 @@ const card = "bg-white border border-slate-200 rounded-xl shadow-sm";
 export default function SchoolDashboardPage() {
   const { slug } = useParams() as { slug: string };
   const base = `/school/${slug}`;
-  const [d, setD] = useState<Dash | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [busy, setBusy] = useState(true);
-  const [yearEnd, setYearEnd] = useState<{ name: string; days: number } | null>(null);
+  const { data: d, isError: failed, isFetching: busy, refetch: load } = useQuery(schoolDashboardQuery(slug));
+  // Year-end reminder for admins (others get 403 → no banner)
+  const { data: yearEnd } = useQuery({
+    queryKey: ["school-year-end", slug], retry: false,
+    queryFn: () => api.get("/session-change").then((r) => {
+      const y = r.data.data?.current_year;
+      return y?.end_date ? { name: y.name as string, days: Math.ceil((new Date(y.end_date).getTime() - Date.now()) / 86400000) } : null;
+    }),
+  });
   // Cards and links of modules switched off for this school are hidden
   const { data: mods } = useModules();
   const on = (page: string) => pageOn(mods, page);
-
-  const fetchDash = () =>
-    api.get("/dashboard").then((r) => { setD(r.data.data); setFailed(false); }).catch(() => setFailed(true)).finally(() => setBusy(false));
-  const load = () => { setBusy(true); fetchDash(); };
-  useEffect(() => {
-    fetchDash();
-    // Year-end reminder for admins (others get 403 → no banner)
-    api.get("/session-change").then((r) => {
-      const y = r.data.data?.current_year;
-      if (y?.end_date) setYearEnd({ name: y.name, days: Math.ceil((new Date(y.end_date).getTime() - Date.now()) / 86400000) });
-    }).catch(() => {});
-  }, []);
 
   const attention = d ? [
     d.fees.overdue_students > 0 && { href: `${base}/fees`, text: `${d.fees.overdue_students} student${d.fees.overdue_students > 1 ? "s" : ""} with overdue fees (${rupees(d.fees.overdue)})`, icon: IndianRupee },
@@ -89,7 +67,7 @@ export default function SchoolDashboardPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Dashboard</h1>
           <p className="text-sm text-slate-500 mt-1">{new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
         </div>
-        <button type="button" onClick={load} disabled={busy}
+        <button type="button" onClick={() => load()} disabled={busy}
           className="inline-flex items-center gap-2 h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-4 text-sm font-medium text-slate-700 disabled:opacity-50">
           <RefreshCw className={`w-4 h-4 ${busy ? "animate-spin" : ""}`} aria-hidden="true" /> Refresh
         </button>
@@ -103,7 +81,7 @@ export default function SchoolDashboardPage() {
 
       {!d ? (
         <div className={`${card} p-10 flex items-center justify-center text-sm text-slate-500`}>
-          {failed ? <span>Could not load the dashboard. <button type="button" className="text-indigo-700 font-medium hover:underline" onClick={load}>Try again</button></span>
+          {failed ? <span>Could not load the dashboard. <button type="button" className="text-indigo-700 font-medium hover:underline" onClick={() => load()}>Try again</button></span>
             : <><Loader2 className="w-5 h-5 animate-spin text-indigo-600 mr-3" />Loading today&apos;s numbers…</>}
         </div>
       ) : (

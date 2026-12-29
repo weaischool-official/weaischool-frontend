@@ -28,10 +28,18 @@ export const canOpen = (sections: Sections, section?: string) =>
 
 export function useSaSections() {
   const userId = useAuthStore((s) => s.user?.id); // a new login in the same tab must not reuse the old answer
+  const saved = useAuthStore((s) => s.user?.sa_sections);
   return useQuery({
     queryKey: ["sa-me", userId],
-    queryFn: async () => ((await authApi.me()).data.sa_sections ?? null) as Sections,
+    queryFn: async () => {
+      const sections = ((await authApi.me()).data.sa_sections ?? null) as Sections;
+      useAuthStore.setState((s) => (s.user?.id === userId ? { user: { ...s.user!, sa_sections: sections } } : {}));
+      return sections;
+    },
     staleTime: 60_000,
+    // Refresh or reopen: the last known answer opens the page at once, and is checked again at the same time
+    initialData: saved,
+    initialDataUpdatedAt: 0,
     enabled: !!userId, // after logout there is no login to ask about
   });
 }

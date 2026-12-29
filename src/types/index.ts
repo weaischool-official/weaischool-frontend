@@ -26,6 +26,7 @@ export interface LoginRequest {
     role: UserRole;
     tenant_id: string | null;
     is_active: boolean;
+    sa_sections?: Record<string, "view" | "edit"> | null; // Super Admin panel (lib/saAccess.ts)
   }
   
   export type UserRole =

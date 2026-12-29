@@ -9,6 +9,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   Eye,
@@ -19,6 +20,7 @@ import {
   Mail,
 } from "lucide-react";
 import { authApi } from "@/lib/api";
+import { startSaPanel, wakeServer } from "@/lib/panelQueries";
 import ForgotPassword from "@/components/auth/ForgotPassword";
 import SuperAdminShell from "@/components/auth/SuperAdminShell";
 import { CodeInput } from "@/components/shared/CodeInput";
@@ -33,6 +35,7 @@ type LoginFormData = { email: string; password: string };
 // ─── LOGIN PAGE COMPONENT ───────────────────────────────────
 export default function LoginPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { setUser, setTokens } = useAuthStore();
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,6 +47,11 @@ export default function LoginPage() {
   const [forgot, setForgot] = useState(false);
   const [wrong, setWrong] = useState(0); // refused sign-ins: the engine coughs
   const [welcome, setWelcome] = useState<string | null>(null); // signed in: the name, while the rocket takes off
+
+  useEffect(() => {
+    wakeServer();
+    router.prefetch("/dashboard");
+  }, [router]);
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -133,15 +141,14 @@ export default function LoginPage() {
       // Tokens aur user save karo
       setTokens(access_token, refresh_token);
       setUser(user);
+      startSaPanel(queryClient, user.id, user.sa_sections); // loads while the rocket takes off
 
       toast.dismiss(); // an earlier "Login Failed" must not stay over the welcome
       setWelcome(user.first_name || "Admin");
-      router.prefetch("/dashboard");
-
       // Dashboard pe redirect karo
       setTimeout(() => {
         router.push("/dashboard");
-      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 500 : 1700);
+      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 300 : 1000);
     }
   };
 
