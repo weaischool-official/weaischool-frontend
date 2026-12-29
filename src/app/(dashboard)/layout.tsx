@@ -87,7 +87,7 @@ export default function DashboardLayout({
         />
 
         {/* Dynamic Page Content */}
-        <main className="flex-1 overflow-y-auto bg-canvas p-4 sm:p-6 lg:p-8">
+        <main className="pages flex-1 overflow-y-auto bg-canvas p-4 sm:p-6 lg:p-8">
           <PageGate>{children}</PageGate>
         </main>
         <OwnerCodeDialog />

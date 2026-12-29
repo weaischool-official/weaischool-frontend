@@ -2,6 +2,7 @@
 
 // The box for the approval code on risky actions, in the Super Admin panel (owner's email) and school panels (school admin's email) (see setOwnerCodeAsker in lib/api.ts)
 import { useEffect, useRef, useState } from "react";
+import { CodeInput } from "@/components/shared/CodeInput";
 import { ShieldCheck } from "lucide-react";
 import { setOwnerCodeAsker, type OwnerCodeAsk } from "@/lib/api";
 
@@ -41,9 +42,7 @@ export function OwnerCodeDialog() {
             : <>We emailed it to {ask.email_hint}.</>} It is valid for 5 minutes and works only for this action.
         </p>
         {ask.wrong && <p className="text-sm text-red-600">Wrong or expired code. Try again, or send a new code.</p>}
-        <input autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="Code" aria-label="Approval code"
-          value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-center text-lg tracking-[0.4em] focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <CodeInput label="Approval code" value={code} onChange={setCode} wrong={ask.wrong && !code} />
         <div className="flex flex-wrap items-center gap-2">
           <button type="submit" disabled={code.length !== 6}
             className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">Confirm</button>

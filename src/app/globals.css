@@ -52,6 +52,7 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --font-heading: var(--font-jakarta), var(--font-inter), sans-serif;
 }
 
 @layer base {
@@ -65,6 +66,10 @@
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-inter), sans-serif;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-jakarta), var(--font-inter), sans-serif;
+    letter-spacing: -0.01em;
   }
 }
 
@@ -127,6 +132,96 @@ main h1 > svg:first-child {
 @utility mod-tile {
   background-color: #eef2ff;
   color: #4f46e5;
+}
+
+/* ═══ Movement (every page; "Reduce motion" at the end switches it off) ═══ */
+
+/* Buttons sink a little under the finger and spring back */
+button, [role="button"], a.bg-indigo-600 {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, translate, rotate, scale;
+  transition-duration: 0.18s;
+  transition-timing-function: cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+button:active:not(:disabled), a.bg-indigo-600:active {
+  scale: 0.97;
+}
+/* The main button of a page has a light top edge and a soft glow */
+:is(button, main a):is(.bg-indigo-600, .bg-primary):not(:disabled, [role="tab"], :focus-visible) {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(15 23 42 / 0.12), 0 6px 14px -6px rgb(79 70 229 / 0.55);
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; translate: 0 8px; } }
+@keyframes pop-in { from { opacity: 0; scale: 0.94; translate: 0 10px; } }
+@keyframes drawer-in { from { translate: 100% 0; } }
+@keyframes roll-in { from { opacity: 0; translate: 0 0.5em; } }
+@keyframes digit-in { from { opacity: 0; scale: 0.3; } }
+@keyframes shake { 20%, 60% { translate: -7px 0; } 40%, 80% { translate: 7px 0; } }
+@keyframes wait-left { 50% { translate: 7px 0; } }
+@keyframes wait-right { 50% { translate: -7px 0; } }
+@keyframes sweep { to { background-position: -100% 0, 0 0; } }
+
+.pages > * { animation: page-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+
+/* Dialogs: the page goes dark, the white box springs up; a side panel slides in */
+.fixed.inset-0:is(.flex, .grid):has(> .bg-white) { animation: fade-in 0.18s ease-out; }
+.fixed.inset-0:is(.flex, .grid) > .bg-white { animation: pop-in 0.34s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.fixed.inset-0.justify-end > .bg-white { animation: drawer-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+.roll { white-space: nowrap; }
+.roll > span { display: inline-block; white-space: pre; animation: roll-in 0.4s cubic-bezier(0.2, 1.2, 0.4, 1) backwards; }
+
+.code-digit { animation: digit-in 0.3s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.code-wrong { animation: shake 0.4s ease-out; }
+.code-wait-left { animation: wait-left 0.9s ease-in-out infinite; }
+.code-wait-right { animation: wait-right 0.9s ease-in-out infinite; }
+
+/* A page or list that is loading shows the grey outline of rows instead of a spinner */
+div:is(.py-16, .py-20, .py-24):has(> .animate-spin:only-child) {
+  min-height: 324px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background:
+    linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.85) 50%, transparent 65%) 100% 0 / 200% 100%,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='64'%3E%3Cg fill='%23e9edf2'%3E%3Crect x='20' y='14' width='36' height='36' rx='10'/%3E%3Crect x='72' y='18' width='260' height='11' rx='5'/%3E%3Crect x='72' y='37' width='150' height='9' rx='4'/%3E%3C/g%3E%3Cpath d='M0 63.5h900' stroke='%23f1f5f9'/%3E%3C/svg%3E") 0 0 / 900px 64px repeat-y,
+    #fff;
+  animation: sweep 1.3s ease-in-out infinite, fade-in 0.2s 0.1s backwards;
+}
+div:is(.py-16, .py-20, .py-24) > .animate-spin:only-child { opacity: 0; }
+
+/* The line under the open tab and the pill in the sidebar glide to the new place (older browsers: they jump as before) */
+@supports (anchor-scope: --a) {
+  [role="tablist"].border-b:not(.bg-slate-50), aside nav { position: relative; anchor-scope: --here; }
+  [role="tablist"].border-b:not(.bg-slate-50) > [aria-selected="true"], aside nav a[aria-current="page"] { anchor-name: --here; }
+  [role="tablist"].border-b:not(.bg-slate-50) > [aria-selected="true"] { border-color: transparent; }
+  [role="tablist"].border-b:not(.bg-slate-50):has(> [aria-selected="true"])::after {
+    content: "";
+    position: absolute;
+    left: anchor(--here left);
+    top: calc(anchor(--here bottom) - 2px);
+    width: anchor-size(--here width);
+    height: 2px;
+    border-radius: 2px;
+    background: #4f46e5;
+    transition: left 0.32s cubic-bezier(0.3, 1.2, 0.4, 1), width 0.32s cubic-bezier(0.3, 1.2, 0.4, 1);
+  }
+  aside nav a { position: relative; z-index: 1; }
+  aside nav a[aria-current="page"] { background-color: transparent; }
+  aside nav:has(a[aria-current="page"])::before {
+    content: "";
+    position: absolute;
+    left: anchor(--here left);
+    top: anchor(--here top);
+    width: anchor-size(--here width);
+    height: anchor-size(--here height);
+    border-radius: 10px;
+    background: #4f46e5;
+    transition: top 0.34s cubic-bezier(0.3, 1.2, 0.4, 1);
+  }
+}
+
+@utility login-bg {
+  background: radial-gradient(60rem 30rem at 50% -10rem, #e0e7ff, transparent), #f8fafc;
 }
 
 /* "Reduce motion" switched on in the phone or computer: no slides, no smooth scrolling. Spinners still turn. */

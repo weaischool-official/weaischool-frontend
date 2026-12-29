@@ -287,7 +287,7 @@ export default function SchoolPanelLayout({
           />
         </div>
 
-        <div className="flex-1 p-4 sm:p-6 lg:p-8">
+        <div className="pages flex-1 p-4 sm:p-6 lg:p-8">
           {tenantError ? (
             <div className="bg-red-50 border border-red-200 rounded-xl p-8 text-center max-w-xl mx-auto mt-10">
               <p className="text-red-700 font-semibold mb-2">{tenantError}</p>

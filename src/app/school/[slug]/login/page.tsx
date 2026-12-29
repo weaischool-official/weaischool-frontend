@@ -95,7 +95,7 @@ export default function SchoolLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+    <div className="min-h-screen login-bg flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center text-center mb-6">
           <div className="w-12 h-12 rounded-xl bg-indigo-600 grid place-items-center mb-3">
@@ -105,7 +105,7 @@ export default function SchoolLoginPage() {
           <p className="text-sm text-slate-500 mt-0.5">{kind === "admin" ? "School admin sign in" : "Management sign in"}</p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-xl shadow-indigo-950/5 p-6">
           {forgot ? (
             <ForgotPassword slug={slug} onDone={() => setForgot(false)} />
           ) : (<>

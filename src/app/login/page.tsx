@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { authApi } from "@/lib/api";
 import ForgotPassword from "@/components/auth/ForgotPassword";
+import { CodeInput } from "@/components/shared/CodeInput";
 import { useAuthStore } from "@/store/authStore";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -199,7 +200,7 @@ export default function LoginPage() {
 
   // ── UI ──────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+    <div className="min-h-screen login-bg flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center text-center mb-6">
           <div className="w-12 h-12 rounded-xl bg-indigo-600 grid place-items-center mb-3">
@@ -209,7 +210,7 @@ export default function LoginPage() {
           <p className="text-sm text-slate-500 mt-0.5">Super admin sign in</p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-xl shadow-indigo-950/5 p-6">
           {forgot ? (
             <ForgotPassword onDone={() => setForgot(false)} />
           ) : challenge ? (
@@ -224,17 +225,7 @@ export default function LoginPage() {
                 <p className="text-xs text-slate-500">
                   We sent a 6-digit code to <span className="font-medium text-slate-700">{challenge.hint}</span>. It is valid for 10 minutes.
                 </p>
-                <Input
-                  id="code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  autoFocus
-                  maxLength={6}
-                  placeholder="123456"
-                  className="h-10 text-center tracking-[0.4em] text-lg"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                />
+                <CodeInput id="code" value={code} onChange={(v) => { setCode(v); setError(null); }} busy={busy} wrong={!!error && /code/i.test(error) && code.length === 6} />
               </div>
               <Button
                 type="submit"

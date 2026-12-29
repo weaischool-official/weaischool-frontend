@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { CodeInput } from "@/components/shared/CodeInput";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authApi } from "@/lib/api";
@@ -99,9 +100,7 @@ export default function ForgotPassword({ slug, onDone }: { slug?: string; onDone
           </p>
           <div className="space-y-1.5">
             <Label htmlFor="fp-code" className="text-slate-700 text-sm">Code</Label>
-            <Input id="fp-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="123456"
-              className="h-10 text-center tracking-[0.4em] text-lg" autoFocus
-              value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+            <CodeInput id="fp-code" value={code} onChange={(v) => { setCode(v); setError(""); }} busy={busy} wrong={!!error && /code/i.test(error) && code.length === 6} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="fp-pw" className="text-slate-700 text-sm">New password</Label>
