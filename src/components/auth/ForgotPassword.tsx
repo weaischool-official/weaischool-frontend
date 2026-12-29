@@ -80,7 +80,6 @@ export default function ForgotPassword({ slug, onDone }: { slug?: string; onDone
 
   return (
     <form onSubmit={challengeId ? reset : sendCode} className="space-y-4" noValidate>
-      <p className="text-sm font-medium text-slate-800">Reset your password</p>
       {error && (
         <Alert variant="destructive" className="bg-red-50 border-red-200 text-red-700">
           <AlertDescription className="text-sm">{error}</AlertDescription>

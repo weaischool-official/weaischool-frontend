@@ -13,7 +13,6 @@ import { toast } from "sonner";
 import {
   Eye,
   EyeOff,
-  School,
   Loader2,
   Shield,
   Lock,
@@ -21,6 +20,7 @@ import {
 } from "lucide-react";
 import { authApi } from "@/lib/api";
 import ForgotPassword from "@/components/auth/ForgotPassword";
+import LoginShell from "@/components/auth/LoginShell";
 import { CodeInput } from "@/components/shared/CodeInput";
 import { useAuthStore } from "@/store/authStore";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,7 @@ export default function LoginPage() {
   const [resendIn, setResendIn] = useState(0);
   const [busy, setBusy] = useState(false);
   const [forgot, setForgot] = useState(false);
+  const [wrong, setWrong] = useState(0); // refused sign-ins: the owl shakes its head
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -192,6 +193,7 @@ export default function LoginPage() {
       }
 
       setError(errorMessage);
+      setWrong((n) => n + 1);
       toast.error("Login Failed", {
         description: errorMessage,
       });
@@ -200,17 +202,15 @@ export default function LoginPage() {
 
   // ── UI ──────────────────────────────────────────────────
   return (
-    <div className="min-h-screen login-bg flex items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-        <div className="flex flex-col items-center text-center mb-6">
-          <div className="w-12 h-12 rounded-xl bg-indigo-600 grid place-items-center mb-3">
-            <School className="w-6 h-6 text-white" aria-hidden="true" />
-          </div>
-          <h1 className="text-xl font-semibold text-slate-900">WeAISchool</h1>
-          <p className="text-sm text-slate-500 mt-0.5">Super admin sign in</p>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-xl shadow-indigo-950/5 p-6">
+    <LoginShell
+      night
+      flip={forgot || !!challenge}
+      name="WeAISchool"
+      title={forgot ? "Forgot password" : challenge ? "Check your email" : "Super Admin"}
+      sub={forgot ? "Get back into your account" : challenge ? "One more step to sign in" : "All your schools in one place"}
+      wrong={wrong}
+      footer="© 2026 WeAISchool Tec"
+    >
           {forgot ? (
             <ForgotPassword onDone={() => setForgot(false)} />
           ) : challenge ? (
@@ -334,10 +334,6 @@ export default function LoginPage() {
             </button>
           </form>
           )}
-        </div>
-
-        <p className="text-center text-xs text-slate-400 mt-6">© 2026 WeAISchool Tec</p>
-      </div>
-    </div>
+    </LoginShell>
   );
 }

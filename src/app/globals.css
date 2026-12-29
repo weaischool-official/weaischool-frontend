@@ -241,9 +241,23 @@ button:active:not(:disabled), a.bg-indigo-600:active {
   }
 }
 
-@utility login-bg {
-  background: radial-gradient(60rem 30rem at 50% -10rem, #e0e7ff, transparent), #f8fafc;
-}
+/* Sign-in pages: the owl, the sky and the bubbles behind the card */
+@keyframes login-float { 50% { translate: 0 -18px; } }
+@keyframes login-breath { 50% { translate: 0 -3px; } }
+@keyframes login-blink { 0%, 94%, 100% { scale: 1; } 97% { scale: 1 0.08; } }
+@keyframes login-cloud { 50% { translate: 18px 0; } }
+@keyframes login-star { 50% { opacity: 0.25; } }
+@keyframes login-link { to { stroke-dashoffset: -44; } }
+@keyframes login-flag { 50% { scale: 0.86 1; } }
+.login-float { animation: login-float 9s ease-in-out infinite; }
+.login-breath { animation: login-breath 3.6s ease-in-out infinite; }
+.login-blink { transform-box: fill-box; transform-origin: center; animation: login-blink 4s linear infinite; }
+.login-cloud { animation: login-cloud 18s ease-in-out infinite; }
+.login-star { animation: login-star 3.4s ease-in-out infinite; }
+.login-link { animation: login-link 2.6s linear infinite; }
+.login-flag { transform-box: fill-box; transform-origin: left; animation: login-flag 2.2s ease-in-out infinite; }
+.login-eye { transition: transform 0.14s ease-out; }
+.login-wing { transform-box: fill-box; transform-origin: center; transition: transform 0.42s cubic-bezier(0.3, 1.4, 0.5, 1); }
 
 /* "Reduce motion" switched on in the phone or computer: no slides, no smooth scrolling. Spinners still turn. */
 @media (prefers-reduced-motion: reduce) {

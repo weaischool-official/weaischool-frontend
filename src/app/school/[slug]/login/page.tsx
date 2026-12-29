@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { useAuthStore } from "@/store/authStore";
 import { authApi } from "@/lib/api";
 import ForgotPassword from "@/components/auth/ForgotPassword";
+import LoginShell from "@/components/auth/LoginShell";
 import { toast } from "sonner";
 
 export default function SchoolLoginPage() {
@@ -21,6 +22,7 @@ export default function SchoolLoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [forgot, setForgot] = useState(false);
+  const [wrong, setWrong] = useState(0); // refused sign-ins: the owl shakes its head
   // Each option lets in only its own role, so a management login cannot use the admin sign-in and the other way round.
   const [kind, setKind] = useState<"admin" | "management">("admin");
   const ROLE = { admin: "SCHOOL_ADMIN", management: "NON_TEACHING_STAFF" } as const;
@@ -83,6 +85,7 @@ export default function SchoolLoginPage() {
       toast.success("Login successful! Welcome back.");
       router.replace(`/school/${slug}/dashboard`);
     } catch (err: any) {
+      setWrong((n) => n + 1);
       console.error("[School Login Error]", err);
       const msg =
         err.response?.data?.detail ||
@@ -95,21 +98,18 @@ export default function SchoolLoginPage() {
   };
 
   return (
-    <div className="min-h-screen login-bg flex items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-        <div className="flex flex-col items-center text-center mb-6">
-          <div className="w-12 h-12 rounded-xl bg-indigo-600 grid place-items-center mb-3">
-            <School className="w-6 h-6 text-white" aria-hidden="true" />
-          </div>
-          <h1 className="text-xl font-semibold text-slate-900 capitalize">{slug.replace(/-/g, " ")}</h1>
-          <p className="text-sm text-slate-500 mt-0.5">{kind === "admin" ? "School admin sign in" : "Management sign in"}</p>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-xl shadow-indigo-950/5 p-6">
+    <LoginShell
+      flip={(kind === "management") !== forgot}
+      name={slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}
+      title={forgot ? "Forgot password" : "Welcome back"}
+      sub={forgot ? "Get back into your school" : kind === "admin" ? "Sign in to run your school" : "Sign in to your office work"}
+      wrong={wrong}
+      footer={<>Powered by WeAISchool Tec · <a href="/privacy" className="underline">Privacy Policy</a></>}
+    >
           {forgot ? (
             <ForgotPassword slug={slug} onDone={() => setForgot(false)} />
           ) : (<>
-          <div role="tablist" aria-label="Sign in as" className="grid grid-cols-2 gap-1 p-1 mb-5 bg-slate-100 rounded-lg">
+          <div role="tablist" aria-label="Sign in as" className="grid grid-cols-2 gap-1 p-1 mb-5 bg-slate-100 rounded-xl">
             {([["admin", "School admin", School], ["management", "Management", Briefcase]] as const).map(([k, label, Icon]) => (
               <button
                 key={k}
@@ -117,7 +117,7 @@ export default function SchoolLoginPage() {
                 role="tab"
                 aria-selected={kind === k}
                 onClick={() => setKind(k)}
-                className={`flex items-center justify-center gap-1.5 h-9 rounded-md text-sm font-medium transition-colors ${
+                className={`flex items-center justify-center gap-1.5 h-9 rounded-lg text-sm font-medium transition-colors ${
                   kind === k ? "bg-white text-indigo-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -181,12 +181,6 @@ export default function SchoolLoginPage() {
             </button>
           </form>
           </>)}
-        </div>
-
-        <p className="text-center text-xs text-slate-500 mt-6">
-          Powered by WeAISchool Tec · <a href="/privacy" className="underline">Privacy Policy</a>
-        </p>
-      </div>
-    </div>
+    </LoginShell>
   );
 }
