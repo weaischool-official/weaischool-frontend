@@ -56,46 +56,28 @@ function Owl({ body, dark, pale, mood, typed }: { body: string; dark: string; pa
   );
 }
 
-/** The picture beside the form: one school by day, or for the Super Admin many schools at night. A new `shake` number makes the owl shake its head. */
-export default function LoginArt({ night, mood, typed, shake }: { night?: boolean; mood: OwlMood; typed: number; shake: number }) {
-  const sky = night ? ["#3730a3", "#2a2670"] : ["#c7d2fe", "#e0e7ff"];
+/** The picture beside the form: the school by day. A new `shake` number makes the owl shake its head. */
+export default function LoginArt({ mood, typed, shake }: { mood: OwlMood; typed: number; shake: number }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 440 520" preserveAspectRatio="xMidYMax slice" className="login-art absolute inset-0 h-full w-full lg:inset-y-10 lg:h-[calc(100%-5rem)]">
       <defs>
-        <linearGradient id="login-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={sky[0]} /><stop offset="1" stopColor={sky[1]} /></linearGradient>
+        <linearGradient id="login-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c7d2fe" /><stop offset="1" stopColor="#e0e7ff" /></linearGradient>
         <clipPath id="login-drop"><path d="M212 34 C312 22 396 92 402 202 C408 304 416 366 352 424 C300 470 156 474 96 430 C30 382 26 298 40 204 C54 112 112 46 212 34Z" /></clipPath>
       </defs>
       <g clipPath="url(#login-drop)">
         <rect width="440" height="520" fill="url(#login-sky)" />
-        {night ? (
-          <>
-            <circle cx="318" cy="112" r="30" fill="#fef3c7" /><circle cx="306" cy="104" r="26" fill={sky[0]} />
-            {[[96, 150], [142, 96], [196, 128], [236, 74], [262, 168], [352, 188], [70, 226], [166, 196]].map(([x, y], i) => (
-              <circle key={x} className="login-star" cx={x} cy={y} r={i % 3 ? 2 : 3} fill="#fff" style={{ animationDelay: `${i * -0.6}s` }} />
-            ))}
-            <path d="M0 330 C90 286 170 322 240 300 C320 276 380 300 440 286 V520 H0Z" fill="#4338ca" />
-            <School x={106} y={326} size={0.3} wall="#e0e7ff" roof="#818cf8" glass="#fcd34d" />
-            <School x={330} y={310} size={0.36} wall="#e0e7ff" roof="#a5b4fc" glass="#fcd34d" />
-            <path className="login-link" d="M106 252 C150 176 280 176 330 220 M106 252 C130 214 180 214 220 252 M330 220 C296 206 256 220 220 252" fill="none" stroke="#fcd34d" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="2 9" />
-            <path d="M0 386 C110 344 200 372 270 360 C340 348 400 360 440 352 V520 H0Z" fill="#312e81" />
-            <School x={220} y={378} size={0.52} wall="#fff" roof="#6366f1" glass="#fcd34d" />
-          </>
-        ) : (
-          <>
-            <circle className="login-sun" cx="326" cy="126" r="30" fill="#fcd34d" />
-            <g className="login-cloud" fill="#fff">
-              <path d="M74 178 a17 17 0 0 1 17 -17 a24 24 0 0 1 45 -5 a18 18 0 0 1 22 22Z" />
-              <path d="M286 196 a12 12 0 0 1 12 -12 a18 18 0 0 1 34 -4 a14 14 0 0 1 16 16Z" />
-            </g>
-            <path d="M0 320 C80 270 150 312 230 290 C320 264 380 300 440 270 V520 H0Z" fill="#a5b4fc" />
-            <School x={220} y={378} size={0.95} wall="#fff" roof="#4f46e5" glass="#c7d2fe" />
-            {[[52, 356, 30], [82, 372, 22], [392, 358, 30], [362, 374, 21]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill="#818cf8" />)}
-            <path d="M0 384 C120 360 320 360 440 384 V520 H0Z" fill="#6366f1" />
-          </>
-        )}
+        <circle className="login-sun" cx="326" cy="126" r="30" fill="#fcd34d" />
+        <g className="login-cloud" fill="#fff">
+          <path d="M74 178 a17 17 0 0 1 17 -17 a24 24 0 0 1 45 -5 a18 18 0 0 1 22 22Z" />
+          <path d="M286 196 a12 12 0 0 1 12 -12 a18 18 0 0 1 34 -4 a14 14 0 0 1 16 16Z" />
+        </g>
+        <path d="M0 320 C80 270 150 312 230 290 C320 264 380 300 440 270 V520 H0Z" fill="#a5b4fc" />
+        <School x={220} y={378} size={0.95} wall="#fff" roof="#4f46e5" glass="#c7d2fe" />
+        {[[52, 356, 30], [82, 372, 22], [392, 358, 30], [362, 374, 21]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill="#818cf8" />)}
+        <path d="M0 384 C120 360 320 360 440 384 V520 H0Z" fill="#6366f1" />
       </g>
       <g transform="translate(140 300)"><g key={shake} className={shake ? "code-wrong" : undefined}>
-        <Owl body={night ? "#818cf8" : "#312e81"} dark={night ? "#4f46e5" : "#1e1b4b"} pale="#c7d2fe" mood={mood} typed={typed} />
+        <Owl body="#312e81" dark="#1e1b4b" pale="#c7d2fe" mood={mood} typed={typed} />
       </g></g>
     </svg>
   );

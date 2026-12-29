@@ -246,18 +246,45 @@ button:active:not(:disabled), a.bg-indigo-600:active {
 @keyframes login-breath { 50% { translate: 0 -3px; } }
 @keyframes login-blink { 0%, 94%, 100% { scale: 1; } 97% { scale: 1 0.08; } }
 @keyframes login-cloud { 50% { translate: 18px 0; } }
-@keyframes login-star { 50% { opacity: 0.25; } }
-@keyframes login-link { to { stroke-dashoffset: -44; } }
 @keyframes login-flag { 50% { scale: 0.86 1; } }
 .login-float { animation: login-float 9s ease-in-out infinite; }
 .login-breath { animation: login-breath 3.6s ease-in-out infinite; }
 .login-blink { transform-box: fill-box; transform-origin: center; animation: login-blink 4s linear infinite; }
 .login-cloud { animation: login-cloud 18s ease-in-out infinite; }
-.login-star { animation: login-star 3.4s ease-in-out infinite; }
-.login-link { animation: login-link 2.6s linear infinite; }
 .login-flag { transform-box: fill-box; transform-origin: left; animation: login-flag 2.2s ease-in-out infinite; }
 .login-eye { transition: transform 0.14s ease-out; }
 .login-wing { transform-box: fill-box; transform-origin: center; transition: transform 0.42s cubic-bezier(0.3, 1.4, 0.5, 1); }
+
+/* Super Admin sign-in: the logo over the night world, and the form on dark glass. The shared form parts are made for white, so their greys are turned round here. */
+.sa-badge {
+  background: linear-gradient(145deg, #818cf8, #4f46e5 45%, #312e81);
+  box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.55), inset 0 -8px 16px rgb(15 23 42 / 0.45), 0 18px 40px rgb(2 6 23 / 0.6), 0 0 70px 10px rgb(129 140 248 / 0.5);
+  animation: login-breath 5s ease-in-out infinite;
+}
+.sa-glass {
+  background: linear-gradient(160deg, rgb(30 35 84 / 0.72), rgb(10 13 38 / 0.82));
+  border: 1px solid rgb(199 210 254 / 0.2);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 40px 90px rgb(2 6 23 / 0.6);
+  backdrop-filter: blur(18px);
+}
+.sa-glass :is(.text-slate-500, .text-slate-700) { color: #cbd5e1; }
+.sa-glass button:is(.text-slate-500, .text-indigo-600):not([type="submit"]) { color: #c7d2fe; }
+.sa-glass button:is(.text-slate-500, .text-indigo-600):not([type="submit"]):hover { color: #fff; }
+.sa-glass button:disabled:not([type="submit"]) { color: #94a3b8; }
+.sa-glass [data-slot="input"] { height: 2.875rem; border-radius: 0.875rem; background: rgb(255 255 255 / 0.07); border-color: rgb(199 210 254 / 0.22); color: #fff; }
+.sa-glass [data-slot="input"]::placeholder { color: #94a3b8; }
+.sa-glass [data-slot="input"]:focus-visible { border-color: #a5b4fc; }
+.sa-glass input:-webkit-autofill { -webkit-text-fill-color: #fff; caret-color: #fff; transition: background-color 99999s; }
+.sa-glass button[type="submit"] { height: 2.875rem; border-radius: 0.875rem; background: linear-gradient(180deg, #fde68a, #f5b83d); color: #1e1b4b; font-weight: 700; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 10px 26px rgb(245 158 11 / 0.28); }
+.sa-glass button[type="submit"]:hover { filter: brightness(1.07); }
+.sa-glass [role="alert"] { background: rgb(159 18 57 / 0.35); border-color: rgb(251 113 133 / 0.45); color: #fecdd3; }
+.sa-glass [role="alert"] * , .sa-glass .text-red-600 { color: #fecdd3; }
+/* the two halves of the email code */
+.sa-glass .bg-slate-100 { background: rgb(255 255 255 / 0.07); border-color: rgb(199 210 254 / 0.22); color: #fff; }
+.sa-glass .bg-slate-100 .bg-slate-900 { background: #fff; }
+.sa-glass .border-slate-900 { background: #fcd34d; border-color: #fcd34d; color: #1e1b4b; }
+@keyframes sa-pop { from { scale: 0; } }
+.sa-check { animation: sa-pop 0.5s cubic-bezier(0.2, 1.7, 0.4, 1); }
 
 /* "Reduce motion" switched on in the phone or computer: no slides, no smooth scrolling. Spinners still turn. */
 @media (prefers-reduced-motion: reduce) {

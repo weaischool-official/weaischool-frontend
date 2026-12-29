@@ -31,11 +31,11 @@ function sheet(at: number) {
 }
 
 /**
- * The card of both sign-in pages: the form on white, the school and its owl on the colour.
+ * The card of the school sign-in page: the form on white, the school and its owl on the colour.
  * When `flip` changes, the colour flows to the other side and the form changes place. What is typed stays.
  */
-export default function LoginShell({ flip, night, name, title, sub, wrong = 0, footer, children }: {
-  flip: boolean; night?: boolean; name: string; title: string; sub: string; wrong?: number; footer: React.ReactNode; children: React.ReactNode;
+export default function LoginShell({ flip, name, title, sub, wrong = 0, footer, children }: {
+  flip: boolean; name: string; title: string; sub: string; wrong?: number; footer: React.ReactNode; children: React.ReactNode;
 }) {
   const path = useRef<SVGPathElement>(null);
   const at = useRef(flip ? 1 : 0);
@@ -74,7 +74,7 @@ export default function LoginShell({ flip, night, name, title, sub, wrong = 0, f
   }, 0);
 
   return (
-    <div className={`relative grid min-h-screen place-items-center overflow-hidden p-4 lg:p-8 ${night ? "bg-[#1e1b4b]" : "bg-[#4338ca]"}`}>
+    <div className="relative grid min-h-screen place-items-center overflow-hidden p-4 lg:p-8 bg-[#4338ca]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="absolute -right-32 -top-48 h-[34rem] w-[34rem] rounded-full bg-white/6" />
         <div className="absolute -bottom-60 -left-40 h-[38rem] w-[38rem] rounded-full bg-white/5" />
@@ -87,15 +87,15 @@ export default function LoginShell({ flip, night, name, title, sub, wrong = 0, f
         <svg aria-hidden="true" viewBox="0 0 1000 600" preserveAspectRatio="none" className="absolute inset-0 hidden h-full w-full lg:block">
           <defs>
             <linearGradient id="login-ink" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor={night ? "#312e81" : "#6366f1"} />
-              <stop offset="1" stopColor={night ? "#1e1b4b" : "#4338ca"} />
+              <stop offset="0" stopColor="#6366f1" />
+              <stop offset="1" stopColor="#4338ca" />
             </linearGradient>
           </defs>
           <path ref={path} d={first} fill="url(#login-ink)" />
         </svg>
 
-        <div className={`relative h-52 overflow-hidden transition-opacity duration-200 sm:h-60 lg:absolute lg:inset-y-0 lg:h-auto lg:w-[47%] ${side ? "lg:right-0" : "lg:left-0"} ${moving ? "lg:opacity-0" : ""} ${night ? "bg-[#312e81]" : "bg-[#5b5ef0]"} lg:bg-transparent`}>
-          <LoginArt night={night} mood={mood} typed={typed} shake={wrong} />
+        <div className={`relative h-52 overflow-hidden transition-opacity duration-200 sm:h-60 lg:absolute lg:inset-y-0 lg:h-auto lg:w-[47%] ${side ? "lg:right-0" : "lg:left-0"} ${moving ? "lg:opacity-0" : ""} bg-[#5b5ef0] lg:bg-transparent`}>
+          <LoginArt mood={mood} typed={typed} shake={wrong} />
           <svg aria-hidden="true" viewBox="0 0 400 30" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-6 w-full lg:hidden">
             <path d="M0 14 C70 34 130 30 200 14 C270 -2 330 2 400 18 V30 H0Z" fill="#fff" />
           </svg>

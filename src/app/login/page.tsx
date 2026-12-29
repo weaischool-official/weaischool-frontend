@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { authApi } from "@/lib/api";
 import ForgotPassword from "@/components/auth/ForgotPassword";
-import LoginShell from "@/components/auth/LoginShell";
+import SuperAdminShell from "@/components/auth/SuperAdminShell";
 import { CodeInput } from "@/components/shared/CodeInput";
 import { useAuthStore } from "@/store/authStore";
 import { Button } from "@/components/ui/button";
@@ -42,7 +42,8 @@ export default function LoginPage() {
   const [resendIn, setResendIn] = useState(0);
   const [busy, setBusy] = useState(false);
   const [forgot, setForgot] = useState(false);
-  const [wrong, setWrong] = useState(0); // refused sign-ins: the owl shakes its head
+  const [wrong, setWrong] = useState(0); // refused sign-ins: the world flashes red
+  const [welcome, setWelcome] = useState<string | null>(null); // signed in: the name, while the way in plays
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -122,6 +123,7 @@ export default function LoginPage() {
         setError(
           `Access denied. This panel is only for Super Admin. Your role: ${user.role}`
         );
+        setWrong((n) => n + 1);
         toast.error("Access Denied", {
           description: "This panel is only for Super Admin",
         });
@@ -132,16 +134,14 @@ export default function LoginPage() {
       setTokens(access_token, refresh_token);
       setUser(user);
 
-      // Success toast
-      toast.success(`Welcome back, ${user.first_name || "Admin"}! 👋`, {
-        description: "Redirecting to dashboard...",
-        duration: 2000,
-      });
+      toast.dismiss(); // an earlier "Login Failed" must not stay over the welcome
+      setWelcome(user.first_name || "Admin");
+      router.prefetch("/dashboard");
 
       // Dashboard pe redirect karo
       setTimeout(() => {
         router.push("/dashboard");
-      }, 500);
+      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 500 : 1300);
     }
   };
 
@@ -202,14 +202,12 @@ export default function LoginPage() {
 
   // ── UI ──────────────────────────────────────────────────
   return (
-    <LoginShell
-      night
-      flip={forgot || !!challenge}
-      name="WeAISchool"
+    <SuperAdminShell
       title={forgot ? "Forgot password" : challenge ? "Check your email" : "Super Admin"}
-      sub={forgot ? "Get back into your account" : challenge ? "One more step to sign in" : "All your schools in one place"}
+      sub={forgot ? "Get back into your account" : challenge ? "One more step to sign in" : "Sign in to run all your schools"}
+      busy={busy || isSubmitting}
       wrong={wrong}
-      footer="© 2026 WeAISchool Tec"
+      welcome={welcome}
     >
           {forgot ? (
             <ForgotPassword onDone={() => setForgot(false)} />
@@ -334,6 +332,6 @@ export default function LoginPage() {
             </button>
           </form>
           )}
-    </LoginShell>
+    </SuperAdminShell>
   );
 }
