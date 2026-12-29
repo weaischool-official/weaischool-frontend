@@ -16,6 +16,7 @@ interface StaffRow {
 interface Group { paid: number; paid_count: number; pending: number; pending_count: number }
 interface MonthData { month: string; days_in_month: number; staff: StaffRow[]; totals: { teacher: Group; other: Group }; advance_left: number; cut_rule: Rule }
 interface Rule { on: boolean; free_days: number; beyond: "extra" | "all"; half: boolean; unpaid: boolean; day: "30" | "month" | "26" }
+interface Asked { staff_id: string; name: string; month: string; asked_on: string } // asked in the app, still not paid
 interface Slip {
   id: string; voucher_no: string; kind: string; category: string; amount: number; paid_on: string; mode: string; reference: string; paid_to: string; note: string;
   entered_by: string; cancelled: boolean; cancel_reason: string; cancelled_by: string; cancelled_on: string | null;
@@ -57,6 +58,11 @@ export default function SalaryPage() {
   const [giving, setGiving] = useState(false);
   const [slip, setSlip] = useState<Slip | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [asked, setAsked] = useState<Asked[]>([]);
+
+  useEffect(() => {
+    api.get("/salaries/requests").then((r) => setAsked(r.data.data)).catch((e) => toast.error(err(e, "Could not load salary requests")));
+  }, [reloadKey]);
 
   useEffect(() => {
     let stale = false;
@@ -113,10 +119,25 @@ export default function SalaryPage() {
 
       {tab === "month" ? (
         <>
+          {asked.length ? (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+              <h2 className="text-sm font-semibold text-amber-900">Salary requests ({asked.length})</h2>
+              <p className="text-xs text-amber-800 mt-0.5">Asked from the teacher app. A request goes away when that month is paid.</p>
+              <ul className="mt-3 space-y-2">
+                {asked.map((a) => (
+                  <li key={a.staff_id + a.month} className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-900">
+                    <span><b className="font-medium">{a.name}</b> · {niceMonth(a.month)} <span className="text-xs text-slate-600">· asked on {niceDate(a.asked_on)}</span></span>
+                    {a.month === month ? <span className="text-xs text-slate-600">Press Pay in the list below</span>
+                      : <button type="button" className={btnSmall} onClick={() => setMonth(a.month)}>Open {niceMonth(a.month)}</button>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={showLeft} onChange={(e) => setShowLeft(e.target.checked)} />Also show staff who left (to pay a last salary)</label>
           {!data ? <Loader2 className="w-5 h-5 animate-spin text-indigo-600 mx-auto" /> : (["teacher", "other"] as const).map((g) => (
             <GroupTable key={g} title={g === "teacher" ? "Teachers" : "Other staff"} total={data.totals[g]} rows={data.staff.filter((s) => s.group === g)}
-              days={data.days_in_month} onPay={setPaying} onOpen={openSlip} />
+              days={data.days_in_month} asked={new Map(asked.filter((a) => a.month === data.month).map((a) => [a.staff_id, a.asked_on]))} onPay={setPaying} onOpen={openSlip} />
           ))}
         </>
       ) : tab === "advances" ? (
@@ -135,7 +156,7 @@ export default function SalaryPage() {
   );
 }
 
-function GroupTable({ title, total, rows, days, onPay, onOpen }: { title: string; total: Group; rows: StaffRow[]; days: number; onPay: (s: StaffRow) => void; onOpen: (id: string) => void }) {
+function GroupTable({ title, total, rows, days, asked, onPay, onOpen }: { title: string; total: Group; rows: StaffRow[]; days: number; asked: Map<string, string>; onPay: (s: StaffRow) => void; onOpen: (id: string) => void }) {
   return (
     <div className={`${card} overflow-hidden`}>
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-100">
@@ -174,7 +195,12 @@ function GroupTable({ title, total, rows, days, onPay, onOpen }: { title: string
                       <button type="button" className="text-emerald-700 font-medium hover:underline" onClick={() => onOpen(s.paid!.id)}>
                         Paid {rupees(s.paid.amount)} <span className="text-xs text-slate-500">· {niceDate(s.paid.paid_on)}</span>
                       </button>
-                    ) : <button type="button" className={btnSmall} onClick={() => onPay(s)}>Pay</button>}
+                    ) : (
+                      <>
+                        {asked.has(s.id) ? <span className="mr-2 rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-900">Asked on {niceDate(asked.get(s.id))}</span> : null}
+                        <button type="button" className={btnSmall} onClick={() => onPay(s)}>Pay</button>
+                      </>
+                    )}
                   </td>
                 </tr>
               );
