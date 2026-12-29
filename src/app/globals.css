@@ -177,17 +177,19 @@ button:active:not(:disabled), a.bg-indigo-600:active {
 .code-wait-right { animation: wait-right 0.9s ease-in-out infinite; }
 
 /* A page or list that is loading shows the grey outline of rows instead of a spinner */
-div:is(.py-16, .py-20, .py-24):has(> .animate-spin:only-child) {
-  min-height: 324px;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  background:
-    linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.85) 50%, transparent 65%) 100% 0 / 200% 100%,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='64'%3E%3Cg fill='%23e9edf2'%3E%3Crect x='20' y='14' width='36' height='36' rx='10'/%3E%3Crect x='72' y='18' width='260' height='11' rx='5'/%3E%3Crect x='72' y='37' width='150' height='9' rx='4'/%3E%3C/g%3E%3Cpath d='M0 63.5h900' stroke='%23f1f5f9'/%3E%3C/svg%3E") 0 0 / 900px 64px repeat-y,
-    #fff;
-  animation: sweep 1.3s ease-in-out infinite, fade-in 0.2s 0.1s backwards;
+@supports selector(:has(*)) {
+  div:is(.py-16, .py-20, .py-24):has(> .animate-spin:only-child) {
+    min-height: 324px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background:
+      linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.85) 50%, transparent 65%) 100% 0 / 200% 100%,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='64'%3E%3Cg fill='%23e9edf2'%3E%3Crect x='20' y='14' width='36' height='36' rx='10'/%3E%3Crect x='72' y='18' width='260' height='11' rx='5'/%3E%3Crect x='72' y='37' width='150' height='9' rx='4'/%3E%3C/g%3E%3Cpath d='M0 63.5h900' stroke='%23f1f5f9'/%3E%3C/svg%3E") 0 0 / 900px 64px repeat-y,
+      #fff;
+    animation: sweep 1.3s ease-in-out infinite, fade-in 0.2s 0.1s backwards;
+  }
+  div:is(.py-16, .py-20, .py-24) > .animate-spin:only-child { opacity: 0; }
 }
-div:is(.py-16, .py-20, .py-24) > .animate-spin:only-child { opacity: 0; }
 
 /* The line under the open tab and the pill in the sidebar glide to the new place (older browsers: they jump as before) */
 @supports (anchor-scope: --a) {
