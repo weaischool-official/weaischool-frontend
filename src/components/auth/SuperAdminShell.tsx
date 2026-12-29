@@ -4,16 +4,6 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import LaunchScene from "./LaunchScene";
 
-/** WeAISchool mark, the same as on the rocket: a shield with a W. */
-function BrandMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 48 48" aria-hidden="true" className={className}>
-      <path d="M24 4.5 40 10v13c0 10-6.7 17-16 20.5C14.7 40 8 33 8 23V10Z" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinejoin="round" />
-      <path d="M15 17.5 19.2 30 24 21 28.8 30 33 17.5" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 /** The Super Admin sign-in: a rocket at sunrise and the form on dark glass. `welcome` (the name) starts the launch. */
 export default function SuperAdminShell({ title, sub, busy, wrong, welcome, children }: {
   title: string; sub: string; busy: boolean; wrong: number; welcome: string | null; children: React.ReactNode;
@@ -30,7 +20,8 @@ export default function SuperAdminShell({ title, sub, busy, wrong, welcome, chil
       <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col px-5 pb-6 pt-5 sm:px-8 lg:grid lg:grid-cols-[1fr_26rem] lg:items-center lg:gap-10 lg:py-8">
         <div className="lg:self-start lg:pt-6">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-600"><BrandMark className="h-6 w-6" /></span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- 6 KB, already the right size */}
+            <img src="/weai-logo.webp" alt="" width={56} height={56} className="h-14 w-14 rounded-2xl ring-1 ring-white/20" />
             <span className="font-heading text-xl font-bold tracking-tight">WeAISchool</span>
           </div>
           <p className="mt-10 hidden font-heading text-5xl font-bold leading-[1.08] tracking-tight lg:block xl:text-6xl">Every<br />school,<br />taking off.</p>

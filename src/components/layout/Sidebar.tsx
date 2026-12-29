@@ -15,7 +15,6 @@ import {
   IndianRupee,
   Settings,
   LogOut,
-  ShieldAlert,
   Smartphone,
   Sparkles,
   Users,
@@ -113,9 +112,8 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
     >
       {/* Platform branding */}
       <div className="h-16 flex items-center gap-3 px-5 border-b border-white/10">
-        <div className="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center">
-          <ShieldAlert className="w-5 h-5 text-white" aria-hidden="true" />
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- 6 KB, already the right size */}
+        <img src="/weai-logo.webp" alt="" width={40} height={40} className="w-10 h-10 rounded-lg ring-1 ring-white/15" />
         <div className="flex-1">
           <p className="font-semibold text-white text-sm leading-tight">WeAISchool</p>
           <p className="text-xs text-slate-400">Super admin</p>
