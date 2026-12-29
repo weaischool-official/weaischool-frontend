@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import Link from "next/link";
 import api from "@/lib/api";
+import { useAuthStore } from "@/store/authStore";
 
 const SUGGESTED_SUBJECTS = [
   "Mathematics", "Science", "English", "Hindi", "Social Studies", 
@@ -57,6 +58,10 @@ export default function AddTeacherSmartPage() {
   // Smart Subjects State
   const [subjects, setSubjects] = useState<string[]>([]);
   const [subjectInput, setSubjectInput] = useState("");
+
+  // The admin adding themselves as principal: their login is connected, no second one is made
+  const myEmail = useAuthStore((s) => (s.user?.role === "SCHOOL_ADMIN" ? s.user.email : "")) || "";
+  const mine = !!myEmail && form.email.trim().toLowerCase() === myEmail.toLowerCase();
 
   // Client side ID generation
   useEffect(() => {
@@ -100,7 +105,7 @@ export default function AddTeacherSmartPage() {
       const { data: staff } = await api.post("/staff", payload);
       if (form.kind !== "principal") return { id: staff.id };
       try {
-        await api.post(`/staff/${staff.id}/login`, { email: payload.email, password: form.password, principal: true });
+        await api.post(`/staff/${staff.id}/login`, { email: payload.email, password: mine ? "" : form.password, principal: true });
         return { id: staff.id, login: true };
       } catch (e: any) {
         return { id: staff.id, loginError: e?.response?.data?.error?.message || e?.response?.data?.detail || "Could not make the login." };
@@ -113,7 +118,7 @@ export default function AddTeacherSmartPage() {
         router.push(`/school/${slug}/staff/${id}`);
         return;
       }
-      toast.success(login ? "Principal added. They can sign in to the app and the website with this email and password." : "Staff added successfully! 🎉");
+      toast.success(login ? "Principal added. This email and its password open the app and the website." : "Staff added successfully! 🎉");
       router.push(`/school/${slug}/staff`);
     },
     onError: (err: any) => {
@@ -141,7 +146,7 @@ export default function AddTeacherSmartPage() {
       return;
     }
 
-    if (form.kind === "principal" && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) || form.password.length < 8)) {
+    if (form.kind === "principal" && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) || (!mine && form.password.length < 8))) {
       toast.error("A principal needs a login email and a password of at least 8 characters.");
       return;
     }
@@ -347,7 +352,7 @@ export default function AddTeacherSmartPage() {
           <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 space-y-4">
             <div className="text-sm text-slate-700 space-y-1">
               <p><b>Login for the app and the website.</b> It opens the whole school, like your own login: students, staff, fees, everything.</p>
-              <p>Your own admin email and password already work in the app too, so you do not need to add yourself here.</p>
+              <p>Are you the principal yourself? Write your own admin email: the same login and password then work in the app and on the website. For someone else, write their own email.</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-2">
@@ -363,6 +368,7 @@ export default function AddTeacherSmartPage() {
                 />
               </div>
               <div className="space-y-2">
+                {mine ? <p className="text-sm text-slate-700 md:pt-7">This is your own login. Your password stays the same.</p> : <>
                 <Label htmlFor="login-password" className="text-slate-700">Starting password <span className="text-red-600">*</span></Label>
                 <PasswordInput
                   id="login-password"
@@ -372,6 +378,7 @@ export default function AddTeacherSmartPage() {
                   onChange={(e) => updateField("password", e.target.value)}
                   className="h-9 w-full rounded-md bg-white border border-slate-300 px-3 text-sm text-foreground"
                 />
+                </>}
               </div>
             </div>
           </div>

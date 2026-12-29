@@ -7,8 +7,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
+import { useAuthStore } from "@/store/authStore";
 
-type Login = { has_login: boolean; email?: string; role?: string; active?: boolean; can_principal?: boolean };
+type Login = { has_login: boolean; email?: string; role?: string; active?: boolean; can_principal?: boolean; main?: boolean }; // main: the school's own admin login
 
 const errorText = (e: any, fallback: string) =>
   e?.response?.data?.error?.message || e?.response?.data?.detail || fallback;
@@ -29,6 +30,9 @@ export default function StaffLoginCard({ staffId, defaultEmail }: { staffId: str
   const [busy, setBusy] = useState(false);
   const [principal, setPrincipal] = useState(false); // tick on the create form
   const [askRole, setAskRole] = useState(false); // "are you sure" of the principal switch
+  const [other, setOther] = useState(false); // connected to the admin's own login, a separate one is being made
+  const myEmail = useAuthStore((s) => (s.user?.role === "SCHOOL_ADMIN" ? s.user.email : "")) || "";
+  const mine = !!login?.can_principal && !!myEmail && email.trim().toLowerCase() === myEmail.toLowerCase();
 
   const run = async (fn: () => Promise<{ data: Login }>, done: string) => {
     try {
@@ -38,6 +42,7 @@ export default function StaffLoginCard({ staffId, defaultEmail }: { staffId: str
       setPassword("");
       setNewEmail(null);
       setAskRole(false);
+      setOther(false);
       toast.success(done);
     } catch (e) {
       toast.error(errorText(e, "Could not save"));
@@ -48,7 +53,8 @@ export default function StaffLoginCard({ staffId, defaultEmail }: { staffId: str
 
   const create = (e: React.FormEvent) => {
     e.preventDefault();
-    run(() => api.post(`/staff/${staffId}/login`, { email, password, principal }), "Login created. Share the email and password with the staff member.");
+    run(() => api.post(`/staff/${staffId}/login`, { email, password: mine ? "" : password, principal: principal || mine }),
+      mine ? "Your login is connected. The same email and password open the app and the website." : "Login created. Share the email and password with the staff member.");
   };
   const reset = (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,18 +84,28 @@ export default function StaffLoginCard({ staffId, defaultEmail }: { staffId: str
       </div>
       {isLoading ? (
         <Loader2 className="w-5 h-5 animate-spin text-slate-500 mt-3" />
-      ) : !login?.has_login ? (
+      ) : login?.main && !other ? (
+        <>
+          <p className="text-sm text-slate-700"><span className="font-semibold">{login.email}</span> · School&apos;s main admin (app and website)</p>
+          <p className="text-sm text-slate-500 mt-1">The same email and password open the app and this website. It is not changed from here.</p>
+          {login.can_principal && (
+            <button type="button" onClick={() => { setOther(true); setEmail(""); setPrincipal(true); }} className="mt-3 text-sm font-medium text-indigo-600 hover:text-indigo-800 underline">Use a different email for this person</button>
+          )}
+        </>
+      ) : !login?.has_login || other ? (
         <>
           <p className="text-sm text-slate-500 mb-4">
-            No login yet. Teachers get the teacher app; office and other staff get the school website.
+            {other ? "Make a separate login for this person. The school's main admin login stays as it is."
+              : "No login yet. Teachers get the teacher app; office and other staff get the school website."}
           </p>
           <form onSubmit={create} className="grid gap-3 md:grid-cols-[2fr_2fr_auto]">
             <input required type="email" placeholder="Login email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} autoComplete="off" />
-            <PasswordInput required minLength={8} placeholder="Starting password (min 8)" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} autoComplete="new-password" />
+            {mine ? <p className="self-center text-sm text-slate-600">This is your own login. Your password stays the same.</p>
+              : <PasswordInput required minLength={8} placeholder="Starting password (min 8)" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} autoComplete="new-password" />}
             <button type="submit" disabled={busy} className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
-              {busy && <Loader2 className="w-4 h-4 animate-spin" />} Create login
+              {busy && <Loader2 className="w-4 h-4 animate-spin" />} {mine ? "Connect my login" : "Create login"}
             </button>
-            {login?.can_principal && (
+            {login?.can_principal && !mine && (
               <label className="flex items-start gap-2 text-sm text-slate-700 md:col-span-3">
                 <input type="checkbox" checked={principal} onChange={(e) => setPrincipal(e.target.checked)} className="mt-0.5 h-4 w-4 accent-indigo-600" />
                 <span><b>Principal login.</b> Opens the whole school in the app and on the website, like your own login: fees, staff, students, everything.</span>
