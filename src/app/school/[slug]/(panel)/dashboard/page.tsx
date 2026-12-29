@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import api from "@/lib/api";
 import { pageOn, useModules } from "@/lib/modules";
+import { Figures } from "@/components/shared/Figures";
 
 // Shape of GET /dashboard (backend routers/dashboard.py); money is null for office staff
 interface Dash {
@@ -189,7 +190,7 @@ export default function SchoolDashboardPage() {
             {on("attendance") && <section className={`${card} p-5`}>
               <h2 className="text-base font-semibold text-slate-900 mb-3">Attendance today</h2>
               <div className="flex items-end gap-3 mb-3">
-                <p className="text-3xl font-semibold text-slate-900">{present === null ? "—" : `${present}%`}</p>
+                <p className="text-3xl font-semibold text-slate-900"><Figures value={present === null ? "—" : `${present}%`} /></p>
                 <p className="text-sm text-slate-500 pb-1">students present</p>
               </div>
               <Row label="Sections marked" value={`${d.attendance.sections_marked} / ${d.school.sections_with_students}`} warn={d.attendance.sections_marked < d.school.sections_with_students} />
@@ -298,7 +299,7 @@ function Kpi({ href, icon: Icon, label, value, lines, warn }: { href: string; ic
         <p className="text-sm text-slate-500">{label}</p>
         <div className="w-9 h-9 rounded-lg grid place-items-center bg-indigo-50 text-indigo-600 shrink-0"><Icon className="w-5 h-5" aria-hidden="true" /></div>
       </div>
-      <p className="text-3xl font-semibold text-slate-900 mt-1 tabular-nums">{value}</p>
+      <p className="text-3xl font-semibold text-slate-900 mt-1 tabular-nums"><Figures value={value} /></p>
       {lines.map((l, i) => <p key={i} className={`text-xs mt-1 ${warn && i === lines.length - 1 ? "text-red-700 font-medium" : "text-slate-500"}`}>{l}</p>)}
     </Link>
   );

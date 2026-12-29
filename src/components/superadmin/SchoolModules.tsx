@@ -49,7 +49,8 @@ export function SchoolModules({ schoolId }: { schoolId: string }) {
           <label key={m.key} className="flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-2.5 cursor-pointer hover:bg-slate-50">
             <input
               type="checkbox"
-              className="w-4 h-4 accent-indigo-600"
+              role="switch"
+              className="switch"
               checked={!!draft[m.key]}
               onChange={(e) => setDraft({ ...draft, [m.key]: e.target.checked })}
             />

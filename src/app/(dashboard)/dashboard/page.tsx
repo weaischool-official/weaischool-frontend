@@ -16,6 +16,7 @@ import { canOpen, useSaSections } from "@/lib/saAccess";
 import { Button } from "@/components/ui/button";
 import { formatCurrency, formatIndianNumber, getStatusColor, timeAgo } from "@/lib/utils";
 import type { TenantStatus } from "@/types";
+import { Figures } from "@/components/shared/Figures";
 
 interface SchoolRow {
   id: string; school_name: string; status: TenantStatus; students: number; staff: number; classes: number;
@@ -52,7 +53,7 @@ function Tile({ title, value, sub, icon: Icon, href }: {
         <p className="text-sm text-slate-500">{title}</p>
         <Icon className="w-4 h-4 text-indigo-600 shrink-0" aria-hidden="true" />
       </div>
-      <p className="text-2xl sm:text-3xl font-semibold text-slate-900 mt-2">{value}</p>
+      <p className="text-2xl sm:text-3xl font-semibold text-slate-900 mt-2"><Figures value={value} /></p>
       <p className="text-xs text-slate-500 mt-1">{sub}</p>
     </>
   );

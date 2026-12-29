@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { FileSpreadsheet, Download, Upload, Loader2, CheckCircle2, AlertCircle, X } from "lucide-react";
 import { udiseApi } from "@/lib/api";
 import { downloadBlob } from "@/lib/studentHelpers";
+import { Figures } from "@/components/shared/Figures";
 
 interface SheetError {
   row: number;
@@ -213,7 +214,7 @@ function Stat({ label, value, tone }: { label: string; value: number; tone: "ind
   const color = tone === "indigo" ? "text-indigo-700" : tone === "red" ? "text-red-700" : "text-slate-700";
   return (
     <div className="bg-slate-100 rounded-xl p-3">
-      <p className={`text-2xl font-bold ${color}`}>{value}</p>
+      <p className={`text-2xl font-bold ${color}`}><Figures value={value} /></p>
       <p className="text-xs text-slate-500">{label}</p>
     </div>
   );

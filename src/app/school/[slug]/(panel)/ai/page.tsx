@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import api from "@/lib/api";
 import { aiError, aiGenerate, useAiInfo, type AiDraft, type AiInfo, type AiToolKey } from "@/lib/ai";
 import { textPaper, type School } from "@/lib/printDocs";
+import { Figures } from "@/components/shared/Figures";
 
 interface ClassRow { class_id: string; class_name: string; sections: { id: string; name: string }[]; subjects: { subject_id: string; subject_name: string; chapters: number }[] }
 interface Chapter { id: string; chapter_no: number; title: string }
@@ -248,7 +249,7 @@ function UseTab() {
     <div className="space-y-5">
       <section className={box}>
         <p className="text-sm text-slate-600">Drafts written this month</p>
-        <p className="mt-1 text-2xl font-semibold text-slate-900">{data.used_month} <span className="text-base font-normal text-slate-500">of {data.monthly_limit}</span></p>
+        <p className="mt-1 text-2xl font-semibold text-slate-900"><Figures value={data.used_month} /> <span className="text-base font-normal text-slate-500">of {data.monthly_limit}</span></p>
         <div className="mt-3 h-2 rounded-full bg-slate-100"><div className={`h-2 rounded-full ${share >= 90 ? "bg-red-600" : "bg-indigo-600"}`} style={{ width: `${share}%` }} /></div>
         <p className="mt-3 text-sm text-slate-600">{data.tools.filter((t) => t.used).map((t) => `${t.title}: ${t.used}`).join(" · ") || "Nothing written yet."}</p>
       </section>

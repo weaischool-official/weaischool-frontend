@@ -5,6 +5,7 @@ import { Ban, CalendarClock, CalendarDays, Loader2, Plus, Printer, Search, Walle
 import { toast } from "sonner";
 import api from "@/lib/api";
 import { StatCard } from "@/components/shared/StatCard";
+import { Figures } from "@/components/shared/Figures";
 
 // ─── Types (shapes from backend /expenses, routers/expense_desk.py) ───
 interface Expense { id: string; voucher_no: string; category: string; amount: number; paid_on: string; mode: string; reference: string; paid_to: string; bill_no: string; note: string; entered_by: string; cancelled: boolean; cancel_reason: string; cancelled_by: string; cancelled_on: string | null }
@@ -110,7 +111,7 @@ export default function ExpensesPage() {
         </label>
         <div className="sm:text-right">
           <p className="text-xs text-slate-500">Total</p>
-          <p className="text-2xl font-semibold text-slate-900">{rupees(data?.total ?? 0)}</p>
+          <p className="text-2xl font-semibold text-slate-900"><Figures value={rupees(data?.total ?? 0)} /></p>
           <p className="text-xs text-slate-500">{Object.entries(data?.by_mode || {}).map(([m, v]) => `${MODE[m] || m} ${rupees(v)}`).join(" · ") || "No expenses"}</p>
         </div>
       </div>

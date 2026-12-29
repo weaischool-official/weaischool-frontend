@@ -9,6 +9,7 @@ import api from "@/lib/api";
 import { aiError } from "@/lib/ai";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Figures } from "@/components/shared/Figures";
 
 interface Row { id: string; name: string; slug: string; module_on: boolean; monthly_limit: number; used: number; reused: number; failed: number; cost_usd: number }
 interface Overview {
@@ -107,7 +108,7 @@ export default function AiAdminPage() {
         </div>
         <div className={card}>
           <p className="text-sm text-slate-600">Spent this month</p>
-          <p className="mt-1 text-xl font-semibold text-slate-900">{inr(data.spent_usd * data.usd_inr)}</p>
+          <p className="mt-1 text-xl font-semibold text-slate-900"><Figures value={inr(data.spent_usd * data.usd_inr)} /></p>
           <p className="mt-2 text-sm text-slate-600">${data.spent_usd.toFixed(2)} of ${data.monthly_budget_usd} budget. At the budget, AI stops for all schools until next month.</p>
         </div>
         <div className={card}>

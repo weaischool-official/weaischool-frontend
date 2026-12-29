@@ -12,6 +12,7 @@ import { useAuthStore } from "@/store/authStore";
 import { StatCard } from "@/components/shared/StatCard";
 import { OnlinePayments, PayLink } from "@/components/school/fees/OnlinePayments";
 import { FileImport } from "@/components/school/FileImport";
+import { Figures } from "@/components/shared/Figures";
 
 // ─── Types (shapes from backend /fees, routers/fee_desk.py) ───
 interface Head { id: string; name: string; frequency: string; is_mandatory: boolean }
@@ -345,7 +346,7 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
           </div>
           <div className="text-right">
             <p className="text-xs text-slate-500">To pay till this month</p>
-            <p className={`text-2xl font-semibold ${data.total_due > 0 ? "text-slate-900" : "text-emerald-700"}`}>{rupees(data.total_due)}</p>
+            <p className={`text-2xl font-semibold ${data.total_due > 0 ? "text-slate-900" : "text-emerald-700"}`}><Figures value={rupees(data.total_due)} /></p>
             {data.old_due > 0 ? <p className="text-xs text-amber-700">incl. {rupees(data.old_due)} from old session</p> : null}
             {data.later_due > 0 ? <p className="text-xs text-slate-500">{rupees(data.later_due)} in later months</p> : null}
           </div>
@@ -721,7 +722,7 @@ function DayBookTab({ onOpenReceipt }: { onOpenReceipt: (no: string) => void }) 
         <label className="text-sm text-slate-700 font-medium space-y-1.5">To<input type="date" className={`${input} w-full`} value={to} min={from} max={todayISO()} onChange={(e) => setTo(e.target.value)} /></label>
         <div className="sm:ml-auto text-right">
           <p className="text-xs text-slate-500">Total collected, less refunds</p>
-          <p className="text-2xl font-semibold text-slate-900">{rupees(data?.total ?? 0)}</p>
+          <p className="text-2xl font-semibold text-slate-900"><Figures value={rupees(data?.total ?? 0)} /></p>
           <p className="text-xs text-slate-500">{Object.entries(data?.by_mode || {}).map(([m, v]) => `${MODE[m] || m} ${rupees(v)}`).join(" · ") || "No payments"}</p>
         </div>
       </div>

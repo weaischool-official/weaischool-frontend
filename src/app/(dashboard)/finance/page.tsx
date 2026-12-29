@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { StatCard } from "@/components/shared/StatCard";
 import { formatIndianNumber } from "@/lib/utils";
+import { Figures } from "@/components/shared/Figures";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
@@ -301,7 +302,7 @@ function Schools({ month, onRecord }: { month: string; onRecord: (id: string) =>
       <div className={`${card} p-5 flex flex-wrap items-center justify-between gap-4`}>
         <div>
           <p className="text-sm text-slate-500">Total per month from all schools</p>
-          <p className="text-3xl font-semibold text-slate-900 mt-1">{rs(totalMonth)}</p>
+          <p className="text-3xl font-semibold text-slate-900 mt-1"><Figures value={rs(totalMonth)} /></p>
         </div>
         <p className="text-sm text-slate-600">{plural(totalStudents, "active student")} in {plural(rows.length, "school")} · {rs(totalMonth * 12)} a year</p>
       </div>
@@ -598,7 +599,7 @@ function Plans() {
                 </div>
                 <p className="mt-4">
                   {p.rate_per_student
-                    ? <><span className="text-3xl font-bold">{rs(p.rate_per_student)}</span><span className={top ? "text-indigo-100" : "text-slate-500"}> per student / month</span></>
+                    ? <><span className="text-3xl font-bold"><Figures value={rs(p.rate_per_student)} /></span><span className={top ? "text-indigo-100" : "text-slate-500"}> per student / month</span></>
                     : <span className={top ? "text-amber-200" : "text-amber-700"}>Default rate not set (Edit)</span>}
                 </p>
                 <p className={`mt-1 text-sm ${top ? "text-indigo-100" : "text-slate-600"}`}>{plural(p.schools, "school")} on this plan · {p.modules.length} modules</p>

@@ -15,6 +15,7 @@ import {
 import { godModeApi } from "@/lib/api";
 import { useSaSections } from "@/lib/saAccess";
 import { timeAgo } from "@/lib/utils";
+import { Figures } from "@/components/shared/Figures";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Tab = "overview" | "bills" | "traffic" | "people" | "schools" | "controls" | "internals";
@@ -106,11 +107,11 @@ function Box({ title, right, children }: { title: string; right?: React.ReactNod
   );
 }
 
-function Stat({ label, value, tone = "" }: { label: string; value: React.ReactNode; tone?: string }) {
+function Stat({ label, value, tone = "" }: { label: string; value: string | number; tone?: string }) {
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-4">
       <p className="text-xs text-slate-500">{label}</p>
-      <p className={`text-2xl font-semibold mt-1 ${tone || "text-slate-900"}`}>{value}</p>
+      <p className={`text-2xl font-semibold mt-1 ${tone || "text-slate-900"}`}><Figures value={value} /></p>
     </div>
   );
 }

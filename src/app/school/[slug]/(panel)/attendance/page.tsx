@@ -29,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import TodaySections from "./TodaySections";
 import { useAuthStore } from "@/store/authStore";
+import { Figures } from "@/components/shared/Figures";
 
 const API_BASE = API_BASE_URL;
 
@@ -542,7 +543,7 @@ function StatBox({ label, value, color }: { label: string; value: number; color:
   return (
     <div className={`${colors[color]} border rounded-xl p-4`}>
       <p className="text-xs opacity-80">{label}</p>
-      <p className="text-2xl font-bold mt-0.5">{value}</p>
+      <p className="text-2xl font-bold mt-0.5"><Figures value={value} /></p>
     </div>
   );
 }

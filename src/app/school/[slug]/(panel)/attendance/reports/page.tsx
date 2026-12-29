@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Figures } from "@/components/shared/Figures";
 
 // Date in India (toISOString gives yesterday before 5:30 am)
 const indiaDate = (daysAgo = 0) =>
@@ -278,7 +279,7 @@ function StatCard({
     <div className={`${colors[color]} border rounded-xl p-5`}>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
         <Icon className="w-6 h-6 opacity-70" />
-        <span className="text-2xl font-bold">{value}</span>
+        <span className="text-2xl font-bold"><Figures value={value} /></span>
       </div>
       <p className="text-xs font-medium opacity-90">{label}</p>
     </div>

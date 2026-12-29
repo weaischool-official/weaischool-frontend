@@ -2,6 +2,7 @@
 
 import { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Figures } from "./Figures";
 
 interface StatCardProps {
   title: string;
@@ -32,11 +33,7 @@ export function StatCard({
         <div className="min-w-0">
           <p className="text-sm text-slate-500">{title}</p>
           <p className="font-heading text-xl sm:text-3xl font-bold tracking-tight text-slate-900 mt-2">
-            <span className="sr-only">{value}</span>
-            {/* The figures roll in one after the other; a new value rolls in again */}
-            <span aria-hidden="true" key={String(value)} className="roll">
-              {[...String(value)].map((c, i) => <span key={i} style={{ animationDelay: `${Math.min(i, 12) * 35}ms` }}>{c}</span>)}
-            </span>
+            <Figures value={value} />
           </p>
           {subtitle && <p className="text-xs text-slate-500 mt-1">{subtitle}</p>}
           {trend && (

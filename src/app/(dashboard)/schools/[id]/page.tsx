@@ -29,6 +29,7 @@ import Link from "next/link";
 import { schoolLoginUrl } from "@/lib/utils";
 import AdminEmailForm from "@/components/superadmin/AdminEmailForm";
 import { SchoolModules } from "@/components/superadmin/SchoolModules";
+import { Figures } from "@/components/shared/Figures";
 
 export default function SchoolDetailPage() {
   const params = useParams();
@@ -290,7 +291,7 @@ export default function SchoolDetailPage() {
               <GraduationCap className="w-5 h-5 text-indigo-700" />
             </div>
             <div>
-              <p className="text-2xl font-semibold tracking-tight text-slate-900">{billing ? billing.students : "…"}</p>
+              <p className="text-2xl font-semibold tracking-tight text-slate-900"><Figures value={billing ? billing.students : "…"} /></p>
               <p className="text-xs text-slate-500">Active students</p>
             </div>
           </div>
@@ -302,7 +303,7 @@ export default function SchoolDetailPage() {
               <Users className="w-5 h-5 text-green-700" />
             </div>
             <div>
-              <p className="text-2xl font-semibold tracking-tight text-slate-900">{billing ? billing.staff : "…"}</p>
+              <p className="text-2xl font-semibold tracking-tight text-slate-900"><Figures value={billing ? billing.staff : "…"} /></p>
               <p className="text-xs text-slate-500">Active staff</p>
             </div>
           </div>

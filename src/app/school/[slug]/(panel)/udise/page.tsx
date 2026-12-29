@@ -32,6 +32,7 @@ import {
   type StudentData,
 } from "@/lib/studentHelpers";
 import { UDISE_CATEGORIES } from "@/lib/udiseConfig";
+import { Figures } from "@/components/shared/Figures";
 
 type ComplianceFilter = "all" | "complete" | "good" | "partial" | "pending" | "problems";
 
@@ -541,7 +542,7 @@ function StatCard({
           <Icon className="w-5 h-5" />
         </div>
         <div className="flex-1">
-          <p className="text-2xl font-semibold tracking-tight text-slate-900">{value}</p>
+          <p className="text-2xl font-semibold tracking-tight text-slate-900"><Figures value={value} /></p>
           <p className="text-xs text-slate-500">{label}</p>
           {subtitle && (
             <p className={`text-xs font-semibold ${colorMap[color].split(" ")[1]}`}>

@@ -21,6 +21,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { downloadBlob } from "@/lib/studentHelpers";
+import { Figures } from "@/components/shared/Figures";
 
 // ─── TYPES ────────────────────────────────────────────────────────────────────
 
@@ -793,7 +794,7 @@ function SummaryCard({
       <div className="flex items-center gap-3">
         <Icon className="w-8 h-8" />
         <div>
-          <p className="text-2xl font-semibold tracking-tight text-slate-900">{value}</p>
+          <p className="text-2xl font-semibold tracking-tight text-slate-900"><Figures value={value} /></p>
           <p className="text-xs text-slate-500 uppercase font-semibold">
             {label}
           </p>
@@ -820,7 +821,7 @@ function StatBox({
   };
   return (
     <div className="bg-slate-100 rounded-xl p-3">
-      <p className={`text-2xl font-bold ${colorMap[color]}`}>{value}</p>
+      <p className={`text-2xl font-bold ${colorMap[color]}`}><Figures value={value} /></p>
       <p className="text-xs text-slate-500 uppercase font-semibold">{label}</p>
     </div>
   );

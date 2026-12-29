@@ -9,6 +9,7 @@ import { ArrowLeft, History, RefreshCw, Search, ShieldAlert } from "lucide-react
 import { godModeApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Figures } from "@/components/shared/Figures";
 
 interface Log {
   id: string; action: string; created_at: string | null; description: string; user_role: string; user_id: string | null;
@@ -61,7 +62,7 @@ function Stat({ label, value, warn }: { label: string; value: number | string; w
   return (
     <div className={`${card} p-4`}>
       <p className="text-xs text-slate-500">{label}</p>
-      <p className={`text-2xl font-semibold mt-1 ${warn ? "text-red-700" : "text-slate-900"}`}>{value}</p>
+      <p className={`text-2xl font-semibold mt-1 ${warn ? "text-red-700" : "text-slate-900"}`}><Figures value={value} /></p>
     </div>
   );
 }

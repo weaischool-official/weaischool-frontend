@@ -44,6 +44,7 @@ import {
   downloadBlob,
   type StudentData,
 } from "@/lib/studentHelpers";
+import { Figures } from "@/components/shared/Figures";
 
 interface StudentBrief {
   id: string;
@@ -426,7 +427,7 @@ function StatCard({ icon: Icon, label, value, color }: any) {
         <Icon className="w-5 h-5" />
       </div>
       <div>
-        <p className="text-2xl font-semibold tracking-tight text-slate-900">{value}</p>
+        <p className="text-2xl font-semibold tracking-tight text-slate-900"><Figures value={value} /></p>
         <p className="text-xs text-slate-500">{label}</p>
       </div>
     </div>
