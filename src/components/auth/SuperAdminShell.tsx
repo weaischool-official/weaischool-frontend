@@ -27,7 +27,7 @@ export default function SuperAdminShell({ title, sub, busy, wrong, welcome, chil
     <div className="relative isolate min-h-screen overflow-hidden bg-[radial-gradient(120%_90%_at_20%_10%,#1b1f52_0%,#0b0e2a_45%,#04050f_100%)] text-white">
       <NightGlobe state={{ lit: 0.45 + Math.min(typed, 20) * 0.0275, guard, phase: inside ? "in" : busy ? "busy" : "idle", wrong }} />
 
-      <div aria-hidden="true" className="absolute left-(--gx) top-(--gy) -translate-x-1/2 -translate-y-1/2">
+      <div aria-hidden="true" className="absolute left-1/2 top-[188px] -translate-x-1/2 -translate-y-1/2 lg:left-[31%] lg:top-[76%]">
         <div className={`sa-badge grid h-16 w-16 place-items-center rounded-2xl text-white transition-transform duration-1000 lg:h-24 lg:w-24 lg:rounded-3xl ${inside ? "scale-150" : ""}`}>
           <BrandMark className="h-10 w-10 lg:h-14 lg:w-14" />
         </div>

@@ -44,6 +44,7 @@ export default function NightGlobe({ state }: { state: GlobeState }) {
     const paint = (t: number) => {
       const wide = W >= 1024;
       const R = (wide ? Math.min(W * 0.27, H * 0.44) : 128) * zoom;
+      // the logo in SuperAdminShell stands on the same point
       const X = wide ? W * 0.31 : W / 2, Y = wide ? H * 0.76 : 188;
       const glow = (x: number, y: number, r0: number, r1: number, stops: [number, string][]) => {
         const f = g.createRadialGradient(x, y, r0, x, y, r1);
@@ -107,7 +108,6 @@ export default function NightGlobe({ state }: { state: GlobeState }) {
         for (const side of [0, Math.PI]) { g.beginPath(); g.arc(X, Y, R * 1.075, side - 1.57 - all * 1.5, side - 1.57 + all * 1.5); g.stroke(); }
         g.shadowBlur = 0; g.globalAlpha = 1;
       }
-      el.parentElement!.style.setProperty("--gx", `${X}px`); el.parentElement!.style.setProperty("--gy", `${Y}px`);
     };
 
     const move = (ms: number) => {
