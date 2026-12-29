@@ -58,6 +58,7 @@ export interface LoginRequest {
     logo_url: string | null;
     student_count: number;
     max_students: number;
+    parent_name?: string | null; // a branch: its main school
     trial_ends_at: string | null;
     plan_expires_at: string | null;
     created_at: string;

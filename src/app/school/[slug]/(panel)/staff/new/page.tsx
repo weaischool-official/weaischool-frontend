@@ -49,7 +49,7 @@ export default function AddTeacherSmartPage() {
     experience: "",
     address: "",
     employee_id: "",
-    kind: "teaching", // teaching / administrative (office) / support / principal
+    kind: typeof window !== "undefined" && window.location.search === "?kind=principal" ? "principal" : "teaching", // teaching / administrative (office) / support / principal
     designation: "",
     monthly: "",
     password: "", // principal only: their login is made with the staff record

@@ -28,6 +28,7 @@ import {
 import Link from "next/link";
 import { schoolLoginUrl } from "@/lib/utils";
 import AdminEmailForm from "@/components/superadmin/AdminEmailForm";
+import { BranchLimit } from "@/components/superadmin/BranchLimit";
 import { SchoolModules } from "@/components/superadmin/SchoolModules";
 import { Figures } from "@/components/shared/Figures";
 
@@ -168,6 +169,11 @@ export default function SchoolDetailPage() {
               <p className="text-slate-500 text-sm mt-1">
                 {school.school_code} • {school.slug}
               </p>
+              {school.parent_tenant_id && (
+                <p className="text-sm mt-1 text-slate-600">
+                  Branch of <Link href={`/schools/${school.parent_tenant_id}`} className="font-medium text-indigo-700 hover:underline">{school.parent_name}</Link>
+                </p>
+              )}
               <div className="flex items-center gap-3 mt-3">
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-semibold border ${
@@ -282,6 +288,8 @@ export default function SchoolDetailPage() {
           </form>
         )}
       </div>
+
+      {!school.parent_tenant_id && <BranchLimit key={school.branch_limit} school={school} />}
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

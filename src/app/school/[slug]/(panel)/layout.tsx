@@ -3,7 +3,9 @@
 import { useState, useEffect } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { tenantApi } from "@/lib/api";
+import { branchesQuery } from "@/lib/branches";
 import { PANEL_ROLES, useAuthStore } from "@/store/authStore";
 import { PAGE_MODULES, pageOn, useModules } from "@/lib/modules";
 import { Header } from "@/components/layout/Header";
@@ -42,6 +44,7 @@ import { BookOpenCheck,
   DoorOpen,
   NotebookPen,
   LibraryBig,
+  Building2,
 } from "lucide-react";
 
 const navItems = [
@@ -75,6 +78,7 @@ const navItems = [
   { href: "events", label: "Events", icon: CalendarHeart, section: "operations", admin: true },
   { href: "transport", label: "Transport", icon: Bus, section: "operations" },
   { href: "library", label: "Library", icon: LibraryBig, section: "operations" },
+  { href: "branches", label: "Branches", icon: Building2, section: "management", admin: true },
   { href: "staff-access", label: "Management", icon: ShieldCheck, section: "management", admin: true },
   { href: "settings", label: "Settings", icon: Settings, section: "settings" , admin: true },
 ];
@@ -168,6 +172,7 @@ export default function SchoolPanelLayout({
   const isOfficeStaff = user?.role === "NON_TEACHING_STAFF";
   // Modules the Super Admin switched off for this school are not listed or opened
   const { data: modules, isError: modulesFailed } = useModules(undefined, authReady);
+  const { data: branches } = useQuery({ ...branchesQuery, enabled: authReady });
   const currentPage = pathname?.slice(basePath.length + 1).split("/")[0] || "";
   // A page tied to a module waits for the switches, so a switched-off page never calls its API.
   // If the switches cannot load, open it anyway (the backend still refuses switched-off modules).
@@ -177,6 +182,7 @@ export default function SchoolPanelLayout({
   const groupedItems = navItems.reduce((acc, item) => {
     if (isOfficeStaff && "admin" in item && item.admin) return acc;
     if (!pageOn(modules, item.href)) return acc;
+    if (item.href === "branches" && !(branches?.can_manage && (branches.limit > 0 || branches.items.length > 1))) return acc;
     if (!acc[item.section]) acc[item.section] = [];
     acc[item.section].push(item);
     return acc;
@@ -213,7 +219,7 @@ export default function SchoolPanelLayout({
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-white truncate capitalize">
-              {slug.replace(/-/g, " ")}
+              {branches?.current.is_branch ? branches.current.name : slug.replace(/-/g, " ")}
             </p>
             <p className="text-xs text-slate-400">{user?.role === "NON_TEACHING_STAFF" ? "Management" : "School admin"}</p>
           </div>

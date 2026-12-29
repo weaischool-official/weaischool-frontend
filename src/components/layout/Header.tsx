@@ -23,6 +23,7 @@ import { getInitials } from "@/lib/utils";
 import { toast } from "sonner";
 import { authStorage } from "@/lib/authStorage";
 import { DeviceMenu } from "@/components/security/DeviceMenu";
+import { BranchSwitcher } from "@/components/school/BranchSwitcher";
 
 export function Header({ leading }: { leading?: React.ReactNode } = {}) {
   const router = useRouter();
@@ -64,16 +65,18 @@ export function Header({ leading }: { leading?: React.ReactNode } = {}) {
 
   const name = user?.first_name || user?.full_name || "Admin";
 
-  return (
-    <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-      <div className="flex items-center gap-2 min-w-0">
-        {leading}
-        <p className="text-sm text-slate-500 truncate">
-          Welcome back, <span className="text-slate-900 font-medium">{name}</span>
-        </p>
-      </div>
+  const welcome = (
+    <p className="flex-1 basis-0 text-sm text-slate-500 truncate">
+      Welcome back, <span className="text-slate-900 font-medium">{name}</span>
+    </p>
+  );
 
-      <div className="flex items-center gap-2">
+  return (
+    <header className="min-h-16 bg-white border-b border-slate-200 flex flex-wrap items-center gap-x-3 gap-y-2 px-4 sm:px-6 lg:px-8 max-sm:has-[[data-branch]]:py-3">
+      {leading}
+      {slug ? <BranchSwitcher fallback={welcome} /> : welcome}
+
+      <div className="flex items-center gap-2 ml-auto">
       <DeviceMenu />
       <DropdownMenu>
         <DropdownMenuTrigger className="flex items-center gap-2 text-slate-700 hover:bg-slate-100 h-9 pl-1.5 pr-2.5 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">

@@ -75,12 +75,15 @@ export default function SchoolLoginPage() {
         return;
       }
 
+      // One sign-in page works for all branches of a school: everyone lands in their own
+      const home: string = user?.tenant_slug || slug;
+
       // 2. Clear previous stale sessions completely
       if (typeof window !== "undefined") {
         localStorage.removeItem("access_token");
         localStorage.removeItem("token");
         localStorage.removeItem("userToken");
-        localStorage.setItem(`tenant_id_${slug}`, user?.tenant_id || "");
+        localStorage.setItem(`tenant_id_${home}`, user?.tenant_id || "");
         localStorage.setItem("tenant_id", user?.tenant_id || "");
       }
 
@@ -89,10 +92,10 @@ export default function SchoolLoginPage() {
       if (user) {
         setUser(user);
       }
-      startSchoolPanel(queryClient, slug, user?.tenant_id || undefined);
+      startSchoolPanel(queryClient, home, user?.tenant_id || undefined);
 
       toast.success("Login successful! Welcome back.");
-      router.replace(`/school/${slug}/dashboard`);
+      router.replace(`/school/${home}/dashboard`);
     } catch (err: any) {
       setWrong((n) => n + 1);
       console.error("[School Login Error]", err);

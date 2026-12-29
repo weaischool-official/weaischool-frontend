@@ -5,6 +5,7 @@
 
 import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from "axios";
 import { authStorage } from "@/lib/authStorage";
+import { useAuthStore } from "@/store/authStore";
 
 // ─── BASE URL ───────────────────────────────────────────────
 export const API_BASE_URL =
@@ -122,6 +123,28 @@ export function getFreshAccessToken(): Promise<RefreshResult> {
     });
   }
   return refreshInFlight;
+}
+
+/** Opens another branch of the school for this login. It holds the refresh slot, so a 401 elsewhere on the page
+ *  meanwhile waits for the new branch's tokens instead of fetching (and saving) the old branch's again. */
+export async function switchSchool(schoolId: string): Promise<void> {
+  await refreshInFlight;
+  const ask = () => axios.post(`${API_BASE_URL}/branches/switch`, { school_id: schoolId },
+    { timeout: 20000, headers: { Authorization: `Bearer ${getAccessToken()}` } });
+  const work = (async () => {
+    const res = await ask().catch(async (e: AxiosError) => {
+      if (e.response?.status !== 401) throw e;
+      const token = await refreshAccessToken();
+      if (token === "rejected") endSessionAndGoToLogin();
+      if (token === "rejected" || token === "unreachable") throw e;
+      return ask();
+    });
+    const { access_token, refresh_token } = res.data;
+    useAuthStore.getState().setTokens(access_token, refresh_token);
+    return access_token as string;
+  })();
+  refreshInFlight = work.catch(() => "unreachable" as const).finally(() => { refreshInFlight = null; });
+  await work;
 }
 
 function endSessionAndGoToLogin() {

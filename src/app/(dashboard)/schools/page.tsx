@@ -337,7 +337,7 @@ export default function SchoolsPage() {
                             {school.school_name}
                           </p>
                           <p className="text-slate-500 text-xs mt-0.5 truncate">
-                            {school.slug} • {formatDate(school.created_at)}
+                            {school.parent_name ? `Branch of ${school.parent_name}` : school.slug} • {formatDate(school.created_at)}
                           </p>
                         </div>
                       </Link>
