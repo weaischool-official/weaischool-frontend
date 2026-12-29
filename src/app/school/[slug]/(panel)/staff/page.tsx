@@ -223,6 +223,7 @@ function StaffCard({
           <img
             src={staff.profile_photo_url}
             alt={fullName}
+            loading="lazy"
             className="w-14 h-14 rounded-full object-cover border-2 border-indigo-500/30"
           />
         ) : (

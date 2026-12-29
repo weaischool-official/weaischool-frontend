@@ -128,3 +128,9 @@ main h1 > svg:first-child {
   background-color: #eef2ff;
   color: #4f46e5;
 }
+
+/* "Reduce motion" switched on in the phone or computer: no slides, no smooth scrolling. Spinners still turn. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *:not(.animate-spin), ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}

@@ -82,6 +82,7 @@ export default function UdiseStudentGrid({
                         <img
                           src={student.photo_url}
                           alt={student.full_name}
+                          loading="lazy"
                           className="w-9 h-9 rounded-full object-cover"
                         />
                       ) : (

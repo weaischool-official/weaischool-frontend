@@ -548,6 +548,7 @@ function StudentRow({
             <img
               src={student.photo_url}
               alt={student.full_name}
+              loading="lazy"
               className="w-10 h-10 rounded-full object-cover"
             />
           ) : (

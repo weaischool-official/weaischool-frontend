@@ -267,8 +267,8 @@ function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: (
     if (skipped.length) toast.warning(`Not added (out of stock or hidden): ${skipped.join(", ")}`);
   };
 
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const save = async (e: React.FormEvent | null, again = false) => {
+    e?.preventDefault();
     const toFees = pay.mode === "fees";
     if (toFees && !student) return toast.error("Choose the student whose fees this bill goes into");
     setSaving(true);
@@ -278,10 +278,13 @@ function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: (
         lines: lines.filter((l) => l.item_id).map((l) => ({ item_id: l.item_id, qty: l.qty, rate: isAdmin && l.rate !== "" ? l.rate : undefined })),
         mode: pay.mode, reference: ["cash", "fees"].includes(pay.mode) ? "" : pay.reference, sold_on: soldOn, note,
         due_date: pay.mode === "fees" ? pay.due_date || todayISO() : undefined,
+        again,
       });
       toast.success(toFees ? `Bill ${res.data.data.bill_no} added to ${student?.name}'s fees` : `Bill ${res.data.data.bill_no} saved`);
       onSaved(res.data.data);
     } catch (x) {
+      // The server saved the same bill a moment ago: a second click, or one more customer buying the same
+      if (!again && (x as { response?: { status?: number } }).response?.status === 409 && confirm(`${err(x, "The same bill was just saved.")} Save one more bill like it?`)) return save(null, true);
       toast.error(err(x, "Could not save the bill"));
       setSaving(false);
     }
