@@ -42,8 +42,8 @@ export default function LoginPage() {
   const [resendIn, setResendIn] = useState(0);
   const [busy, setBusy] = useState(false);
   const [forgot, setForgot] = useState(false);
-  const [wrong, setWrong] = useState(0); // refused sign-ins: the world flashes red
-  const [welcome, setWelcome] = useState<string | null>(null); // signed in: the name, while the way in plays
+  const [wrong, setWrong] = useState(0); // refused sign-ins: the engine coughs
+  const [welcome, setWelcome] = useState<string | null>(null); // signed in: the name, while the rocket takes off
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -141,7 +141,7 @@ export default function LoginPage() {
       // Dashboard pe redirect karo
       setTimeout(() => {
         router.push("/dashboard");
-      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 500 : 1300);
+      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 500 : 1700);
     }
   };
 
