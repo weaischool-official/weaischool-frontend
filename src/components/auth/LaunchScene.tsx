@@ -39,7 +39,8 @@ export default function LaunchScene({ state }: { state: LaunchState }) {
       const n = now.current, busy = n.phase !== "idle";
       if (n.wrong !== seen) { seen = n.wrong; cough = 0.9; }
       cough = Math.max(0, cough - dt);
-      const at = nozzle.current!.getBoundingClientRect();
+      const tip = nozzle.current!.getBoundingClientRect(), page = el.getBoundingClientRect(); // the page can be scrolled
+      const at = { left: tip.left - page.left, top: tip.top - page.top };
       born += dt * (n.phase === "in" ? 70 : busy ? 26 : 13);
       while (born >= 1) {
         born--;
