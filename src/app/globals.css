@@ -55,6 +55,10 @@
 }
 
 @layer base {
+  /* keeps a hidden (sr-only) heading inside the scrolling table, else it widens the whole page on a phone */
+  th {
+    position: relative;
+  }
   * {
     @apply border-border;
   }
