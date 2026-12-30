@@ -88,29 +88,42 @@ async function createSection(
   }
 }
 
-function AddSectionModal({
+/** Adds a section, or edits the one given in `section` */
+function SectionModal({
   classItem,
+  section,
   onClose,
 }: {
   classItem: ClassItem;
+  section?: SectionItem;
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
-  const [name, setName] = useState("A");
-  const [maxStudents, setMaxStudents] = useState(40);
+  const [name, setName] = useState(section?.name ?? "A");
+  const [seats, setSeats] = useState(String(section?.max_students ?? 40));
+  const maxStudents = Number(seats);
+  const seatsOk = Number.isInteger(maxStudents) && maxStudents >= 1 && maxStudents <= 500;
+  const hasName = !section?.is_main;
+  const students = section?.student_count ?? 0;
 
   const mutation = useMutation({
-    mutationFn: () =>
-      createSection(classItem.id, {
-        name: name.trim().toUpperCase(),
-        max_students: maxStudents,
-        class_id: classItem.id,
-        academic_year_id: classItem.academic_year_id,
-      }),
+    mutationFn: async () => {
+      if (!section)
+        return void (await createSection(classItem.id, {
+          name: name.trim().toUpperCase(),
+          max_students: maxStudents,
+          class_id: classItem.id,
+          academic_year_id: classItem.academic_year_id,
+        }));
+      try {
+        await sectionApi.update(section.id, { ...(hasName && { name: name.trim() }), max_students: maxStudents });
+      } catch (err) {
+        throw new Error(apiMsg(err, "Failed to save the section"));
+      }
+    },
     onSuccess: () => {
-      toast.success(`Section ${name.toUpperCase()} added to ${classItem.name}!`);
-      queryClient.invalidateQueries({ queryKey: ["sections", classItem.id] });
-      queryClient.invalidateQueries({ queryKey: ["classes"] });
+      toast.success(section ? "Section saved" : `Section ${name.toUpperCase()} added to ${classItem.name}!`);
+      queryClient.invalidateQueries(); // section names are shown on many pages
       onClose();
     },
     onError: (err: Error) => {
@@ -131,7 +144,7 @@ function AddSectionModal({
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
           <div>
             <h3 id="add-section-title" className="text-lg font-bold text-foreground">
-              Add Section
+              {section ? (hasName ? "Edit Section" : "Edit Seats") : "Add Section"}
             </h3>
             <p className="text-sm text-slate-500">{classItem.name}</p>
           </div>
@@ -146,7 +159,7 @@ function AddSectionModal({
         </div>
 
         <div className="p-6 space-y-5">
-          <div className="space-y-2">
+          {hasName && <div className="space-y-2">
             <label htmlFor="section-name" className="text-sm font-medium text-slate-700">
               Section Name
             </label>
@@ -175,39 +188,37 @@ function AddSectionModal({
               placeholder="Or type custom name (e.g. Science, Commerce)"
               className="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-foreground placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
             />
-          </div>
+          </div>}
 
           <div className="space-y-2">
             <label htmlFor="section-max" className="text-sm font-medium text-slate-700">
-              Max Students:{" "}
-              <span className="text-indigo-700 font-bold">{maxStudents}</span>
+              Seats (max students)
             </label>
             <input
               id="section-max"
-              type="range"
-              min={10}
-              max={80}
-              step={5}
-              value={maxStudents}
-              onChange={(e) => setMaxStudents(Number(e.target.value))}
-              className="w-full accent-indigo-500"
+              type="number"
+              min={1}
+              max={500}
+              value={seats}
+              onChange={(e) => setSeats(e.target.value)}
+              className="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
             />
-            <div className="flex justify-between text-xs text-slate-500">
-              <span>10</span>
-              <span>40 (standard)</span>
-              <span>80</span>
-            </div>
+            {!seatsOk ? (
+              <p className="text-xs text-red-700">Enter a whole number from 1 to 500.</p>
+            ) : students > maxStudents && (
+              <p className="text-xs text-amber-800">{students} students are already in this section. They stay in it.</p>
+            )}
           </div>
 
           <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-3 flex items-center gap-3">
             <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-bold text-lg">
-              {name || "?"}
+              {hasName ? name.slice(0, 3) || "?" : <BookOpen className="w-5 h-5" />}
             </div>
             <div>
               <p className="font-bold text-foreground text-sm">
-                {classItem.name} — Section {name || "?"}
+                {classItem.name}{hasName && ` — Section ${name || "?"}`}
               </p>
-              <p className="text-xs text-slate-500">Max {maxStudents} students</p>
+              <p className="text-xs text-slate-500">{seatsOk ? maxStudents : "?"} {maxStudents === 1 ? "seat" : "seats"}</p>
             </div>
           </div>
 
@@ -222,16 +233,16 @@ function AddSectionModal({
             <button
               type="button"
               onClick={() => mutation.mutate()}
-              disabled={mutation.isPending || !name.trim()}
+              disabled={mutation.isPending || !seatsOk || (hasName && !name.trim())}
               className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
             >
               {mutation.isPending ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Adding...
+                  {section ? "Saving..." : "Adding..."}
                 </>
               ) : (
-                <>
+                section ? "Save" : <>
                   <Plus className="w-4 h-4" />
                   Add Section
                 </>
@@ -531,6 +542,7 @@ function SectionCard({
   const queryClient = useQueryClient();
   const isAdmin = useIsAdmin();
   const [editing, setEditing] = useState(false);
+  const [editSection, setEditSection] = useState(false);
   const [choice, setChoice] = useState(sec.class_teacher?.staff_id ?? "");
   const ct = sec.class_teacher;
   const strength = sec.student_count ?? sec.current_strength ?? 0;
@@ -561,14 +573,25 @@ function SectionCard({
       <div className="flex items-start justify-between gap-2 mb-4">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-12 h-12 bg-indigo-500/10 rounded-xl flex items-center justify-center text-indigo-700 font-bold text-lg">
-            {isMain ? <BookOpen className="w-6 h-6 text-indigo-600" /> : sec.name}
+            {isMain ? <BookOpen className="w-6 h-6 text-indigo-600" /> : sec.name.slice(0, 3)}
           </div>
           <div>
             <h3 className="text-lg font-bold text-foreground">{title}</h3>
             <p className="text-xs text-slate-500">{subtitle}</p>
           </div>
         </div>
-        {!isMain && isAdmin && (
+        {isAdmin && <div className="flex shrink-0">
+        {!(isMain && hasRealSections) && (
+        <button
+          type="button"
+          aria-label={isMain ? `Edit seats of ${cls.name}` : `Edit ${cls.name} section ${sec.name}`}
+          onClick={() => setEditSection(true)}
+          className="p-1.5 text-slate-500 hover:text-indigo-700 hover:bg-slate-100 rounded-lg transition-colors"
+        >
+          <Pencil className="w-4 h-4" />
+        </button>
+        )}
+        {!isMain && (
         <button
           type="button"
           aria-label={`Delete ${cls.name} section ${sec.name}`}
@@ -576,12 +599,14 @@ function SectionCard({
             if (confirm(`Delete ${cls.name} – Section ${sec.name}?`)) deleteMutation.mutate();
           }}
           disabled={deleteMutation.isPending}
-          className="p-2 text-slate-500 hover:text-red-700 hover:bg-slate-100 rounded-lg transition-colors disabled:opacity-40"
+          className="p-1.5 text-slate-500 hover:text-red-700 hover:bg-slate-100 rounded-lg transition-colors disabled:opacity-40"
         >
           <Trash2 className="w-4 h-4" />
         </button>
         )}
+        </div>}
       </div>
+      {editSection && <SectionModal classItem={cls} section={sec} onClose={() => setEditSection(false)} />}
 
       <div className="pt-3 border-t border-slate-200">
         <div className="flex items-center justify-between text-sm mb-1.5">
@@ -590,6 +615,11 @@ function SectionCard({
             Students
           </span>
           <span className="text-foreground font-semibold">
+            {strength >= capacity && !(isMain && hasRealSections) && (
+              <span className="mr-2 text-[11px] px-2 py-0.5 rounded-full font-medium bg-amber-500/10 text-amber-800">
+                {strength > capacity ? `${strength - capacity} over` : "Full"}
+              </span>
+            )}
             {strength}
             <span className="text-slate-500 font-normal"> / {capacity}</span>
           </span>
@@ -1290,7 +1320,7 @@ export default function ClassesPage() {
       )}
 
       {addSectionFor && (
-        <AddSectionModal
+        <SectionModal
           classItem={addSectionFor}
           onClose={() => setAddSectionFor(null)}
         />

@@ -520,6 +520,9 @@ export const sectionApi = {
       academic_year_id: data.academic_year_id || null,
     }),
 
+  update: (sectionId: string, data: { name?: string; max_students: number }) =>
+    api.patch(`/sections/${sectionId}`, data),
+
   delete: (sectionId: string) => api.delete(`/sections/${sectionId}`),
 
   /** staffId null = back to automatic (period-1 teacher from the timetable) */

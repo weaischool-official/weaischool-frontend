@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, CalendarClock, Eye, Loader2, RotateCcw, CheckCircle2, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
+import SeatsNote from "@/components/school/students/SeatsNote";
 
 // Plan: docs/session-change-plan.html. Backend: routers/session_change.py
 interface Exam { id: string; name: string; type: string; published: boolean; results: number }
@@ -86,6 +87,7 @@ export default function SessionChangePage() {
   const needsSection = (r: Row) => (r.outcome === "promoted" || r.outcome === "detained") && !r.to_section_id;
   const missing = (rows || []).filter(needsSection).length;
   const counts = (rows || []).reduce<Record<string, number>>((a, r) => ({ ...a, [r.outcome]: (a[r.outcome] || 0) + 1 }), {});
+  const goingTo = (rows || []).reduce<Record<string, number>>((a, r) => (r.to_section_id ? { ...a, [r.to_section_id]: (a[r.to_section_id] || 0) + 1 } : a), {});
   const shown = (rows || []).filter((r) => !onlyAttention || r.notes.length || needsSection(r) || r.outcome !== "promoted");
 
   const apply = async () => {
@@ -269,6 +271,7 @@ export default function SessionChangePage() {
           <p className="text-xs text-slate-500 mt-2">After this: copy fee rates for {year.name || "the new session"} (shown above once you start). Timetable and bus routes carry over as they are. Unpaid fees of this session stay due.</p>
           {ov.leave_allowance ? <p className="text-xs text-slate-500 mt-1">Staff leave starts again: casual {ov.leave_allowance.casual}, sick {ov.leave_allowance.sick}, earned {ov.leave_allowance.earned} days each. Leave left over from this session ends. Change the days in Leaves.</p> : null}
           {missing > 0 && <p className="text-sm text-amber-700 mt-3">Pick the new section for {missing} student{missing > 1 ? "s" : ""} first.</p>}
+          {ov.classes.flatMap((c) => c.sections.map((s) => <SeatsNote key={s.id} label={secLabel(c, s)} seats={s.capacity} adding={goingTo[s.id] || 0} />))}
           <button type="button" disabled={busy || missing > 0 || !year.name.trim()} onClick={apply} className={`${btn} mt-4 bg-emerald-600 text-white hover:bg-emerald-700`}>
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />} Start new session {year.name}
           </button>

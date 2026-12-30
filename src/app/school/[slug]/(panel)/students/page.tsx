@@ -350,7 +350,7 @@ export default function StudentsPage() {
             </div>
           </div>
 
-          {isAdmin && picked.length > 0 && <MoveMany ids={picked} classId={selectedClassId} onDone={() => setPicked([])} />}
+          {isAdmin && picked.length > 0 && <MoveMany ids={picked} sectionIds={students.filter((s) => picked.includes(s.id)).map((s) => s.current_section_id)} classId={selectedClassId} onDone={() => setPicked([])} />}
 
           {/* Table */}
           {isLoading ? (

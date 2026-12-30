@@ -29,6 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import Link from "next/link";
+import SeatsNote from "@/components/school/students/SeatsNote";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // CONSTANTS
@@ -403,10 +404,12 @@ export default function AddStudentPage() {
     },
     enabled: !!tenantId && !!form.class_id,
     retry: 1,
+    staleTime: 0, // the seats left change with every admission
   });
 
   const classes = useMemo(() => extractArrayFromResponse(classesRaw), [classesRaw]);
   const sections = useMemo(() => extractArrayFromResponse(sectionsRaw), [sectionsRaw]);
+  const pickedSection = sections.find((s) => String(s.id) === form.section_id);
   // Only one section: nothing to choose
   const onlySection = sections.length === 1 ? String(sections[0].id) : "";
   useEffect(() => {
@@ -1249,6 +1252,13 @@ export default function AddStudentPage() {
                 )}
                 {sections.length > 0 && (
                   <p className="text-xs text-green-700 mt-1">✓ {sections.length} sections available</p>
+                )}
+                {pickedSection && (
+                  <SeatsNote
+                    label={pickedSection.name ? `Section ${String(pickedSection.name)}` : "This class"}
+                    seats={Number(pickedSection.max_students)}
+                    students={Number(pickedSection.student_count)}
+                  />
                 )}
               </FormField>
 

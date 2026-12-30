@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { downloadBlob } from "@/lib/studentHelpers";
 import { Figures } from "@/components/shared/Figures";
+import SeatsNote from "@/components/school/students/SeatsNote";
 
 // ─── TYPES ────────────────────────────────────────────────────────────────────
 
@@ -39,6 +40,7 @@ interface PreviewResponse {
   error_rows: PreviewErrorRow[];
   preview_rows: Record<string, unknown>[];
   can_import: boolean;
+  over_full?: { section: string; seats: number; students: number }[];
 }
 
 interface ImportResultResponse {
@@ -467,6 +469,8 @@ function BulkImportContent() {
               </div>
             </div>
           )}
+
+          {preview.over_full?.map((s) => <SeatsNote key={s.section} label={s.section} seats={s.seats} students={s.students} adding={0} />)}
 
           {/* Row errors */}
           {preview.error_rows.length > 0 && (

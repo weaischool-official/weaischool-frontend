@@ -6,8 +6,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { GraduationCap, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { classApi, studentApi } from "@/lib/api";
+import SeatsNote from "./SeatsNote";
 
-type Sec = { id: string; name: string; is_main?: boolean };
+type Sec = { id: string; name: string; is_main?: boolean; max_students?: number; student_count?: number };
 type Cls = { id: string; name: string; sections: Sec[] };
 
 const useClasses = () =>
@@ -24,6 +25,13 @@ export function useClassOf(sectionId?: string | null) {
   const { data } = useClasses();
   for (const c of data || []) for (const s of c.sections || []) if (s.id === sectionId) return label(c, s);
   return "";
+}
+
+/** Warning when `adding` more students are too many for the section */
+function Seats({ classes, id, adding }: { classes: Cls[]; id: string; adding: number }) {
+  for (const c of classes) for (const s of c.sections || [])
+    if (adding && s.id === id) return <SeatsNote label={label(c, s)} seats={s.max_students} students={s.student_count} adding={adding} />;
+  return null;
 }
 
 const input = "rounded-xl bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-500";
@@ -43,7 +51,7 @@ const FeeNote = () => (
 );
 
 /** Bar above the students list: the ticked students go to one section. */
-export function MoveMany({ ids, classId, onDone }: { ids: string[]; classId: string; onDone: () => void }) {
+export function MoveMany({ ids, sectionIds, classId, onDone }: { ids: string[]; sectionIds: (string | null)[]; classId: string; onDone: () => void }) {
   const qc = useQueryClient();
   const { data: classes = [], isError } = useClasses();
   const [to, setTo] = useState("");
@@ -82,6 +90,7 @@ export function MoveMany({ ids, classId, onDone }: { ids: string[]; classId: str
       </div>
       {isError && <p className="mt-3 text-sm text-red-700">The classes could not be loaded. Refresh the page.</p>}
       {to && <p className="mt-3 text-sm text-slate-600">A roll number already used in the new section is left empty.</p>}
+      <Seats classes={classes} id={to} adding={sectionIds.filter((s) => s !== to).length} />
       {target && target.id !== classId && <>
         <FeeNote />
         <p className="mt-2 text-sm text-amber-800">Promoting a class for the new school year? Use Settings &gt; Session change instead.</p>
@@ -136,6 +145,7 @@ export default function MoveClass({ studentId, sectionId, roll }: { studentId: s
         </button>
       </div>
       {isError && <p className="mt-3 text-sm text-red-700">The classes could not be loaded. Refresh the page.</p>}
+      {to !== sectionId && <Seats classes={classes} id={to} adding={1} />}
       {otherClass && <FeeNote />}
     </div>
   );
