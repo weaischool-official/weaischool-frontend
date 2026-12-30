@@ -3,7 +3,7 @@
 // Persistent Auth (30-Day JWT) + Non-Destructive Interceptors
 // ============================================================
 
-import axios, { AxiosInstance, AxiosError, AxiosPromise, InternalAxiosRequestConfig } from "axios";
+import axios, { AxiosInstance, AxiosError, AxiosRequestConfig, InternalAxiosRequestConfig } from "axios";
 import { authStorage } from "@/lib/authStorage";
 import { noteLoad } from "@/lib/loadFailures";
 import { useAuthStore } from "@/store/authStore";
@@ -22,18 +22,19 @@ const api: AxiosInstance = axios.create({
   timeout: 30000,
 });
 
-// A very fast double click: the same save, sent again while the first is still running, gets the first one's answer
-const running = new Map<string, AxiosPromise>();
-const adapter = axios.getAdapter(api.defaults.adapter);
-api.defaults.adapter = (config) => {
-  if (config.method !== "post" || typeof config.data !== "string") return adapter(config);
-  const key = JSON.stringify([config.url, config.params, config.data, config.headers]);
+// A very fast double click: the same save, asked again while the first is still running (approval code and
+// session refresh included), gets the first one's answer
+const running = new Map<string, Promise<unknown>>();
+const post = api.post.bind(api);
+api.post = ((url: string, data?: unknown, config?: AxiosRequestConfig) => {
+  if (data instanceof FormData) return post(url, data, config); // shortcut: a file sent twice is not caught, add when it matters
+  const key = JSON.stringify([url, data, config]);
   const same = running.get(key);
   if (same) return same;
-  const p = adapter(config).finally(() => running.delete(key));
+  const p = post(url, data, config).finally(() => running.delete(key));
   running.set(key, p);
   return p;
-};
+}) as typeof api.post;
 
 // ─── HELPERS ────────────────────────────────────────────────
 function getAccessToken(): string | null {
