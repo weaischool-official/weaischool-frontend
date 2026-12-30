@@ -320,6 +320,24 @@ button:active:not(:disabled), a.bg-indigo-600:active {
 @keyframes sa-pop { from { scale: 0; } }
 .sa-check { animation: sa-pop 0.5s cubic-bezier(0.2, 1.7, 0.4, 1); }
 
+/* A bill coming out of the printer (lib/printPaper.ts) */
+.pp { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; overflow: hidden; background: linear-gradient(180deg, #eef0fb, #dfe3f5); cursor: pointer; }
+.pp::backdrop { background: transparent; }
+.pp[open] { animation: pp-in 0.2s ease-out; }
+@keyframes pp-in { from { opacity: 0; } }
+.pp-in { position: absolute; left: 50%; top: 13vh; bottom: 0; width: min(88vw, 27rem); translate: -50% 0; }
+.pp-slot { position: absolute; z-index: 2; left: -1rem; right: -1rem; top: 0; height: 26px; border-radius: 8px; background: linear-gradient(180deg, #a9b4cf 0%, #6f7c9f 28%, #4a5578 60%, #323b59 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 8px 18px rgb(30 41 82 / 0.28); }
+.pp-slot::after { content: ""; position: absolute; left: 0.9rem; right: 0.9rem; bottom: 6px; height: 5px; border-radius: 3px; background: #0f1429; box-shadow: 0 1px 0 rgb(255 255 255 / 0.25); }
+.pp-slot i { position: absolute; right: 10px; top: 6px; width: 5px; height: 5px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+/* starts at the mouth of the printer: whatever is above it has not been printed yet. Wider than the paper for its shadow. */
+.pp-clip { position: absolute; z-index: 3; left: 0; right: 0; top: 18px; bottom: 0; clip-path: inset(0 -100vw -100vh); }
+.pp-paper { visibility: hidden; margin: 0 auto; overflow: hidden; border-radius: 0 0 10px 10px; background: #fff; box-shadow: 0 18px 40px rgb(30 41 82 / 0.2); transform-origin: 30% 0; will-change: transform; }
+.pp-paper::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 14px; background: linear-gradient(180deg, rgb(15 20 41 / 0.28), transparent); }
+.pp-paper iframe { display: block; border: 0; transform-origin: 0 0; pointer-events: none; }
+.pp-bits { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pp-go { position: absolute; z-index: 5; left: 50%; bottom: max(1.25rem, env(safe-area-inset-bottom)); translate: -50% 0; min-height: 44px; padding: 0 1.5rem; border-radius: 999px; background: #1e1b4b; color: #fff; font-size: 0.875rem; font-weight: 600; cursor: pointer; box-shadow: 0 10px 24px rgb(30 27 75 / 0.3); }
+.pp-go:focus-visible { outline: 2px solid #6366f1; outline-offset: 3px; }
+
 /* "Reduce motion" switched on in the phone or computer: no slides, no smooth scrolling. Spinners still turn. */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

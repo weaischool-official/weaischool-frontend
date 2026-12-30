@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Ban, Banknote, HandCoins, Loader2, Printer, Save, Settings2, Users, Wallet, X } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
+import { printPaper } from "@/lib/printPaper";
 import { StatCard } from "@/components/shared/StatCard";
 
 // ─── Types (shapes from backend /salaries in routers/salary_desk.py, slips from /expenses/{id}) ───
@@ -358,9 +359,7 @@ function SlipModal({ v, onClose, onCancelled }: { v: Slip; onClose: () => void; 
   const payLine = (MODE[v.mode] || v.mode) + (v.reference ? ` · ${v.reference}` : "");
 
   const print = () => {
-    const w = window.open("", "_blank", "width=720,height=900");
-    if (!w) return toast.error("Allow pop-ups to print");
-    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(v.voucher_no)}</title><style>
+    void printPaper(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(v.voucher_no)}</title><style>
       body{font-family:Inter,Arial,sans-serif;color:#0f172a;margin:32px} h1{font-size:20px;margin:0} .muted{color:#64748b;font-size:12px}
       .row{display:flex;justify-content:space-between;margin-top:14px;font-size:13px} table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}
       td{border-bottom:1px solid #e2e8f0;padding:8px 4px} td.r{text-align:right} .total td{font-weight:700;border-bottom:2px solid #0f172a}
@@ -373,9 +372,7 @@ function SlipModal({ v, onClose, onCancelled }: { v: Slip; onClose: () => void; 
         <tr class="total"><td>${sal ? "Paid" : "Advance given"}</td><td class="r">${rupees(v.amount)}</td></tr></tbody></table>
       <div class="row"><span>Paid by: ${esc(payLine)}</span>${v.staff ? `<span>Advance still to cut: ${rupees(v.staff.advance_left)}</span>` : ""}</div>
       ${v.cancelled ? `<div class="stamp">CANCELLED</div><div class="muted">${esc(v.cancel_reason)}</div>` : ""}
-      <div class="row sign"><span>Staff signature</span><span>Authorised signature</span></div>
-      <script>window.onload=()=>{window.print()}<\/script></body></html>`);
-    w.document.close();
+      <div class="row sign"><span>Staff signature</span><span>Authorised signature</span></div></body></html>`, { party: !v.cancelled });
   };
 
   const cancel = async () => {

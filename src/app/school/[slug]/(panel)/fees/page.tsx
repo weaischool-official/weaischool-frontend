@@ -8,6 +8,7 @@ import {
 import { byClassOrder } from "@/lib/classOrder";
 import { toast } from "sonner";
 import api from "@/lib/api";
+import { printPaper } from "@/lib/printPaper";
 import { useAuthStore } from "@/store/authStore";
 import { StatCard } from "@/components/shared/StatCard";
 import { OnlinePayments, PayLink } from "@/components/school/fees/OnlinePayments";
@@ -1000,11 +1001,9 @@ function ReceiptModal({ receipt, onClose, onChanged }: { receipt: ReceiptFull; o
   useEffect(() => setR(receipt), [receipt]);
 
   const print = () => {
-    const w = window.open("", "_blank", "width=720,height=900");
-    if (!w) return toast.error("Allow pop-ups to print the receipt");
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
     const rows = r.items.map((i) => `<tr><td>${esc(i.fee_name)}${i.label ? " · " + esc(i.label) : ""}</td><td class="r">${rupees(i.amount)}</td></tr>`).join("");
-    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(r.receipt_no)}</title><style>
+    void printPaper(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(r.receipt_no)}</title><style>
       body{font-family:Inter,Arial,sans-serif;color:#0f172a;margin:32px} h1{font-size:20px;margin:0} .muted{color:#64748b;font-size:12px}
       .head{display:flex;align-items:center;gap:14px} .head img{height:56px;max-width:90px;object-fit:contain}
       .row{display:flex;justify-content:space-between;margin-top:16px;font-size:13px} table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}
@@ -1018,9 +1017,7 @@ function ReceiptModal({ receipt, onClose, onChanged }: { receipt: ReceiptFull; o
       <div class="row"><span>${r.kind === "refund" ? "Paid back by" : "Paid by"} ${esc(MODE[r.mode] || r.mode)}${r.reference ? " · " + esc(r.reference) : ""}</span><span>${r.kind === "payment" ? "Received by" : "Entered by"} ${esc(r.collected_by || "")}</span></div>
       ${r.kind === "refund" && r.notes ? `<div class="row"><span>Reason: ${esc(r.notes)}</span></div>` : ""}
       ${r.cancelled ? '<div class="stamp">CANCELLED</div>' : ""}
-      <div class="sign">Signature</div>
-      <script>window.onload=()=>{window.print()}<\/script></body></html>`);
-    w.document.close();
+      <div class="sign">Signature</div></body></html>`, { party: r.kind === "payment" && !r.cancelled });
   };
 
   const cancel = async () => {

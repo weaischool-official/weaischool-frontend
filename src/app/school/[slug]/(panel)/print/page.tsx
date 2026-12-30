@@ -10,6 +10,7 @@ import {
   buildPages, CERTS, certificateSlip, classOf, feeDueSlip, fitSlips, MODE, nextNumber, niceDate, PLACEHOLDERS, receiptSlip, rupees,
   type CertStudent, type FeeSlip, type Paper, type Receipt, type School, type TcFields,
 } from "@/lib/printDocs";
+import { printPaper } from "@/lib/printPaper";
 
 interface Setup { school: School; classes: { id: string; name: string }[] }
 
@@ -482,7 +483,8 @@ function PrintPanel({ slips, defaultPerPage, what, beforePrint, afterPrint }: {
         <button type="button" className={btnPrimary} disabled={!html || ready !== html}
           onClick={async () => {
             if (beforePrint && !(await beforePrint())) return;
-            frame.current?.contentWindow?.focus(); frame.current?.contentWindow?.print(); // blocks until the print window closes
+            if (what === "certificate") { frame.current?.contentWindow?.focus(); frame.current?.contentWindow?.print(); } // both wait until the print window closes
+            else await printPaper(html, { prepare: (doc) => { fitSlips(doc); }, party: what === "receipt" });
             afterPrint?.(); // only now: changing the numbers earlier would redraw the preview mid-print
           }}>
           <Printer className="w-4 h-4" />Print {slips.length || ""} {what}{slips.length === 1 ? "" : "s"}

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Ban, BarChart3, CalendarClock, Loader2, Plus, Printer, Receipt, Search, ShoppingBag, Trash2, Undo2, X } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
+import { printPaper } from "@/lib/printPaper";
 import { useAuthStore } from "@/store/authStore";
 import { StatCard } from "@/components/shared/StatCard";
 import ItemSearch from "@/components/school/items/ItemSearch";
@@ -47,15 +48,17 @@ const btnSecondary = "inline-flex items-center justify-center gap-2 h-10 rounded
 const card = "bg-white border border-slate-200 rounded-xl shadow-sm";
 const label = "text-sm text-slate-700 font-medium space-y-1.5 min-w-0";
 
-function printHtml(title: string, body: string) {
-  const w = window.open("", "_blank", "width=760,height=900");
-  if (!w) return toast.error("Allow pop-ups to print");
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+const paper = (title: string, body: string) => `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
     body{font-family:Inter,Arial,sans-serif;color:#0f172a;margin:32px} h1{font-size:20px;margin:0} h2{font-size:15px;margin:20px 0 0} .muted{color:#64748b;font-size:12px}
     .row{display:flex;justify-content:space-between;gap:16px;margin-top:14px;font-size:13px} table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
     th{text-align:left;color:#64748b;font-weight:500;border-bottom:1px solid #cbd5e1;padding:6px 4px} td{border-bottom:1px solid #e2e8f0;padding:7px 4px} .r{text-align:right}
     .total td{font-weight:700;border-bottom:2px solid #0f172a} .stamp{color:#b91c1c;border:2px solid #b91c1c;display:inline-block;padding:4px 10px;font-weight:700;margin-top:12px} .sign{margin-top:56px}
-  </style></head><body>${body}<script>window.onload=()=>{window.print()}<\/script></body></html>`);
+  </style></head><body>${body}</body></html>`;
+
+function printReport(title: string, body: string) {
+  const w = window.open("", "_blank", "width=760,height=900");
+  if (!w) return toast.error("Allow pop-ups to print");
+  w.document.write(paper(title, `${body}<script>window.onload=()=>{window.print()}<\/script>`));
   w.document.close();
 }
 
@@ -371,7 +374,7 @@ function BillModal({ b, isAdmin, onClose, onOpen, onChanged }: { b: Bill; isAdmi
     ? `Taken off the fee due: ${rupees(-f.amount)}${f.cash ? ` · Paid back: ${rupees(f.cash)} (${MODE[b.mode] || b.mode})` : ""}`
     : `Added to the student's fees${f.due_date ? `, due ${niceDate(f.due_date)}` : ""}`;
 
-  const print = () => printHtml(b.bill_no, `
+  const print = () => void printPaper(paper(b.bill_no, `
     <h1>${esc(b.school.name)}</h1><div class="muted">${esc(b.school.address)}${b.school.phone ? " · " + esc(b.school.phone) : ""}</div>
     <div class="row"><b>${isReturn ? "Return slip" : "Bill"} ${esc(b.bill_no)}</b><span>${niceDate(b.date)}</span></div>
     <div class="row"><span>${isReturn ? "Returned by" : "Sold to"}: <b>${esc(b.buyer)}</b>${b.class_name ? " · Class " + esc(b.class_name) : ""}${b.admission_number ? " · Adm. " + esc(b.admission_number) : ""}</span>
@@ -382,7 +385,7 @@ function BillModal({ b, isAdmin, onClose, onOpen, onChanged }: { b: Bill; isAdmi
     <div class="row"><span>${feesLine || `Paid by: ${MODE[b.mode] || b.mode}${b.reference ? " · " + esc(b.reference) : ""}`}</span><span class="muted">Entered by ${esc(b.entered_by)}</span></div>
     ${b.note ? `<div class="muted" style="margin-top:8px">${isReturn ? "Reason" : "Note"}: ${esc(b.note)}</div>` : ""}
     ${b.cancelled ? `<div class="stamp">CANCELLED</div><div class="muted">${esc(b.cancel_reason)}</div>` : ""}
-    <div class="row sign"><span>Buyer's signature</span><span>Authorised signature</span></div>`);
+    <div class="row sign"><span>Buyer's signature</span><span>Authorised signature</span></div>`), { party: !isReturn && !b.cancelled });
 
   const cancel = async () => {
     const reason = prompt(`Why cancel this ${isReturn ? "return slip" : "bill"}? Stock and money go back${f && !isReturn ? " and the fee due is removed" : ""}. It stays in the list, marked cancelled.`);
@@ -498,7 +501,7 @@ function ReportTab() {
     setFrom(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
     setTo(todayISO());
   };
-  const print = () => r && printHtml(`Sales report ${r.from} to ${r.to}`, `
+  const print = () => r && printReport(`Sales report ${r.from} to ${r.to}`, `
     <h1>Item sales report</h1><div class="muted">${niceDate(r.from)} to ${niceDate(r.to)}</div>
     <table><tbody><tr><td>Sold</td><td class="r">${rupees(r.sales)}</td></tr><tr><td>Returned</td><td class="r">− ${rupees(r.returns)}</td></tr>
       <tr class="total"><td>Money collected (net)</td><td class="r">${rupees(r.net)}</td></tr>
