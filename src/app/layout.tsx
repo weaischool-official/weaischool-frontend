@@ -23,6 +23,8 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "WeAISchool Admin",
   description: "School Management Platform — Super Admin Panel",
+  // Not app/favicon.ico: that file is put on every page, also before a school's own logo
+  icons: "/favicon.ico",
 };
 
 export default function RootLayout({
