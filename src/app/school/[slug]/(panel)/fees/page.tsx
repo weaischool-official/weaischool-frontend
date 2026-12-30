@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   IndianRupee, Search, Loader2, Receipt, Printer, Ban, BellRing, Plus, Trash2, Wallet, CalendarClock,
-  AlertTriangle, Users, Percent, X, Undo2, PiggyBank,
+  AlertTriangle, Percent, X, Undo2, PiggyBank, ArrowLeft, ChevronRight,
 } from "lucide-react";
 import { byClassOrder } from "@/lib/classOrder";
 import { toast } from "sonner";
-import api from "@/lib/api";
+import api, { API_BASE_URL } from "@/lib/api";
 import { printPaper } from "@/lib/printPaper";
 import { useAuthStore } from "@/store/authStore";
 import { StatCard } from "@/components/shared/StatCard";
@@ -20,7 +21,7 @@ interface Head { id: string; name: string; frequency: string; is_mandatory: bool
 interface Structure { id: string; fee_head_id: string; class_id: string | null; class_name: string; amount: number; due_day: number | null; late_fee: number; late_fee_daily: boolean; late_fee_max: number }
 interface ClassItem { id: string; name: string }
 interface Setup { year: { id: string; name: string; start_date: string; end_date: string }; bus_students: number; heads: Head[]; structures: Structure[]; classes: ClassItem[]; modes: string[]; online: "" | "test" | "live" }
-interface StudentRow { id: string; name: string; admission_number: string; class_name: string; section_name: string; phone: string; due: number; overdue: number; old_due: number; status: string }
+interface StudentRow { id: string; name: string; admission_number: string; class_name: string; section_name: string; phone: string; due: number; overdue: number; old_due: number; status: string; later: number; roll_number: string; father_name: string; mother_name: string; photo_url: string | null }
 interface FeeRecord { id: string; fee_name: string; label: string; due_date: string | null; amount: number; late_fee: number; discount: number; net: number; paid: number; balance: number; status: string; overdue: boolean; discount_reason: string; waiver_reason: string; from_bill: boolean; year: string; old: boolean; later: boolean }
 interface Concession { id: string; kind: string; is_percent: boolean; value: number; note: string; fee_name: string; since: string; student_id: string; student_name: string; admission_number: string; class_name: string; section_name: string }
 interface ReceiptRow { receipt_no: string; paid_on: string | null; amount: number; mode: string; cancelled: boolean; reference: string; student_name: string; class_name: string; section_name: string; collected_by: string }
@@ -119,12 +120,12 @@ export default function FeesPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      {tab !== "collect" && <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard title="Collected today" value={rupees(summary?.today ?? 0)} icon={Wallet} />
         <StatCard title="This month" value={rupees(summary?.this_month ?? 0)} icon={CalendarClock} />
         <StatCard title="Still to collect" value={rupees(summary?.outstanding ?? 0)} subtitle={`Till this month${summary?.later ? ` · ${rupees(summary.later)} later` : ""}`} icon={IndianRupee} />
         <StatCard title="Overdue" value={rupees(summary?.overdue ?? 0)} subtitle={`${summary?.overdue_students ?? 0} students`} icon={AlertTriangle} />
-      </div>
+      </div>}
 
       <div className="flex gap-1 border-b border-slate-200 overflow-x-auto overflow-y-hidden" role="tablist">
         {TABS.map((t) => (
@@ -148,83 +149,112 @@ export default function FeesPage() {
 }
 
 // ═════════════════ COLLECT ═════════════════
+function Photo({ name, url, size }: { name: string; url: string | null; size: string }) {
+  const [broken, setBroken] = useState(false);
+  return (
+    <span className={`${size} grid flex-shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-50 font-semibold text-indigo-700`} aria-hidden="true">
+      {url && !broken
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <img src={url.startsWith("http") ? url : API_BASE_URL.replace("/api/v1", "") + url} alt="" className="h-full w-full object-cover" onError={() => setBroken(true)} />
+        : name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
+    </span>
+  );
+}
+
+const Fact = ({ label, value, wide }: { label: string; value?: string; wide?: boolean }) => (
+  <span className={`min-w-0 rounded-lg bg-slate-50 px-3 py-2 ${wide ? "col-span-2" : ""}`}>
+    <span className="block text-xs text-slate-500">{label}</span>
+    <span className="block break-words text-sm font-medium text-slate-900">{value || "—"}</span>
+  </span>
+);
+
+// Search, then boxes to make sure it is the right child, then that child's fees on the full page (?student=<id>, so Back works)
 function CollectTab({ setup, version, onReceipt, onOpenReceipt, onChanged }: {
   setup: Setup | null; version: number; onReceipt: (r: ReceiptFull) => void; onOpenReceipt: (no: string) => void; onChanged: () => void;
 }) {
-  const [q, setQ] = useState("");
-  const [classId, setClassId] = useState("");
-  const [rows, setRows] = useState<StudentRow[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [sel, setSel] = useState<StudentRow | null>(null);
-  // Opened from a student's profile ("Pay now"): /fees?student=<id>&q=<admission no>
+  const router = useRouter();
+  const params = useSearchParams();
+  const studentId = params.get("student");
+  const [q, setQ] = useState(params.get("q") || "");
+  const [found, setFound] = useState<{ q: string; rows: StudentRow[] } | null>(null);
+  const term = q.trim();
+  const ready = term.length > 1 || /\d/.test(term); // "7" is a class
+
   useEffect(() => {
-    const p = new URLSearchParams(window.location.search);
-    const id = p.get("student");
-    if (!id) return;
-    setQ(p.get("q") || "");
-    setSel({ id } as StudentRow);
-  }, []);
+    if (!ready || studentId) return; // coming back from a child searches again, with the new balances
+    let stale = false;
+    const t = setTimeout(async () => {
+      try {
+        const rows: StudentRow[] = (await api.get("/fees/students", { params: { search: term } })).data.data;
+        rows.sort((a, b) => byClassOrder({ name: a.class_name }, { name: b.class_name }) || a.section_name.localeCompare(b.section_name)
+          || (Number(a.roll_number) || 999) - (Number(b.roll_number) || 999) || a.name.localeCompare(b.name));
+        if (!stale) setFound({ q: term, rows });
+      } catch (e) {
+        if (!stale) { setFound({ q: term, rows: [] }); toast.error(err(e, "Could not load students")); }
+      }
+    }, 300);
+    return () => { stale = true; clearTimeout(t); };
+  }, [term, ready, studentId]);
 
-  const search = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await api.get("/fees/students", { params: { search: q, class_id: classId || undefined } });
-      setRows(res.data.data);
-    } catch (e) {
-      toast.error(err(e, "Could not load students"));
-    } finally {
-      setLoading(false);
-    }
-  }, [q, classId]);
-  // version changes when a receipt is cancelled: the list reloads with the new balances
-  useEffect(() => { const t = setTimeout(search, 300); return () => clearTimeout(t); }, [search, version]);
+  const open = (id: string) => router.push(`?student=${id}`);
 
+  if (studentId) return (
+    <div className="space-y-4">
+      <button type="button" className={btnSecondary} onClick={() => router.push("?")}><ArrowLeft className="w-4 h-4" />Search another student</button>
+      <StudentFees key={`${studentId}-${version}`} studentId={studentId} setup={setup} onReceipt={onReceipt} onOpenReceipt={onOpenReceipt} onChanged={onChanged} />
+    </div>
+  );
+
+  const rows = ready && found?.q === term ? found.rows : null;
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-      <div className={`${card} p-4 h-fit`}>
-        <div className="space-y-2">
-          <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
-            <input className={`${input} w-full pl-9`} placeholder="Student name or admission no" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search student" />
-          </div>
-          <select className={`${input} w-full`} value={classId} onChange={(e) => setClassId(e.target.value)} aria-label="Class">
-            <option value="">All classes</option>
-            {setup?.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+    <div>
+      <form className={`mx-auto max-w-2xl transition-[padding] duration-300 motion-reduce:transition-none ${ready ? "pt-0" : "pt-10 sm:pt-20"}`}
+        onSubmit={(e) => { e.preventDefault(); if (rows?.length === 1) open(rows[0].id); }}>
+        {!ready ? <h2 className="mb-4 text-center text-xl font-semibold text-slate-900">Whose fee is it?</h2> : null}
+        <div className="relative">
+          <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <input autoFocus className={`${input} h-14 w-full rounded-xl pl-12 pr-12 text-base shadow-sm`} placeholder="Name, class or admission no" value={q}
+            onChange={(e) => setQ(e.target.value)} aria-label="Search student" autoComplete="off" />
+          {ready && !rows ? <Loader2 className="w-5 h-5 animate-spin text-indigo-600 absolute right-4 top-1/2 -mt-2.5" />
+            : q ? <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Clear search" onClick={() => setQ("")}><X className="w-4 h-4" /></button> : null}
         </div>
-        <div className="mt-3 max-h-[520px] overflow-y-auto -mx-2">
-          {loading ? <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-indigo-600" /></div> : null}
-          {!loading && rows.length === 0 ? <p className="text-sm text-slate-500 text-center py-8">No students found.</p> : null}
-          {rows.map((s) => (
-            <button key={s.id} type="button" onClick={() => setSel(s)}
-              className={`w-full text-left px-3 py-2.5 rounded-lg flex items-center gap-3 transition-colors ${sel?.id === s.id ? "bg-indigo-50" : "hover:bg-slate-50"}`}>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-slate-900 truncate">{s.name}</p>
-                <p className="text-xs text-slate-500 truncate">{where(s)} · {s.admission_number || "No adm. no"}</p>
-              </div>
-              {s.due > 0 ? (
-                <span className="text-right">
-                  <span className={`block text-sm font-semibold ${s.overdue > 0 ? "text-red-700" : "text-slate-900"}`}>{rupees(s.due)}</span>
-                  {s.old_due > 0 ? <span className="block text-[11px] text-amber-700">{rupees(s.old_due)} old session</span> : null}
-                </span>
-              ) : (
-                <span className="text-xs text-emerald-700 font-medium">Clear</span>
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
+        {!ready ? <p className="mt-3 text-center text-sm text-slate-500">For example: Yashika, 7-A, Verma 7 or 0090. A parent&apos;s name or mobile number works too.</p> : null}
+      </form>
 
-      {sel ? (
-        <StudentFees key={`${sel.id}-${version}`} studentId={sel.id} setup={setup} onReceipt={onReceipt}
-          onOpenReceipt={onOpenReceipt} onChanged={() => { onChanged(); search(); }} />
-      ) : (
-        <div className={`${card} p-10 text-center`}>
-          <Users className="w-10 h-10 text-slate-300 mx-auto" aria-hidden="true" />
-          <p className="mt-3 font-medium text-slate-900">Pick a student</p>
-          <p className="text-sm text-slate-500 mt-1">Search on the left to see their dues and take a payment.</p>
-        </div>
-      )}
+      <p className="sr-only" role="status">{rows ? `${rows.length} students found` : ""}</p>
+      {rows && !rows.length ? <p className="py-12 text-center text-sm text-slate-500">No student found for &quot;{term}&quot;. Check the spelling, or type the class like 7-A.</p> : null}
+      {rows?.length ? (
+        <>
+          <p className="mb-3 mt-6 text-sm text-slate-500">{rows.length >= 100 ? "The first 100 students. Type more to find the right one." : `${rows.length} student${rows.length > 1 ? "s" : ""}. Check the details, then open.`}</p>
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {rows.map((s) => (
+              <li key={s.id}>
+                <button type="button" onClick={() => open(s.id)}
+                  className={`${card} group flex h-full w-full flex-col p-4 text-left transition-shadow hover:border-indigo-300 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500`}>
+                  <span className="flex w-full items-center gap-3">
+                    <Photo name={s.name} url={s.photo_url} size="h-12 w-12 text-base" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words font-semibold text-slate-900">{s.name}</span>
+                      <span className="block break-words text-xs text-slate-500">Adm. no {s.admission_number || "—"}</span>
+                    </span>
+                    <ChevronRight className="w-5 h-5 flex-shrink-0 text-slate-400 group-hover:text-indigo-600" aria-hidden="true" />
+                  </span>
+                  <span className="mt-3 grid w-full flex-1 grid-cols-2 gap-2">
+                    <Fact label="Class" value={where(s)} />
+                    <Fact label="Roll no" value={s.roll_number} />
+                    <Fact label="Father" value={s.father_name} />
+                    <Fact label="Mother" value={s.mother_name} />
+                  </span>
+                  <span className="mt-3 flex w-full items-baseline justify-between border-t border-slate-100 pt-3 text-sm">
+                    <span className="text-slate-500">Due till this month</span>
+                    {s.due > 0 ? <b className={`font-semibold ${s.overdue > 0 ? "text-red-700" : "text-slate-900"}`}>{rupees(s.due)}</b> : <span className="font-medium text-emerald-700">Nothing due</span>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
     </div>
   );
 }
@@ -232,7 +262,7 @@ function CollectTab({ setup, version, onReceipt, onOpenReceipt, onChanged }: {
 function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: {
   studentId: string; setup: Setup | null; onReceipt: (r: ReceiptFull) => void; onOpenReceipt: (no: string) => void; onChanged: () => void;
 }) {
-  const [data, setData] = useState<{ student: ReceiptFull["student"] & { id: string; status?: string }; records: FeeRecord[]; receipts: ReceiptRow[]; total_due: number; later_due: number; old_due: number; advance: number; concessions: Concession[] } | null>(null);
+  const [data, setData] = useState<{ student: ReceiptFull["student"] & Pick<StudentRow, "id" | "status" | "roll_number" | "father_name" | "mother_name" | "photo_url">; records: FeeRecord[]; receipts: ReceiptRow[]; total_due: number; later_due: number; old_due: number; advance: number; concessions: Concession[] } | null>(null);
   const isAdmin = ADMIN.includes(useAuthStore((s) => s.user?.role) || "");
   const modes = setup?.modes || ["cash"];
   const [showLater, setShowLater] = useState(false);
@@ -243,6 +273,15 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
   const [paidOn, setPaidOn] = useState(todayISO());
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const form = useRef<HTMLDivElement>(null);
+  const [formSeen, setFormSeen] = useState(false); // the bar with the picked dues shows only while the form is off the screen
+  useEffect(() => {
+    if (!paying || !form.current) return;
+    const io = new IntersectionObserver(([e]) => setFormSeen(e.isIntersecting));
+    io.observe(form.current);
+    return () => { io.disconnect(); setFormSeen(false); };
+  }, [paying]);
 
   const load = useCallback(async () => {
     try {
@@ -261,8 +300,28 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
   const laterCount = (data?.records || []).filter((r) => r.later).length;
   const pickedTotal = openRecords.filter((r) => picked.includes(r.id)).reduce((s, r) => s + r.balance, 0);
 
-  const toggle = (id: string) => {
-    const next = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id];
+  // What is owed till this month, one box per fee (tuition, bus, exam …), the biggest first
+  const boxes = useMemo(() => {
+    const by = new Map<string, { name: string; ids: string[]; due: number; overdue: number; labels: string[] }>();
+    for (const r of openRecords.filter((x) => !x.later)) {
+      const b = by.get(r.fee_name) || { name: r.fee_name, ids: [], due: 0, overdue: 0, labels: [] };
+      b.ids.push(r.id);
+      b.due += r.balance;
+      if (r.overdue) b.overdue += 1;
+      if (r.label) b.labels.push(r.label);
+      by.set(r.fee_name, b);
+    }
+    return [...by.values()].sort((a, b) => b.due - a.due);
+  }, [openRecords]);
+
+  const pay = () => {
+    setPaying(true);
+    setTimeout(() => form.current?.scrollIntoView({ behavior: "smooth", block: "center" })); // after the form is drawn
+  };
+
+  // Ticks one due, or all dues of a box; ticked dues are the ones that get paid
+  const toggle = (...ids: string[]) => {
+    const next = ids.every((id) => picked.includes(id)) ? picked.filter((x) => !ids.includes(x)) : [...new Set([...picked, ...ids])];
     setPicked(next);
     const tot = openRecords.filter((r) => next.includes(r.id)).reduce((s, r) => s + r.balance, 0);
     setAmount(String(next.length ? tot : data?.total_due || ""));
@@ -281,6 +340,7 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
       onReceipt(res.data.data);
       setReference("");
       setNotes("");
+      setPaying(false);
       await load();
       onChanged();
     } catch (e) {
@@ -333,23 +393,30 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
 
   if (!data) return <div className={`${card} p-10 flex justify-center`}><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div>;
   const s = data.student;
+  const canPay = openRecords.length > 0 || (s.status || "ACTIVE") === "ACTIVE";
 
   return (
     <div className="space-y-6 min-w-0">
       <div className={`${card} p-5`}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-900">{s.name}</h2>
-            <p className="text-sm text-slate-500">
-              {where(s)} · Adm. no {s.admission_number || "—"}
-              {s.parent_name ? ` · ${s.parent_name}` : ""}{s.phone ? ` · ${s.phone}` : ""}
-            </p>
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
+          <div className="flex min-w-0 flex-1 items-center gap-4">
+            <Photo name={s.name} url={s.photo_url} size="h-16 w-16 text-xl" />
+            <div className="min-w-0">
+              <h2 className="break-words text-xl font-semibold text-slate-900">{s.name}</h2>
+              <p className="text-sm text-slate-600">{where(s)}{s.roll_number ? ` · Roll no ${s.roll_number}` : ""} · Adm. no {s.admission_number || "—"}</p>
+              <p className="text-sm text-slate-500">
+                {[s.father_name && `Father: ${s.father_name}`, s.mother_name && `Mother: ${s.mother_name}`, !s.father_name && !s.mother_name && s.parent_name, s.phone].filter(Boolean).join(" · ")}
+              </p>
+            </div>
           </div>
-          <div className="text-right">
-            <p className="text-xs text-slate-500">To pay till this month</p>
-            <p className={`text-2xl font-semibold ${data.total_due > 0 ? "text-slate-900" : "text-emerald-700"}`}><Figures value={rupees(data.total_due)} /></p>
-            {data.old_due > 0 ? <p className="text-xs text-amber-700">incl. {rupees(data.old_due)} from old session</p> : null}
-            {data.later_due > 0 ? <p className="text-xs text-slate-500">{rupees(data.later_due)} in later months</p> : null}
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-slate-50 p-4 lg:justify-end">
+            <div>
+              <p className="text-sm text-slate-500">Total due till this month</p>
+              <p className={`text-4xl font-bold ${data.total_due > 0 ? "text-slate-900" : "text-emerald-700"}`}><Figures value={rupees(data.total_due)} /></p>
+              {data.old_due > 0 ? <p className="text-xs text-amber-700">incl. {rupees(data.old_due)} from old session</p> : null}
+              {data.later_due > 0 ? <p className="text-xs text-slate-500">{rupees(data.later_due)} more in later months</p> : null}
+            </div>
+            {canPay && !paying ? <button type="button" className={`${btnPrimary} h-12 px-6 text-base`} onClick={pay}><IndianRupee className="w-5 h-5" />Collect fee</button> : null}
           </div>
         </div>
         {data.advance > 0 ? (
@@ -359,7 +426,68 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
             {openRecords.length ? <button type="button" className={btnSecondary} disabled={busy} onClick={() => act(() => api.post("/fees/advance/use", { student_id: studentId }))}>Use it now</button> : null}
           </div>
         ) : null}
+        {canPay && paying ? (
+          <div ref={form} className="mt-5 border-t border-slate-200 pt-5">
+          <h3 className="font-semibold text-slate-900">Collect fee</h3>
+          <p className="text-sm text-slate-500 mt-0.5">
+            {picked.length ? `For ${picked.length} selected due${picked.length > 1 ? "s" : ""} (${rupees(pickedTotal)}).` : "Fills the oldest dues first. Tick dues below to pay only those. Money beyond all dues can stay as an advance."}
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <label className="text-sm text-slate-700 font-medium space-y-1.5">Amount received
+              <input className={`${input} w-full`} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))} />
+            </label>
+            <label className="text-sm text-slate-700 font-medium space-y-1.5">Mode
+              <select className={`${input} w-full`} value={mode} onChange={(e) => setMode(e.target.value)}>
+                {modes.map((m) => <option key={m} value={m}>{MODE[m] || m}</option>)}
+              </select>
+            </label>
+            <label className="text-sm text-slate-700 font-medium space-y-1.5">{mode === "cheque" ? "Cheque no" : "Transaction / ref no"}{mode === "cash" ? " (optional)" : ""}
+              <input className={`${input} w-full`} value={reference} maxLength={100} onChange={(e) => setReference(e.target.value)} />
+            </label>
+            <label className="text-sm text-slate-700 font-medium space-y-1.5">Date
+              <input type="date" className={`${input} w-full`} value={paidOn} max={todayISO()} onChange={(e) => setPaidOn(e.target.value)} />
+            </label>
+          </div>
+          <input className={`${input} w-full mt-3`} placeholder="Note (optional)" value={notes} maxLength={300} onChange={(e) => setNotes(e.target.value)} aria-label="Note" />
+          <div className="mt-4 flex justify-end gap-2">
+            <button type="button" className={btnSecondary} disabled={busy} onClick={() => setPaying(false)}>Close</button>
+            <button type="button" className={btnPrimary} disabled={busy} onClick={collect}>
+              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Receipt className="w-4 h-4" />}
+              Save and print receipt
+            </button>
+          </div>
+          {setup?.online && openRecords.length ? <PayLink key={amount} studentId={studentId} name={s.name} phone={s.phone} amount={amount} test={setup.online === "test"} /> : null}
+          </div>
+        ) : null}
+      </div>
 
+      {boxes.length ? (
+        <section aria-label="What is due">
+          <div className="mb-3 flex flex-wrap items-baseline gap-x-2">
+            <h3 className="font-semibold text-slate-900">What is due</h3>
+            <p className="text-sm text-slate-500">Pick a box to pay only that.</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {boxes.map((b) => {
+              const on = b.ids.every((id) => picked.includes(id));
+              return (
+                <button key={b.name} type="button" aria-pressed={on} onClick={() => toggle(...b.ids)}
+                  className={`flex flex-col rounded-xl border p-4 text-left shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${on ? "border-indigo-600 bg-indigo-50" : "border-slate-200 bg-white hover:border-indigo-300"}`}>
+                  <span className="flex min-h-6 items-start justify-between gap-2">
+                    <span className="break-words text-sm text-slate-600">{b.name}</span>
+                    {b.overdue ? <span className={`rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${STATUS.overdue}`}>Overdue</span> : null}
+                  </span>
+                  <span className="mt-1 block font-heading text-2xl font-bold text-slate-900">{rupees(b.due)}</span>
+                  <span className="mt-1 block text-xs text-slate-500">{b.labels.length > 2 ? `${b.labels[0]} to ${b.labels[b.labels.length - 1]} · ${b.ids.length} dues` : b.labels.join(", ") || `${b.ids.length} due${b.ids.length > 1 ? "s" : ""}`}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      <div className={`${card} p-5`}>
+        <h3 className="font-semibold text-slate-900">All fees</h3>
         <div className="relative mt-4 overflow-x-auto">
           <table className="w-full text-sm min-w-[640px] whitespace-nowrap">
             <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide">
@@ -422,39 +550,6 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
         ) : null}
       </div>
 
-      {openRecords.length || (s.status || "ACTIVE") === "ACTIVE" ? (
-        <div className={`${card} p-5`}>
-          <h3 className="font-semibold text-slate-900">Take payment</h3>
-          <p className="text-sm text-slate-500 mt-0.5">
-            {picked.length ? `For ${picked.length} selected due${picked.length > 1 ? "s" : ""} (${rupees(pickedTotal)}).` : "Fills the oldest dues first. Tick dues above to pay only those. Money beyond all dues can stay as an advance."}
-          </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <label className="text-sm text-slate-700 font-medium space-y-1.5">Amount received
-              <input className={`${input} w-full`} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))} />
-            </label>
-            <label className="text-sm text-slate-700 font-medium space-y-1.5">Mode
-              <select className={`${input} w-full`} value={mode} onChange={(e) => setMode(e.target.value)}>
-                {modes.map((m) => <option key={m} value={m}>{MODE[m] || m}</option>)}
-              </select>
-            </label>
-            <label className="text-sm text-slate-700 font-medium space-y-1.5">{mode === "cheque" ? "Cheque no" : "Transaction / ref no"}{mode === "cash" ? " (optional)" : ""}
-              <input className={`${input} w-full`} value={reference} maxLength={100} onChange={(e) => setReference(e.target.value)} />
-            </label>
-            <label className="text-sm text-slate-700 font-medium space-y-1.5">Date
-              <input type="date" className={`${input} w-full`} value={paidOn} max={todayISO()} onChange={(e) => setPaidOn(e.target.value)} />
-            </label>
-          </div>
-          <input className={`${input} w-full mt-3`} placeholder="Note (optional)" value={notes} maxLength={300} onChange={(e) => setNotes(e.target.value)} aria-label="Note" />
-          <div className="mt-4 flex justify-end">
-            <button type="button" className={btnPrimary} disabled={busy} onClick={collect}>
-              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Receipt className="w-4 h-4" />}
-              Save and print receipt
-            </button>
-          </div>
-          {setup?.online && openRecords.length ? <PayLink key={amount} studentId={studentId} name={s.name} phone={s.phone} amount={amount} test={setup.online === "test"} /> : null}
-        </div>
-      ) : null}
-
       <ConcessionBox key={`c${data.concessions.length}`} list={data.concessions} setup={setup} isAdmin={isAdmin && (s.status || "ACTIVE") === "ACTIVE"} busy={busy}
         onAdd={(body) => act(() => api.post("/fees/concessions", { ...body, student_id: studentId }))}
         onEnd={(c) => confirm(`Stop the ${c.kind} concession? Unpaid dues from next month go back to the full fee.`) && act(() => api.delete(`/fees/concessions/${c.id}`))} />
@@ -481,6 +576,16 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
               </li>
             ))}
           </ul>
+        </div>
+      ) : null}
+
+      {picked.length && !formSeen ? (
+        <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-900 px-5 py-3 text-white shadow-lg">
+          <span className="text-sm">{picked.length} due{picked.length > 1 ? "s" : ""} picked · <b>{rupees(pickedTotal)}</b></span>
+          <span className="flex gap-2">
+            <button type="button" className="h-10 rounded-lg px-3 text-sm font-medium text-slate-200 hover:bg-white/10" onClick={() => { setPicked([]); setAmount(String(data.total_due || "")); }}>Clear</button>
+            <button type="button" className={btnPrimary} onClick={pay}>Collect fee</button>
+          </span>
         </div>
       ) : null}
     </div>
