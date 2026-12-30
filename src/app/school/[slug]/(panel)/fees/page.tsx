@@ -18,9 +18,10 @@ import { Figures } from "@/components/shared/Figures";
 
 // ─── Types (shapes from backend /fees, routers/fee_desk.py) ───
 interface Head { id: string; name: string; frequency: string; is_mandatory: boolean }
-interface Structure { id: string; fee_head_id: string; class_id: string | null; class_name: string; amount: number; due_day: number | null; late_fee: number; late_fee_daily: boolean; late_fee_max: number }
+interface Fine { late_fee: number; late_fee_daily: boolean; late_fee_max: number; late_fee_from: string | null }
+interface Structure extends Fine { id: string; fee_head_id: string; class_id: string | null; class_name: string; amount: number; due_day: number | null }
 interface ClassItem { id: string; name: string }
-interface Setup { year: { id: string; name: string; start_date: string; end_date: string }; bus_students: number; heads: Head[]; structures: Structure[]; classes: ClassItem[]; modes: string[]; online: "" | "test" | "live" }
+interface Setup { year: { id: string; name: string; start_date: string; end_date: string }; bus_students: number; heads: Head[]; structures: Structure[]; other_fines: (Fine & { key: string; name: string })[]; classes: ClassItem[]; modes: string[]; online: "" | "test" | "live" }
 interface StudentRow { id: string; name: string; admission_number: string; class_name: string; section_name: string; phone: string; due: number; overdue: number; old_due: number; status: string; later: number; roll_number: string; father_name: string; mother_name: string; photo_url: string | null }
 interface FeeRecord { id: string; fee_name: string; label: string; due_date: string | null; amount: number; late_fee: number; discount: number; net: number; paid: number; balance: number; status: string; overdue: boolean; discount_reason: string; waiver_reason: string; from_bill: boolean; year: string; old: boolean; later: boolean }
 interface Concession { id: string; kind: string; is_percent: boolean; value: number; note: string; fee_name: string; since: string; student_id: string; student_name: string; admission_number: string; class_name: string; section_name: string }
@@ -60,6 +61,8 @@ const input = "h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm tex
 const btnPrimary = "inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-indigo-600 hover:bg-indigo-700 px-4 text-sm font-medium text-white disabled:opacity-50";
 const btnSecondary = "inline-flex items-center justify-center gap-2 h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-4 text-sm font-medium text-slate-700 disabled:opacity-50";
 const card = "bg-white border border-slate-200 rounded-xl shadow-sm";
+
+const chip = (on: boolean) => `px-3 py-1.5 rounded-full text-sm border transition-colors ${on ? "bg-indigo-600 border-indigo-600 text-white" : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50"}`;
 
 type Tab = "collect" | "dues" | "daybook" | "setup" | "online";
 
@@ -876,9 +879,6 @@ function SetupTab({ setup, reload }: { setup: Setup | null; reload: () => void }
   const [amtClasses, setAmtClasses] = useState<string[]>([]);
   const [amount, setAmount] = useState("");
   const [dueDay, setDueDay] = useState("10");
-  const [lateFee, setLateFee] = useState("");
-  const [lateDaily, setLateDaily] = useState(false);
-  const [lateMax, setLateMax] = useState("");
   const [fixDues, setFixDues] = useState(false);
   const [whole, setWhole] = useState(true);
   const [fromMonth, setFromMonth] = useState("");
@@ -912,7 +912,6 @@ function SetupTab({ setup, reload }: { setup: Setup | null; reload: () => void }
   }
   const first = fromMonth || (months.includes(todayISO().slice(0, 7)) ? todayISO().slice(0, 7) : months[0] || "");
   const toggle = (list: string[], set: (v: string[]) => void, id: string) => set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
-  const chip = (on: boolean) => `px-3 py-1.5 rounded-full text-sm border transition-colors ${on ? "bg-indigo-600 border-indigo-600 text-white" : "bg-white border-slate-300 text-slate-700 hover:bg-slate-50"}`;
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -952,18 +951,12 @@ function SetupTab({ setup, reload }: { setup: Setup | null; reload: () => void }
           </select>
           <label className="text-sm text-slate-700 font-medium space-y-1.5">Amount ₹<input className={`${input} w-full`} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))} /></label>
           <label className="text-sm text-slate-700 font-medium space-y-1.5">Due day (1-28)<input className={`${input} w-full`} inputMode="numeric" value={dueDay} onChange={(e) => setDueDay(e.target.value.replace(/[^0-9]/g, ""))} /></label>
-          <label className="text-sm text-slate-700 font-medium space-y-1.5">Late fee ₹ (optional)<input className={`${input} w-full`} inputMode="decimal" value={lateFee} onChange={(e) => setLateFee(e.target.value.replace(/[^0-9.]/g, ""))} /></label>
-          <label className="text-sm text-slate-700 font-medium space-y-1.5">Late fee is added
-            <select className={`${input} w-full`} value={lateDaily ? "daily" : "once"} onChange={(e) => setLateDaily(e.target.value === "daily")}><option value="once">Once</option><option value="daily">Every day</option></select>
-          </label>
-          {lateDaily ? <label className="text-sm text-slate-700 font-medium space-y-1.5">Maximum late fee ₹<input className={`${input} w-full`} inputMode="decimal" value={lateMax} onChange={(e) => setLateMax(money(e.target.value))} /></label> : null}
           <label className="flex items-center gap-2 text-sm text-slate-700 sm:col-span-2"><input type="checkbox" className="w-4 h-4 accent-indigo-600" checked={fixDues} onChange={(e) => setFixDues(e.target.checked)} />Also change unpaid dues after today to this amount</label>
-          <button type="button" className={`${btnPrimary} self-end`} disabled={!amtHead || !amtClasses.length || !amount || (lateDaily && Number(lateFee) > 0 && !lateMax) || busy === "amt"}
-            onClick={() => run("amt", async () => (await api.post("/fees/structures", { fee_head_id: amtHead, class_ids: amtClasses, amount: Number(amount), due_day: dueDay ? Number(dueDay) : null, late_fee: Number(lateFee) || 0, late_fee_daily: lateDaily, late_fee_max: lateDaily ? Number(lateMax) : undefined, update_dues: fixDues })).data.message)}>
+          <button type="button" className={`${btnPrimary} self-end`} disabled={!amtHead || !amtClasses.length || !amount || busy === "amt"}
+            onClick={() => run("amt", async () => (await api.post("/fees/structures", { fee_head_id: amtHead, class_ids: amtClasses, amount: Number(amount), due_day: dueDay ? Number(dueDay) : null, update_dues: fixDues })).data.message)}>
             Save
           </button>
         </div>
-        <p className="mt-2 text-xs text-slate-500">The late fee comes on every due that is not fully paid by its due date: once, or every day up to the maximum. A due made after its date counts from the day it was made.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" className={chip(amtClasses.length === setup.classes.length && setup.classes.length > 0)}
             onClick={() => setAmtClasses(amtClasses.length === setup.classes.length ? [] : setup.classes.map((c) => c.id))}>All classes</button>
@@ -979,7 +972,7 @@ function SetupTab({ setup, reload }: { setup: Setup | null; reload: () => void }
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   {list.map((s) => (
                     <span key={s.id} className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 pl-2.5 pr-1 py-1 text-sm text-slate-700">
-                      {s.class_name}: <b className="text-slate-900">{rupees(s.amount)}</b>{s.late_fee ? <span className="text-xs text-slate-500">+ {rupees(s.late_fee)} late{s.late_fee_daily ? ` a day, max ${rupees(s.late_fee_max)}` : ""}</span> : null}
+                      {s.class_name}: <b className="text-slate-900">{rupees(s.amount)}</b>
                       <button type="button" className="p-0.5 rounded text-slate-400 hover:text-red-600" aria-label={`Remove ${h.name} for ${s.class_name}`}
                         onClick={() => run("dels", async () => { await api.delete(`/fees/structures/${s.id}`); return "Removed"; })}>
                         <X className="w-3.5 h-3.5" />
@@ -993,9 +986,11 @@ function SetupTab({ setup, reload }: { setup: Setup | null; reload: () => void }
         </div>
       </section>
 
-      {/* 3. Create dues */}
+      <LateFine setup={setup} busy={!!busy} run={run} />
+
+      {/* 4. Create dues */}
       <section className={`${card} p-5 lg:col-span-2`}>
-        <h3 className="font-semibold text-slate-900">3. Create dues</h3>
+        <h3 className="font-semibold text-slate-900">4. Create dues</h3>
         <p className="text-sm text-slate-500 mt-0.5">
           Adds the fees to every active student of the chosen classes, less their concessions. Doing it again adds only what is missing, for example for new students.
         </p>
@@ -1049,6 +1044,161 @@ function SetupTab({ setup, reload }: { setup: Setup | null; reload: () => void }
       <OldBalances />
       <ConcessionList />
     </div>
+  );
+}
+
+// "Class 1 to Class 5, Class 8" for the picked classes, in the school's order
+const classText = (all: ClassItem[], ids: string[]) => {
+  if (all.length && all.every((c) => ids.includes(c.id))) return "All classes";
+  const runs: ClassItem[][] = [];
+  all.forEach((c, i) => {
+    if (!ids.includes(c.id)) return;
+    if (i && ids.includes(all[i - 1].id)) runs[runs.length - 1].push(c);
+    else runs.push([c]);
+  });
+  return runs.map((r) => (r.length > 2 ? `${r[0].name} to ${r[r.length - 1].name}` : r.map((c) => c.name).join(", "))).join(", ");
+};
+const NO_FINE = { fees: [] as string[], classes: [] as string[], amount: "", daily: false, max: "", from: todayISO(), reset: false };
+
+// Which fee, which classes, how much: one setting per fee and class, so two fines never meet on one due
+function LateFine({ setup, busy, run }: { setup: Setup; busy: boolean; run: (key: string, fn: () => Promise<string | void>) => Promise<void> }) {
+  const [f, setF] = useState(NO_FINE);
+  const own = setup.other_fines || [];
+  const fees = [...setup.heads.map((h) => ({ id: h.id, name: h.name })), ...own.map((o) => ({ id: o.key, name: o.name }))];
+  const isOwn = (id: string) => own.some((o) => o.key === id);
+  const byClass = f.fees.some((x) => !isOwn(x));
+  const flip = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+  const range = (from: number, to: number) => setF({ ...f, classes: setup.classes.slice(Math.min(from, to), Math.max(from, to) + 1).map((c) => c.id) });
+  const at = f.classes.map((id) => setup.classes.findIndex((c) => c.id === id)).sort((a, b) => a - b);
+  const amount = Number(f.amount) || 0, max = Number(f.max) || 0;
+  const wrong = !f.fees.length ? "Pick a fee." : byClass && !f.classes.length ? "Pick the classes." : amount <= 0 ? "Enter the fine."
+    : f.daily && max < amount ? "Enter the maximum: at least one day's fine." : "";
+
+  // One line per fee and equal fine: "Tuition Fee · Class 1 to Class 5 · ₹10 a day"
+  const same = (x: Fine) => [x.late_fee, x.late_fee_daily, x.late_fee_max, x.late_fee_from].join("|");
+  const rules = [
+    ...setup.heads.flatMap((h) => {
+      const by = new Map<string, Structure[]>();
+      setup.structures.filter((s) => s.fee_head_id === h.id && s.class_id && s.late_fee > 0).forEach((s) => by.set(same(s), [...(by.get(same(s)) || []), s]));
+      return [...by.values()].map((l) => ({ fee: h.id, name: h.name, fine: l[0] as Fine, classes: l.map((s) => s.class_id as string) }));
+    }),
+    ...own.filter((o) => o.late_fee > 0).map((o) => ({ fee: o.key, name: o.name, fine: o as Fine, classes: [] as string[] })),
+  ];
+  const free = fees.filter((x) => !rules.some((r) => r.fee === x.id)).map((x) => x.name);
+
+  const save = () => {
+    const what = `${f.fees.map((id) => fees.find((x) => x.id === id)?.name).join(", ")}${byClass ? ` · ${classText(setup.classes, f.classes)}` : ""}`;
+    if (!f.from && !confirm(`${what}: dues that are already late get this fine now, counted from their due date. Go on?`)) return;
+    run("fine", async () => {
+      const res = await api.post("/fees/late-fine", { fees: f.fees, class_ids: byClass ? f.classes : [], late_fee: amount, daily: f.daily, max: f.daily ? max : null, from: f.from || null, reset: f.reset });
+      setF({ ...NO_FINE, from: todayISO() });
+      return res.data.message;
+    });
+  };
+  const stop = (r: (typeof rules)[number]) => {
+    if (!confirm(`Turn off the late fine on ${r.name}${r.classes.length ? ` for ${classText(setup.classes, r.classes)}` : ""}?`)) return;
+    const reset = confirm("Also take the fines already added off the unpaid dues? OK = take them off, Cancel = keep them.");
+    run("fine", async () => (await api.post("/fees/late-fine", { fees: [r.fee], class_ids: r.classes, late_fee: 0, reset })).data.message);
+  };
+  const edit = (r: (typeof rules)[number], from: HTMLElement) => {
+    setF({ fees: [r.fee], classes: r.classes, amount: String(r.fine.late_fee), daily: r.fine.late_fee_daily, max: r.fine.late_fee_daily ? String(r.fine.late_fee_max) : "", from: r.fine.late_fee_from || "", reset: true });
+    from.closest("section")?.querySelector("fieldset")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  return (
+    <section className={`${card} p-5 lg:col-span-2`}>
+      <h3 className="font-semibold text-slate-900">3. Late fine</h3>
+      <p className="text-sm text-slate-500 mt-0.5">Added by itself to every due that is not fully paid by its due date. Choose the fee, the classes and how much.</p>
+
+      <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200">
+        <table className="w-full text-sm min-w-[620px]">
+          <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide"><tr>
+            {["Fee", "Classes", "Fine", "Counted from"].map((h) => <th key={h} className="text-left font-medium px-3 py-2.5">{h}</th>)}<th className="px-3 py-2.5"><span className="sr-only">Actions</span></th>
+          </tr></thead>
+          <tbody className="divide-y divide-slate-100">
+            {!rules.length ? <tr><td colSpan={5} className="px-3 py-6 text-center text-slate-500">No late fine yet. Set one below.</td></tr> : rules.map((r) => (
+              <tr key={r.fee + same(r.fine)} className="text-slate-700">
+                <td className="px-3 py-2.5 font-medium text-slate-900">{r.name}</td>
+                <td className="px-3 py-2.5">{r.classes.length ? classText(setup.classes, r.classes) : "All classes"}</td>
+                <td className="px-3 py-2.5"><b className="font-semibold text-slate-900">{rupees(r.fine.late_fee)}</b> {r.fine.late_fee_daily ? `a day, at most ${rupees(r.fine.late_fee_max)}` : "once"}</td>
+                <td className="px-3 py-2.5">{r.fine.late_fee_from ? niceDate(r.fine.late_fee_from) : "Due date"}</td>
+                <td className="px-3 py-2.5 whitespace-nowrap text-right">
+                  <button type="button" className="rounded-md px-2 py-1 font-medium text-indigo-700 hover:bg-indigo-50" aria-label={`Change the fine on ${r.name}`} disabled={busy} onClick={(e) => edit(r, e.currentTarget)}>Change</button>
+                  <button type="button" className="rounded-md px-2 py-1 font-medium text-red-700 hover:bg-red-50" aria-label={`Turn off the fine on ${r.name}`} disabled={busy} onClick={() => stop(r)}>Turn off</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rules.length && free.length ? <p className="mt-2 text-xs text-slate-500">No fine on: {free.join(", ")}.</p> : null}
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <div className="space-y-5">
+          <fieldset>
+            <legend className="text-sm font-medium text-slate-900">On which fee?</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {fees.map((x) => <button key={x.id} type="button" aria-pressed={f.fees.includes(x.id)} className={chip(f.fees.includes(x.id))} onClick={() => setF({ ...f, fees: flip(f.fees, x.id) })}>{x.name}</button>)}
+            </div>
+            {f.fees.some(isOwn) ? <p className="mt-2 text-xs text-slate-500">{own.map((o) => o.name).join(", ")}: the fine is the same for all classes.</p> : null}
+          </fieldset>
+          {byClass ? (
+            <fieldset>
+              <legend className="text-sm font-medium text-slate-900">For which classes?</legend>
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+                From
+                <select className={input} aria-label="From class" value={at.length ? at[0] : ""} onChange={(e) => range(Number(e.target.value), at.length ? at[at.length - 1] : Number(e.target.value))}>
+                  <option value="" disabled>Class</option>{setup.classes.map((c, i) => <option key={c.id} value={i}>{c.name}</option>)}
+                </select>
+                to
+                <select className={input} aria-label="To class" value={at.length ? at[at.length - 1] : ""} onChange={(e) => range(at.length ? at[0] : Number(e.target.value), Number(e.target.value))}>
+                  <option value="" disabled>Class</option>{setup.classes.map((c, i) => <option key={c.id} value={i}>{c.name}</option>)}
+                </select>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" className={chip(f.classes.length === setup.classes.length && f.classes.length > 0)} onClick={() => setF({ ...f, classes: f.classes.length === setup.classes.length ? [] : setup.classes.map((c) => c.id) })}>All classes</button>
+                {setup.classes.map((c) => <button key={c.id} type="button" aria-pressed={f.classes.includes(c.id)} className={chip(f.classes.includes(c.id))} onClick={() => setF({ ...f, classes: flip(f.classes, c.id) })}>{c.name}</button>)}
+              </div>
+            </fieldset>
+          ) : null}
+        </div>
+
+        <div className="space-y-4">
+          <fieldset>
+            <legend className="text-sm font-medium text-slate-900">How is it added?</legend>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {[{ v: false, t: "Once", d: "One fine per late due" }, { v: true, t: "Every day", d: "Grows daily up to a maximum" }].map((o) => (
+                <button key={o.t} type="button" aria-pressed={f.daily === o.v} onClick={() => setF({ ...f, daily: o.v })}
+                  className={`rounded-xl border p-3 text-left transition-colors ${f.daily === o.v ? "border-indigo-600 bg-indigo-50" : "border-slate-300 bg-white hover:bg-slate-50"}`}>
+                  <span className="block text-sm font-semibold text-slate-900">{o.t}</span><span className="block text-xs text-slate-500">{o.d}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className={field}>{f.daily ? "Fine a day ₹" : "Fine ₹"}<input className={`${input} w-full`} inputMode="decimal" value={f.amount} onChange={(e) => setF({ ...f, amount: money(e.target.value) })} /></label>
+            {f.daily ? <label className={field}>At most ₹<input className={`${input} w-full`} inputMode="decimal" value={f.max} onChange={(e) => setF({ ...f, max: money(e.target.value) })} /></label> : null}
+            <label className={`${field} sm:col-span-2`}>Dues that are already late
+              <select className={`${input} w-full`} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })}>
+                <option value={todayISO()}>Start counting from today</option>
+                {f.from && f.from !== todayISO() ? <option value={f.from}>Counted from {niceDate(f.from)}</option> : null}
+                <option value="">Count from their due date (fined at once)</option>
+              </select>
+            </label>
+          </div>
+          <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" className="mt-0.5 w-4 h-4 accent-indigo-600" checked={f.reset} onChange={(e) => setF({ ...f, reset: e.target.checked })} />Correct the fines already added on unpaid dues to this. Without it they only go up.</label>
+          {amount > 0 ? (
+            <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">Example: a new due paid 5 days late gets a fine of <b>{rupees(f.daily ? Math.min(amount * 5, max || Infinity) : amount)}</b>, paid 30 days late <b>{rupees(f.daily ? Math.min(amount * 30, max || Infinity) : amount)}</b>.</p>
+          ) : null}
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            {wrong && (f.fees.length || f.amount) ? <span className="text-sm text-slate-500">{wrong}</span> : null}
+            {f.fees.length ? <button type="button" className={btnSecondary} onClick={() => setF({ ...NO_FINE, from: todayISO() })}>Clear</button> : null}
+            <button type="button" className={btnPrimary} disabled={!!wrong || busy} onClick={save}>Save late fine</button>
+          </div>
+        </div>
+      </div>
+      <p className="mt-4 text-xs text-slate-500">A due made after its due date counts from the day it was made. To forgive one student, give a discount on that due in Collect fee.</p>
+    </section>
   );
 }
 
