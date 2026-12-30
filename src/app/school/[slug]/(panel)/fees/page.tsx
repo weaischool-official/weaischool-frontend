@@ -1004,7 +1004,7 @@ function SetupTab({ setup, reload }: { setup: Setup | null; reload: () => void }
       <section className={`${card} p-5 lg:col-span-2`}>
         <h3 className="font-semibold text-slate-900">4. Create dues</h3>
         <p className="text-sm text-slate-500 mt-0.5">
-          Adds the fees to every active student of the chosen classes, less their concessions. Doing it again adds only what is missing, for example for new students.
+          Adds the fees to every active student of the chosen classes, less their concessions. Doing it again adds only what is missing. A student added later with Add student gets the dues already made here by itself, from the month of admission; students from an Excel file and new bus riders need Create dues again.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" className={chip(whole)} aria-pressed={whole} onClick={() => setWhole(true)}>Whole session</button>
