@@ -16,6 +16,7 @@ import { godModeApi } from "@/lib/api";
 import { useSaSections } from "@/lib/saAccess";
 import { timeAgo } from "@/lib/utils";
 import { Figures } from "@/components/shared/Figures";
+import { ServerCheck } from "@/components/superadmin/ServerCheck";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Tab = "overview" | "bills" | "traffic" | "people" | "schools" | "controls" | "internals";
@@ -118,16 +119,22 @@ function Stat({ label, value, tone = "" }: { label: string; value: string | numb
 
 // ── Live status ───────────────────────────────────────────────
 function Overview() {
-  const { data, isFetching, refetch } = useQuery({
+  const { data, isFetching, isError, refetch } = useQuery({
     queryKey: ["gm-status"], queryFn: () => godModeApi.status().then((r) => r.data), refetchInterval: 15_000,
   });
   const { data: live } = useLive();
   const { data: crashes } = useAppCrashes();
-  if (!data) return <p className="text-slate-500 text-sm">Checking every service…</p>;
+  if (!data) return (
+    <div className="space-y-5">
+      <ServerCheck />
+      <p className="text-slate-500 text-sm">{isError ? "The list of services comes back when the server answers." : "Checking every service…"}</p>
+    </div>
+  );
   const groups: [string, string][] = [["core", "Core"], ["service", "Services"], ["school", "School tools"],
     ["provider", "Deploys and builds"], ["security", "Security"]];
   return (
     <div className="space-y-5">
+      <ServerCheck />
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <Stat label="Down" value={data.summary.down} tone={data.summary.down ? "text-red-700" : "text-slate-900"} />
         <Stat label="Need a look" value={data.summary.warn} tone={data.summary.warn ? "text-amber-700" : "text-slate-900"} />

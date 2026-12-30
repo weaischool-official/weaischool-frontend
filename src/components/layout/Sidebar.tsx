@@ -88,6 +88,13 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
     refetchInterval: (q) => (q.state.status === "error" ? 5_000 : 60_000), refetchOnWindowFocus: true,
   });
 
+  const light = (
+    <>
+      <span className={`w-2 h-2 rounded-full ring-4 ${health.isError ? "bg-rose-400 ring-rose-400/20" : health.isSuccess ? "bg-emerald-400 ring-emerald-400/20" : "bg-slate-400 ring-slate-400/20"}`} aria-hidden="true" />
+      {health.isError ? "Not answering, trying again…" : health.isSuccess ? "Backend online" : "Checking backend…"}
+    </>
+  );
+
   const handleSuperAdminLogout = async () => {
     try {
       await authApi.logout();
@@ -156,10 +163,9 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
 
       {/* Bottom: backend status and logout */}
       <div className="p-3 border-t border-white/10 space-y-1">
-        <div className="flex items-center gap-2.5 px-3 py-2 text-xs text-slate-400">
-          <span className={`w-2 h-2 rounded-full ring-4 ${health.isError ? "bg-rose-400 ring-rose-400/20" : health.isSuccess ? "bg-emerald-400 ring-emerald-400/20" : "bg-slate-400 ring-slate-400/20"}`} aria-hidden="true" />
-          {health.isError ? "Not answering, trying again…" : health.isSuccess ? "Backend online" : "Checking backend…"}
-        </div>
+        {sections === null ? ( // the owner: God Mode says what is wrong and what to do
+          <Link href="/god-mode" onClick={onClose} title="Open the server check" className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-slate-400 hover:text-white hover:bg-white/5">{light}</Link>
+        ) : <div className="flex items-center gap-2.5 px-3 py-2 text-xs text-slate-400">{light}</div>}
         <button
           type="button"
           onClick={handleSuperAdminLogout}
