@@ -1,11 +1,11 @@
 "use client";
 
-import { Fragment, useState, useEffect } from "react";
+import { Fragment, useState, useEffect, useSyncExternalStore } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { tenantApi } from "@/lib/api";
-import { forgetLoadFailures, useLoadFailed } from "@/lib/loadFailures";
+import { anyLoadFailed, forgetLoadFailures, onLoadFailures } from "@/lib/loadFailures";
 import { branchesQuery } from "@/lib/branches";
 import { PANEL_ROLES, useAuthStore } from "@/store/authStore";
 import { PAGE_MODULES, pageOn, useModules } from "@/lib/modules";
@@ -114,7 +114,7 @@ export default function SchoolPanelLayout({
   const basePath = `/school/${slug}`;
 
   // A page whose data did not come says so on top, instead of only showing "nothing here"
-  const loadFailed = useLoadFailed();
+  const loadFailed = useSyncExternalStore(onLoadFailures, anyLoadFailed, () => false);
   const [tries, setTries] = useState(0);
   useEffect(() => forgetLoadFailures, [pathname]);
 
