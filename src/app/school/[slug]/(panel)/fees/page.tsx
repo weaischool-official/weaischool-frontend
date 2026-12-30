@@ -1058,11 +1058,34 @@ const classText = (all: ClassItem[], ids: string[]) => {
   });
   return runs.map((r) => (r.length > 2 ? `${r[0].name} to ${r[r.length - 1].name}` : r.map((c) => c.name).join(", "))).join(", ");
 };
-const NO_FINE = { fees: [] as string[], classes: [] as string[], amount: "", daily: false, max: "", from: todayISO(), reset: false };
+const NO_FINE = { fees: [] as string[], span: "all" as "all" | "range" | "pick", classes: [] as string[], amount: "", daily: false, max: "", from: todayISO() as string | null, reset: false };
+type FineRule = { fee: string; name: string; fine: Fine; classes: string[] };
+
+function Choice({ on, title, text, onClick }: { on: boolean; title: string; text: string; onClick: () => void }) {
+  return (
+    <button type="button" aria-pressed={on} onClick={onClick}
+      className={`flex items-start gap-3 rounded-xl border p-3 text-left transition-colors ${on ? "border-indigo-600 bg-indigo-50" : "border-slate-300 bg-white hover:bg-slate-50"}`}>
+      <span aria-hidden className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border ${on ? "border-indigo-600" : "border-slate-400"}`}>{on ? <span className="h-2 w-2 rounded-full bg-indigo-600" /> : null}</span>
+      <span><span className="block text-sm font-semibold text-slate-900">{title}</span><span className="block text-sm text-slate-600">{text}</span></span>
+    </button>
+  );
+}
+
+function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+  return (
+    <div role="group" aria-label={title} className="flex gap-3">
+      <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-indigo-600 text-sm font-semibold text-white">{n}</span>
+      <div className="min-w-0 flex-1 space-y-3"><p className="pt-0.5 font-semibold text-slate-900">{title}</p>{children}</div>
+    </div>
+  );
+}
 
 // Which fee, which classes, how much: one setting per fee and class, so two fines never meet on one due
 function LateFine({ setup, busy, run }: { setup: Setup; busy: boolean; run: (key: string, fn: () => Promise<string | void>) => Promise<void> }) {
   const [f, setF] = useState(NO_FINE);
+  const [open, setOpen] = useState<"" | "new" | FineRule>("");
+  const [stopping, setStopping] = useState("");
+  const old = typeof open === "object" ? open : null;
   const own = setup.other_fines || [];
   const fees = [...setup.heads.map((h) => ({ id: h.id, name: h.name })), ...own.map((o) => ({ id: o.key, name: o.name }))];
   const isOwn = (id: string) => own.some((o) => o.key === id);
@@ -1070,13 +1093,15 @@ function LateFine({ setup, busy, run }: { setup: Setup; busy: boolean; run: (key
   const flip = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
   const range = (from: number, to: number) => setF({ ...f, classes: setup.classes.slice(Math.min(from, to), Math.max(from, to) + 1).map((c) => c.id) });
   const at = f.classes.map((id) => setup.classes.findIndex((c) => c.id === id)).sort((a, b) => a - b);
+  const classes = f.span === "all" ? setup.classes.map((c) => c.id) : f.classes;
   const amount = Number(f.amount) || 0, max = Number(f.max) || 0;
-  const wrong = !f.fees.length ? "Pick a fee." : byClass && !f.classes.length ? "Pick the classes." : amount <= 0 ? "Enter the fine."
-    : f.daily && max < amount ? "Enter the maximum: at least one day's fine." : "";
+  const wrong = !f.fees.length ? "Step 1: choose a fee." : byClass && !classes.length ? "Step 2: choose the classes." : amount <= 0 ? "Step 3: enter the fine."
+    : f.daily && max < amount ? "Step 3: enter where the fine stops. It can't be less than one day's fine." : "";
+  const after = (days: number) => rupees(f.daily ? Math.min(amount * days, max) : amount);
 
-  // One line per fee and equal fine: "Tuition Fee · Class 1 to Class 5 · ₹10 a day"
+  // One card per fee and equal fine
   const same = (x: Fine) => [x.late_fee, x.late_fee_daily, x.late_fee_max, x.late_fee_from].join("|");
-  const rules = [
+  const rules: FineRule[] = [
     ...setup.heads.flatMap((h) => {
       const by = new Map<string, Structure[]>();
       setup.structures.filter((s) => s.fee_head_id === h.id && s.class_id && s.late_fee > 0).forEach((s) => by.set(same(s), [...(by.get(same(s)) || []), s]));
@@ -1085,119 +1110,174 @@ function LateFine({ setup, busy, run }: { setup: Setup; busy: boolean; run: (key
     ...own.filter((o) => o.late_fee > 0).map((o) => ({ fee: o.key, name: o.name, fine: o as Fine, classes: [] as string[] })),
   ];
   const free = fees.filter((x) => !rules.some((r) => r.fee === x.id)).map((x) => x.name);
+  const keyOf = (r: FineRule) => r.fee + same(r.fine);
+  const where = (r: FineRule) => (r.classes.length ? classText(setup.classes, r.classes) : "All classes");
+  const replaces = !old && rules.filter((r) => f.fees.includes(r.fee) && (!r.classes.length || r.classes.some((c) => classes.includes(c))));
 
-  const save = () => {
-    const what = `${f.fees.map((id) => fees.find((x) => x.id === id)?.name).join(", ")}${byClass ? ` · ${classText(setup.classes, f.classes)}` : ""}`;
-    if (!f.from && !confirm(`${what}: dues that are already late get this fine now, counted from their due date. Go on?`)) return;
-    run("fine", async () => {
-      const res = await api.post("/fees/late-fine", { fees: f.fees, class_ids: byClass ? f.classes : [], late_fee: amount, daily: f.daily, max: f.daily ? max : null, from: f.from || null, reset: f.reset });
-      setF({ ...NO_FINE, from: todayISO() });
-      return res.data.message;
-    });
+  const add = () => { setStopping(""); setF({ ...NO_FINE, from: todayISO() }); setOpen("new"); };
+  const edit = (r: FineRule) => {
+    const all = setup.classes.every((c) => r.classes.includes(c.id));
+    const ix = r.classes.map((id) => setup.classes.findIndex((c) => c.id === id)).sort((a, b) => a - b);
+    setStopping("");
+    setF({ fees: [r.fee], span: all ? "all" : ix[ix.length - 1] - ix[0] === ix.length - 1 ? "range" : "pick", classes: r.classes, amount: String(r.fine.late_fee), daily: r.fine.late_fee_daily,
+      max: r.fine.late_fee_daily ? String(r.fine.late_fee_max) : "", from: r.fine.late_fee_from, reset: true });
+    setOpen(r);
   };
-  const stop = (r: (typeof rules)[number]) => {
-    if (!confirm(`Turn off the late fine on ${r.name}${r.classes.length ? ` for ${classText(setup.classes, r.classes)}` : ""}?`)) return;
-    const reset = confirm("Also take the fines already added off the unpaid dues? OK = take them off, Cancel = keep them.");
-    run("fine", async () => (await api.post("/fees/late-fine", { fees: [r.fee], class_ids: r.classes, late_fee: 0, reset })).data.message);
-  };
-  const edit = (r: (typeof rules)[number], from: HTMLElement) => {
-    setF({ fees: [r.fee], classes: r.classes, amount: String(r.fine.late_fee), daily: r.fine.late_fee_daily, max: r.fine.late_fee_daily ? String(r.fine.late_fee_max) : "", from: r.fine.late_fee_from || "", reset: true });
-    from.closest("section")?.querySelector("fieldset")?.scrollIntoView({ behavior: "smooth", block: "center" });
-  };
+  const save = () => run("fine", async () => {
+    const res = await api.post("/fees/late-fine", { fees: f.fees, class_ids: byClass ? classes : [], late_fee: amount, daily: f.daily, max: f.daily ? max : null, from: f.from, reset: f.reset,
+      off_class_ids: old ? old.classes.filter((c) => !classes.includes(c)) : [] });
+    setOpen("");
+    return res.data.message;
+  });
+  const stop = (r: FineRule, reset: boolean) => run("fine", async () => {
+    const res = await api.post("/fees/late-fine", { fees: [r.fee], class_ids: r.classes, late_fee: 0, reset });
+    setStopping("");
+    return res.data.message;
+  });
 
   return (
     <section className={`${card} p-5 lg:col-span-2`}>
-      <h3 className="font-semibold text-slate-900">3. Late fine</h3>
-      <p className="text-sm text-slate-500 mt-0.5">Added by itself to every due that is not fully paid by its due date. Choose the fee, the classes and how much.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="font-semibold text-slate-900">3. Late fine</h3>
+          <p className="text-sm text-slate-500 mt-0.5">Extra money a student pays when a fee is not paid by its due date. The system adds it by itself.</p>
+        </div>
+        {!open ? <button type="button" className={btnPrimary} onClick={add}><Plus className="w-4 h-4" />Add late fine</button> : null}
+      </div>
 
-      <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200">
-        <table className="w-full text-sm min-w-[620px]">
-          <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide"><tr>
-            {["Fee", "Classes", "Fine", "Counted from"].map((h) => <th key={h} className="text-left font-medium px-3 py-2.5">{h}</th>)}<th className="px-3 py-2.5"><span className="sr-only">Actions</span></th>
-          </tr></thead>
-          <tbody className="divide-y divide-slate-100">
-            {!rules.length ? <tr><td colSpan={5} className="px-3 py-6 text-center text-slate-500">No late fine yet. Set one below.</td></tr> : rules.map((r) => (
-              <tr key={r.fee + same(r.fine)} className="text-slate-700">
-                <td className="px-3 py-2.5 font-medium text-slate-900">{r.name}</td>
-                <td className="px-3 py-2.5">{r.classes.length ? classText(setup.classes, r.classes) : "All classes"}</td>
-                <td className="px-3 py-2.5"><b className="font-semibold text-slate-900">{rupees(r.fine.late_fee)}</b> {r.fine.late_fee_daily ? `a day, at most ${rupees(r.fine.late_fee_max)}` : "once"}</td>
-                <td className="px-3 py-2.5">{r.fine.late_fee_from ? niceDate(r.fine.late_fee_from) : "Due date"}</td>
-                <td className="px-3 py-2.5 whitespace-nowrap text-right">
-                  <button type="button" className="rounded-md px-2 py-1 font-medium text-indigo-700 hover:bg-indigo-50" aria-label={`Change the fine on ${r.name}`} disabled={busy} onClick={(e) => edit(r, e.currentTarget)}>Change</button>
-                  <button type="button" className="rounded-md px-2 py-1 font-medium text-red-700 hover:bg-red-50" aria-label={`Turn off the fine on ${r.name}`} disabled={busy} onClick={() => stop(r)}>Turn off</button>
-                </td>
-              </tr>
+      {!open ? (
+        <>
+          <ul className="mt-4 space-y-3">
+            {rules.map((r) => (
+              <li key={keyOf(r)} className="rounded-xl border border-slate-200 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-slate-900">{r.name} <span className="font-normal text-slate-500">· {where(r)}</span></p>
+                    <p className="mt-0.5 text-sm text-slate-700">
+                      {r.fine.late_fee_daily ? <><b>{rupees(r.fine.late_fee)}</b> for every late day, up to {rupees(r.fine.late_fee_max)}</> : <><b>{rupees(r.fine.late_fee)}</b> one time, if paid late</>}
+                      {r.fine.late_fee_from ? <span className="text-slate-500"> · late days count from {niceDate(r.fine.late_fee_from)}</span> : null}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button type="button" className={btnSecondary} aria-label={`Change the fine on ${r.name}`} disabled={busy} onClick={() => edit(r)}>Change</button>
+                    <button type="button" className={`${btnSecondary} !text-red-700`} aria-label={`Turn off the fine on ${r.name}`} aria-expanded={stopping === keyOf(r)} disabled={busy} onClick={() => setStopping(stopping === keyOf(r) ? "" : keyOf(r))}>Turn off</button>
+                  </div>
+                </div>
+                {stopping === keyOf(r) ? (
+                  <div className="mt-3 rounded-lg bg-slate-50 p-3">
+                    <p className="text-sm font-medium text-slate-900">No new fine will be added. What about fines students already have?</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <button type="button" className={btnSecondary} disabled={busy} onClick={() => stop(r, false)}>Turn off, keep those fines</button>
+                      <button type="button" className={btnSecondary} disabled={busy} onClick={() => stop(r, true)}>Turn off and remove unpaid fines</button>
+                      <button type="button" className="px-3 text-sm font-medium text-slate-600 hover:text-slate-900" onClick={() => setStopping("")}>Cancel</button>
+                    </div>
+                  </div>
+                ) : null}
+              </li>
             ))}
-          </tbody>
-        </table>
-      </div>
-      {rules.length && free.length ? <p className="mt-2 text-xs text-slate-500">No fine on: {free.join(", ")}.</p> : null}
+          </ul>
+          {!rules.length ? <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-600">No late fine yet. Students pay nothing extra for paying late.</p>
+            : free.length ? <p className="mt-3 text-sm text-slate-500">No late fine on: {free.join(", ")}.</p> : null}
+        </>
+      ) : (
+        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="space-y-7">
+            <Step n={1} title={old ? "Fee" : "Which fee should have a late fine?"}>
+              {old ? <p className="text-sm text-slate-700">{old.name}</p> : (
+                <div className="flex flex-wrap gap-2">
+                  {fees.map((x) => <button key={x.id} type="button" aria-pressed={f.fees.includes(x.id)} className={chip(f.fees.includes(x.id))} onClick={() => setF({ ...f, fees: flip(f.fees, x.id) })}>{x.name}</button>)}
+                </div>
+              )}
+            </Step>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div className="space-y-5">
-          <fieldset>
-            <legend className="text-sm font-medium text-slate-900">On which fee?</legend>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {fees.map((x) => <button key={x.id} type="button" aria-pressed={f.fees.includes(x.id)} className={chip(f.fees.includes(x.id))} onClick={() => setF({ ...f, fees: flip(f.fees, x.id) })}>{x.name}</button>)}
-            </div>
-            {f.fees.some(isOwn) ? <p className="mt-2 text-xs text-slate-500">{own.map((o) => o.name).join(", ")}: the fine is the same for all classes.</p> : null}
-          </fieldset>
-          {byClass ? (
-            <fieldset>
-              <legend className="text-sm font-medium text-slate-900">For which classes?</legend>
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
-                From
-                <select className={input} aria-label="From class" value={at.length ? at[0] : ""} onChange={(e) => range(Number(e.target.value), at.length ? at[at.length - 1] : Number(e.target.value))}>
-                  <option value="" disabled>Class</option>{setup.classes.map((c, i) => <option key={c.id} value={i}>{c.name}</option>)}
-                </select>
-                to
-                <select className={input} aria-label="To class" value={at.length ? at[at.length - 1] : ""} onChange={(e) => range(at.length ? at[0] : Number(e.target.value), Number(e.target.value))}>
-                  <option value="" disabled>Class</option>{setup.classes.map((c, i) => <option key={c.id} value={i}>{c.name}</option>)}
-                </select>
-              </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" className={chip(f.classes.length === setup.classes.length && f.classes.length > 0)} onClick={() => setF({ ...f, classes: f.classes.length === setup.classes.length ? [] : setup.classes.map((c) => c.id) })}>All classes</button>
-                {setup.classes.map((c) => <button key={c.id} type="button" aria-pressed={f.classes.includes(c.id)} className={chip(f.classes.includes(c.id))} onClick={() => setF({ ...f, classes: flip(f.classes, c.id) })}>{c.name}</button>)}
-              </div>
-            </fieldset>
-          ) : null}
-        </div>
+            <Step n={2} title="For which classes?">
+              {f.fees.length && !byClass ? <p className="text-sm text-slate-600">All classes. {own.map((o) => o.name).join(", ")} always have the same fine for the whole school.</p> : (
+                <>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    <Choice on={f.span === "all"} title="All classes" text="The whole school" onClick={() => setF({ ...f, span: "all" })} />
+                    <Choice on={f.span === "range"} title="From one class to another" text="Like Class 1 to Class 5" onClick={() => setF({ ...f, span: "range", classes: [] })} />
+                    <Choice on={f.span === "pick"} title="Only some classes" text="Choose one by one" onClick={() => setF({ ...f, span: "pick", classes: [] })} />
+                  </div>
+                  {f.span === "range" ? (
+                    <div className="flex flex-wrap items-center gap-2 text-sm text-slate-700">
+                      From
+                      <select className={input} aria-label="From class" value={at.length ? at[0] : ""} onChange={(e) => range(Number(e.target.value), at.length ? at[at.length - 1] : Number(e.target.value))}>
+                        <option value="" disabled>Class</option>{setup.classes.map((c, i) => <option key={c.id} value={i}>{c.name}</option>)}
+                      </select>
+                      to
+                      <select className={input} aria-label="To class" value={at.length ? at[at.length - 1] : ""} onChange={(e) => range(at.length ? at[0] : Number(e.target.value), Number(e.target.value))}>
+                        <option value="" disabled>Class</option>{setup.classes.map((c, i) => <option key={c.id} value={i}>{c.name}</option>)}
+                      </select>
+                    </div>
+                  ) : f.span === "pick" ? (
+                    <div className="flex flex-wrap gap-2">
+                      {setup.classes.map((c) => <button key={c.id} type="button" aria-pressed={f.classes.includes(c.id)} className={chip(f.classes.includes(c.id))} onClick={() => setF({ ...f, classes: flip(f.classes, c.id) })}>{c.name}</button>)}
+                    </div>
+                  ) : null}
+                  {f.fees.some(isOwn) ? <p className="text-sm text-slate-600">{own.filter((o) => f.fees.includes(o.key)).map((o) => o.name).join(", ")}: always the whole school.</p> : null}
+                </>
+              )}
+            </Step>
 
-        <div className="space-y-4">
-          <fieldset>
-            <legend className="text-sm font-medium text-slate-900">How is it added?</legend>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {[{ v: false, t: "Once", d: "One fine per late due" }, { v: true, t: "Every day", d: "Grows daily up to a maximum" }].map((o) => (
-                <button key={o.t} type="button" aria-pressed={f.daily === o.v} onClick={() => setF({ ...f, daily: o.v })}
-                  className={`rounded-xl border p-3 text-left transition-colors ${f.daily === o.v ? "border-indigo-600 bg-indigo-50" : "border-slate-300 bg-white hover:bg-slate-50"}`}>
-                  <span className="block text-sm font-semibold text-slate-900">{o.t}</span><span className="block text-xs text-slate-500">{o.d}</span>
-                </button>
-              ))}
+            <Step n={3} title="How much is the fine?">
+              <div className="grid gap-2 sm:grid-cols-2">
+                <Choice on={!f.daily} title="One time" text="Same fine, 1 day late or 1 month late" onClick={() => setF({ ...f, daily: false })} />
+                <Choice on={f.daily} title="Every day" text="Goes up each day until the fee is paid" onClick={() => setF({ ...f, daily: true })} />
+              </div>
+              <div className="flex flex-wrap items-end gap-3">
+                <label className={field}>{f.daily ? "Fine for each day ₹" : "Fine ₹"}<input className={`${input} block w-36`} inputMode="decimal" placeholder={f.daily ? "10" : "50"} value={f.amount} onChange={(e) => setF({ ...f, amount: money(e.target.value) })} /></label>
+                {f.daily ? <label className={field}>Stop when it reaches ₹<input className={`${input} block w-36`} inputMode="decimal" placeholder="200" value={f.max} onChange={(e) => setF({ ...f, max: money(e.target.value) })} /></label> : null}
+              </div>
+            </Step>
+
+            {old ? (
+              <Step n={4} title="What about fines students already have?">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <Choice on={f.reset} title="Change them too" text="Unpaid fines become what you set here" onClick={() => setF({ ...f, reset: true })} />
+                  <Choice on={!f.reset} title="Never make them less" text="They stay, or go up if the new fine is more" onClick={() => setF({ ...f, reset: false })} />
+                </div>
+              </Step>
+            ) : (
+              <Step n={4} title="What about students who are late already?">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <Choice on={f.from !== null} title="Start fresh from today" text="Old late days are not counted. The fine comes from tomorrow if still unpaid" onClick={() => setF({ ...f, from: todayISO() })} />
+                  <Choice on={f.from === null} title="Count old late days" text="They get the fine as soon as you save" onClick={() => setF({ ...f, from: null })} />
+                </div>
+              </Step>
+            )}
+          </div>
+
+          <aside className="self-start rounded-xl bg-slate-50 p-4 lg:sticky lg:top-20">
+            <p className="font-semibold text-slate-900">What will happen</p>
+            {wrong ? <p className="mt-2 text-sm text-slate-600">{wrong}</p> : (
+              <div aria-live="polite">
+                <p className="mt-2 text-sm text-slate-700">{f.fees.map((id) => fees.find((x) => x.id === id)?.name).join(", ")} · {byClass ? classText(setup.classes, classes) : "All classes"}</p>
+                <p className="mt-3 text-sm font-medium text-slate-900">If the due date is 10 January</p>
+                <dl className="mt-1 divide-y divide-slate-200 text-sm">
+                  {[["Paid by 10 January", "No fine"], ["Paid on 11 January", after(1)], ["Paid on 15 January", after(5)], ["Paid on 30 January", after(20)]].map(([d, v]) => (
+                    <div key={d} className="flex justify-between gap-3 py-2"><dt className="text-slate-600">{d}</dt><dd className="font-semibold tabular-nums text-slate-900">{v}</dd></div>
+                  ))}
+                </dl>
+                {replaces && replaces.length ? <p className="mt-2 text-sm text-amber-800">Takes the place of the fine now on {replaces.map((r) => `${r.name} (${where(r)})`).join(", ")}.</p> : null}
+              </div>
+            )}
+            <div className="mt-4 flex gap-2">
+              <button type="button" className={`${btnPrimary} flex-1`} disabled={!!wrong || busy} onClick={save}>{old ? "Save changes" : "Save late fine"}</button>
+              <button type="button" className={btnSecondary} onClick={() => setOpen("")}>Cancel</button>
             </div>
-          </fieldset>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className={field}>{f.daily ? "Fine a day ₹" : "Fine ₹"}<input className={`${input} w-full`} inputMode="decimal" value={f.amount} onChange={(e) => setF({ ...f, amount: money(e.target.value) })} /></label>
-            {f.daily ? <label className={field}>At most ₹<input className={`${input} w-full`} inputMode="decimal" value={f.max} onChange={(e) => setF({ ...f, max: money(e.target.value) })} /></label> : null}
-            <label className={`${field} sm:col-span-2`}>Dues that are already late
-              <select className={`${input} w-full`} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })}>
-                <option value={todayISO()}>Start from today (fined from tomorrow if still unpaid)</option>
-                {f.from && f.from !== todayISO() ? <option value={f.from}>Counted from {niceDate(f.from)}</option> : null}
-                <option value="">Count from their due date (fined at once)</option>
-              </select>
-            </label>
-          </div>
-          <label className="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" className="mt-0.5 w-4 h-4 accent-indigo-600" checked={f.reset} onChange={(e) => setF({ ...f, reset: e.target.checked })} />Correct the fines already added on unpaid dues to this. Without it they only go up.</label>
-          {amount > 0 ? (
-            <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">Example: a new due paid 5 days late gets a fine of <b>{rupees(f.daily ? Math.min(amount * 5, max || Infinity) : amount)}</b>, paid 30 days late <b>{rupees(f.daily ? Math.min(amount * 30, max || Infinity) : amount)}</b>.</p>
-          ) : null}
-          <div className="flex flex-wrap items-center justify-end gap-3">
-            {wrong && (f.fees.length || f.amount) ? <span className="text-sm text-slate-500">{wrong}</span> : null}
-            {f.fees.length ? <button type="button" className={btnSecondary} onClick={() => setF({ ...NO_FINE, from: todayISO() })}>Clear</button> : null}
-            <button type="button" className={btnPrimary} disabled={!!wrong || busy} onClick={save}>Save late fine</button>
-          </div>
+          </aside>
         </div>
-      </div>
-      <p className="mt-4 text-xs text-slate-500">A due made after its due date counts from the day it was made. A class whose amount is set later has no fine until you add it here. A discount in Collect fee takes off what is added so far; an every day fine goes on until the due is paid or waived.</p>
+      )}
+
+      <details className="mt-4 text-sm text-slate-600">
+        <summary className="cursor-pointer font-medium text-slate-700">Good to know</summary>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>A student with three late dues gets three fines, one on each.</li>
+          <li>A due made after its due date counts from the day it was made.</li>
+          <li>To let one student off, give a discount on that due in Collect fee. An every day fine still goes up until the due is paid or waived.</li>
+          <li>When you set the amount of a new class later, add that class here too.</li>
+        </ul>
+      </details>
     </section>
   );
 }
