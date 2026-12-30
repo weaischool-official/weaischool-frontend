@@ -1,17 +1,19 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const FIELDS = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]';
 
 /** Keyboard for our popups: focus goes in, Tab stays in, Esc closes, focus returns. Put the ref on the outer div. */
 export function useModal(onClose: () => void, open = true) {
   const box = useRef<HTMLDivElement>(null);
+  const [opener] = useState(() => (typeof document === "undefined" ? null : document.activeElement as HTMLElement | null));
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; });
   useEffect(() => {
     if (!open) return;
     const el = box.current;
-    const before = document.activeElement as HTMLElement | null;
-    if (el && !el.contains(before)) { // a field with autoFocus keeps it
+    const now = document.activeElement as HTMLElement | null;
+    const before = el?.contains(now) ? opener : now;
+    if (el && before === now) { // a field with autoFocus keeps it
       el.tabIndex = -1;
       el.style.outline = "none";
       el.focus({ preventScroll: true });
@@ -30,6 +32,6 @@ export function useModal(onClose: () => void, open = true) {
       window.removeEventListener("keydown", onKey);
       if (before?.isConnected) before.focus({ preventScroll: true });
     };
-  }, [open]);
+  }, [open, opener]);
   return box;
 }

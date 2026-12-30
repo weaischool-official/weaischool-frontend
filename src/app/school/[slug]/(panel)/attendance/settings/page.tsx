@@ -538,7 +538,7 @@ function CardsTab() {
                   <tr key={c.id} className="border-b border-slate-100">
                     <td className="py-2 pr-3 font-medium text-foreground">{c.name}</td>
                     <td className="py-2 pr-3 text-slate-700">{c.code || "—"}</td>
-                    <td className="py-2 pr-3 text-slate-700">{c.group_name || "—"}</td>
+                    <td className="py-2 pr-3 text-slate-700">{(kind === "student" ? c.group_name : c.group_name?.replace(/_/g, " ").replace(/^./, (x) => x.toUpperCase())) || "—"}</td>
                     <td className="py-2 pr-3 font-mono text-slate-700">{c.card_no}</td>
                     <td className="py-2 text-right">
                       <button onClick={() => unlink(c)} aria-label={`Remove card from ${c.name}`}

@@ -124,7 +124,7 @@ function Editor({ repos, username, access, memberId, name, active }: {
             {r.label}
             <select value={want[r.key] || ""} disabled={!r.connected || !active} aria-label={`${r.label} code access`}
               onChange={(e) => { const next = { ...want }; if (e.target.value) next[r.key] = e.target.value as Level; else delete next[r.key]; setWant(next); }}
-              className="bg-transparent text-xs font-medium focus:outline-none disabled:opacity-50">
+              className="bg-transparent text-xs font-medium disabled:opacity-50">
               <option value="">No access</option>
               {r.view_allowed && <option value="view">View</option>}
               <option value="edit">Edit</option>

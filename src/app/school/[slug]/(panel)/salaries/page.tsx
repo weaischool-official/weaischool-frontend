@@ -429,7 +429,7 @@ function AdvancesTab({ reloadKey, onOpen }: { reloadKey: number; onOpen: (id: st
             {d.history.map((h) => (
               <tr key={h.id} className="hover:bg-slate-50 cursor-pointer" onClick={() => onOpen(h.id)}>
                 <td className="py-2 px-4 text-slate-600">{niceDate(h.date)}</td>
-                <td className="py-2 px-4 text-slate-900">{h.name}</td>
+                <td className="py-2 px-4 text-slate-900"><button type="button" className="text-left">{h.name}</button></td>
                 <td className="py-2 px-4 text-slate-600">{h.kind === "advance" ? "Advance given" : `Cut from ${h.month ? niceMonth(h.month) : ""} salary`}</td>
                 <td className={`py-2 px-4 text-right font-medium ${h.cancelled ? "line-through text-slate-400" : h.kind === "advance" ? "text-slate-900" : "text-emerald-700"}`}>{h.kind === "advance" ? "" : "− "}{rupees(h.amount)}</td>
               </tr>

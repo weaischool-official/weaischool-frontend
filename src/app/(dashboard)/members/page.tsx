@@ -289,7 +289,7 @@ function SectionPicker({ sections, value, onChange }: {
       {sections.map((s) => (
         <label key={s.key} className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm ${value[s.key] ? "border-indigo-300 bg-indigo-50 text-indigo-900" : "border-slate-200 text-slate-500"}`}>
           {s.label}
-          <select value={value[s.key] || ""} onChange={(e) => set(s.key, e.target.value)} className="bg-transparent text-xs font-medium focus:outline-none" aria-label={`${s.label} access`}>
+          <select value={value[s.key] || ""} onChange={(e) => set(s.key, e.target.value)} className="bg-transparent text-xs font-medium" aria-label={`${s.label} access`}>
             <option value="">No access</option>
             <option value="view">View</option>
             <option value="edit">Edit</option>

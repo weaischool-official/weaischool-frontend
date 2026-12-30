@@ -3,7 +3,7 @@
 // Persistent Auth (30-Day JWT) + Non-Destructive Interceptors
 // ============================================================
 
-import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from "axios";
+import axios, { AxiosInstance, AxiosError, AxiosPromise, InternalAxiosRequestConfig } from "axios";
 import { authStorage } from "@/lib/authStorage";
 import { noteLoad } from "@/lib/loadFailures";
 import { useAuthStore } from "@/store/authStore";
@@ -21,6 +21,19 @@ const api: AxiosInstance = axios.create({
   },
   timeout: 30000,
 });
+
+// A very fast double click: the same save, sent again while the first is still running, gets the first one's answer
+const running = new Map<string, AxiosPromise>();
+const adapter = axios.getAdapter(api.defaults.adapter);
+api.defaults.adapter = (config) => {
+  if (config.method !== "post" || typeof config.data !== "string") return adapter(config);
+  const key = JSON.stringify([config.url, config.params, config.data, config.headers]);
+  const same = running.get(key);
+  if (same) return same;
+  const p = adapter(config).finally(() => running.delete(key));
+  running.set(key, p);
+  return p;
+};
 
 // ─── HELPERS ────────────────────────────────────────────────
 function getAccessToken(): string | null {

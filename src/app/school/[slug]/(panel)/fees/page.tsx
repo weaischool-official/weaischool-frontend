@@ -867,7 +867,7 @@ function DayBookTab({ onOpenReceipt }: { onOpenReceipt: (no: string) => void }) 
                 <tr><td colSpan={6} className="py-10 text-center text-slate-500">No receipts in these dates.</td></tr>
               ) : data.receipts.map((r) => (
                 <tr key={r.receipt_no} className="hover:bg-slate-50 cursor-pointer" onClick={() => onOpenReceipt(r.receipt_no)}>
-                  <td className={`px-4 py-3 font-medium ${r.cancelled ? "line-through text-slate-400" : "text-indigo-700"}`}>{r.receipt_no}</td>
+                  <td className={`px-4 py-3 font-medium ${r.cancelled ? "line-through text-slate-400" : "text-indigo-700"}`}><button type="button">{r.receipt_no}</button></td>
                   <td className="px-4 py-3 text-slate-600">{niceDate(r.paid_on)}</td>
                   <td className="px-4 py-3 text-slate-900">{r.student_name} <span className="text-slate-500">· {r.class_name}{r.section_name ? `-${r.section_name}` : ""}</span></td>
                   <td className="px-4 py-3 text-slate-600">{MODE[r.mode] || r.mode}{r.reference ? ` · ${r.reference}` : ""}{r.cancelled ? " · cancelled" : ""}</td>

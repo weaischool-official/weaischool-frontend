@@ -204,7 +204,7 @@ function SchoolPicker({ days, onPick }: { days: number; onPick: (s: SchoolRow) =
             {(data ?? []).map((s) => (
               <tr key={s.id} className="hover:bg-slate-50 cursor-pointer" onClick={() => onPick(s)}>
                 <td className="px-4 py-3">
-                  <div className="font-medium text-slate-800">{s.school_name}</div>
+                  <button type="button" className="text-left font-medium text-slate-800">{s.school_name}</button>
                   <div className="text-xs text-slate-500">{s.deleted ? "deleted" : nice(s.status)} · {s.slug}</div>
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap text-slate-600">{when(s.last_at)}</td>

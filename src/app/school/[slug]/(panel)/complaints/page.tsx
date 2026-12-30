@@ -359,7 +359,7 @@ export default function ComplaintsPage() {
                   value={c.status}
                   disabled={saving === c.id}
                   onChange={(e) => update(c, { status: e.target.value })}
-                  className="rounded-xl bg-white border border-slate-200 px-3 py-2 text-sm text-foreground focus:outline-none"
+                  className="rounded-xl bg-white border border-slate-200 px-3 py-2 text-sm text-foreground"
                 >
                   <option value="OPEN">Open</option>
                   <option value="IN_PROGRESS">In progress</option>
