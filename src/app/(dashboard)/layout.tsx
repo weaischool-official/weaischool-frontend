@@ -79,7 +79,7 @@ export default function DashboardLayout({
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
-              className="md:hidden p-2 -ml-2 text-slate-500 hover:text-slate-900"
+              className="lg:hidden p-2 -ml-2 text-slate-500 hover:text-slate-900"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />

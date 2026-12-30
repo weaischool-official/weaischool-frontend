@@ -168,7 +168,7 @@ export default function ManagementPage() {
                         {s.active ? "On" : "Off"}
                       </span>
                     </h3>
-                    <p className="text-xs text-slate-500">{[s.employee_id, s.email, s.phone].filter(Boolean).join(" · ")}</p>
+                    <p className="text-xs text-slate-500 break-all">{[s.employee_id, s.email, s.phone].filter(Boolean).join(" · ")}</p>
                   </div>
                   <span className="text-xs text-slate-500">
                     {shown.filter((p) => mine.includes(p)).length} of {shown.length} modules

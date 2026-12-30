@@ -117,9 +117,9 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
 
   return (
     <>
-    {open && <div className="fixed inset-0 bg-black/50 z-40 md:hidden" onClick={onClose} aria-hidden="true" />}
+    {open && <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={onClose} aria-hidden="true" />}
     <aside
-      className={`fixed md:static inset-y-0 left-0 z-50 w-64 bg-sidebar text-white flex flex-col h-screen flex-shrink-0 transform transition-[translate,visibility] duration-200 md:visible md:translate-x-0 ${
+      className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-sidebar text-white flex flex-col h-screen flex-shrink-0 transform transition-[translate,visibility] duration-200 lg:visible lg:translate-x-0 ${
         open ? "translate-x-0" : "invisible -translate-x-full"
       }`}
     >
@@ -131,7 +131,7 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
           <p className="font-semibold text-white text-sm leading-tight">WeAISchool</p>
           <p className="text-xs text-slate-400">Super admin</p>
         </div>
-        <button type="button" onClick={onClose} className="md:hidden p-1 text-slate-400 hover:text-white" aria-label="Close menu">
+        <button type="button" onClick={onClose} className="lg:hidden p-1 text-slate-400 hover:text-white" aria-label="Close menu">
           <X className="w-5 h-5" />
         </button>
       </div>

@@ -8,7 +8,7 @@ export function usePhoneMenu() {
     if (!open) return;
     const close = () => setOpen(false);
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
-    const wide = window.matchMedia("(min-width: 768px)");
+    const wide = window.matchMedia("(min-width: 1024px)");
     document.addEventListener("keydown", onKey);
     wide.addEventListener("change", close);
     return () => {

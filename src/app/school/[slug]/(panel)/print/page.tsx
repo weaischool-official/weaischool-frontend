@@ -5,6 +5,7 @@ import { Award, Ban, BookMarked, FileText, IdCard, Loader2, Printer, Receipt as 
 import { toast } from "sonner";
 import api from "@/lib/api";
 import { IdCards } from "@/components/school/IdCards";
+import { pageOn, useModules } from "@/lib/modules";
 import { useAuthStore } from "@/store/authStore";
 import {
   buildPages, CERTS, certificateSlip, classOf, feeDueSlip, fitSlips, MODE, nextNumber, niceDate, PLACEHOLDERS, receiptSlip, rupees,
@@ -36,7 +37,9 @@ const card = "bg-white border border-slate-200 rounded-xl shadow-sm";
 const lab = "text-sm text-slate-700 font-medium space-y-1.5 block";
 
 export default function PrintPage() {
-  const [tab, setTab] = useState<"receipts" | "dues" | "certificates" | "register" | "cards">("receipts");
+  const [picked, setTab] = useState<"receipts" | "dues" | "certificates" | "register" | "cards">("receipts");
+  const fees = pageOn(useModules().data, "fees"); // receipts and due slips belong to Fees
+  const tab = !fees && (picked === "receipts" || picked === "dues") ? "certificates" : picked;
   const [setup, setSetup] = useState<Setup | null>(null);
   const [failed, setFailed] = useState("");
 
@@ -51,7 +54,7 @@ export default function PrintPage() {
         <p className="text-sm text-slate-500 mt-1">Monthly fee receipts and fee due slips class-wise, TC, character and other certificates, ID cards</p>
       </div>
       <div className="flex gap-1 border-b border-slate-200 overflow-x-auto overflow-y-hidden" role="tablist">
-        {([["receipts", "Fee receipts", ReceiptIcon], ["dues", "Fee due slips", FileText], ["certificates", "Certificates", Award], ["register", "Certificate register", BookMarked], ["cards", "ID cards", IdCard]] as const).map(([key, label, Icon]) => (
+        {([["receipts", "Fee receipts", ReceiptIcon], ["dues", "Fee due slips", FileText], ["certificates", "Certificates", Award], ["register", "Certificate register", BookMarked], ["cards", "ID cards", IdCard]] as const).filter(([key]) => fees || (key !== "receipts" && key !== "dues")).map(([key, label, Icon]) => (
           <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
             className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 -mb-px transition-colors ${tab === key ? "border-indigo-600 text-indigo-700" : "border-transparent text-slate-500 hover:text-slate-900"}`}>
             <Icon className="w-4 h-4" />{label}

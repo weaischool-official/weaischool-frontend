@@ -210,14 +210,14 @@ export default function SchoolPanelLayout({
     <div className="min-h-screen bg-canvas flex">
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/60 z-40 md:hidden"
+          className="fixed inset-0 bg-black/60 z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed md:sticky top-0 left-0 h-screen z-50 w-64 bg-sidebar text-white transform transition-[translate,visibility] duration-200 flex flex-col ${
-          sidebarOpen ? "translate-x-0" : "invisible -translate-x-full md:visible md:translate-x-0"
+        className={`fixed lg:sticky top-0 left-0 h-screen z-50 w-64 bg-sidebar text-white transform transition-[translate,visibility] duration-200 flex flex-col ${
+          sidebarOpen ? "translate-x-0" : "invisible -translate-x-full lg:visible lg:translate-x-0"
         }`}
       >
         <div className="h-16 flex items-center gap-3 px-5 border-b border-white/10 flex-shrink-0">
@@ -232,7 +232,7 @@ export default function SchoolPanelLayout({
           </div>
           <button
             onClick={() => setSidebarOpen(false)}
-            className="md:hidden p-1 text-slate-400 hover:text-white"
+            className="lg:hidden p-1 text-slate-400 hover:text-white"
             aria-label="Close menu"
           >
             <X className="w-5 h-5" />
@@ -291,7 +291,7 @@ export default function SchoolPanelLayout({
             leading={
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="md:hidden p-2 -ml-2 text-slate-500 hover:text-slate-900"
+                className="lg:hidden p-2 -ml-2 text-slate-500 hover:text-slate-900"
                 aria-label="Open menu"
               >
                 <Menu className="w-5 h-5" />
