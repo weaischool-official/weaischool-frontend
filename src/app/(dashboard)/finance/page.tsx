@@ -151,8 +151,11 @@ export default function FinancePage() {
 }
 
 function Finance() {
-  const pay = useSearchParams().get("pay"); // from the Dashboard: "Record payment" for this school
-  const [tab, setTab] = useState<Tab>(pay ? "Payments" : "Overview");
+  const params = useSearchParams();
+  const pay = params.get("pay"); // from the Dashboard: "Record payment" for this school
+  // The open tab is in the address, so a refresh or a saved link opens it again
+  const tab: Tab = TABS.find((t) => t === params.get("tab")) ?? (pay ? "Payments" : "Overview");
+  const setTab = (t: Tab) => window.history.replaceState(null, "", `?tab=${t}`);
   const [month, setMonth] = useState(thisMonth());
   const [payFor, setPayFor] = useState<string | null>(pay); // open "Record payment" for this school
   const billing = useBilling(month);
@@ -613,6 +616,11 @@ function Plans() {
     },
     onError: (e) => toast.error(errMsg(e)),
   });
+  const remove = useMutation({
+    mutationFn: (id: string) => platformApi.deletePlan(id),
+    onSuccess: () => { toast.success("Plan deleted."); qc.invalidateQueries({ queryKey: ["platform-plans"] }); },
+    onError: (e) => toast.error(errMsg(e)),
+  });
   if (isError && !plans) return <LoadError onRetry={refetch} />;
   return (
     <div className="space-y-5">
@@ -636,7 +644,11 @@ function Plans() {
                       {top && <Crown className="w-5 h-5 text-amber-300" aria-hidden="true" />}{p.name}
                     </h3>
                   </div>
-                  <Button variant="secondary" onClick={() => setForm({ ...p, rate_per_student: p.rate_per_student || "" })}>Edit</Button>
+                  <div className="flex shrink-0 gap-2">
+                    {!p.schools && <Button variant="secondary" disabled={remove.isPending}
+                      onClick={() => { if (confirm(`Delete the plan "${p.name}"? No school is on it. This cannot be undone.`)) remove.mutate(p.id); }}>Delete</Button>}
+                    <Button variant="secondary" onClick={() => setForm({ ...p, rate_per_student: p.rate_per_student || "" })}>Edit</Button>
+                  </div>
                 </div>
                 <p className="mt-4">
                   {p.rate_per_student

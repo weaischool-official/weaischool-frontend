@@ -809,6 +809,7 @@ export const platformApi = {
   plans: () => api.get("/platform/plans"),
   createPlan: (body: object) => api.post("/platform/plans", body),
   updatePlan: (id: string, body: object) => api.put(`/platform/plans/${id}`, body),
+  deletePlan: (id: string) => api.delete(`/platform/plans/${id}`),
   billing: (month?: string) => api.get("/platform/billing", { params: month ? { month } : {} }),
   setBilling: (tenantId: string, body: object) => api.put(`/platform/billing/${tenantId}`, body),
   setPaidTill: (tenantId: string, body: { paid_till: string | null; reason: string }) => api.put(`/platform/billing/${tenantId}/paid-till`, body),
