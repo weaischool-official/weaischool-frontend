@@ -235,6 +235,14 @@ export default function StudentsPage() {
           </Link>
 
           <Link
+            href={`/school/${slug}/students/deleted`}
+            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs text-slate-700 rounded-xl text-sm font-medium"
+          >
+            <Trash2 className="w-4 h-4" />
+            Deleted
+          </Link>
+
+          <Link
             href={`/school/${slug}/students/new${
               selectedClassId
                 ? `?class_id=${selectedClassId}&section_id=${selectedSectionId}`
@@ -362,7 +370,7 @@ export default function StudentsPage() {
                 onDelete={(id, name) => {
                   if (
                     confirm(
-                      `Delete student "${name}"? This will remove all their data.`
+                      `Delete student "${name}"? You can bring the student back from "Deleted" on this page.`
                     )
                   ) {
                     deleteMutation.mutate(id);

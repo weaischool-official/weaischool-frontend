@@ -405,7 +405,7 @@ export default function StudentDetailPage() {
             </button>
           )}
           <button
-            onClick={() => confirm(`Delete ${student.full_name}? This will remove all data.`) && deleteMutation.mutate()}
+            onClick={() => confirm(`Delete ${student.full_name}? You can bring the student back from Students > Deleted.`) && deleteMutation.mutate()}
             disabled={deleteMutation.isPending}
             className="flex items-center gap-2 px-3 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-700 rounded-xl text-sm disabled:opacity-40"
           >
