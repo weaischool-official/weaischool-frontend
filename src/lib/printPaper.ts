@@ -29,6 +29,7 @@ export async function printPaper(html: string, { party = false, prepare }: { par
   const skip = new Promise<void>((r) => { hurry = r; });
   let printing = false, finish = () => {};
   const done = new Promise<void>((r) => { finish = r; });
+  box.addEventListener("keydown", (e) => { if (e.key === "Escape") e.stopPropagation(); }); // or the bill behind it closes too
   box.addEventListener("cancel", (e) => { e.preventDefault(); stopped = true; hurry(); finish(); });
   box.addEventListener("click", () => { if (printing) finish(); else hurry(); });
 
