@@ -7,7 +7,7 @@ export type Branch = {
   id: string; name: string; slug: string; is_main: boolean; open: boolean; closed: boolean; // closed: by the school itself
   school_name: string; email: string; phone: string; address: string | null; city: string | null; state: string | null; pincode: string | null;
   board_type: string | null; affiliation_number: string | null; established_year: number | null;
-  students: number; staff: number; principals: string[]; management: number;
+  students: number; staff: number; principals: string[]; management: number; classes: number;
 };
 export type Branches = {
   current: { id: string; name: string; slug: string; is_branch: boolean };

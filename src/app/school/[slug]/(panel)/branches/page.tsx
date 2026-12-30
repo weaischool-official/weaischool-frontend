@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRightLeft, Building2, Loader2, Lock, LockOpen, Pencil, Plus, ShieldCheck, UserPlus } from "lucide-react";
+import { ArrowRightLeft, Building2, Copy, Loader2, Lock, LockOpen, Pencil, Plus, ShieldCheck, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
 import { branchesQuery, openBranch, type Branch } from "@/lib/branches";
@@ -42,6 +42,7 @@ export default function BranchesPage() {
   if (!data.can_manage) return <p className="text-sm text-slate-600">Only the school&apos;s main admin can manage branches.</p>;
 
   const used = data.items.length - 1;
+  const main = data.items.find((b) => b.is_main);
   const open = (b: Branch, page?: string) => act.mutate({ run: () => openBranch(b, page), done: "" });
   const save = (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,7 +51,7 @@ export default function BranchesPage() {
     const body = { ...f, board_type: f.board_type || null, established_year: f.established_year ? Number(f.established_year) : null };
     act.mutate(edit.branch
       ? { run: () => api.put(`/branches/${edit.branch!.id}`, body), done: "Branch saved" }
-      : { run: () => api.post("/branches", body), done: "Branch added. Open it to add its principal, classes and students." });
+      : { run: () => api.post("/branches", body), done: "Branch added. Add its principal and copy the setup from the main school." });
   };
   const bind = (k: keyof Form) => ({
     value: edit?.form[k] ?? "", className: input,
@@ -93,6 +94,12 @@ export default function BranchesPage() {
                 {b.open && !here && <button type="button" className={primary} disabled={busy} onClick={() => open(b)}><ArrowRightLeft className="w-4 h-4" />Open</button>}
                 {b.open && <button type="button" className={btn} disabled={busy} onClick={() => open(b, "staff/new?kind=principal")}><UserPlus className="w-4 h-4" />Add principal</button>}
                 {b.open && <button type="button" className={btn} disabled={busy} onClick={() => open(b, "staff-access")}><ShieldCheck className="w-4 h-4" />Management</button>}
+                {!b.is_main && b.open && b.classes === 0 && !!main?.classes && (
+                  <button type="button" className={btn} disabled={busy} onClick={() => {
+                    if (confirm(`Copy classes, sections, subjects and fee types from ${main.name} to ${b.name}? Fee amounts, staff and students are not copied.`))
+                      act.mutate({ run: () => api.post(`/branches/${b.id}/copy-setup`), done: `Setup copied to ${b.name}. Set its fee amounts next.` });
+                  }}><Copy className="w-4 h-4" />Copy setup</button>
+                )}
                 {!b.is_main && <button type="button" className={btn} disabled={busy} onClick={() => setEdit({ branch: b, form: toForm(b) })}><Pencil className="w-4 h-4" />Edit</button>}
                 {!b.is_main && b.open && !here && (
                   <button type="button" className={btn} disabled={busy} onClick={() => {
