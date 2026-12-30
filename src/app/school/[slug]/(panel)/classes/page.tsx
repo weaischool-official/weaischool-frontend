@@ -272,6 +272,7 @@ function BulkSectionsModal({
     setLoading(true);
     let created = 0;
     let failed = 0;
+    let why = ""; // a reason other than "it is there already"
     const total = selectedIds.length * count;
 
     for (const classId of selectedIds) {
@@ -285,8 +286,9 @@ function BulkSectionsModal({
             academic_year_id: cls?.academic_year_id,
           });
           created++;
-        } catch {
+        } catch (e) {
           failed++;
+          if (!/already/i.test((e as Error).message)) why = (e as Error).message;
         }
         setProgress(Math.round(((created + failed) / total) * 100));
         await new Promise((r) => setTimeout(r, 80));
@@ -299,8 +301,8 @@ function BulkSectionsModal({
     setDone(true);
     setResultText(
       failed === 0
-        ? `${created} sections created successfully!`
-        : `${created} created, ${failed} skipped (already exist)`
+        ? `${created} ${created === 1 ? "section" : "sections"} created`
+        : `${created} created, ${failed} ${why ? `not created: ${why}` : "skipped (already exist)"}`
     );
   }
 
@@ -556,8 +558,8 @@ function SectionCard({
 
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-5 hover:border-indigo-500/40 transition-all flex flex-col">
-      <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-        <div className="flex items-center gap-3">
+      <div className="flex items-start justify-between gap-2 mb-4">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="w-12 h-12 bg-indigo-500/10 rounded-xl flex items-center justify-center text-indigo-700 font-bold text-lg">
             {isMain ? <BookOpen className="w-6 h-6 text-indigo-600" /> : sec.name}
           </div>

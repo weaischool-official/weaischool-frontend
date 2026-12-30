@@ -194,15 +194,21 @@ function CertificatesTab({ setup }: { setup: Setup }) {
     .then((r) => { setNextNo(r.data.data.next_no); setNo(r.data.data.next_no[key] || ""); setNoTyped(false); }).catch(() => {});
   useEffect(() => { loadNext(CERTS[0].key); }, []);
   // Printing saves every certificate in the register (a used number stops the print)
-  const saveIssued = async () => {
+  const saveIssued = async (again = false): Promise<boolean> => {
     try {
       await api.post("/print/certificates", {
-        cert_type: type.key, title, issued_on: issuedOn,
+        cert_type: type.key, title, issued_on: issuedOn, again,
         items: chosen.map((s, i) => ({ student_id: s.id, cert_no: nextNumber(no.trim(), i), details: { student: s, title, body: type.key === "tc" ? "" : body, tc } })),
       });
       toast.success(`${chosen.length} certificate${chosen.length > 1 ? "s" : ""} saved in the register`);
       return true;
-    } catch (e) { toast.error(err(e, "Could not save in the register")); return false; }
+    } catch (e) {
+      const why = err(e, "Could not save in the register");
+      if (!again && (e as { response?: { status?: number } }).response?.status === 409)
+        return confirm(`${why}\n\nFor a copy, print it again from the Certificate register. Give a new TC anyway?`) && saveIssued(true);
+      toast.error(why);
+      return false;
+    }
   };
   const stillIn = chosen.filter((s) => s.status !== "transferred");
   // After the TC is printed: student leaves class lists, profile shows Transferred (undo from the profile)
@@ -284,7 +290,7 @@ function CertificatesTab({ setup }: { setup: Setup }) {
         </p>
       )}
       <PrintPanel slips={chosen.map((s, i) => certificateSlip(setup.school, s, { type, title, body, no: nextNumber(no.trim(), i), issuedOn, tc }))}
-        defaultPerPage={1} what="certificate" beforePrint={saveIssued} afterPrint={() => loadNext(type.key)} />
+        defaultPerPage={1} what="certificate" beforePrint={() => saveIssued()} afterPrint={() => loadNext(type.key)} />
       {type.key === "tc" && isAdmin && stillIn.length > 0 && (
         <div className={`${card} p-4 flex flex-wrap items-center gap-3`}>
           <p className="text-sm text-slate-700 flex-1 min-w-[220px]">TC printed? Mark {stillIn.length === 1 ? stillIn[0].name : `these ${stillIn.length} students`} as left: status becomes Transferred and the name leaves class, attendance and exam lists.</p>
@@ -370,7 +376,7 @@ function RegisterTab({ setup }: { setup: Setup }) {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {!rows ? <tr><td colSpan={9} className="py-10 text-center"><Loader2 className="w-5 h-5 animate-spin text-indigo-600 inline" /></td></tr>
-              : rows.length === 0 ? <tr><td colSpan={9} className="py-10 text-center text-slate-500">No certificates yet. They are saved here when you print them on the Certificates tab.</td></tr>
+              : rows.length === 0 ? <tr><td colSpan={9} className="py-10 text-center text-slate-500">{search.trim() || kind ? "No certificate matches." : "No certificates yet. They are saved here when you print them on the Certificates tab."}</td></tr>
               : rows.map((r) => (
                 <tr key={r.id} className={r.cancelled ? "opacity-60" : ""}>
                   <td className="px-4 py-3">{r.cancelled ? null : (

@@ -40,12 +40,13 @@ export default function ManagementPage() {
   const [newPw, setNewPw] = useState("");
   const [newEmail, setNewEmail] = useState("");
 
-  const load = async () => {
+  const load = async (savedId?: string) => {
     try {
       const res = await api.get("/staff/office-access");
       setPages(res.data.pages);
       setLogins(res.data.staff);
-      setDraft(Object.fromEntries(res.data.staff.map((s: Login) => [s.user_id, s.modules])));
+      // ticks of the other people that are not saved yet stay
+      setDraft((d) => Object.fromEntries(res.data.staff.map((s: Login) => [s.user_id, (s.user_id !== savedId && d[s.user_id]) || s.modules])));
     } catch (e) {
       toast.error(errorText(e, "Could not load management logins"));
     } finally {
@@ -71,7 +72,7 @@ export default function ManagementPage() {
       setBusy(id);
       await fn();
       toast.success(done);
-      await load();
+      await load(id);
       return true;
     } catch (e) {
       toast.error(errorText(e, "Could not save"));
@@ -83,7 +84,7 @@ export default function ManagementPage() {
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (await act("new", () => api.post("/staff/office-access", form), "Login created. Share the email and password with them, then tick their modules below.")) {
+    if (await act("new", () => api.post("/staff/office-access", form), "Login created. Share the email and password with them, then choose their modules below (the everyday ones are on already).")) {
       setForm(emptyForm);
       setShowAdd(false);
     }
