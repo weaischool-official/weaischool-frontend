@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { byClassOrder } from "@/lib/classOrder";
 import { toast } from "sonner";
+import { askDiscount, askReason } from "@/components/shared/ReasonDialog";
 import api, { API_BASE_URL } from "@/lib/api";
 import { printPaper } from "@/lib/printPaper";
 import { useAuthStore } from "@/store/authStore";
@@ -370,15 +371,12 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
         if (!confirm(`Remove "${r.fee_name}${r.label ? " · " + r.label : ""}" from this student? Only unpaid dues can be removed.`)) return;
         await api.delete(`/fees/records/${r.id}`);
       } else {
-        const reason = prompt(kind === "waive" ? "Why is the rest of this fee waived?" : "Why is the discount given?");
-        if (!reason?.trim()) return;
-        if (kind === "waive") {
-          await api.patch(`/fees/records/${r.id}`, { waive: true, reason });
-        } else {
-          const d = prompt(`Discount amount for ${r.fee_name} (fee ₹${r.amount + r.late_fee}, paid ₹${r.paid})`, String(r.discount || ""));
-          if (d === null) return;
-          await api.patch(`/fees/records/${r.id}`, { discount: Number(d), reason });
-        }
+        const due = Math.round((r.amount + r.late_fee - r.paid) * 100) / 100;
+        const body = kind === "waive"
+          ? { waive: true, reason: await askReason("Why is the rest of this fee waived?") }
+          : await askDiscount(`Discount for ${r.fee_name} (fee ${rupees(r.amount + r.late_fee)}, paid ${rupees(r.paid)})`, r.discount, due);
+        if (!body?.reason) return;
+        await api.patch(`/fees/records/${r.id}`, body);
       }
       toast.success("Updated");
       await load();
@@ -1374,8 +1372,8 @@ function ReceiptModal({ receipt, onClose, onChanged }: { receipt: ReceiptFull; o
   };
 
   const cancel = async () => {
-    const reason = prompt(r.kind === "refund" ? "Why cancel this refund? The money counts as paid again." : "Why cancel this receipt? The money goes back onto the student's dues.");
-    if (!reason?.trim()) return;
+    const reason = await askReason(r.kind === "refund" ? "Why cancel this refund? The money counts as paid again." : "Why cancel this receipt? The money goes back onto the student's dues.");
+    if (!reason) return;
     try {
       await api.post(`/fees/receipts/${encodeURIComponent(r.receipt_no)}/cancel`, { reason });
       toast.success("Cancelled");

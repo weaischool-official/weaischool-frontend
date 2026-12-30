@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { platformApi, tenantApi } from "@/lib/api";
 import { toast } from "sonner";
+import { askReason } from "@/components/shared/ReasonDialog";
 import {
   ArrowLeft,
   Building2,
@@ -234,14 +235,9 @@ export default function SchoolDetailPage() {
             {/* Suspend / Activate */}
             {status === "ACTIVE" || status === "TRIAL" ? (
               <button
-                onClick={() => {
-                  const reason = window.prompt("Why suspend this school? Its users will be logged out and cannot log in. (at least 10 letters)");
-                  if (reason === null) return;
-                  if (reason.trim().length < 10) {
-                    toast.error("Write a reason of at least 10 letters.");
-                    return;
-                  }
-                  suspendMutation.mutate(reason.trim());
+                onClick={async () => {
+                  const reason = await askReason("Why suspend this school? Its users will be logged out and cannot log in.", 10);
+                  if (reason) suspendMutation.mutate(reason);
                 }}
                 disabled={suspendMutation.isPending}
                 className="flex items-center gap-2 px-4 py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-700 rounded-xl transition-all"

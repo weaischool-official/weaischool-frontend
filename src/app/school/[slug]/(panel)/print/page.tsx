@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Award, Ban, BookMarked, FileText, IdCard, Loader2, Printer, Receipt as ReceiptIcon, Search, UserMinus } from "lucide-react";
 import { toast } from "sonner";
+import { askReason } from "@/components/shared/ReasonDialog";
 import api from "@/lib/api";
 import { IdCards } from "@/components/school/IdCards";
 import { pageOn, useModules } from "@/lib/modules";
@@ -346,7 +347,7 @@ function RegisterTab({ setup }: { setup: Setup }) {
     } catch (e) { toast.error(err(e, "Could not reprint")); return false; }
   };
   const cancel = async (r: Issued) => {
-    const reason = prompt(`Cancel certificate ${r.cert_no || ""} of ${r.student_name}? It stays in the register, marked cancelled, and its number can be used again.\n\nReason:`);
+    const reason = await askReason(`Cancel certificate ${r.cert_no || ""} of ${r.student_name}? It stays in the register, marked cancelled, and its number can be used again.`, 3);
     if (!reason) return;
     try { await api.post(`/print/certificates/${r.id}/cancel`, { reason }); toast.success("Certificate cancelled"); setReload((k) => k + 1); }
     catch (e) { toast.error(err(e, "Could not cancel")); }

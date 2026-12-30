@@ -15,6 +15,7 @@ import { Loader2, Menu } from "lucide-react";
 import { authStorage } from "@/lib/authStorage";
 import { PageGate } from "@/components/superadmin/PageGate";
 import { OwnerCodeDialog } from "@/components/superadmin/OwnerCodeDialog";
+import { ReasonDialog } from "@/components/shared/ReasonDialog";
 
 export default function DashboardLayout({
   children,
@@ -92,6 +93,7 @@ export default function DashboardLayout({
           <PageGate>{children}</PageGate>
         </main>
         <OwnerCodeDialog />
+        <ReasonDialog />
       </div>
     </div>
   );

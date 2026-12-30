@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Ban, CalendarClock, CalendarDays, Loader2, Plus, Printer, Search, Wallet, X } from "lucide-react";
 import { toast } from "sonner";
+import { askReason } from "@/components/shared/ReasonDialog";
 import api from "@/lib/api";
 import { printPaper } from "@/lib/printPaper";
 import { StatCard } from "@/components/shared/StatCard";
@@ -264,8 +265,8 @@ function VoucherModal({ v, onClose, onCancelled }: { v: Voucher; onClose: () => 
   };
 
   const cancel = async () => {
-    const reason = prompt("Why cancel this expense? It stays in the list but no longer counts in totals.");
-    if (!reason?.trim()) return;
+    const reason = await askReason("Why cancel this expense? It stays in the list but no longer counts in totals.");
+    if (!reason) return;
     try {
       const res = await api.post(`/expenses/${v.id}/cancel`, { reason });
       toast.success("Expense cancelled");

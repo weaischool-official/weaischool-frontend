@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Ban, BarChart3, CalendarClock, Loader2, Plus, Printer, Receipt, Search, ShoppingBag, Trash2, Undo2, X } from "lucide-react";
 import { toast } from "sonner";
+import { askReason } from "@/components/shared/ReasonDialog";
 import api from "@/lib/api";
 import { printPaper } from "@/lib/printPaper";
 import { useAuthStore } from "@/store/authStore";
@@ -385,8 +386,8 @@ function BillModal({ b, isAdmin, onClose, onOpen, onChanged }: { b: Bill; isAdmi
     <div class="row sign"><span>Buyer's signature</span><span>Authorised signature</span></div>`), { party: !isReturn && !b.cancelled });
 
   const cancel = async () => {
-    const reason = prompt(`Why cancel this ${isReturn ? "return slip" : "bill"}? Stock and money go back${f && !isReturn ? " and the fee due is removed" : ""}. It stays in the list, marked cancelled.`);
-    if (!reason?.trim()) return;
+    const reason = await askReason(`Why cancel this ${isReturn ? "return slip" : "bill"}? Stock and money go back${f && !isReturn ? " and the fee due is removed" : ""}. It stays in the list, marked cancelled.`);
+    if (!reason) return;
     try {
       const res = await api.post(`/sales/${b.id}/cancel`, { reason });
       toast.success("Cancelled");

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { askReason } from "@/components/shared/ReasonDialog";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
   Activity, AlertTriangle, CheckCircle2, Circle, Cpu, Database, ExternalLink, Loader2, LogOut, Power,
@@ -39,15 +40,7 @@ const STATUS: Record<string, { text: string; dot: string; label: string }> = {
 };
 const ago = (iso?: string | null) => (iso ? timeAgo(iso) : "never");
 
-function askReason(question: string): string | null {
-  const r = window.prompt(`${question}\n\nWrite the reason (at least 10 letters). It goes to the Activity Log.`);
-  if (r === null) return null;
-  if (r.trim().length < 10) {
-    toast.error("Reason must be at least 10 letters.");
-    return null;
-  }
-  return r.trim();
-}
+const why = (question: string) => askReason(`${question} The reason goes to the Activity Log.`, 10);
 
 export default function ControlRoomPage() {
   const { data: sections, isLoading } = useSaSections();
@@ -289,7 +282,7 @@ function PausePanel({ p, schools }: { p: any; schools: { id: string; name: strin
   const [busy, setBusy] = useState("");
   const pausedIds = new Set(p.schools.map((s: any) => s.id));
   const run = async (id: string, question: string, data: { tenant_id?: string; paused: boolean }) => {
-    const reason = askReason(question);
+    const reason = await why(question);
     if (!reason) return;
     setBusy(id);
     try {
@@ -458,7 +451,7 @@ function People() {
   if (!data) return <p className="text-slate-500 text-sm">Loading…</p>;
   const l = data.logins_24h || {};
   const signOut = async (u: any) => {
-    const reason = askReason(`Sign out ${u.name} (${u.email}) on every device?`);
+    const reason = await why(`Sign out ${u.name} (${u.email}) on every device?`);
     if (!reason) return;
     setBusy(u.user_id);
     try {
@@ -574,9 +567,9 @@ function Schools() {
                   </td>
                   <td className="pr-3 text-xs text-slate-500 whitespace-nowrap">{ago(s.last_activity)}</td>
                   <td className="whitespace-nowrap space-x-1">
-                    <button disabled={!!busy} onClick={() => { const r = askReason(`Sign out everyone in ${s.school_name}?`); if (r) run(s.id + "o", () => godModeApi.killSessions({ scope: "school", tenant_id: s.id, reason: r })); }}
+                    <button disabled={!!busy} onClick={async () => { const r = await why(`Sign out everyone in ${s.school_name}?`); if (r) run(s.id + "o", () => godModeApi.killSessions({ scope: "school", tenant_id: s.id, reason: r })); }}
                       className="text-xs border border-slate-300 rounded px-2 py-1 hover:bg-slate-50">{busy === s.id + "o" ? "…" : "Sign out all"}</button>
-                    <button disabled={!!busy} onClick={() => { const r = askReason(`Clear the caches of ${s.school_name}?`); if (r) run(s.id + "c", () => godModeApi.clearTenantCache(s.id, r)); }}
+                    <button disabled={!!busy} onClick={async () => { const r = await why(`Clear the caches of ${s.school_name}?`); if (r) run(s.id + "c", () => godModeApi.clearTenantCache(s.id, r)); }}
                       className="text-xs border border-slate-300 rounded px-2 py-1 hover:bg-slate-50">{busy === s.id + "c" ? "…" : "Clear cache"}</button>
                   </td>
                 </tr>
@@ -631,7 +624,7 @@ function Controls() {
             className="mt-3 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
         )}
         <button disabled={!!busy}
-          onClick={() => { const r = askReason(m.on ? "Turn maintenance mode OFF?" : "Turn maintenance mode ON? Every school user is stopped."); if (r) run("m", () => godModeApi.setMaintenance({ on: !m.on, message: message || undefined, reason: r })); }}
+          onClick={async () => { const r = await why(m.on ? "Turn maintenance mode OFF?" : "Turn maintenance mode ON? Every school user is stopped."); if (r) run("m", () => godModeApi.setMaintenance({ on: !m.on, message: message || undefined, reason: r })); }}
           className={`mt-3 inline-flex items-center gap-2 text-sm font-medium rounded-lg px-4 py-2 text-white ${m.on ? "bg-green-600 hover:bg-green-700" : "bg-red-600 hover:bg-red-700"}`}>
           {busy === "m" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Power className="w-4 h-4" />} {m.on ? "Turn OFF" : "Turn ON"}
         </button>
@@ -649,7 +642,7 @@ function Controls() {
           ))}
         </div>
         <button disabled={!changed || !!busy}
-          onClick={() => { const r = askReason("Save which modules are off for every school?"); if (r) run("mod", () => godModeApi.setDisabledModules(disabled, r)); }}
+          onClick={async () => { const r = await why("Save which modules are off for every school?"); if (r) run("mod", () => godModeApi.setDisabledModules(disabled, r)); }}
           className="mt-3 text-sm font-medium rounded-lg px-4 py-2 bg-indigo-600 text-white disabled:opacity-40">
           {busy === "mod" ? "Saving…" : "Save"}
         </button>
@@ -658,7 +651,7 @@ function Controls() {
       <Box title="Sign everyone out">
         <p className="text-xs text-slate-500 mb-3">Every login on every device is signed out, except this device. One person or one school: use People or Schools.</p>
         <button disabled={!!busy}
-          onClick={() => { const r = askReason("Sign out EVERY user on every device (except this one)?"); if (r && window.confirm("Really sign out everyone?")) run("all", () => godModeApi.killSessions({ scope: "all", reason: r })); }}
+          onClick={async () => { const r = await why("Sign out EVERY user on every device (except this one)?"); if (r && window.confirm("Really sign out everyone?")) run("all", () => godModeApi.killSessions({ scope: "all", reason: r })); }}
           className="text-sm font-medium rounded-lg px-4 py-2 bg-red-600 text-white inline-flex items-center gap-2">
           {busy === "all" ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />} Sign out everyone
         </button>
@@ -676,7 +669,7 @@ function Controls() {
                   <p className="font-medium">{label}</p>
                   <p className="text-xs text-slate-500">{j ? `Last run ${ago(j.last_run)} · ${j.last_ok ? "ok" : "failed"} · ${j.runs} runs, ${j.errors} failed${j.last_error ? ` · last error ${j.last_error}` : ""}` : "No run since the last deploy yet"}</p>
                 </div>
-                <button disabled={!!busy} onClick={() => { const r = askReason(`Run "${label}" now?`); if (r) run("j" + key, () => godModeApi.runJob(key, r)); }}
+                <button disabled={!!busy} onClick={async () => { const r = await why(`Run "${label}" now?`); if (r) run("j" + key, () => godModeApi.runJob(key, r)); }}
                   className="text-xs border border-slate-300 rounded px-3 py-1.5 hover:bg-slate-50">{busy === "j" + key ? "Running…" : "Run now"}</button>
               </div>
             );

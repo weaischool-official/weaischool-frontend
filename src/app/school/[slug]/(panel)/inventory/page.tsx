@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { AlertTriangle, Boxes, History, IndianRupee, Layers, Loader2, PackageMinus, PackagePlus, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
+import { askReason } from "@/components/shared/ReasonDialog";
 import api from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
 import { StatCard } from "@/components/shared/StatCard";
@@ -361,8 +362,8 @@ function HistoryModal({ item, onClose, onChanged }: { item: Item | null; onClose
   }, [item, key]);
 
   const cancel = async (m: Move) => {
-    const reason = prompt(`Cancel this purchase (${m.voucher_no})? The stock comes off again and its expense is cancelled. Why?`);
-    if (!reason?.trim()) return;
+    const reason = await askReason(`Cancel this purchase (${m.voucher_no})? The stock comes off again and its expense is cancelled. Why?`);
+    if (!reason) return;
     try {
       await api.post(`/items/purchase/${m.expense_id}/cancel`, { reason });
       toast.success("Purchase cancelled");

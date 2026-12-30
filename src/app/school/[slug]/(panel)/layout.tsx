@@ -12,6 +12,7 @@ import { PAGE_MODULES, pageOn, useModules } from "@/lib/modules";
 import { Header } from "@/components/layout/Header";
 import { usePhoneMenu } from "@/components/layout/usePhoneMenu";
 import { OwnerCodeDialog } from "@/components/superadmin/OwnerCodeDialog";
+import { ReasonDialog } from "@/components/shared/ReasonDialog";
 import { BookOpenCheck,
   LayoutDashboard,
   GraduationCap,
@@ -350,6 +351,7 @@ export default function SchoolPanelLayout({
         </div>
       </main>
       <OwnerCodeDialog />
+      <ReasonDialog />
     </div>
   );
 }

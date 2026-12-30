@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Ban, Banknote, HandCoins, Loader2, Printer, Save, Settings2, Users, Wallet, X } from "lucide-react";
 import { toast } from "sonner";
+import { askReason } from "@/components/shared/ReasonDialog";
 import api from "@/lib/api";
 import { printPaper } from "@/lib/printPaper";
 import { StatCard } from "@/components/shared/StatCard";
@@ -373,8 +374,8 @@ function SlipModal({ v, onClose, onCancelled }: { v: Slip; onClose: () => void; 
   };
 
   const cancel = async () => {
-    const reason = prompt(sal ? "Why cancel this salary? Any advance it cut becomes 'left' again." : "Why cancel this advance?");
-    if (!reason?.trim()) return;
+    const reason = await askReason(sal ? "Why cancel this salary? Any advance it cut becomes 'left' again." : "Why cancel this advance?");
+    if (!reason) return;
     try {
       const res = await api.post(`/expenses/${v.id}/cancel`, { reason });
       toast.success("Cancelled");

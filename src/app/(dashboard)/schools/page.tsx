@@ -9,6 +9,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { toast } from "sonner";
+import { askReason } from "@/components/shared/ReasonDialog";
 import {
   Building2,
   Plus,
@@ -136,18 +137,13 @@ export default function SchoolsPage() {
   };
 
   // ─── Status change handler ───
-  const handleStatusChange = (
+  const handleStatusChange = async (
     school: Tenant,
     action: "suspend" | "activate"
   ) => {
     if (action === "suspend") {
-      const reason = window.prompt(`Why suspend "${school.school_name}"? Its users will be logged out and cannot log in. (at least 10 letters)`);
-      if (reason === null) return;
-      if (reason.trim().length < 10) {
-        toast.error("Write a reason of at least 10 letters.");
-        return;
-      }
-      suspendMutation.mutate({ id: school.id, reason: reason.trim() });
+      const reason = await askReason(`Why suspend "${school.school_name}"? Its users will be logged out and cannot log in.`, 10);
+      if (reason) suspendMutation.mutate({ id: school.id, reason });
     } else {
       if (confirm(`Activate "${school.school_name}"?`)) {
         activateMutation.mutate(school.id);
