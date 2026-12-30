@@ -1180,7 +1180,7 @@ function LateFine({ setup, busy, run }: { setup: Setup; busy: boolean; run: (key
             {f.daily ? <label className={field}>At most ₹<input className={`${input} w-full`} inputMode="decimal" value={f.max} onChange={(e) => setF({ ...f, max: money(e.target.value) })} /></label> : null}
             <label className={`${field} sm:col-span-2`}>Dues that are already late
               <select className={`${input} w-full`} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })}>
-                <option value={todayISO()}>Start counting from today</option>
+                <option value={todayISO()}>Start from today (fined from tomorrow if still unpaid)</option>
                 {f.from && f.from !== todayISO() ? <option value={f.from}>Counted from {niceDate(f.from)}</option> : null}
                 <option value="">Count from their due date (fined at once)</option>
               </select>
@@ -1197,7 +1197,7 @@ function LateFine({ setup, busy, run }: { setup: Setup; busy: boolean; run: (key
           </div>
         </div>
       </div>
-      <p className="mt-4 text-xs text-slate-500">A due made after its due date counts from the day it was made. To forgive one student, give a discount on that due in Collect fee.</p>
+      <p className="mt-4 text-xs text-slate-500">A due made after its due date counts from the day it was made. A class whose amount is set later has no fine until you add it here. A discount in Collect fee takes off what is added so far; an every day fine goes on until the due is paid or waived.</p>
     </section>
   );
 }
