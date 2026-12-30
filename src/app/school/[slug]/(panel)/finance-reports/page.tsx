@@ -22,7 +22,7 @@ const REPORTS = [
 ] as const;
 type Key = (typeof REPORTS)[number]["key"];
 
-const rupees = (n: number) => "₹" + (n || 0).toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const rupees = (n: number) => (n < 0 ? "−₹" : "₹") + Math.abs(n || 0).toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const niceDate = (d?: string | null) => (d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const todayISO = () => iso(new Date());
@@ -156,7 +156,7 @@ export default function FinanceReportsPage() {
       {!r ? <Loader2 className="w-5 h-5 animate-spin text-indigo-600 mx-auto" /> : (
         <>
           <p className="text-sm text-slate-500">{r.title} · {r.period}</p>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             {r.cards.map((c) => <StatCard key={c.label} title={c.label} value={show(c.value, c.type)} icon={BarChart3} />)}
           </div>
           {r.tables.map((t) => <ReportTable key={t.title} t={t} />)}

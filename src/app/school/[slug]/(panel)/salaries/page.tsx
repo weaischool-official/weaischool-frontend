@@ -103,7 +103,7 @@ export default function SalaryPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard title="Salary paid" value={rupees((t?.teacher.paid ?? 0) + (t?.other.paid ?? 0))} subtitle={data ? niceMonth(data.month) : ""} icon={Banknote} />
         <StatCard title="Still to pay" value={rupees((t?.teacher.pending ?? 0) + (t?.other.pending ?? 0))} subtitle={`${(t?.teacher.pending_count ?? 0) + (t?.other.pending_count ?? 0)} staff not paid`} icon={Wallet} />
         <StatCard title="Teachers" value={rupees(t?.teacher.paid ?? 0)} subtitle={`${t?.teacher.paid_count ?? 0} paid · ${t?.teacher.pending_count ?? 0} left`} icon={Users} />

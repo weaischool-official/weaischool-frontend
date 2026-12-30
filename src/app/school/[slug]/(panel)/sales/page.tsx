@@ -32,7 +32,7 @@ interface Report {
 const MODE: Record<string, string> = { cash: "Cash", upi: "UPI", cheque: "Cheque", bank_transfer: "Bank transfer", dd: "Demand draft", fees: "Added to fees" };
 const ADMIN = ["SUPER_ADMIN", "SCHOOL_ADMIN"];
 
-const rupees = (n: number) => "₹" + (n || 0).toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const rupees = (n: number) => (n < 0 ? "−₹" : "₹") + Math.abs(n || 0).toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const niceDate = (d?: string | null) => (d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
 const todayISO = () => {
   const d = new Date();
@@ -333,7 +333,7 @@ function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: (
               <p className="text-sm text-slate-600">No money now. The total goes into this student&apos;s fee dues and is collected on the Fees page.</p>
               {student ? (
                 <div className="flex items-center justify-between rounded-lg bg-indigo-50 px-3 py-2 text-sm">
-                  <span><b>{student.name}</b> · {student.class_name}{student.section_name ? `-${student.section_name}` : ""} · {student.admission_number}</span>
+                  <span><b>{student.name}</b> · {student.class_name || "Left"}{student.section_name ? `-${student.section_name}` : ""} · {student.admission_number}</span>
                   <button type="button" className="text-indigo-700 font-medium hover:underline" onClick={() => setStudent(null)}>Change</button>
                 </div>
               ) : (
@@ -342,7 +342,7 @@ function SellModal({ isAdmin, onClose, onSaved }: { isAdmin: boolean; onClose: (
                   <div className="mt-1 max-h-48 overflow-y-auto">
                     {students.map((s) => (
                       <button key={s.id} type="button" onClick={() => setStudent(s)} className="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-slate-50">
-                        {s.name} <span className="text-slate-500">· {s.class_name}{s.section_name ? `-${s.section_name}` : ""} · {s.admission_number}</span>
+                        {s.name} <span className="text-slate-500">· {s.class_name || "Left"}{s.section_name ? `-${s.section_name}` : ""} · {s.admission_number}</span>
                       </button>
                     ))}
                   </div>
@@ -523,7 +523,7 @@ function ReportTab() {
       </div>
       {!r ? <Loader2 className="w-5 h-5 animate-spin text-indigo-600 mx-auto" /> : (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <StatCard title="Money collected" value={rupees(r.net)} subtitle="Sold minus returned" icon={ShoppingBag} />
             <StatCard title="Sold" value={rupees(r.sales)} icon={Receipt} />
             <StatCard title="Returned" value={rupees(r.returns)} icon={Undo2} />

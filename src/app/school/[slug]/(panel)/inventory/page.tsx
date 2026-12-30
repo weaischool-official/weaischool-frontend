@@ -83,12 +83,12 @@ export default function InventoryPage() {
             <button type="button" className={btnSecondary} onClick={() => setHistory("all")}><History className="w-4 h-4" />Stock history</button>
             <button type="button" className={btnSecondary} onClick={() => setShowSets(true)}><Layers className="w-4 h-4" />Item sets</button>
             <button type="button" className={btnSecondary} onClick={() => setEditing("new")}><Plus className="w-4 h-4" />Add item</button>
-            <button type="button" className={btnPrimary} onClick={() => setBuying(true)} disabled={!data?.items.length && !showHidden}><PackagePlus className="w-4 h-4" />Stock in (bought)</button>
+            <button type="button" className={btnPrimary} onClick={() => setBuying(true)} disabled={!data?.summary.items}><PackagePlus className="w-4 h-4" />Stock in (bought)</button>
           </div>
         ) : null}
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard title="Items" value={String(data?.summary.items ?? 0)} icon={Boxes} />
         <StatCard title="Low stock" value={String(data?.summary.low ?? 0)} subtitle="Buy more soon" icon={AlertTriangle} />
         <StatCard title="Out of stock" value={String(data?.summary.out ?? 0)} icon={PackageMinus} />
@@ -135,7 +135,7 @@ export default function InventoryPage() {
               {!data ? (
                 <tr><td colSpan={6} className="py-10 text-center"><Loader2 className="w-5 h-5 animate-spin text-indigo-600 inline" /></td></tr>
               ) : data.items.length === 0 ? (
-                <tr><td colSpan={6} className="py-10 text-center text-slate-500">No items yet.{isAdmin ? " Click “Add item” to add books, copies, ties, belts…" : ""}</td></tr>
+                <tr><td colSpan={6} className="py-10 text-center text-slate-500">{q || classId || category || onlyLow || data.summary.items ? "No item matches. Change the search or filters." : "No items yet."}{isAdmin && !data.summary.items ? " Click “Add item” to add books, copies, ties, belts…" : ""}</td></tr>
               ) : data.items.map((i) => (
                 <tr key={i.id} className={i.is_active ? "" : "opacity-50"}>
                   <td className="px-4 py-3 font-medium text-slate-900">
@@ -161,7 +161,7 @@ export default function InventoryPage() {
       </div>
 
       {editing && data ? <ItemModal item={editing === "new" ? null : editing} data={data} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); changed(); }} /> : null}
-      {buying && data ? <PurchaseModal items={data.items.filter((i) => i.is_active)} onClose={() => setBuying(false)} onSaved={() => { setBuying(false); changed(); }} /> : null}
+      {buying && data ? <PurchaseModal onClose={() => setBuying(false)} onSaved={() => { setBuying(false); changed(); }} /> : null}
       {adjusting ? <AdjustModal item={adjusting} onClose={() => setAdjusting(null)} onSaved={() => { setAdjusting(null); changed(); }} /> : null}
       {showSets && data ? <SetsModal classes={data.classes} onClose={() => setShowSets(false)} /> : null}
       {history ? <HistoryModal item={history === "all" ? null : history} onClose={() => setHistory(null)} onChanged={changed} /> : null}
@@ -251,7 +251,11 @@ function ItemModal({ item, data, onClose, onSaved }: { item: Item | null; data: 
   );
 }
 
-function PurchaseModal({ items, onClose, onSaved }: { items: Item[]; onClose: () => void; onSaved: () => void }) {
+function PurchaseModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
+  const [items, setItems] = useState<Item[]>([]); // every item, not only the ones the page is filtered to
+  useEffect(() => {
+    api.get("/items").then((r) => setItems(r.data.data.items)).catch((e) => toast.error(err(e, "Could not load items")));
+  }, []);
   const [lines, setLines] = useState([{ item_id: "", qty: "", rate: "" }]);
   const [f, setF] = useState({ supplier: "", bill_no: "", paid_on: todayISO(), mode: "cash", reference: "" });
   const [saving, setSaving] = useState(false);

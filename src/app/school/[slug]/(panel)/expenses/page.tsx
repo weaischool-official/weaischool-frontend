@@ -89,7 +89,7 @@ export default function ExpensesPage() {
         <button type="button" className={btnPrimary} onClick={() => setAdding(true)}><Plus className="w-4 h-4" />Add expense</button>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard title="Today" value={rupees(summary?.today ?? 0)} icon={Wallet} />
         <StatCard title="This month" value={rupees(summary?.this_month ?? 0)} icon={CalendarClock} />
         <StatCard title="Last month" value={rupees(summary?.last_month ?? 0)} icon={CalendarDays} />

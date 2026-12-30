@@ -302,7 +302,7 @@ export default function UdiseDashboardPage() {
                 <div className="flex items-center justify-between flex-wrap gap-4">
                   <div>
                     <p className="text-sm text-indigo-700 font-semibold uppercase mb-1">
-                      Overall School Compliance
+                      Overall compliance
                     </p>
                     <h2 className="text-5xl font-bold text-foreground">
                       {stats.overallCompliance}%
@@ -322,7 +322,7 @@ export default function UdiseDashboardPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
                 <StatCard icon={Users} label="Total Students" value={stats.total} color="blue" />
                 <StatCard
                   icon={CheckCircle2}
@@ -330,6 +330,13 @@ export default function UdiseDashboardPage() {
                   value={stats.total - problemCount}
                   color="green"
                   subtitle={`${Math.round(((stats.total - problemCount) / stats.total) * 100) || 0}% · nothing to fix`}
+                />
+                <StatCard
+                  icon={CheckCircle2}
+                  label="Details filled"
+                  value={stats.complete}
+                  color="green"
+                  subtitle={`${Math.round((stats.complete / stats.total) * 100) || 0}%`}
                 />
                 <StatCard
                   icon={Clock}
@@ -405,10 +412,12 @@ export default function UdiseDashboardPage() {
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Search students..."
+                      aria-label="Search students"
                       className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                     {search && (
                       <button
+                        aria-label="Clear search"
                         onClick={() => setSearch("")}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-foreground"
                       >
@@ -427,7 +436,7 @@ export default function UdiseDashboardPage() {
                     [
                       { key: "all", label: `All (${stats.total})` },
                       { key: "problems", label: `Need fixing (${problemCount})` },
-                      { key: "complete", label: `🟢 Complete (${stats.complete})` },
+                      { key: "complete", label: `🟢 Details filled (${stats.complete})` },
                       { key: "good", label: `🔵 Good (${stats.good})` },
                       { key: "partial", label: `🟡 Partial (${stats.partial})` },
                       { key: "pending", label: `🔴 Pending (${stats.pending})` },
