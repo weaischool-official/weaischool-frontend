@@ -109,6 +109,7 @@ interface PeriodConfig {
 // ═══════════════════════════════════════════════════════════
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MAX_PERIODS = 12; // a day, as in the automatic timetable
 const DAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 // Pre-defined common subjects for suggestions
@@ -217,6 +218,8 @@ export default function TimetablePage() {
   const [grid, setGrid] = useState<(GridCell | null)[][]>(emptyGrid(8));
   const [activeCellPicker, setActiveCellPicker] = useState<string | null>(null);
   const [draggedSubject, setDraggedSubject] = useState<string | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const mayLeave = () => !dirty || window.confirm("Leave without saving this timetable?");
 
   // ═══════════════════════════════════════════════════════
   // DATA FETCHING 
@@ -252,6 +255,7 @@ export default function TimetablePage() {
   );
 
   const updatePeriodConfig = (p: number, field: keyof PeriodConfig, val: any) => {
+    setDirty(true);
     setPeriodConfigs(prev => {
       const next = { ...prev, [p]: { ...(prev[p] || {}), [field]: val } };
       if (selectedClassId) {
@@ -341,18 +345,15 @@ export default function TimetablePage() {
   const allStaff = useMemo(() => extractArray(staffRaw) as StaffMember[], [staffRaw]);
 
   // 5. Existing Timetable (🔥 BUG FIX: Direct explicit API call with proper query params)
-  const { data: timetableRaw, isLoading: timetableLoading, isFetching: timetableFetching } = useQuery({
+  const { data: timetableRaw, isFetching: timetableFetching, isError: timetableFailed, refetch: refetchTimetable } = useQuery({
     queryKey: ["timetable", selectedClassId, selectedSectionId],
     queryFn: async () => {
-      try {
-        const queryParams: any = { class_id: selectedClassId };
-        if (selectedSectionId) queryParams.section_id = selectedSectionId;
+      // A failed load must not look like an empty timetable: saving that would wipe the real one
+      const queryParams: any = { class_id: selectedClassId };
+      if (selectedSectionId) queryParams.section_id = selectedSectionId;
 
-        const res = await api.get("/timetable/grid", { params: queryParams });
-        return res.data;
-      } catch {
-        return [];
-      }
+      const res = await api.get("/timetable/grid", { params: queryParams });
+      return res.data;
     },
     enabled: hasSelection,
   });
@@ -363,6 +364,7 @@ export default function TimetablePage() {
     setNumPeriods(8);
     setSubjects([]); 
     setActiveCellPicker(null);
+    setDirty(false);
   }, [selectedClassId, selectedSectionId]);
 
   useEffect(() => {
@@ -387,7 +389,6 @@ export default function TimetablePage() {
     if (entries.length === 0) {
       setGrid(emptyGrid(lastBreak));
       setNumPeriods(lastBreak);
-      setSubjects([]); 
       return;
     }
 
@@ -450,7 +451,8 @@ export default function TimetablePage() {
     }
 
     setGrid(newGrid);
-    setSubjects(Array.from(subjectMap.values()));
+    // Subjects added but not placed yet are not in the saved timetable: they stay in the list
+    setSubjects((prev) => [...subjectMap.values(), ...prev.filter((s) => !subjectMap.has(s.name))]);
     // Times saved on the server win over this browser's copy
     const timed = entries.filter((e) => e.start_time && e.end_time);
     if (timed.length) {
@@ -513,6 +515,7 @@ export default function TimetablePage() {
     },
     onSuccess: (data: any) => {
       toast.success("Timetable saved successfully!");
+      setDirty(false);
       const clashes: string[] = data?.clashes || [];
       if (clashes.length) {
         toast.warning(`Same teacher in two classes at one time (${clashes.length})`, {
@@ -542,10 +545,11 @@ export default function TimetablePage() {
   // CLEAR GRID FUNCTION
   // ═══════════════════════════════════════════════════════
   const handleClearGrid = useCallback(() => {
-    if (window.confirm("Are you sure you want to clear the grid? (Breaks and Timings will stay)")) {
+    if (window.confirm("Clear the grid? Breaks and timings stay. The saved timetable changes only when you press Save.")) {
+      setDirty(true);
       setGrid(emptyGrid(numPeriods));
       setActiveCellPicker(null);
-      toast.success("Grid cleared successfully!");
+      toast.success("Grid cleared. Press Save timetable to keep it so.");
     }
   }, [numPeriods]);
 
@@ -557,7 +561,7 @@ export default function TimetablePage() {
 
   const addSubject = useCallback((explicitName?: string) => {
     const name = (typeof explicitName === "string" ? explicitName : newSubjName).trim();
-    if (!name) return;
+    if (!name || !newSubjPeriods) return;
     if (subjects.some((s) => s.name.toLowerCase() === name.toLowerCase())) {
       toast.error("Subject already exists");
       return;
@@ -565,7 +569,12 @@ export default function TimetablePage() {
 
     const weeklyTarget = newSubjPeriods; 
     let currentTotalSlots = DAYS.length * numPeriods;
+    if (totalPeriodsUsed + weeklyTarget > DAYS.length * MAX_PERIODS) {
+      toast.error(`Too many periods: a week has at most ${DAYS.length * MAX_PERIODS} (${MAX_PERIODS} a day).`);
+      return;
+    }
 
+    setDirty(true);
     if (totalPeriodsUsed + weeklyTarget > currentTotalSlots) {
       const newNum = Math.ceil((totalPeriodsUsed + weeklyTarget) / DAYS.length);
       setNumPeriods(newNum);
@@ -595,11 +604,12 @@ export default function TimetablePage() {
     setNewSubjName("");
     setNewSubjPeriods(6);
     setShowSuggestions(false);
-    toast.success(`Subject "${name}" added (${weeklyTarget} periods/week). Press Save timetable to keep it.`);
+    toast.success(`Subject "${name}" added (${weeklyTarget} periods/week). Put it in the grid, then press Save timetable.`);
   }, [newSubjName, newSubjPeriods, subjects, totalPeriodsUsed, numPeriods]);
 
   const removeSubject = useCallback(
     (name: string) => {
+      setDirty(true);
       setSubjects((prev) => prev.filter((s) => s.name !== name));
       setGrid((prev) =>
         prev.map((row) =>
@@ -613,6 +623,7 @@ export default function TimetablePage() {
 
   const assignTeacher = useCallback(
     (subjectName: string, staffId: string) => {
+      setDirty(true);
       const staff = allStaff.find((s) => s.id === staffId);
       const tName = staff ? getStaffName(staff) : "";
       setSubjects((prev) =>
@@ -643,19 +654,21 @@ export default function TimetablePage() {
       }
 
       if (subjectName) {
-        const existingPeriodIndex = grid[day].findIndex(
-          (cell) => cell?.subject.toLowerCase() === subjectName.toLowerCase()
-        );
+        // Once a day, or more often when its periods a week do not fit in the days
+        const target = subjects.find((s) => s.name === subjectName)?.periodsPerWeek || 0;
+        const perDay = Math.max(1, Math.ceil(target / DAYS.length));
+        const today = grid[day].filter((cell, i) => i !== period && cell?.subject === subjectName).length;
 
-        if (existingPeriodIndex !== -1 && existingPeriodIndex !== period) {
+        if (today >= perDay) {
           toast.error(
-            `${subjectName} is already assigned on ${DAYS[day]} (Period ${existingPeriodIndex + 1}). A subject can only be assigned once per day.`
+            `${subjectName} is already on ${DAYS[day]} ${today === 1 ? "once" : `${today} times`}. With ${target} periods a week it fits ${perDay === 1 ? "once" : `${perDay} times`} a day.`
           );
           setActiveCellPicker(null);
           return;
         }
       }
 
+      setDirty(true);
       setGrid((prev) => {
         const next = prev.map((r) => [...r]);
         if (!subjectName) {
@@ -741,13 +754,13 @@ export default function TimetablePage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2 self-start">
-          <Link href={`/school/${slug}/timetable/auto`} className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition-colors text-sm font-medium">
+          <Link href={`/school/${slug}/timetable/auto`} onClick={(e) => { if (!mayLeave()) e.preventDefault(); }} className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition-colors text-sm font-medium">
             <Wand2 className="w-4 h-4" />
             Make it automatically
           </Link>
           <button
             type="button"
-            onClick={() => refetchClasses()}
+            onClick={() => { if (!mayLeave()) return; refetchClasses(); if (hasSelection) refetchTimetable(); }}
             className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors text-sm"
           >
             <RefreshCw className="w-4 h-4" />
@@ -777,7 +790,7 @@ export default function TimetablePage() {
               <select
                 aria-label="Class"
                 value={selectedClassId}
-                onChange={(e) => setSelectedClassId(e.target.value)}
+                onChange={(e) => mayLeave() && setSelectedClassId(e.target.value)}
                 className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer"
               >
                 <option value="">-- Choose a class --</option>
@@ -815,7 +828,7 @@ export default function TimetablePage() {
               <select
                 aria-label="Section"
                 value={selectedSectionId}
-                onChange={(e) => setSelectedSectionId(e.target.value)}
+                onChange={(e) => mayLeave() && setSelectedSectionId(e.target.value)}
                 className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer"
               >
                 <option value="">-- Choose a section --</option>
@@ -843,7 +856,14 @@ export default function TimetablePage() {
         </div>
       )}
 
-      {hasSelection && (
+      {hasSelection && timetableFailed && (
+        <div role="alert" className="bg-red-50 border border-red-200 rounded-2xl p-8 text-center space-y-4">
+          <p className="text-sm text-red-700">Could not load this timetable. It is safe: nothing was changed.</p>
+          <button type="button" onClick={() => refetchTimetable()} className="px-5 py-2.5 bg-white border border-red-300 text-red-700 rounded-xl text-sm font-medium hover:bg-red-100">Try again</button>
+        </div>
+      )}
+
+      {hasSelection && !timetableFailed && (
         <>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {[
@@ -879,6 +899,8 @@ export default function TimetablePage() {
                   <div className="flex-1 relative">
                     <input
                       type="text"
+                      aria-label="Subject name"
+                      maxLength={100}
                       value={newSubjName}
                       onChange={(e) => {
                         setNewSubjName(e.target.value);
@@ -911,21 +933,23 @@ export default function TimetablePage() {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <label className="text-xs text-slate-500 whitespace-nowrap">
+                    <label htmlFor="subj-periods" className="text-xs text-slate-500 whitespace-nowrap">
                       Periods/Week:
                     </label>
                     <input
+                      id="subj-periods"
                       type="number"
                       min="1"
-                      value={newSubjPeriods}
-                      onChange={(e) => setNewSubjPeriods(parseInt(e.target.value) || 1)}
+                      max={DAYS.length * MAX_PERIODS}
+                      value={newSubjPeriods || ""}
+                      onChange={(e) => setNewSubjPeriods(Math.max(0, parseInt(e.target.value) || 0))}
                       className="w-24 px-3 py-3 bg-white border border-slate-200 rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => addSubject()}
-                    disabled={!newSubjName.trim()}
+                    disabled={!newSubjName.trim() || !newSubjPeriods}
                     className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2"
                   >
                     <Plus className="w-4 h-4" />
@@ -978,6 +1002,7 @@ export default function TimetablePage() {
                         </div>
                         <button
                           type="button"
+                          aria-label={`Remove ${subj.name}`}
                           onClick={() => removeSubject(subj.name)}
                           className="p-2 text-slate-500 hover:text-red-700 hover:bg-red-500/10 rounded-lg transition-colors"
                         >
@@ -1167,7 +1192,7 @@ export default function TimetablePage() {
                             <Copy className="w-4 h-4" />
                             Copy to other classes
                           </button>
-                          <button onClick={() => setShowPeriodConfig(false)} className="text-slate-500 hover:text-foreground bg-slate-100 hover:bg-slate-200 p-1.5 rounded-lg transition-colors">
+                          <button aria-label="Close timings" onClick={() => setShowPeriodConfig(false)} className="text-slate-500 hover:text-foreground bg-slate-100 hover:bg-slate-200 p-1.5 rounded-lg transition-colors">
                             <X className="w-4 h-4" />
                           </button>
                         </div>
@@ -1233,6 +1258,7 @@ export default function TimetablePage() {
                                 <label className="block text-[10px] uppercase tracking-wider font-semibold text-slate-500 mb-1">Start Time</label>
                                 <input 
                                   type="time" 
+                                  aria-label={`Period ${p}: start time`}
                                   value={periodConfigs[p]?.startTime || ""} 
                                   onChange={e => updatePeriodConfig(p, 'startTime', e.target.value)} 
                                   className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs text-foreground focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all" 
@@ -1242,6 +1268,7 @@ export default function TimetablePage() {
                                 <label className="block text-[10px] uppercase tracking-wider font-semibold text-slate-500 mb-1">End Time</label>
                                 <input 
                                   type="time" 
+                                  aria-label={`Period ${p}: end time`}
                                   value={periodConfigs[p]?.endTime || ""} 
                                   onChange={e => updatePeriodConfig(p, 'endTime', e.target.value)} 
                                   className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs text-foreground focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all" 
@@ -1254,6 +1281,7 @@ export default function TimetablePage() {
                                 <input 
                                   type="text" 
                                   placeholder="e.g. LUNCH BREAK" 
+                                  aria-label={`Period ${p}: break name`}
                                   value={periodConfigs[p]?.label || ""} 
                                   onChange={e => updatePeriodConfig(p, 'label', e.target.value)} 
                                   maxLength={40}
@@ -1393,11 +1421,12 @@ export default function TimetablePage() {
                                             )}
                                             <button
                                               type="button"
+                                              aria-label={`Remove ${cell.subject}, ${DAYS[di]} period ${p}`}
                                               onClick={(e) => {
                                                 e.stopPropagation();
                                                 setGridCell(di, pi, null);
                                               }}
-                                              className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg hover:scale-110"
+                                              className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity shadow-lg hover:scale-110"
                                             >
                                               <X className="w-3 h-3" />
                                             </button>
@@ -1405,6 +1434,8 @@ export default function TimetablePage() {
                                         ) : (
                                           <button
                                             type="button"
+                                            aria-label={`Add a subject, ${DAYS[di]} period ${p}`}
+                                            aria-expanded={isPickerOpen}
                                             onClick={() => setActiveCellPicker(isPickerOpen ? null : cellKey)}
                                             className="w-full h-full rounded-lg border border-dashed border-slate-200 hover:border-indigo-500/40 hover:bg-indigo-500/5 transition-all flex items-center justify-center group"
                                           >
@@ -1486,6 +1517,17 @@ export default function TimetablePage() {
                         <Settings className="w-4 h-4" />
                         Timings & Breaks
                       </button>
+
+                      {numPeriods < MAX_PERIODS && (
+                        <button
+                          type="button"
+                          onClick={() => { setNumPeriods(numPeriods + 1); setGrid((g) => g.map((row) => [...row, null])); }}
+                          className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 rounded-xl text-sm font-medium transition-colors flex items-center gap-2"
+                        >
+                          <Plus className="w-4 h-4" />
+                          Add a period
+                        </button>
+                      )}
 
                       <button
                         type="button"
