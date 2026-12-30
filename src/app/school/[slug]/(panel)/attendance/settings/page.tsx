@@ -171,7 +171,7 @@ function ModeTab() {
           </label>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-700">
             Mark Absent at
-            <input type="time" value={s.auto_absent_time} disabled={!anyCard || !s.auto_absent_enabled} className={inputCls}
+            <input type="time" aria-label="Mark Absent at" value={s.auto_absent_time} disabled={!anyCard || !s.auto_absent_enabled} className={inputCls}
               onChange={(e) => setS({ ...s, auto_absent_time: e.target.value })} />
           </div>
           <p className="text-xs text-slate-500 mt-2">
@@ -290,9 +290,9 @@ function ReadersTab() {
   return (
     <div className="space-y-4">
       <form onSubmit={add} className="rounded-2xl border border-slate-200 bg-white p-5 grid gap-3 sm:grid-cols-[2fr_2fr_auto]">
-        <input required minLength={2} maxLength={200} placeholder="Reader name (e.g. Main gate)" value={form.name}
+        <input required minLength={2} maxLength={200} aria-label="Reader name" placeholder="Reader name (e.g. Main gate)" value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} />
-        <input maxLength={200} placeholder="Where (optional)" value={form.location}
+        <input maxLength={200} aria-label="Where (optional)" placeholder="Where (optional)" value={form.location}
           onChange={(e) => setForm({ ...form, location: e.target.value })} className={inputCls} />
         <button type="submit" disabled={busy} className={btnCls}>
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />} Add reader
@@ -341,7 +341,7 @@ function ReadersTab() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <input placeholder="Card number" value={testCard[r.id] || ""} className={`${inputCls} flex-1 min-w-[160px]`}
+              <input aria-label={`Card number to test on ${r.name}`} placeholder="Card number" value={testCard[r.id] || ""} className={`${inputCls} flex-1 min-w-[160px]`}
                 onChange={(e) => setTestCard({ ...testCard, [r.id]: e.target.value })} />
               <button type="button" onClick={() => test(r)} disabled={!r.is_active} className={ghostCls}>
                 <Zap className="w-4 h-4" /> Test tap
@@ -361,7 +361,7 @@ function CardsTab() {
   const [cards, setCards] = useState<CardRow[] | null>(null);
   const [q, setQ] = useState("");
   const [find, setFind] = useState("");
-  const [people, setPeople] = useState<Person[]>([]);
+  const [people, setPeople] = useState<Person[] | null>(null); // null = not searched yet
   const [picked, setPicked] = useState<Person | null>(null);
   const [cardNo, setCardNo] = useState("");
   const [busy, setBusy] = useState(false);
@@ -379,13 +379,13 @@ function CardsTab() {
   }, [kind, q]);
 
   useEffect(() => {
-    setPicked(null); setPeople([]); setFind(""); setBulkResult(null); setBulkText("");
+    setPicked(null); setPeople(null); setFind(""); setBulkResult(null); setBulkText("");
   }, [kind]);
 
   useEffect(() => {
-    if (!find.trim()) { setPeople([]); return; }
+    if (!find.trim()) { setPeople(null); return; }
     const t = setTimeout(() => {
-      api.get("/devices/people", { params: { kind, q: find } }).then((r) => setPeople(r.data)).catch(() => setPeople([]));
+      api.get("/devices/people", { params: { kind, q: find } }).then((r) => setPeople(r.data)).catch((e) => { setPeople(null); toast.error(errMsg(e, "Could not search")); });
     }, 250);
     return () => clearTimeout(t);
   }, [find, kind]);
@@ -464,12 +464,13 @@ function CardsTab() {
         ) : (
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <input placeholder={`Search name or ${codeLabel.toLowerCase()}`} value={find}
+            <input aria-label="Person" placeholder={`Search name or ${codeLabel.toLowerCase()}`} value={find}
               onChange={(e) => setFind(e.target.value)} className={`${inputCls} w-full pl-9`} />
-            {people.length > 0 && (
+            {people && (
               <div className="absolute z-10 mt-1 w-full max-h-64 overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg">
+                {people.length === 0 && <p className="px-3 py-2 text-sm text-slate-500">No one found.</p>}
                 {people.map((p) => (
-                  <button type="button" key={p.id} onClick={() => { setPicked(p); setPeople([]); }}
+                  <button type="button" key={p.id} onClick={() => { setPicked(p); setPeople(null); }}
                     className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50">
                     <b>{p.name}</b> <span className="text-slate-500">· {p.code || "—"} · {p.group_name}{p.card_no ? ` · card ${p.card_no}` : ""}</span>
                   </button>
@@ -479,7 +480,7 @@ function CardsTab() {
           </div>
         )}
         <div className="flex flex-wrap gap-2">
-          <input required maxLength={100} placeholder="Card number (printed on card, or tap it and copy from Tap log)"
+          <input required maxLength={100} aria-label="Card number" placeholder="Card number (printed on card, or tap it and copy from Tap log)"
             value={cardNo} onChange={(e) => setCardNo(e.target.value)} className={`${inputCls} flex-1 min-w-[220px]`} />
           <button type="submit" disabled={busy || !picked} className={btnCls}>
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />} Link card
@@ -492,7 +493,7 @@ function CardsTab() {
         <p className="text-xs text-slate-500">
           One line per person: <b>{codeLabel}, card number</b>. Save Excel as CSV and upload, or paste from Excel.
         </p>
-        <textarea rows={5} value={bulkText} onChange={(e) => setBulkText(e.target.value)}
+        <textarea aria-label="Cards to link" rows={5} value={bulkText} onChange={(e) => setBulkText(e.target.value)}
           placeholder={kind === "student" ? "ADM-101, 0012345678\nADM-102, 0012345679" : "EMP-1, 0099887766"}
           className={`${inputCls} w-full font-mono`} />
         <div className="flex flex-wrap items-center gap-2">
@@ -519,7 +520,7 @@ function CardsTab() {
       <div className="rounded-2xl border border-slate-200 bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <h3 className="font-semibold text-foreground">Linked cards {cards ? `(${cards.length})` : ""}</h3>
-          <input placeholder="Search name, code or card" value={q} onChange={(e) => setQ(e.target.value)} className={inputCls} />
+          <input aria-label="Search linked cards" placeholder="Search name, code or card" value={q} onChange={(e) => setQ(e.target.value)} className={inputCls} />
         </div>
         {!cards ? <Spinner /> : cards.length === 0 ? (
           <p className="text-sm text-slate-500 py-6 text-center">No cards linked yet.</p>
@@ -570,7 +571,7 @@ function TapsTab() {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5">
       <div className="flex flex-wrap items-center gap-2 mb-3">
-        <input type="date" value={day} max={todayLocal()} onChange={(e) => setDay(e.target.value)} className={inputCls} />
+        <input type="date" aria-label="Day" value={day} max={todayLocal()} onChange={(e) => setDay(e.target.value)} className={inputCls} />
         <button onClick={load} className={ghostCls}><RefreshCw className="w-4 h-4" /> Refresh</button>
         <span className="text-xs text-slate-500">Unknown cards: copy the number and link it in Cards.</span>
       </div>

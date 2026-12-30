@@ -273,6 +273,8 @@ export default function AttendancePage() {
     setHasChanges(false);
   }, [saved]);
 
+  const mayLeave = () => !hasChanges || confirm("Leave without saving the marks?");
+
   const saveAttendance = async () => {
     const ids = allPeople.map((p: any) => String(p.id)).filter((id) => attendance[id] && attendance[id] !== "unmarked");
     if (ids.length === 0) {
@@ -367,6 +369,7 @@ export default function AttendancePage() {
               <button
                 key={role}
                 onClick={() => {
+                  if (isActive || !mayLeave()) return;
                   setActiveRole(role);
                   setSelectedClassId("");
                   setSelectedSectionId("");
@@ -410,6 +413,7 @@ export default function AttendancePage() {
                 <select id="att-3"
                   value={selectedClassId}
                   onChange={(e) => {
+                    if (!mayLeave()) return;
                     setSelectedClassId(e.target.value);
                     setSelectedSectionId("");
                   }}
@@ -425,7 +429,7 @@ export default function AttendancePage() {
                 <Label htmlFor="att-2">Section</Label>
                 <select id="att-2"
                   value={selectedSectionId}
-                  onChange={(e) => setSelectedSectionId(e.target.value)}
+                  onChange={(e) => { if (mayLeave()) setSelectedSectionId(e.target.value); }}
                   disabled={!selectedClassId}
                   className="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm disabled:opacity-50"
                 >
@@ -445,7 +449,7 @@ export default function AttendancePage() {
               type="date"
               value={selectedDate}
               max={localToday()}
-              onChange={(e) => setSelectedDate(e.target.value)}
+              onChange={(e) => { if (e.target.value && mayLeave()) setSelectedDate(e.target.value); }}
             />
           </div>
         </div>
@@ -454,7 +458,7 @@ export default function AttendancePage() {
       {isAdmin && activeRole === "students" && selectedClassId && selectedDate === localToday() && (
         <button type="button" className="text-sm text-indigo-700 hover:underline"
           onClick={() => {
-            if (hasChanges && !confirm("Leave without saving the marks?")) return;
+            if (!mayLeave()) return;
             setSelectedClassId("");
             setSelectedSectionId("");
           }}>
@@ -499,6 +503,7 @@ export default function AttendancePage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 placeholder="Search by name, ID..."
+                aria-label="Search by name or ID"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="pl-10"
@@ -516,6 +521,7 @@ export default function AttendancePage() {
 
           {/* PEOPLE LIST */}
           <div className="space-y-2">
+            {filteredPeople.length === 0 && <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No one matches this search.</p>}
             {filteredPeople.map((person: any) => (
               <PersonRow
                 key={person.id}
@@ -586,11 +592,11 @@ function PersonRow({
       </div>
       <div className="flex items-center gap-1.5">
         {[
-          { s: "present" as const, icon: Check, color: "green" },
-          { s: "absent" as const, icon: X, color: "red" },
-          { s: "late" as const, icon: Clock, color: "yellow" },
-          { s: "leave" as const, icon: UserCheck, color: "blue" },
-        ].map(({ s, icon: Icon, color }) => {
+          { s: "present" as const, label: "Present", icon: Check, color: "green" },
+          { s: "absent" as const, label: "Absent", icon: X, color: "red" },
+          { s: "late" as const, label: "Late", icon: Clock, color: "yellow" },
+          { s: "leave" as const, label: "On leave", icon: UserCheck, color: "blue" },
+        ].map(({ s, label, icon: Icon, color }) => {
           const activeColors: Record<string, string> = {
             green: "bg-green-500 border-green-400 text-white",
             red: "bg-red-500 border-red-400 text-white",
@@ -606,6 +612,10 @@ function PersonRow({
           return (
             <button
               key={s}
+              type="button"
+              aria-label={`${label}: ${fullName}`}
+              title={label}
+              aria-pressed={status === s}
               onClick={() => onMark(s)}
               className={`w-10 h-10 rounded-lg border transition-all flex items-center justify-center
                 ${status === s ? activeColors[color] + " shadow-lg scale-105" : "border-border text-muted-foreground " + hoverColors[color]}`}

@@ -84,7 +84,7 @@ export default function AttendanceReportsPage() {
         [cell(sectionLabel(s)), s.students, s.days, s.present, s.absent, s.excused, s.percentage].join(",")
       ),
     ].join("\n");
-    downloadBlob(new Blob([csv], { type: "text/csv" }), `attendance-report-${dateFrom}-to-${dateTo}.csv`);
+    downloadBlob(new Blob(["\ufeff" + csv], { type: "text/csv" }), `attendance-report-${dateFrom}-to-${dateTo}.csv`);
   };
 
   return (
