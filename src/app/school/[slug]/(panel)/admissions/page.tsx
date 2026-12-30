@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Copy, Loader2, MessageCircle, Phone, Plus, Search, Trash2, UserPlus, X } from "lucide-react";
+import { Copy, Loader2, MessageCircle, Pencil, Phone, Plus, Search, Trash2, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
@@ -107,8 +107,8 @@ export default function AdmissionsPage() {
         ) : null}
       </div>
 
-      {adding && setup ? <AddEnquiry classes={setup.classes} onClose={() => setAdding(false)} onSaved={() => { setAdding(false); load(); }} /> : null}
-      {open && setup ? <EnquiryBox key={open.id} slug={slug} enquiry={open} stages={setup.stages} isAdmin={isAdmin} onClose={() => setOpen(null)} onChanged={(e) => { setOpen(e); load(); }} /> : null}
+      {adding && setup ? <EnquiryForm classes={setup.classes} onClose={() => setAdding(false)} onSaved={() => { setAdding(false); load(); }} /> : null}
+      {open && setup ? <EnquiryBox key={open.id} slug={slug} enquiry={open} classes={setup.classes} stages={setup.stages} isAdmin={isAdmin} onClose={() => setOpen(null)} onChanged={(e) => { setOpen(e); load(); }} /> : null}
     </div>
   );
 }
@@ -161,41 +161,51 @@ function OnlineForm({ slug, setup, isAdmin, onSaved }: { slug: string; setup: Fo
   );
 }
 
-function AddEnquiry({ classes, onClose, onSaved }: { classes: string[]; onClose: () => void; onSaved: () => void }) {
-  const [f, setF] = useState({ source: "walk_in", child_name: "", class_name: "", date_of_birth: "", gender: "", parent_name: "", relation: "father", phone: "", previous_school: "", address: "", message: "", follow_up_on: "" });
+/** Adds an enquiry, or changes the details of `enquiry` (its stage and follow-up date have their own place in EnquiryBox). */
+function EnquiryForm({ classes, enquiry: e, onClose, onSaved }: { classes: string[]; enquiry?: Enquiry; onClose: () => void; onSaved: (e?: Enquiry) => void }) {
+  const [start] = useState({ source: "walk_in", child_name: e?.child_name || "", class_name: e?.class_name || "", date_of_birth: e?.date_of_birth || "", gender: e?.gender || "", parent_name: e?.parent_name || "", relation: e?.relation || "father", phone: e?.phone || "", email: e?.email || "", previous_school: e?.previous_school || "", address: e?.address || "", message: e?.message || "", follow_up_on: "" });
+  const [f, setF] = useState(start);
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const save = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    // Only what was changed is sent: a colleague may have changed something else meanwhile
+    const changed = Object.fromEntries(Object.entries(f).filter(([k, v]) => v !== start[k as keyof typeof f]));
+    if (e && !Object.keys(changed).length) return onClose();
     setBusy(true);
-    try { const r = await api.post("/admissions", f); toast.success(r.data.message); onSaved(); } catch (x) { fail(x, "Could not save the enquiry"); setBusy(false); }
+    try {
+      const r = e ? await api.patch(`/admissions/${e.id}`, { ...changed, note: "Details changed" }) : await api.post("/admissions", f);
+      toast.success(r.data.message); onSaved(e && r.data.data);
+    } catch (x) { fail(x, "Could not save the enquiry"); setBusy(false); }
   };
   return (
-    <Modal title="Add enquiry" onClose={onClose}>
+    <Modal title={e ? `Edit enquiry no. ${e.seq}` : "Add enquiry"} onClose={onClose}>
       <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
         <label className={lab}>Child&apos;s name *<input autoFocus className={input} required minLength={2} maxLength={150} value={f.child_name} onChange={set("child_name")} /></label>
-        <label className={lab}>Class wanted<select className={input} value={f.class_name} onChange={set("class_name")}><option value="">Not sure</option>{classes.map((c) => <option key={c}>{c}</option>)}</select></label>
+        <label className={lab}>Class wanted<select className={input} value={f.class_name} onChange={set("class_name")}><option value="">Not sure</option>{[...new Set([...classes, start.class_name])].filter(Boolean).map((c) => <option key={c}>{c}</option>)}</select></label>
         <label className={lab}>Parent&apos;s name *<input className={input} required minLength={2} maxLength={150} value={f.parent_name} onChange={set("parent_name")} /></label>
         <label className={lab}>Relation<select className={input} value={f.relation} onChange={set("relation")}><option value="father">Father</option><option value="mother">Mother</option><option value="guardian">Guardian</option></select></label>
         <label className={lab}>Mobile number *<input type="tel" className={input} required maxLength={16} value={f.phone} onChange={set("phone")} /></label>
-        <label className={lab}>How did it come?<select className={input} value={f.source} onChange={set("source")}>{Object.entries(SOURCE).filter(([k]) => k !== "online").map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        {e ? <label className={lab}>Email<input type="email" className={input} maxLength={200} value={f.email} onChange={set("email")} /></label>
+          : <label className={lab}>How did it come?<select className={input} value={f.source} onChange={set("source")}>{Object.entries(SOURCE).filter(([k]) => k !== "online").map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>}
         <label className={lab}>Date of birth<input type="date" className={input} value={f.date_of_birth} onChange={set("date_of_birth")} /></label>
         <label className={lab}>Gender<select className={input} value={f.gender} onChange={set("gender")}><option value="">Select</option><option value="male">Boy</option><option value="female">Girl</option><option value="other">Other</option></select></label>
         <label className={lab}>Present school<input className={input} maxLength={200} value={f.previous_school} onChange={set("previous_school")} /></label>
-        <label className={lab}>Follow up on<input type="date" className={input} value={f.follow_up_on} onChange={set("follow_up_on")} /></label>
+        {e ? null : <label className={lab}>Follow up on<input type="date" className={input} value={f.follow_up_on} onChange={set("follow_up_on")} /></label>}
         <label className={`${lab} sm:col-span-2`}>Address<input className={input} maxLength={300} value={f.address} onChange={set("address")} /></label>
         <label className={`${lab} sm:col-span-2`}>Remarks<input className={input} maxLength={500} value={f.message} onChange={set("message")} /></label>
-        <div className="flex gap-2 sm:col-span-2"><button className={primary} disabled={busy}>Save enquiry</button><button type="button" className={secondary} onClick={onClose}>Cancel</button></div>
+        <div className="flex gap-2 sm:col-span-2"><button className={primary} disabled={busy}>{e ? "Save changes" : "Save enquiry"}</button><button type="button" className={secondary} onClick={onClose}>Cancel</button></div>
       </form>
     </Modal>
   );
 }
 
-function EnquiryBox({ slug, enquiry: e, stages, isAdmin, onClose, onChanged }: { slug: string; enquiry: Enquiry; stages: Record<string, string>; isAdmin: boolean; onClose: () => void; onChanged: (e: Enquiry | null) => void }) {
+function EnquiryBox({ slug, enquiry: e, stages, classes, isAdmin, onClose, onChanged }: { slug: string; enquiry: Enquiry; stages: Record<string, string>; classes: string[]; isAdmin: boolean; onClose: () => void; onChanged: (e: Enquiry | null) => void }) {
   const router = useRouter();
   const [f, setF] = useState({ status: e.status, follow_up_on: e.follow_up_on || "", note: "" });
   const [busy, setBusy] = useState(false);
   const [sure, setSure] = useState(false);
+  const [editing, setEditing] = useState(false);
   const facts: [string, string][] = [["Class wanted", e.class_name], ["Session", e.session], ["Date of birth", day(e.date_of_birth)], ["Gender", { male: "Boy", female: "Girl", other: "Other" }[e.gender] || ""],
     [e.relation === "mother" ? "Mother" : e.relation === "guardian" ? "Guardian" : "Father", e.parent_name], ["Email", e.email], ["Present school", e.previous_school], ["Address", e.address], ["Message", e.message], ["Came from", SOURCE[e.source]], ["Received", day(e.created_at)]];
   const save = async () => {
@@ -210,6 +220,14 @@ function EnquiryBox({ slug, enquiry: e, stages, isAdmin, onClose, onChanged }: {
     setBusy(true);
     try { await api.delete(`/admissions/${e.id}`); toast.success("Enquiry deleted"); onChanged(null); } catch (x) { fail(x, "Could not delete"); setBusy(false); }
   };
+  const edited = (x?: Enquiry) => {
+    setEditing(false);
+    if (!x) return;
+    // A stage or date a colleague set meanwhile shows here too, unless this one was already changed by hand
+    setF((p) => ({ ...p, status: p.status === e.status ? x.status : p.status, follow_up_on: p.follow_up_on === (e.follow_up_on || "") ? x.follow_up_on || "" : p.follow_up_on }));
+    onChanged(x);
+  };
+  if (editing) return <EnquiryForm classes={classes} enquiry={e} onClose={() => setEditing(false)} onSaved={edited} />;
   return (
     <Modal title={`${e.child_name} · No. ${e.seq}`} onClose={onClose}>
       <div className="flex flex-wrap gap-2">
@@ -217,6 +235,7 @@ function EnquiryBox({ slug, enquiry: e, stages, isAdmin, onClose, onChanged }: {
         <a className={secondary} target="_blank" rel="noopener noreferrer" href={`https://wa.me/91${e.phone}`}><MessageCircle className="w-4 h-4" />WhatsApp</a>
         {e.status === "admitted" ? (e.student_id ? <button type="button" className={primary} onClick={() => router.push(`/school/${slug}/students/${e.student_id}`)}>Open student</button> : null)
           : isAdmin ? <button type="button" className={primary} onClick={() => router.push(`/school/${slug}/students/new?enquiry=${e.id}`)}><UserPlus className="w-4 h-4" />Admit</button> : null}
+        {e.status !== "admitted" ? <button type="button" className={secondary} onClick={() => setEditing(true)}><Pencil className="w-4 h-4" />Edit</button> : null}
       </div>
       <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         {facts.filter(([, v]) => v).map(([k, v]) => <div key={k} className="flex gap-2"><dt className="shrink-0 text-slate-500">{k}</dt><dd className="min-w-0 break-words font-medium text-slate-900">{v}</dd></div>)}
