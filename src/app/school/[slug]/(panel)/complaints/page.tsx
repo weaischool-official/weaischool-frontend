@@ -204,13 +204,16 @@ export default function ComplaintsPage() {
     }
   };
 
+  const [failed, setFailed] = useState(false);
   const load = async () => {
     try {
       setLoading(true);
       const res = await api.get("/complaints/", { params: filter ? { status: filter } : {} });
       setItems(res.data?.data || []);
+      setFailed(false);
     } catch {
-      toast.error("Failed to load complaints");
+      setItems([]);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -283,6 +286,11 @@ export default function ComplaintsPage() {
         <div className="flex justify-center py-24">
           <div className="h-9 w-9 animate-spin rounded-full border-2 border-indigo-500/30 border-t-indigo-500" />
         </div>
+      ) : failed ? (
+        <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-6 py-12 text-center text-sm text-red-700">
+          <p>Could not load the complaints.</p>
+          <button type="button" onClick={load} className="mt-3 rounded-xl border border-red-200 bg-white px-4 py-2 font-semibold hover:bg-red-50">Try again</button>
+        </div>
       ) : items.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white px-6 py-20 text-center">
           <h3 className="text-lg font-semibold text-foreground">No complaints</h3>
@@ -307,8 +315,8 @@ export default function ComplaintsPage() {
                   onSaved={(x) => { setItems((list) => list.map((y) => (y.id === c.id ? { ...y, ...x } : y))); setEditing(""); }} />
               ) : (
                 <>
-                  <h3 className="text-base font-bold text-foreground">{c.subject}</h3>
-                  <p className="text-sm text-slate-700 mt-1 whitespace-pre-wrap">{c.body}</p>
+                  <h3 className="text-base font-bold text-foreground wrap-anywhere">{c.subject}</h3>
+                  <p className="text-sm text-slate-700 mt-1 whitespace-pre-wrap wrap-anywhere">{c.body}</p>
                 </>
               )}
               <p className="text-xs text-slate-500 mt-2">
@@ -325,7 +333,7 @@ export default function ComplaintsPage() {
               {c.admin_reply ? (
                 <div className="mt-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-3">
                   <p className="text-[11px] font-semibold text-emerald-700 uppercase">{c.by_office ? "What was done" : "Your reply"} · {fmt(c.replied_at)}</p>
-                  <p className="text-sm text-slate-800 mt-1 whitespace-pre-wrap">{c.admin_reply}</p>
+                  <p className="text-sm text-slate-800 mt-1 whitespace-pre-wrap wrap-anywhere">{c.admin_reply}</p>
                 </div>
               ) : null}
 

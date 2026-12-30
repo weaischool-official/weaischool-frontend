@@ -37,7 +37,7 @@ export default function MessagesPage() {
   const [page, setPage] = useState(1);
 
   const loadLog = useCallback(() => {
-    api.get("/messages", { params: { page } }).then((r) => setLog(r.data.data)).catch((e) => toast.error(errText(e, "Could not load the messages")));
+    api.get("/messages", { params: { page } }).then((r) => setLog(r.data.data)).catch((e) => setFailed(errText(e, "Could not load the messages. Refresh the page.")));
   }, [page]);
   useEffect(loadLog, [loadLog]);
   useEffect(() => {

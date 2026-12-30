@@ -64,9 +64,12 @@ export default function NoticesPage() {
 
   const [notices, setNotices] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [pages, setPages] = useState({ shown: 1, all: 1 }); // the server gives 30 at a time
+  const [full, setFull] = useState<string[]>([]); // notices opened to read the whole text
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const box = useModal(() => { if (!submitting) setIsModalOpen(false); }, isModalOpen);
+  const box = useModal(() => close(), isModalOpen);
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -102,14 +105,17 @@ export default function NoticesPage() {
     }
   };
 
-  const fetchNotices = async () => {
+  const fetchNotices = async (page = 1) => {
     try {
-      setLoading(true);
-      const res = await api.get("/notices/");
-      setNotices(res.data?.items || []);
-    } catch (error) {
-      console.error("Failed to fetch notices:", error);
-      toast.error("Failed to load notices");
+      if (page === 1) setLoading(true);
+      const res = await api.get("/notices/", { params: { page } });
+      const items: Notice[] = res.data?.items || [];
+      setNotices((old) => (page === 1 ? items : [...old, ...items.filter((n) => !old.some((o) => o.id === n.id))]));
+      setPages({ shown: page, all: res.data?.total_pages || 1 });
+      setFailed(false);
+    } catch {
+      if (page === 1) setFailed(true);
+      toast.error("Could not load the notices");
     } finally {
       setLoading(false);
     }
@@ -118,6 +124,13 @@ export default function NoticesPage() {
   useEffect(() => {
     fetchNotices();
   }, [slug]);
+
+  const close = () => {
+    if (submitting) return;
+    const typed = editing ? title !== editing.title || content !== editing.content : title.trim() || content.trim() || files.length;
+    if (typed && !confirm("This message is not sent yet. Close and lose it?")) return;
+    setIsModalOpen(false);
+  };
 
   const openForm = (n?: Notice) => {
     setEditing(n || null);
@@ -193,7 +206,7 @@ export default function NoticesPage() {
         ...(later(day) ? { publish_date: day } : {}),
       });
 
-      toast.success(editing ? "Notice corrected." : later(day) ? `Saved. It goes out on ${niceDay(day)}.` : "Notice broadcasted successfully!");
+      toast.success(editing ? "Notice corrected." : later(day) ? `Saved. It goes out on ${niceDay(day)}.` : "Notice sent.");
       setIsModalOpen(false);
       await fetchNotices();
     } catch (error: any) {
@@ -266,6 +279,11 @@ export default function NoticesPage() {
         <div className="flex justify-center py-24">
           <div className="h-9 w-9 animate-spin rounded-full border-2 border-indigo-500/30 border-t-indigo-500" />
         </div>
+      ) : failed ? (
+        <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-6 py-12 text-center text-sm text-red-700">
+          <p>Could not load the notices.</p>
+          <button type="button" onClick={() => fetchNotices()} className="mt-3 rounded-xl border border-red-200 bg-white px-4 py-2 font-semibold hover:bg-red-50">Try again</button>
+        </div>
       ) : notices.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white backdrop-blur-sm px-6 py-20 text-center">
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20">
@@ -306,12 +324,18 @@ export default function NoticesPage() {
                 </span>
               </div>
 
-              <h3 className="text-base font-bold text-foreground leading-snug line-clamp-2 mb-2 group-hover:text-indigo-700 transition-colors">
+              <h3 className="text-base font-bold text-foreground leading-snug line-clamp-2 wrap-anywhere mb-2 group-hover:text-indigo-700 transition-colors">
                 {notice.title}
               </h3>
-              <p className="text-sm text-slate-500 leading-relaxed line-clamp-3 flex-1 mb-5">
+              <p className={`text-sm text-slate-500 leading-relaxed whitespace-pre-line wrap-anywhere flex-1 mb-5 ${full.includes(notice.id) ? "" : "line-clamp-3"}`}>
                 {notice.content}
               </p>
+              {(notice.content.length > 120 || notice.content.split("\n").length > 3) && (
+                <button type="button" aria-expanded={full.includes(notice.id)} className="-mt-3 mb-4 self-start text-sm font-medium text-indigo-700 hover:underline"
+                  onClick={() => setFull((x) => (x.includes(notice.id) ? x.filter((i) => i !== notice.id) : [...x, notice.id]))}>
+                  {full.includes(notice.id) ? "Show less" : "Read all"}
+                </button>
+              )}
               {notice.attachments?.length > 0 && (
                 <ul className="mb-4 space-y-1.5">
                   {notice.attachments.map((a) => (
@@ -352,13 +376,18 @@ export default function NoticesPage() {
           ))}
         </div>
       )}
+      {!loading && !failed && pages.shown < pages.all && (
+        <div className="mt-6 text-center">
+          <button type="button" onClick={() => fetchNotices(pages.shown + 1)} className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Show older notices</button>
+        </div>
+      )}
 
       {/* Modal */}
       {isModalOpen && (
         <div ref={box} role="dialog" aria-modal="true" aria-label="Message" className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
           <div
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-            onClick={() => !submitting && setIsModalOpen(false)}
+            onClick={close}
           />
           <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-black/50">
             {/* Header */}
@@ -376,7 +405,7 @@ export default function NoticesPage() {
                 type="button"
                 aria-label="Close"
                 disabled={submitting}
-                onClick={() => setIsModalOpen(false)}
+                onClick={close}
                 className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-foreground transition-colors"
               >
                 <X className="h-5 w-5" />
@@ -391,6 +420,7 @@ export default function NoticesPage() {
                       Message Type
                     </label>
                     <select
+                      aria-label="Message type"
                       value={noticeType}
                       onChange={(e) => setNoticeType(e.target.value)}
                       className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-foreground outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
@@ -406,6 +436,7 @@ export default function NoticesPage() {
                       Send To
                     </label>
                     <select
+                      aria-label="Send to"
                       value={audience}
                       onChange={(e) => setAudience(e.target.value)}
                       className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-foreground outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30"
@@ -454,6 +485,7 @@ export default function NoticesPage() {
                   <input
                     type="text"
                     required
+                    aria-label="Title"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g. Staff meeting tomorrow at 9 AM"
@@ -468,6 +500,7 @@ export default function NoticesPage() {
                   <textarea
                     required
                     rows={5}
+                    aria-label="Detailed message"
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
                     readOnly={writing}
@@ -533,7 +566,7 @@ export default function NoticesPage() {
                 <button
                   type="button"
                   disabled={submitting}
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={close}
                   className="rounded-xl border border-slate-200 bg-transparent px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
                 >
                   Cancel
