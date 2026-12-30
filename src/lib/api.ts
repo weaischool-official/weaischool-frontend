@@ -346,6 +346,9 @@ export const authApi = {
     api.post("/auth/change-password", { current_password, new_password }),
 
   // Forgot password: email code, then a new password
+  /** Sign-in page: the school at this address; name null = there is none */
+  schoolAt: (slug: string) => api.get<{ name: string | null }>("/auth/school", { params: { slug } }),
+
   forgotPassword: (email: string, tenant_slug?: string) =>
     api.post("/auth/forgot-password", { email, ...(tenant_slug ? { tenant_slug } : {}) }),
   resendResetCode: (challenge_id: string) => api.post("/auth/forgot-password/resend", { challenge_id }),

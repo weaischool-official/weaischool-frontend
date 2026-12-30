@@ -2,14 +2,14 @@
 
 import { PasswordInput } from "@/components/ui/password-input";
 import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams, useRouter } from "next/navigation";
 import { School, Lock, Mail, Loader2, KeyRound, Briefcase } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuthStore } from "@/store/authStore";
 import { authApi } from "@/lib/api";
-import { startSchoolPanel, wakeServer } from "@/lib/panelQueries";
+import { startSchoolPanel } from "@/lib/panelQueries";
 import ForgotPassword from "@/components/auth/ForgotPassword";
 import LoginShell from "@/components/auth/LoginShell";
 import { toast } from "sonner";
@@ -30,8 +30,11 @@ export default function SchoolLoginPage() {
   const [kind, setKind] = useState<"admin" | "management">("admin");
   const ROLE = { admin: "SCHOOL_ADMIN", management: "NON_TEACHING_STAFF" } as const;
 
+  // Asked at once, so it also wakes a sleeping server. The form stays until the server says there is no such school.
+  const { data: school } = useQuery({ queryKey: ["school-at", slug], queryFn: () => authApi.schoolAt(slug).then((r) => r.data) });
+  const missing = school?.name === null;
+
   useEffect(() => {
-    wakeServer();
     router.prefetch(`/school/${slug}/dashboard`);
   }, [router, slug]);
 
@@ -111,14 +114,18 @@ export default function SchoolLoginPage() {
 
   return (
     <LoginShell
-      flip={(kind === "management") !== forgot}
-      name={slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}
-      title={forgot ? "Forgot password" : "Welcome back"}
-      sub={forgot ? "Get back into your school" : kind === "admin" ? "Sign in to run your school" : "Sign in to your office work"}
+      flip={!missing && (kind === "management") !== forgot}
+      name={missing ? "WeAISchool Tec" : school?.name || slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}
+      title={missing ? "No such school" : forgot ? "Forgot password" : "Welcome back"}
+      sub={missing ? "There is no school at this address" : forgot ? "Get back into your school" : kind === "admin" ? "Sign in to run your school" : "Sign in to your office work"}
       wrong={wrong}
       footer={<>Powered by WeAISchool Tec · <a href="/privacy" className="underline">Privacy Policy</a></>}
     >
-          {forgot ? (
+          {missing ? (
+            <p role="alert" className="text-sm text-slate-700">
+              Check the link for a spelling mistake, or ask your school for its sign-in link.
+            </p>
+          ) : forgot ? (
             <ForgotPassword slug={slug} onDone={() => setForgot(false)} />
           ) : (<>
           <div role="tablist" aria-label="Sign in as" className="grid grid-cols-2 gap-1 p-1 mb-5 bg-slate-100 rounded-xl">
