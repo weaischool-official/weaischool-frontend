@@ -48,7 +48,7 @@ const STATUS: Record<string, string> = {
   cancelled: "bg-slate-100 text-slate-500 ring-slate-200",
 };
 
-const rupees = (n: number) => (n < 0 ? "−₹" : "₹") + Math.abs(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+const rupees = (n: number) => (n < 0 ? "−₹" : "₹") + Math.abs(n || 0).toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const off = (c: Concession) => (c.is_percent ? `${c.value}%` : `${rupees(c.value)} per due`);
 const niceDate = (d?: string | null) => (d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
 const todayISO = () => {
@@ -442,7 +442,7 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <label className="text-sm text-slate-700 font-medium space-y-1.5">Amount received
-              <input className={`${input} w-full`} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))} />
+              <input className={`${input} w-full`} inputMode="decimal" value={amount} onChange={(e) => setAmount(money(e.target.value))} />
             </label>
             <label className="text-sm text-slate-700 font-medium space-y-1.5">Mode
               <select className={`${input} w-full`} value={mode} onChange={(e) => setMode(e.target.value)}>
@@ -602,7 +602,7 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
 
 const KINDS = ["Sibling", "RTE", "Staff child", "Merit", "Other"];
 const field = "text-sm text-slate-700 font-medium space-y-1.5";
-const money = (v: string) => v.replace(/[^0-9.]/g, "");
+const money = (v: string) => v.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1"); // one dot only
 
 function ConcessionBox({ list, setup, isAdmin, busy, onAdd, onEnd }: {
   list: Concession[]; setup: Setup | null; isAdmin: boolean; busy: boolean; onAdd: (body: object) => void; onEnd: (c: Concession) => void;
@@ -863,7 +863,7 @@ function DayBookTab({ onOpenReceipt }: { onOpenReceipt: (no: string) => void }) 
                   <td className={`px-4 py-3 font-medium ${r.cancelled ? "line-through text-slate-400" : "text-indigo-700"}`}>{r.receipt_no}</td>
                   <td className="px-4 py-3 text-slate-600">{niceDate(r.paid_on)}</td>
                   <td className="px-4 py-3 text-slate-900">{r.student_name} <span className="text-slate-500">· {r.class_name}{r.section_name ? `-${r.section_name}` : ""}</span></td>
-                  <td className="px-4 py-3 text-slate-600">{MODE[r.mode] || r.mode}{r.reference ? ` · ${r.reference}` : ""}</td>
+                  <td className="px-4 py-3 text-slate-600">{MODE[r.mode] || r.mode}{r.reference ? ` · ${r.reference}` : ""}{r.cancelled ? " · cancelled" : ""}</td>
                   <td className="px-4 py-3 text-slate-600">{r.collected_by || "—"}</td>
                   <td className={`px-4 py-3 text-right font-semibold ${r.cancelled ? "line-through text-slate-400" : r.amount < 0 ? "text-red-700" : "text-slate-900"}`}>{rupees(r.amount)}</td>
                 </tr>
@@ -954,7 +954,7 @@ function SetupTab({ setup, reload }: { setup: Setup | null; reload: () => void }
             <option value="">Choose fee type</option>
             {setup.heads.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
           </select>
-          <label className="text-sm text-slate-700 font-medium space-y-1.5">Amount ₹<input className={`${input} w-full`} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))} /></label>
+          <label className="text-sm text-slate-700 font-medium space-y-1.5">Amount ₹<input className={`${input} w-full`} inputMode="decimal" value={amount} onChange={(e) => setAmount(money(e.target.value))} /></label>
           <label className="text-sm text-slate-700 font-medium space-y-1.5">Due day (1-28)<input className={`${input} w-full`} inputMode="numeric" value={dueDay} onChange={(e) => setDueDay(e.target.value.replace(/[^0-9]/g, ""))} /></label>
           <label className="flex items-center gap-2 text-sm text-slate-700 sm:col-span-2"><input type="checkbox" className="w-4 h-4 accent-indigo-600" checked={fixDues} onChange={(e) => setFixDues(e.target.checked)} />Also change unpaid dues after today to this amount</label>
           <button type="button" className={`${btnPrimary} self-end`} disabled={!amtHead || !amtClasses.length || !amount || busy === "amt"}
@@ -1019,7 +1019,7 @@ function SetupTab({ setup, reload }: { setup: Setup | null; reload: () => void }
               onClick={() => {
                 const who = genClasses.length ? `${genClasses.length} class(es)` : "ALL classes";
                 const what = genHeads.length ? `${genHeads.length} fee type(s)` : "all fee types";
-                if (!confirm(`Create dues for ${who}, ${what}, ${whole ? `every month from ${first} to the end of the session` : `due ${genDate}`}?`)) return;
+                if (!confirm(`Create dues for ${who}, ${what}, ${whole ? `every month from ${new Date(first + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })} to the end of the session` : `due ${niceDate(genDate)}`}?`)) return;
                 run("gen", async () => (await api.post("/fees/generate", { ...(whole ? { whole_year: true, from_month: first } : { due_date: genDate, label: genLabel }), class_ids: genClasses, fee_head_ids: genHeads })).data.message);
               }}>
               {busy === "gen" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
@@ -1308,8 +1308,8 @@ function OldBalances() {
         note={(c) => `Total old balance: ${rupees(c.total || 0)}`}
         extra={<label className="text-sm text-slate-700 font-medium">Due date<input type="date" className={`${input} w-full mt-1.5`} value={due} onChange={(e) => setDue(e.target.value)} /></label>}
         body={{ due_date: due }}
-        save={(c) => `Add ${rupees(c.total || 0)} for ${c.rows.length} students`}
-        onSaved={(n) => toast.success(`Old balance added for ${n} students`)}
+        save={(c) => `Add ${rupees(c.total || 0)} for ${c.rows.length} student${c.rows.length === 1 ? "" : "s"}`}
+        onSaved={(n) => toast.success(`Old balance added for ${n} student${n === 1 ? "" : "s"}`)}
       />
     </details>
   );

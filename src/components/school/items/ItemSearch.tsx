@@ -7,7 +7,7 @@ import { Search, X } from "lucide-react";
 export interface PickItem { id: string; name: string; class_name: string; category?: string; sale_price: number; stock: number }
 
 const input = "h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500";
-const rupees = (n: number) => "₹" + (n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+const rupees = (n: number) => "₹" + (n || 0).toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 export const itemLabel = (i: PickItem) => i.name + (i.class_name ? ` (${i.class_name})` : "");
 
 export default function ItemSearch({ items, value, onPick, sell, ariaLabel = "Search item" }: {

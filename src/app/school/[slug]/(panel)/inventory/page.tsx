@@ -19,7 +19,7 @@ const MODE: Record<string, string> = { cash: "Cash", upi: "UPI", cheque: "Cheque
 const KIND: Record<string, string> = { purchase: "Bought", opening: "Opening stock", used: "Used in school", damaged: "Damaged / lost", count: "Stock count", sale: "Sold", return: "Returned", cancel: "Cancelled" };
 const ADMIN = ["SUPER_ADMIN", "SCHOOL_ADMIN"];
 
-const rupees = (n: number) => "₹" + (n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+const rupees = (n: number) => "₹" + (n || 0).toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const niceDate = (d?: string | null) => (d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
 const todayISO = () => {
   const d = new Date();

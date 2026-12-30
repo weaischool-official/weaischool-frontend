@@ -14,7 +14,7 @@ const btnPrimary = "inline-flex items-center justify-center gap-2 h-10 rounded-l
 const btnSecondary = "inline-flex items-center justify-center gap-2 h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-4 text-sm font-medium text-slate-700 disabled:opacity-50";
 const card = "bg-white border border-slate-200 rounded-xl shadow-sm";
 const field = "block text-sm text-slate-700 font-medium space-y-1.5";
-const rupees = (n: number) => "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+const rupees = (n: number) => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const when = (d: string) => new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 const STATUS: Record<string, [string, string]> = {
   created: ["Not paid yet", "bg-amber-50 text-amber-800 ring-amber-200"],

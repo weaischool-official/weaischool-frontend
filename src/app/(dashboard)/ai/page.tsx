@@ -21,7 +21,7 @@ interface Overview {
 }
 
 const card = "rounded-xl border border-slate-200 bg-white p-5";
-const inr = (n: number) => "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+const inr = (n: number) => "₹" + n.toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
 function SchoolRow({ s, rate, onSaved }: { s: Row; rate: number; onSaved: () => void }) {

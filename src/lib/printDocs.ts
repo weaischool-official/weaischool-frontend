@@ -27,7 +27,7 @@ export interface CertStudent {
 export interface Paper { w: number; h: number; perPage: 1 | 2 | 4 }
 
 export const MODE: Record<string, string> = { cash: "Cash", upi: "UPI", cheque: "Cheque", bank_transfer: "Bank transfer", dd: "Demand draft", online: "Online" };
-export const rupees = (n: number) => "₹" + (n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+export const rupees = (n: number) => "₹" + (n || 0).toLocaleString("en-IN", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 export const niceDate = (d: string) => (d ? d.split("-").reverse().join("-") : "");
 export const classOf = (s: { class_name: string; section_name: string }) => s.class_name + (s.section_name ? `-${s.section_name}` : "");
 
