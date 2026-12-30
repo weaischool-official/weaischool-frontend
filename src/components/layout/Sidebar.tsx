@@ -80,7 +80,12 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
   const router = useRouter();
   const { logout } = useAuthStore();
   const { data: sections } = useSaSections();
-  const health = useQuery({ queryKey: ["backend-health"], queryFn: () => healthApi.check().then((r) => r.data), refetchInterval: 60000, retry: 1 });
+  // One lost answer (server restarting, internet gone for a moment) must not leave the light red: ask again every 5 seconds
+  // until it answers, and at once when the person comes back to this tab (a hidden tab does not ask).
+  const health = useQuery({
+    queryKey: ["backend-health"], queryFn: () => healthApi.check().then((r) => r.data), retry: 2, staleTime: 0,
+    refetchInterval: (q) => (q.state.status === "error" ? 5_000 : 60_000), refetchOnWindowFocus: true,
+  });
 
   const handleSuperAdminLogout = async () => {
     try {
@@ -152,7 +157,7 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
       <div className="p-3 border-t border-white/10 space-y-1">
         <div className="flex items-center gap-2.5 px-3 py-2 text-xs text-slate-400">
           <span className={`w-2 h-2 rounded-full ring-4 ${health.isError ? "bg-rose-400 ring-rose-400/20" : health.isSuccess ? "bg-emerald-400 ring-emerald-400/20" : "bg-slate-400 ring-slate-400/20"}`} aria-hidden="true" />
-          {health.isError ? "Backend not answering" : health.isSuccess ? "Backend online" : "Checking backend…"}
+          {health.isError ? "Not answering, trying again…" : health.isSuccess ? "Backend online" : "Checking backend…"}
         </div>
         <button
           type="button"
