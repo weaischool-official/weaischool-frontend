@@ -12,8 +12,9 @@ import { platformApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { LoadError } from "@/components/shared/LoadError";
 import { StatCard } from "@/components/shared/StatCard";
-import { formatIndianNumber } from "@/lib/utils";
+import { formatCurrency, formatIndianNumber } from "@/lib/utils";
 import { Figures } from "@/components/shared/Figures";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -24,7 +25,7 @@ type Tab = (typeof TABS)[number];
 
 /* ── small helpers ────────────────────────────────────────── */
 
-const rs = (n: number | null | undefined) => `₹${formatIndianNumber(Math.round((n ?? 0) * 100) / 100)}`;
+const rs = (n: number | null | undefined) => formatCurrency(Math.round((n ?? 0) * 100) / 100);
 const iso = (d: Date) => d.toLocaleDateString("en-CA"); // local YYYY-MM-DD
 const today = () => iso(new Date());
 const thisMonth = () => today().slice(0, 7);
@@ -38,7 +39,10 @@ const monthRange = (m: string) => {
 };
 const addDays = (s: string, n: number) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
 const addCycle = (s: string, cycle: string) => {
-  const d = parse(s); d.setMonth(d.getMonth() + (cycle === "monthly" ? 1 : 12)); d.setDate(d.getDate() - 1); return iso(d);
+  const d = parse(s), end = new Date(d.getFullYear(), d.getMonth() + (cycle === "monthly" ? 1 : 12), d.getDate());
+  if (end.getDate() === d.getDate()) end.setDate(end.getDate() - 1);
+  else end.setDate(0); // 31 Jan + 1 month: the last day of February, not 2 March
+  return iso(end);
 };
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase().replaceAll("_", " ") : "");
@@ -123,7 +127,7 @@ function CancelModal({ what, onClose, onConfirm, saving }: {
   const [reason, setReason] = useState("");
   return (
     <Modal title={`Cancel ${what ?? ""}`} desc="It stays in the list, struck through, with your reason. Totals leave it out."
-      open={!!what} onClose={() => { setReason(""); onClose(); }} onSave={() => { onConfirm(reason.trim()); setReason(""); }}
+      open={!!what} onClose={onClose} onSave={() => onConfirm(reason.trim())}
       saving={saving} ok={reason.trim().length >= 3} saveText="Cancel it">
       <Field text="Reason" hint="At least 3 letters, e.g. typed twice" full>
         <Input autoFocus value={reason} onChange={(e) => setReason(e.target.value)} className="h-9" />
@@ -171,7 +175,7 @@ function Finance() {
         )}
       </div>
 
-      <div className="flex gap-1 border-b border-slate-200 overflow-x-auto overflow-y-hidden" role="tablist">
+      <div className="flex gap-1 border-b border-slate-200 overflow-x-auto overflow-y-hidden [scrollbar-width:none]" role="tablist">
         {TABS.map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => { setTab(t); setPayFor(null); }}
             className={`px-4 py-2 text-sm whitespace-nowrap border-b-2 -mb-px ${tab === t ? "border-indigo-600 text-indigo-700 font-medium" : "border-transparent text-slate-600 hover:text-slate-900"}`}>
@@ -193,11 +197,12 @@ function Finance() {
 /* ── Overview ─────────────────────────────────────────────── */
 
 function Overview({ month, onRecord, goSchools }: { month: string; onRecord: (id: string) => void; goSchools: () => void }) {
-  const { data: d, isLoading } = useQuery({
+  const { data: d, isError, refetch } = useQuery({
     queryKey: ["platform-overview", month],
     queryFn: () => platformApi.overview(month).then((r) => r.data),
   });
-  if (isLoading || !d) return <Loading />;
+  if (isError && !d) return <LoadError onRetry={refetch} />;
+  if (!d) return <Loading />;
   const unpaid = d.dues.filter((x: Any) => x.unpaid);
   const overdue = d.dues.filter((x: Any) => !x.unpaid && x.days_left < 0);
   const soon = d.dues.filter((x: Any) => !x.unpaid && x.days_left >= 0);
@@ -207,7 +212,7 @@ function Overview({ month, onRecord, goSchools }: { month: string; onRecord: (id
     <div className="space-y-6">
       <section className="space-y-3">
         <h2 className="text-sm font-medium text-slate-500">{monthLabel(month)}</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <StatCard title="Received from schools" value={rs(d.received)} icon={Wallet} subtitle={`Since ${fy}: ${rs(d.received_fy)}`} />
           <StatCard title="Expenses" value={rs(d.expenses)} icon={Receipt} subtitle={`Since ${fy}: ${rs(d.expenses_fy)}`} />
           <StatCard title="Profit (cash)" value={rs(d.profit)} icon={TrendingUp}
@@ -219,8 +224,8 @@ function Overview({ month, onRecord, goSchools }: { month: string; onRecord: (id
         </p>
       </section>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard title="Monthly income from plans" value={rs(d.mrr)} icon={Repeat} subtitle={`${rs(d.arr)} a year, from schools not yet ended`} />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <StatCard title="Monthly income from plans" value={rs(d.mrr)} icon={Repeat} subtitle={`${rs(d.arr)} a year, from active schools`} />
         <StatCard title="Schools on a plan" value={String(d.paying_schools)} icon={School}
           subtitle={d.schools_without_plan ? `${plural(d.schools_without_plan, "school")} without a plan` : "Every school has a plan"} />
         <StatCard title="Overdue or due in 30 days" value={String(d.dues.length)} icon={AlertTriangle}
@@ -279,7 +284,7 @@ function Overview({ month, onRecord, goSchools }: { month: string; onRecord: (id
 
 function Schools({ month, onRecord }: { month: string; onRecord: (id: string) => void }) {
   const qc = useQueryClient();
-  const { data, isLoading } = useBilling(month);
+  const { data, isLoading, isError, refetch } = useBilling(month);
   const { data: plans } = useQuery({ queryKey: ["platform-plans"], queryFn: () => platformApi.plans().then((r) => r.data.plans as Any[]) });
   const [edit, setEdit] = useState<Any | null>(null);
   const save = useMutation({
@@ -296,7 +301,10 @@ function Schools({ month, onRecord }: { month: string; onRecord: (id: string) =>
   const rows: Any[] = data ?? [];
   const totalMonth = rows.reduce((a, s) => a + (s.plan_id ? s.monthly_value : 0), 0);
   const totalStudents = rows.reduce((a, s) => a + (s.students ?? 0), 0);
+  const [find, setFind] = useState("");
+  const shown = rows.filter((s) => s.school_name.toLowerCase().includes(find.trim().toLowerCase()));
   const editMonthly = edit ? (edit.students ?? 0) * (Number(edit.rate_per_student) || 0) : 0;
+  if (isError && !data) return <LoadError onRetry={refetch} />;
   return (
     <div className="space-y-4">
       <div className={`${card} p-5 flex flex-wrap items-center justify-between gap-4`}>
@@ -308,10 +316,12 @@ function Schools({ month, onRecord }: { month: string; onRecord: (id: string) =>
       </div>
       <p className="text-xs text-slate-500">Each school pays: active students in the ERP × its rate per student, every month. The count changes as the school adds or removes students.</p>
 
+      {rows.length > 5 && <Input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find a school…" aria-label="Find a school" className="h-9 max-w-sm" />}
       {isLoading && <Loading />}
+      {rows.length > 0 && shown.length === 0 && <p className="text-sm text-slate-500">No school found for &quot;{find}&quot;.</p>}
       {!isLoading && rows.length === 0 && <p className="text-sm text-slate-500">No schools yet.</p>}
       <div className="space-y-3">
-        {rows.map((s) => (
+        {shown.map((s) => (
           <div key={s.tenant_id} className={`${card} p-4`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
@@ -383,7 +393,7 @@ function Schools({ month, onRecord }: { month: string; onRecord: (id: string) =>
 function Payments({ month, payFor }: { month: string; payFor: string | null }) {
   const qc = useQueryClient();
   const range = monthRange(month);
-  const { data, isLoading } = useQuery({ queryKey: ["platform-payments", month], queryFn: () => platformApi.payments(range).then((r) => r.data.payments as Any[]) });
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ["platform-payments", month], queryFn: () => platformApi.payments(range).then((r) => r.data.payments as Any[]) });
   const { data: schools } = useBilling(month);
   const [cancelling, setCancelling] = useState<Any | null>(null);
   const refresh = () => ["platform-payments", "platform-overview", "platform-billing", "god-mode-dashboard"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
@@ -393,8 +403,8 @@ function Payments({ month, payFor }: { month: string; payFor: string | null }) {
     const s = schools?.find((x) => x.tenant_id === tenantId);
     if (!s) return { ...f, tenant_id: tenantId, paid_on: paidOn };
     const from = s.ends_at && s.ends_at >= paidOn ? addDays(s.ends_at, 1) : paidOn;
-    return { ...f, tenant_id: tenantId, paid_on: paidOn, amount: s.price || f.amount, period_from: s.plan_id ? from : f.period_from,
-      period_to: s.plan_id ? addCycle(from, s.billing_cycle) : f.period_to };
+    return { ...f, tenant_id: tenantId, paid_on: paidOn, amount: s.price || (f.tenant_id ? "" : f.amount), // another school: not the last one's amount and dates
+      period_from: s.plan_id ? from : "", period_to: s.plan_id ? addCycle(from, s.billing_cycle) : "" };
   };
   const blank = { tenant_id: "", amount: "", paid_on: today(), mode: "upi", reference: "", period_from: "", period_to: "", note: "" };
   // Opened from "Record payment": the page waits for the school list first.
@@ -413,7 +423,7 @@ function Payments({ month, payFor }: { month: string; payFor: string | null }) {
     onSuccess: (r) => {
       const d = r.data;
       if (d.end_date_moved_back) toast.success("Payment cancelled. School's paid-till date moved back.");
-      else if (d.had_period) toast.warning("Payment cancelled. Check the school's paid-till date on its page; it was not moved back.");
+      else if (d.had_period) toast.warning("Payment cancelled. Its paid-till date was not moved back: check it in the Schools tab.");
       else toast.success("Payment cancelled.");
       setCancelling(null); refresh();
     },
@@ -423,6 +433,7 @@ function Payments({ month, payFor }: { month: string; payFor: string | null }) {
   const total = rows.filter((p) => !p.cancelled).reduce((a, p) => a + p.amount, 0);
   const sel = schools?.find((x) => x.tenant_id === form?.tenant_id);
   const badPeriod = form?.period_from && form?.period_to && form.period_to < form.period_from;
+  if (isError && !data) return <LoadError onRetry={refetch} />;
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -439,8 +450,8 @@ function Payments({ month, payFor }: { month: string; payFor: string | null }) {
             <td className={`${td} whitespace-nowrap`}>{fmtDate(p.paid_on)}</td>
             <td className={td}>{p.mode === "bank" ? "Bank" : p.mode.toUpperCase()}</td>
             <td className={td}>{p.reference}</td>
-            <td className={`${td} whitespace-nowrap text-xs`}>{p.period_from || p.period_to ? `${fmtDate(p.period_from)} – ${fmtDate(p.period_to)}` : "—"}</td>
-            <td className={`${td} text-xs`}>{p.cancelled ? <span className="text-red-700">Cancelled: {p.cancel_reason}</span> : p.note}</td>
+            <td className={`${td} min-w-28 text-xs`}>{p.period_from || p.period_to ? `${fmtDate(p.period_from)} – ${fmtDate(p.period_to)}` : "—"}</td>
+            <td className={`${td} min-w-36 wrap-anywhere text-xs`}>{p.cancelled ? <span className="text-red-700">Cancelled: {p.cancel_reason}</span> : p.note}</td>
             <td className={td}>{!p.cancelled && <Button variant="secondary" onClick={() => setCancelling(p)}>Cancel</Button>}</td>
           </tr>
         ))}
@@ -461,7 +472,7 @@ function Payments({ month, payFor }: { month: string; payFor: string | null }) {
               {" · "}paid till {fmtDate(sel.ends_at)} · <Status s={sel.status} />
             </p>
           )}
-          <Field text="Amount (₹)"><Input type="number" min={1} value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="h-9" /></Field>
+          <Field text="Amount (₹)"><Input type="number" min={1} step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="h-9" /></Field>
           <Field text="Paid on"><Input type="date" max={today()} value={form.paid_on} onChange={(e) => setForm({ ...form, paid_on: e.target.value })} className="h-9" /></Field>
           <Field text="Mode">
             <select className={field} value={form.mode} onChange={(e) => setForm({ ...form, mode: e.target.value })}>
@@ -479,7 +490,7 @@ function Payments({ month, payFor }: { month: string; payFor: string | null }) {
           <Field text="Note" full><Input value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className="h-9" /></Field>
         </>}
       </Modal>
-      <CancelModal what={cancelling?.receipt_no ?? null} onClose={() => setCancelling(null)} onConfirm={(r) => cancel.mutate(r)} saving={cancel.isPending} />
+      <CancelModal key={cancelling?.id ?? ""} what={cancelling?.receipt_no ?? null} onClose={() => setCancelling(null)} onConfirm={(r) => cancel.mutate(r)} saving={cancel.isPending} />
     </div>
   );
 }
@@ -489,7 +500,7 @@ function Payments({ month, payFor }: { month: string; payFor: string | null }) {
 function Expenses({ month }: { month: string }) {
   const qc = useQueryClient();
   const range = monthRange(month);
-  const { data, isLoading } = useQuery({ queryKey: ["platform-expenses", month], queryFn: () => platformApi.expenses(range).then((r) => r.data) });
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ["platform-expenses", month], queryFn: () => platformApi.expenses(range).then((r) => r.data) });
   const { data: schools } = useBilling(month);
   const [form, setForm] = useState<Any | null>(null);
   const [cancelling, setCancelling] = useState<Any | null>(null);
@@ -506,6 +517,7 @@ function Expenses({ month }: { month: string }) {
   });
   const rows: Any[] = data?.expenses ?? [];
   const total = rows.filter((x) => !x.cancelled).reduce((a, x) => a + x.amount, 0);
+  if (isError && !data) return <LoadError onRetry={refetch} />;
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -521,7 +533,7 @@ function Expenses({ month }: { month: string }) {
             <td className={`${td} ${x.cancelled ? "line-through" : "font-medium"}`}>{rs(x.amount)}</td>
             <td className={td}>{x.paid_to || "—"}</td>
             <td className={td}>{x.school_name || "Whole platform"}</td>
-            <td className={`${td} text-xs`}>{x.cancelled ? <span className="text-red-700">Cancelled: {x.cancel_reason}</span> : x.note}</td>
+            <td className={`${td} min-w-36 wrap-anywhere text-xs`}>{x.cancelled ? <span className="text-red-700">Cancelled: {x.cancel_reason}</span> : x.note}</td>
             <td className={td}>{!x.cancelled && <Button variant="secondary" onClick={() => setCancelling(x)}>Cancel</Button>}</td>
           </tr>
         ))}
@@ -535,7 +547,7 @@ function Expenses({ month }: { month: string }) {
               {(data?.categories ?? []).map((c: string) => <option key={c} value={c}>{c}</option>)}
             </select>
           </Field>
-          <Field text="Amount (₹)"><Input type="number" min={1} value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="h-9" /></Field>
+          <Field text="Amount (₹)"><Input type="number" min={1} step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} className="h-9" /></Field>
           <Field text="Date"><Input type="date" max={today()} value={form.spent_on} onChange={(e) => setForm({ ...form, spent_on: e.target.value })} className="h-9" /></Field>
           <Field text="Paid to" hint="e.g. Render, Supabase"><Input value={form.paid_to} onChange={(e) => setForm({ ...form, paid_to: e.target.value })} className="h-9" /></Field>
           <Field text="For" hint="Pick a school only if this cost is for that school; it then lowers its margin." full>
@@ -547,7 +559,7 @@ function Expenses({ month }: { month: string }) {
           <Field text="Note" full><Input value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className="h-9" /></Field>
         </>}
       </Modal>
-      <CancelModal what={cancelling ? `expense of ${rs(cancelling.amount)}` : null} onClose={() => setCancelling(null)} onConfirm={(r) => cancel.mutate(r)} saving={cancel.isPending} />
+      <CancelModal key={cancelling?.id ?? ""} what={cancelling ? `expense of ${rs(cancelling.amount)}` : null} onClose={() => setCancelling(null)} onConfirm={(r) => cancel.mutate(r)} saving={cancel.isPending} />
     </div>
   );
 }
@@ -558,7 +570,7 @@ const emptyPlan = { name: "", tier: "basic", rate_per_student: "", description: 
 
 function Plans() {
   const qc = useQueryClient();
-  const { data: plans, isLoading } = useQuery({ queryKey: ["platform-plans"], queryFn: () => platformApi.plans().then((r) => r.data.plans as Any[]) });
+  const { data: plans, isLoading, isError, refetch } = useQuery({ queryKey: ["platform-plans"], queryFn: () => platformApi.plans().then((r) => r.data.plans as Any[]) });
   const [form, setForm] = useState<Any | null>(null);
   const save = useMutation({
     mutationFn: () => {
@@ -573,6 +585,7 @@ function Plans() {
     },
     onError: (e) => toast.error(errMsg(e)),
   });
+  if (isError && !plans) return <LoadError onRetry={refetch} />;
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3 flex-wrap">

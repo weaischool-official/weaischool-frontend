@@ -20,7 +20,7 @@ const btn = "inline-flex items-center gap-2 rounded-lg border border-slate-200 b
 
 const errMsg = (e: unknown, fallback: string) => {
   const d = (e as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
-  return typeof d === "string" ? d.replace(/^\w+: Value error, /, "") : fallback; // the server's own words, without "phone: Value error,"
+  return typeof d === "string" ? d : fallback; // the server's own words
 };
 
 export default function SchoolProfilePage() {

@@ -2,7 +2,7 @@
 
 // Super Admin: change the email of a school's admin login. A code sent to the new email proves that it works.
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { tenantApi } from "@/lib/api";
 
@@ -10,6 +10,7 @@ const errText = (e: any, fallback: string) => e?.response?.data?.detail || e?.re
 const input = "px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-900";
 
 export default function AdminEmailForm({ schoolId, onDone }: { schoolId: string; onDone: () => void }) {
+  const qc = useQueryClient();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState<{ id: string; email: string } | null>(null);
@@ -22,7 +23,7 @@ export default function AdminEmailForm({ schoolId, onDone }: { schoolId: string;
   });
   const save = useMutation({
     mutationFn: () => tenantApi.changeAdminEmail(schoolId, { email: sent!.email, challenge_id: sent!.id, code }),
-    onSuccess: (r) => { toast.success(`The school admin now signs in with ${r.data.admin_email}`); onDone(); },
+    onSuccess: (r) => { toast.success(`The school admin now signs in with ${r.data.admin_email}`); qc.invalidateQueries({ queryKey: ["school", schoolId] }); onDone(); },
     onError: (e) => toast.error(errText(e, "Could not change the email")),
   });
 

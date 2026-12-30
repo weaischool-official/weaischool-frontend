@@ -30,7 +30,11 @@ import { schoolLoginUrl } from "@/lib/utils";
 import AdminEmailForm from "@/components/superadmin/AdminEmailForm";
 import { BranchLimit } from "@/components/superadmin/BranchLimit";
 import { SchoolModules } from "@/components/superadmin/SchoolModules";
+import { LoadError } from "@/components/shared/LoadError";
 import { Figures } from "@/components/shared/Figures";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const errText = (e: any, fallback: string): string => e?.response?.data?.detail || e?.response?.data?.error?.message || fallback;
 
 export default function SchoolDetailPage() {
   const params = useParams();
@@ -38,7 +42,7 @@ export default function SchoolDetailPage() {
   const queryClient = useQueryClient();
   const schoolId = params.id as string;
 
-  const { data: school, isLoading, isError } = useQuery({
+  const { data: school, isLoading, error, refetch } = useQuery({
     queryKey: ["school", schoolId],
     queryFn: () => tenantApi.get(schoolId).then((r) => r.data),
     enabled: !!schoolId,
@@ -59,45 +63,42 @@ export default function SchoolDetailPage() {
       setNewPw(null);
       toast.success(`New password set for ${d.admin_email}`);
     },
-    onError: (e: any) => toast.error(e?.response?.data?.detail || e?.response?.data?.error?.message || "Could not set the password"),
+    onError: (e) => toast.error(errText(e, "Could not set the password")),
   });
 
   // Suspend mutation
   const suspendMutation = useMutation({
     mutationFn: (reason: string) => tenantApi.suspend(schoolId, reason),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["school", schoolId] });
-      queryClient.invalidateQueries({ queryKey: ["schools"] });
+      queryClient.invalidateQueries(); // every page that counts or lists schools
       toast.success("School suspended! ⛔");
     },
-    onError: () => toast.error("Suspend failed!"),
+    onError: (e) => toast.error(errText(e, "Could not suspend the school")),
   });
 
   // Activate mutation
   const activateMutation = useMutation({
     mutationFn: () => tenantApi.activate(schoolId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["school", schoolId] });
-      queryClient.invalidateQueries({ queryKey: ["schools"] });
+      queryClient.invalidateQueries(); // every page that counts or lists schools
       toast.success("School activated! ✅");
     },
-    onError: () => toast.error("Activate failed!"),
+    onError: (e) => toast.error(errText(e, "Could not activate the school")),
   });
 
   // Delete mutation
   const deleteMutation = useMutation({
     mutationFn: () => tenantApi.delete(schoolId),
     onSuccess: (res: any) => {
-      queryClient.invalidateQueries({ queryKey: ["schools"] });
+      queryClient.invalidateQueries(); // every page that counts or lists schools
       toast.success(res?.data?.message || "School deleted.");
       router.push("/schools");
     },
-    onError: () => toast.error("Delete failed!"),
+    onError: (e) => toast.error(errText(e, "Could not delete the school")),
   });
 
   const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    toast.success("Copied! 📋");
+    navigator.clipboard.writeText(text).then(() => toast.success("Copied! 📋"), () => toast.error("Could not copy. Select the link and copy it by hand."));
   };
 
   if (isLoading) {
@@ -109,7 +110,8 @@ export default function SchoolDetailPage() {
     );
   }
 
-  if (isError || !school) {
+  if (!school && (error as { response?: { status?: number } } | null)?.response?.status !== 404) return <LoadError onRetry={refetch} />;
+  if (!school) {
     return (
       <div className="max-w-2xl mx-auto mt-20 text-center">
         <div className="p-8 bg-red-500/10 border border-red-500/30 rounded-2xl">
@@ -158,7 +160,7 @@ export default function SchoolDetailPage() {
       <div className="bg-white border border-slate-200 rounded-2xl p-6">
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
           {/* Left */}
-          <div className="flex items-start gap-4">
+          <div className="flex items-start gap-4 md:max-w-[45%] md:shrink-0">
             <div className="p-4 bg-indigo-500/10 rounded-2xl">
               <Building2 className="w-8 h-8 text-indigo-700" />
             </div>
@@ -174,7 +176,7 @@ export default function SchoolDetailPage() {
                   Branch of <Link href={`/schools/${school.parent_tenant_id}`} className="font-medium text-indigo-700 hover:underline">{school.parent_name}</Link>
                 </p>
               )}
-              <div className="flex items-center gap-3 mt-3">
+              <div className="flex flex-wrap items-center gap-3 mt-3">
                 <span
                   className={`px-3 py-1 rounded-full text-xs font-semibold border ${
                     statusColors[status] || statusColors.ACTIVE
@@ -394,6 +396,7 @@ export default function SchoolDetailPage() {
                 </code>
                 <button
                   onClick={() => copyToClipboard(schoolUrl)}
+                  aria-label="Copy the school login link"
                   className="p-2 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
                 >
                   <Copy className="w-4 h-4 text-slate-500" />

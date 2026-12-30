@@ -8,6 +8,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, LogOut, Monitor, Smartphone, Trash2, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
 import { membersApi } from "@/lib/api";
+import { LoadError } from "@/components/shared/LoadError";
 import { PasswordInput } from "@/components/ui/password-input";
 import { CodeAccess, CodeAccessSetup } from "./CodeAccess";
 
@@ -35,7 +36,7 @@ const PER_PAGE = 50;
 
 export default function MembersPage() {
   const qc = useQueryClient();
-  const { data, isLoading } = useQuery({ queryKey: ["members"], queryFn: async () => (await membersApi.list()).data });
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ["members"], queryFn: async () => (await membersApi.list()).data });
   const members: Member[] = data?.members ?? [];
   const sections: { key: string; label: string }[] = data?.sections ?? [];
 
@@ -97,6 +98,7 @@ export default function MembersPage() {
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
     if (form.password.length < 8) return toast.error("Password must be at least 8 characters.");
+    if (form.phone.trim() && !/^(\+?91)?[6-9]\d{9}$/.test(form.phone.replace(/[\s-]/g, ""))) return toast.error("Enter a valid 10-digit mobile number.");
     // A changed email needs a new code
     if (!invite || invite.email !== form.email.trim().toLowerCase()) return sendInvite();
     if (!/^\d{6}$/.test(inviteCode)) return toast.error("Enter the 6-digit code the member got by email.");
@@ -185,7 +187,7 @@ export default function MembersPage() {
 
         {isLoading ? (
           <div className="flex justify-center py-24"><Loader2 className="h-8 w-8 animate-spin text-indigo-600" /></div>
-        ) : members.length === 0 ? (
+        ) : isError && !data ? <LoadError onRetry={refetch} /> : members.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center">
             <h3 className="text-lg font-semibold text-foreground">No members yet</h3>
             <p className="mt-2 text-sm text-slate-500">Click Add member to give someone from your team a login.</p>

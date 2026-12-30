@@ -96,7 +96,8 @@ export function formatIndianNumber(num: number): string {
 
 // Currency format (₹4,999)
 export function formatCurrency(amount: number): string {
-  return `₹${formatIndianNumber(amount)}`;
+  const paise = Number.isInteger(amount) ? 0 : 2; // ₹1,200.50, never ₹1,200.5
+  return `${amount < 0 ? "-" : ""}₹${Math.abs(amount).toLocaleString("en-IN", { minimumFractionDigits: paise, maximumFractionDigits: 2 })}`;
 }
 
 // ─── STRING HELPERS ─────────────────────────────────────────

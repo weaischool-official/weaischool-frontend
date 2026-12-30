@@ -152,6 +152,7 @@ function endSessionAndGoToLogin() {
   const school = window.location.pathname.match(/^\/school\/([^/]+)/);
   const target = school ? `/school/${school[1]}/login` : "/login";
   if (!window.location.pathname.startsWith(target)) {
+    sessionStorage.setItem("session_ended", "1"); // providers.tsx says why on the login page
     window.location.href = target;
   }
 }
@@ -160,7 +161,7 @@ type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean; _owner
 
 // Risky Super Admin and school panel actions answer 428 OWNER_CODE_REQUIRED (backend app/utils/owner_code.py).
 // The dashboard registers a box that asks for the code; "" = cancel, "resend" = send a new code.
-export type OwnerCodeAsk = { email_hint?: string; action?: string; is_owner?: boolean; school?: boolean; wrong?: boolean };
+export type OwnerCodeAsk = { email_hint?: string; action?: string; is_owner?: boolean; school?: boolean; wrong?: boolean; resent?: boolean };
 let askOwnerCode: ((ask: OwnerCodeAsk) => Promise<string>) | null = null;
 export const setOwnerCodeAsker = (fn: typeof askOwnerCode) => { askOwnerCode = fn; };
 
@@ -168,8 +169,10 @@ async function withOwnerCode(error: AxiosError, original: RetriableConfig) {
   type Err = { error?: { code?: string; message?: string; details?: Record<string, unknown> } };
   let details = (error.response?.data as Err)?.error?.details || {};
   let wrong = false;
+  let resent = false;
   for (;;) {
-    const code = await askOwnerCode!({ ...(details as OwnerCodeAsk), wrong });
+    const code = await askOwnerCode!({ ...(details as OwnerCodeAsk), wrong, resent });
+    resent = code === "resend";
     const retry = { ...original, _ownerCode: true, headers: original.headers } as RetriableConfig;
     retry.headers.delete?.("X-Owner-Code-Id");
     retry.headers.delete?.("X-Owner-Code");
@@ -193,6 +196,13 @@ async function withOwnerCode(error: AxiosError, original: RetriableConfig) {
   }
 }
 
+/** One 422 field error in plain words: "school_name" + "String should have at least 3 characters" → "School name: must have at least 3 characters" */
+export const fieldError = (e: { field?: string; message?: string }) => {
+  const field = (e.field ?? "").replace(/_/g, " ");
+  const text = (e.message ?? "").replace(/^Value error, /, "").replace(/^(String|Input|Value) should /, "must ");
+  return field ? `${field[0].toUpperCase()}${field.slice(1)}: ${text}` : text;
+};
+
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
@@ -204,8 +214,10 @@ api.interceptors.response.use(
     // Backend errors are {"error": {"message"}}; many pages read `detail`, so give them the real reason.
     const body = error.response?.data as { detail?: unknown; error?: { message?: string; details?: { errors?: { field?: string; message?: string }[] } } } | undefined;
     const first = body?.error?.details?.errors?.[0]; // 422: say which field is wrong
-    if (body && typeof body === "object" && body.detail === undefined && body.error?.message)
-      body.detail = first?.message ? `${first.field ? first.field + ": " : ""}${first.message}` : body.error.message;
+    if (body && typeof body === "object" && body.detail === undefined && body.error?.message) {
+      if (first?.message) body.error.message = fieldError(first); // instead of "Request validation failed"
+      body.detail = body.error.message;
+    }
 
     const errCode = (error.response?.data as { error?: { code?: string } })?.error?.code;
     if (errCode === "OWNER_CODE_REQUIRED" && original && !original._ownerCode && askOwnerCode) {
@@ -246,12 +258,14 @@ export async function authFetch(input: string, init: RequestInit = {}): Promise<
   let res = await authFetchOnce(input, init);
   // Same approval-code box as withOwnerCode above, for pages that use fetch
   let details: Record<string, unknown> = {};
+  let resent = false;
   while (askOwnerCode && (res.status === 428 || res.status === 400)) {
     const body = await res.clone().json().catch(() => null);
     const wrong = body?.error?.code === "OWNER_CODE_WRONG";
     if (!wrong && body?.error?.code !== "OWNER_CODE_REQUIRED") return res;
     if (!wrong) details = body.error.details || {};
-    const code = await askOwnerCode({ ...(details as OwnerCodeAsk), wrong });
+    const code = await askOwnerCode({ ...(details as OwnerCodeAsk), wrong, resent });
+    resent = code === "resend";
     if (!code) {
       body.error.message = "Cancelled. Nothing was changed.";
       return new Response(JSON.stringify(body), { status: res.status, headers: { "Content-Type": "application/json" } });

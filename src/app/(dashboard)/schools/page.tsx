@@ -97,8 +97,7 @@ export default function SchoolsPage() {
     mutationFn: ({ id, reason }: { id: string; reason: string }) => tenantApi.suspend(id, reason),
     onSuccess: () => {
       toast.success("School suspended successfully");
-      queryClient.invalidateQueries({ queryKey: ["schools"] });
-      queryClient.invalidateQueries({ queryKey: ["god-mode-dashboard"] });
+      queryClient.invalidateQueries(); // every page that counts or lists schools
     },
     onError: (err: unknown) => {
       const axErr = err as { response?: { data?: { error?: { message?: string } } } };
@@ -113,8 +112,7 @@ export default function SchoolsPage() {
     mutationFn: (id: string) => tenantApi.activate(id),
     onSuccess: () => {
       toast.success("School activated successfully");
-      queryClient.invalidateQueries({ queryKey: ["schools"] });
-      queryClient.invalidateQueries({ queryKey: ["god-mode-dashboard"] });
+      queryClient.invalidateQueries(); // every page that counts or lists schools
     },
     onError: (err: unknown) => {
       const axErr = err as { response?: { data?: { error?: { message?: string } } } };
@@ -301,11 +299,11 @@ export default function SchoolsPage() {
         ) : (
           <>
             {/* Table Header */}
-            <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 bg-slate-100 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider font-medium">
-              <div className="col-span-4">School</div>
+            <div className="hidden lg:grid grid-cols-12 gap-4 px-6 py-3 bg-slate-100 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider font-medium">
+              <div className="col-span-3">School</div>
               <div className="col-span-2">Location</div>
               <div className="col-span-1">Board</div>
-              <div className="col-span-1">Plan</div>
+              <div className="col-span-2">Plan</div>
               <div className="col-span-2">Status</div>
               <div className="col-span-1 text-right">Students</div>
               <div className="col-span-1 text-right">Actions</div>
@@ -321,10 +319,10 @@ export default function SchoolsPage() {
                 return (
                   <div
                     key={school.id}
-                    className="grid grid-cols-1 md:grid-cols-12 gap-4 px-6 py-4 hover:bg-slate-100 transition-colors items-center"
+                    className="flex flex-wrap lg:grid lg:grid-cols-12 gap-x-4 gap-y-2 lg:gap-4 px-6 py-4 hover:bg-slate-100 transition-colors items-center"
                   >
                     {/* School Info */}
-                    <div className="md:col-span-4">
+                    <div className="w-full min-w-0 lg:col-span-3">
                       <Link
                         href={`/schools/${school.id}`}
                         className="flex items-center gap-3 group"
@@ -344,7 +342,7 @@ export default function SchoolsPage() {
                     </div>
 
                     {/* Location */}
-                    <div className="md:col-span-2 flex items-center gap-1 text-slate-700 text-sm">
+                    <div className="lg:col-span-2 flex items-center gap-1 text-slate-700 text-sm">
                       <MapPin className="w-3.5 h-3.5 text-slate-500" />
                       <span className="truncate">
                         {school.city || "—"}
@@ -352,37 +350,37 @@ export default function SchoolsPage() {
                     </div>
 
                     {/* Board */}
-                    <div className="md:col-span-1">
+                    <div className="lg:col-span-1">
                       <span className="text-slate-700 text-sm">
                         {school.board_type}
                       </span>
                     </div>
 
                     {/* Plan */}
-                    <div className="md:col-span-1">
-                      <Badge className={bill[school.id]?.plan_name ? "bg-indigo-100 text-indigo-800" : "bg-amber-100 text-amber-800"}>
-                        {billing ? bill[school.id]?.plan_name || "No plan" : "…"}
+                    <div className="lg:col-span-2 min-w-0">
+                      <Badge title={bill[school.id]?.plan_name ?? undefined} className={`max-w-full justify-start ${bill[school.id]?.plan_name ? "bg-indigo-100 text-indigo-800" : "bg-amber-100 text-amber-800"}`}>
+                        <span className="truncate">{billing ? bill[school.id]?.plan_name || "No plan" : "…"}</span>
                       </Badge>
                     </div>
 
                     {/* Status */}
-                    <div className="md:col-span-2">
+                    <div className="lg:col-span-2">
                       <Badge className={getStatusColor(status as never)}>
                         {status}
                       </Badge>
                     </div>
 
                     {/* Students */}
-                    <div className="md:col-span-1 text-right">
+                    <div className="lg:col-span-1 text-right">
                       <span className="text-slate-700 text-sm">
-                        {billing ? bill[school.id]?.students ?? 0 : "…"}
+                        {billing ? bill[school.id]?.students ?? 0 : "…"}<span className="lg:hidden"> students</span>
                       </span>
                     </div>
 
                     {/* Actions */}
-                    <div className="md:col-span-1 flex justify-end">
+                    <div className="ml-auto lg:ml-0 lg:col-span-1 flex justify-end">
                       <DropdownMenu>
-                        <DropdownMenuTrigger className="w-8 h-8 rounded-lg hover:bg-slate-200 flex items-center justify-center text-slate-500 hover:text-foreground transition-colors">
+                        <DropdownMenuTrigger aria-label={`Actions for ${school.school_name}`} className="w-8 h-8 rounded-lg hover:bg-slate-200 flex items-center justify-center text-slate-500 hover:text-foreground transition-colors">
                           <MoreVertical className="w-4 h-4" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent

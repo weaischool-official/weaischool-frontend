@@ -10,6 +10,7 @@ import { aiError } from "@/lib/ai";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Figures } from "@/components/shared/Figures";
+import { LoadError } from "@/components/shared/LoadError";
 
 interface Row { id: string; name: string; slug: string; module_on: boolean; monthly_limit: number; used: number; reused: number; failed: number; cost_usd: number }
 interface Overview {
@@ -57,12 +58,13 @@ function SchoolRow({ s, rate, onSaved }: { s: Row; rate: number; onSaved: () => 
 
 export default function AiAdminPage() {
   const qc = useQueryClient();
-  const { data, isError } = useQuery({ queryKey: ["platform-ai"], queryFn: async () => (await api.get("/platform/ai")).data as Overview });
+  const { data, isError, refetch } = useQuery({ queryKey: ["platform-ai"], queryFn: async () => (await api.get("/platform/ai")).data as Overview });
   const [changed, setForm] = useState<{ models: Record<string, string>; budget: string; rate: string } | null>(null);
+  const [find, setFind] = useState("");
   const [busy, setBusy] = useState("");
   const reload = () => qc.invalidateQueries({ queryKey: ["platform-ai"] });
 
-  if (isError) return <p className="text-sm text-red-700">Could not load AI settings. Refresh the page.</p>;
+  if (isError && !data) return <LoadError onRetry={refetch} />;
   if (!data) return <Loader2 className="h-6 w-6 animate-spin text-indigo-600" aria-label="Loading" />;
   const form = changed ?? { models: data.models, budget: String(data.monthly_budget_usd), rate: String(data.usd_inr) };
 
@@ -122,13 +124,14 @@ export default function AiAdminPage() {
         <div className="p-5 pb-3">
           <h2 className="text-base font-semibold text-slate-900">Schools</h2>
           <p className="text-sm text-slate-600">Set how many drafts a school can write in a month. 0 switches AI off for it.</p>
+          {data.schools.length > 5 && <Input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find a school…" aria-label="Find a school" className="h-9 max-w-sm mt-3" />}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-slate-50 text-left text-slate-600"><tr>
               {["School", "Drafts a month", "Written", "Reused (free)", "Failed"].map((h) => <th key={h} className="px-4 py-2 font-medium">{h}</th>)}
               <th className="px-4 py-2 text-right font-medium">Cost this month</th></tr></thead>
-            <tbody className="divide-y divide-slate-100">{data.schools.map((s) => <SchoolRow key={`${s.id}-${s.monthly_limit}`} s={s} rate={data.usd_inr} onSaved={reload} />)}</tbody>
+            <tbody className="divide-y divide-slate-100">{data.schools.filter((s) => s.name.toLowerCase().includes(find.trim().toLowerCase())).map((s) => <SchoolRow key={`${s.id}-${s.monthly_limit}`} s={s} rate={data.usd_inr} onSaved={reload} />)}</tbody>
           </table>
         </div>
       </section>

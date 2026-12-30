@@ -17,6 +17,7 @@ import { useSaSections } from "@/lib/saAccess";
 import { timeAgo } from "@/lib/utils";
 import { Figures } from "@/components/shared/Figures";
 import { ServerCheck } from "@/components/superadmin/ServerCheck";
+import { LoadError } from "@/components/shared/LoadError";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Tab = "overview" | "bills" | "traffic" | "people" | "schools" | "controls" | "internals";
@@ -65,7 +66,7 @@ export default function ControlRoomPage() {
           <p className="text-slate-500 text-sm">Your control room: every service, school and switch, live. Refreshes by itself.</p>
         </div>
       </div>
-      <div className="flex gap-1 border-b border-slate-200 overflow-x-auto">
+      <div className="flex gap-1 border-b border-slate-200 overflow-x-auto [scrollbar-width:none]">
         {TABS.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap ${tab === t.id
@@ -197,9 +198,10 @@ function ServiceCard({ c }: { c: any }) {
 const BAR: Record<string, string> = { ok: "bg-green-500", warn: "bg-amber-500", down: "bg-red-500", off: "bg-slate-300" };
 
 function Bills() {
-  const { data, isFetching, refetch } = useQuery({
+  const { data, isError, isFetching, refetch } = useQuery({
     queryKey: ["gm-bills"], queryFn: () => godModeApi.bills().then((r) => r.data), refetchInterval: 60_000,
   });
+  if (isError && !data) return <LoadError onRetry={refetch} />;
   if (!data) return <p className="text-slate-500 text-sm">Reading the usage of every service…</p>;
   const s = data.summary;
   return (
@@ -338,7 +340,8 @@ function PausePanel({ p, schools }: { p: any; schools: { id: string; name: strin
 
 // ── Traffic & errors ──────────────────────────────────────────
 function Traffic() {
-  const { data } = useLive();
+  const { data, isError, refetch } = useLive();
+  if (isError && !data) return <LoadError onRetry={refetch} />;
   if (!data) return <p className="text-slate-500 text-sm">Loading…</p>;
   const series = data.series.map((s: any) => ({ ...s, t: new Date(s.minute).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) }));
   const up = data.uptime_seconds;
@@ -448,9 +451,10 @@ function EndpointTable({ title, rows }: { title: string; rows: any[] }) {
 
 // ── People & activity ─────────────────────────────────────────
 function People() {
-  const { data } = useLive();
+  const { data, isError, refetch } = useLive();
   const qc = useQueryClient();
   const [busy, setBusy] = useState("");
+  if (isError && !data) return <LoadError onRetry={refetch} />;
   if (!data) return <p className="text-slate-500 text-sm">Loading…</p>;
   const l = data.logins_24h || {};
   const signOut = async (u: any) => {
@@ -522,8 +526,9 @@ function People() {
 
 // ── Schools ───────────────────────────────────────────────────
 function Schools() {
-  const { data } = useQuery({ queryKey: ["gm-schools"], queryFn: () => godModeApi.schools().then((r) => r.data), refetchInterval: 30_000 });
+  const { data, isError, refetch } = useQuery({ queryKey: ["gm-schools"], queryFn: () => godModeApi.schools().then((r) => r.data), refetchInterval: 30_000 });
   const [busy, setBusy] = useState("");
+  if (isError && !data) return <LoadError onRetry={refetch} />;
   if (!data) return <p className="text-slate-500 text-sm">Loading…</p>;
   const run = async (id: string, fn: () => Promise<any>) => {
     setBusy(id);
@@ -555,7 +560,7 @@ function Schools() {
               {data.schools.map((s: any) => (
                 <tr key={s.id} className="border-t border-slate-100 align-top">
                   <td className="py-2 pr-3"><Link href={`/schools/${s.id}`} className="font-medium text-indigo-700 hover:underline">{s.school_name}</Link>
-                    <p className="text-xs text-slate-400">{s.plan} · ends {s.ends_at || "—"}</p></td>
+                    <p className="text-xs text-slate-400">{s.plan ? `${s.plan} · ${s.ends_at ? `paid till ${s.ends_at}` : "not paid yet"}` : "No plan"}</p></td>
                   <td className={`pr-3 text-xs ${s.status === "SUSPENDED" ? "text-red-700" : "text-slate-700"}`}>{s.status}</td>
                   <td className="pr-3 text-right">{s.students}</td>
                   <td className="pr-3 text-right">{s.requests}</td>
@@ -587,11 +592,12 @@ function Schools() {
 // ── Controls ──────────────────────────────────────────────────
 function Controls() {
   const qc = useQueryClient();
-  const { data } = useQuery({ queryKey: ["gm-controls"], queryFn: () => godModeApi.controls().then((r) => r.data) });
+  const { data, isError, refetch } = useQuery({ queryKey: ["gm-controls"], queryFn: () => godModeApi.controls().then((r) => r.data) });
   const { data: live } = useLive();
   const [message, setMessage] = useState("");
   const [off, setOff] = useState<string[] | null>(null);
   const [busy, setBusy] = useState("");
+  if (isError && !data) return <LoadError onRetry={refetch} />;
   if (!data) return <p className="text-slate-500 text-sm">Loading…</p>;
   const disabled: string[] = off ?? data.disabled_modules;
   const m = data.maintenance;

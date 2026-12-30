@@ -10,6 +10,7 @@ import { godModeApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Figures } from "@/components/shared/Figures";
+import { LoadError } from "@/components/shared/LoadError";
 
 interface Log {
   id: string; action: string; created_at: string | null; description: string; user_role: string; user_id: string | null;
@@ -88,7 +89,7 @@ function LogList({ fixed, showSchool, person, onClearPerson }: {
   if (to) filters.date_to = to;
   if (query) filters.search = query;
 
-  const { data, isLoading, isFetching, refetch } = useQuery({
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["audit-logs", page, filters],
     queryFn: () => godModeApi.auditLogs(page, PER_PAGE, filters).then((r) => r.data as LogPage),
   });
@@ -140,7 +141,7 @@ function LogList({ fixed, showSchool, person, onClearPerson }: {
               {logs.map((l) => (
                 <tr key={l.id} className={`align-top ${l.success ? "hover:bg-slate-50" : "bg-red-50/50"}`}>
                   <td className="px-4 py-3 whitespace-nowrap text-slate-600">{when(l.created_at)}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">
+                  <td className="px-4 py-3">
                     <span className={`font-medium ${l.success ? "text-slate-800" : "text-red-700"}`}>{nice(l.action)}</span>
                     {!l.success && <div className="text-xs text-red-700">{l.error ? `refused (${l.error})` : "failed"}</div>}
                     {l.resource_type && l.resource_type !== "auth" && <div className="text-xs text-slate-500">{nice(l.resource_type)}</div>}
@@ -152,13 +153,14 @@ function LogList({ fixed, showSchool, person, onClearPerson }: {
                     {l.user_role && <div className="text-xs text-slate-500">{nice(l.user_role)}</div>}
                   </td>
                   <td className="px-4 py-3 text-slate-600">{l.description}</td>
-                  <td className="px-4 py-3 whitespace-nowrap text-xs text-slate-500">
+                  <td className="px-4 py-3 text-xs text-slate-500">
                     {l.ip_address}{l.device && <div>{device(l.device)}</div>}
                   </td>
                 </tr>
               ))}
               {isLoading && <tr><td colSpan={cols.length} className="px-4 py-6 text-center text-slate-500">Loading…</td></tr>}
-              {!isLoading && logs.length === 0 && (
+              {isError && !data && <tr><td colSpan={cols.length} className="p-4"><LoadError onRetry={refetch} /></td></tr>}
+              {!isLoading && !isError && logs.length === 0 && (
                 <tr><td colSpan={cols.length} className="px-4 py-6 text-center text-slate-500">No actions match these filters.</td></tr>
               )}
             </tbody>
@@ -181,7 +183,7 @@ function LogList({ fixed, showSchool, person, onClearPerson }: {
 function SchoolPicker({ days, onPick }: { days: number; onPick: (s: SchoolRow) => void }) {
   const [search, setSearch] = useState("");
   const q = useDebounced(search);
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["audit-schools", days, q],
     queryFn: () => godModeApi.auditSchools(days, q).then((r) => r.data.schools as SchoolRow[]),
   });
@@ -216,7 +218,8 @@ function SchoolPicker({ days, onPick }: { days: number; onPick: (s: SchoolRow) =
               </tr>
             ))}
             {isLoading && <tr><td colSpan={9} className="px-4 py-6 text-center text-slate-500">Loading…</td></tr>}
-            {!isLoading && (data ?? []).length === 0 && <tr><td colSpan={9} className="px-4 py-6 text-center text-slate-500">No school matches.</td></tr>}
+            {isError && !data && <tr><td colSpan={9} className="p-4"><LoadError onRetry={refetch} /></td></tr>}
+            {!isLoading && !isError && (data ?? []).length === 0 && <tr><td colSpan={9} className="px-4 py-6 text-center text-slate-500">No school matches.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -227,7 +230,7 @@ function SchoolPicker({ days, onPick }: { days: number; onPick: (s: SchoolRow) =
 /** One school: totals, people with their activity (click to filter), per-day bars, and its log. */
 function SchoolView({ school, days, onBack }: { school: SchoolRow; days: number; onBack: () => void }) {
   const [person, setPerson] = useState<Person | null>(null);
-  const { data } = useQuery({
+  const { data, isError, refetch } = useQuery({
     queryKey: ["audit-school", school.id, days],
     queryFn: () => godModeApi.auditSchool(school.id, days).then((r) => r.data as Detail),
   });
@@ -279,7 +282,7 @@ function SchoolView({ school, days, onBack }: { school: SchoolRow; days: number;
           </thead>
           <tbody className="divide-y divide-slate-100">
             {(data?.people ?? []).map((p) => (
-              <tr key={p.user_id} onClick={() => setPerson(p)}
+              <tr key={p.user_id} onClick={() => setPerson(p)} tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") setPerson(p); }}
                 className={`cursor-pointer ${person?.user_id === p.user_id ? "bg-indigo-50" : "hover:bg-slate-50"}`}>
                 <td className="px-4 py-3"><div className="text-slate-800">{p.name || p.email}</div>{p.name && <div className="text-xs text-slate-500">{p.email}</div>}</td>
                 <td className="px-4 py-3 whitespace-nowrap">{nice(p.role)}</td>
@@ -292,6 +295,7 @@ function SchoolView({ school, days, onBack }: { school: SchoolRow; days: number;
                 <td className="px-4 py-3 whitespace-nowrap text-slate-600">{when(p.last_at)}</td>
               </tr>
             ))}
+            {isError && !data && <tr><td colSpan={9} className="p-4"><LoadError onRetry={refetch} /></td></tr>}
             {data && data.people.length === 0 && <tr><td colSpan={9} className="px-4 py-6 text-center text-slate-500">No one was active in this period.</td></tr>}
           </tbody>
         </table>

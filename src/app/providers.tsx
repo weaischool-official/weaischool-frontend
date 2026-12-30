@@ -6,8 +6,8 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState } from "react";
-import { Toaster } from "sonner";
+import { useEffect, useState } from "react";
+import { toast, Toaster } from "sonner";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -22,6 +22,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
         },
       })
   );
+
+  useEffect(() => {
+    if (!sessionStorage.getItem("session_ended")) return;
+    sessionStorage.removeItem("session_ended");
+    toast.info("Your session ended. Please sign in again.", { duration: 10_000 });
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

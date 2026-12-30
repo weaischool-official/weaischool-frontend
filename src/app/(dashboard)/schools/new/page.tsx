@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { platformApi, tenantApi } from "@/lib/api";
+import { fieldError, platformApi, tenantApi } from "@/lib/api";
 import { formatIndianNumber, schoolLoginUrl } from "@/lib/utils";
 import { toast } from "sonner";
 import {
@@ -31,6 +31,7 @@ const STATES = [
   "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu",
   "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
   "Delhi", "Jammu & Kashmir", "Ladakh", "Chandigarh", "Puducherry",
+  "Andaman & Nicobar Islands", "Dadra & Nagar Haveli and Daman & Diu", "Lakshadweep",
 ];
 
 export default function NewSchoolPage() {
@@ -60,21 +61,16 @@ export default function NewSchoolPage() {
 
   const { data: plans } = useQuery({
     queryKey: ["platform-plans"],
-    queryFn: () => platformApi.plans().then((r) => (r.data.plans as Plan[]).filter((p) => p.is_active)),
+    queryFn: () => platformApi.plans().then((r) => r.data.plans as Plan[]),
+    select: (all) => all.filter((p) => p.is_active), // the saved list is shared with Finance, which shows every plan
   });
   const pickPlan = (p: Plan) =>
     setForm((prev) => ({ ...prev, plan_id: p.id, rate_per_student: p.rate_per_student ? String(p.rate_per_student) : prev.rate_per_student }));
 
-  // Auto-generate slug from school name
-  const handleSchoolNameChange = (name: string) => {
-    const slug = name
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, "")
-      .trim()
-      .replace(/\s+/g, "")
-      .slice(0, 30);
-    setForm((prev) => ({ ...prev, school_name: name, slug }));
-  };
+  // Auto-generate slug from school name, until the slug is typed by hand
+  const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 30);
+  const handleSchoolNameChange = (name: string) =>
+    setForm((prev) => ({ ...prev, school_name: name, slug: prev.slug === slugOf(prev.school_name) ? slugOf(name) : prev.slug }));
 
   // Auto-generate school code
   const generateSchoolCode = () => {
@@ -84,12 +80,13 @@ export default function NewSchoolPage() {
       return;
     }
     const code =
-      name
+      (name
         .split(" ")
         .map((w) => w[0])
         .join("")
         .toUpperCase()
-        .slice(0, 4) +
+        .replace(/[^A-Z0-9]/g, "") // a Hindi name has no such letters: SCH
+        .slice(0, 4) || "SCH") +
       Math.floor(1000 + Math.random() * 9000);
     setForm((prev) => ({ ...prev, school_code: code }));
   };
@@ -127,8 +124,7 @@ export default function NewSchoolPage() {
         toast.success("Code sent to the school admin's email. Ask them for it.");
         return;
       }
-      queryClient.invalidateQueries({ queryKey: ["schools"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      queryClient.invalidateQueries(); // every page that counts or lists schools
       toast.success("School created successfully! 🎉");
       router.push("/schools");
     },
@@ -138,7 +134,7 @@ export default function NewSchoolPage() {
         detail?: string | Array<{ msg: string }>;
         error?: { message?: string; details?: { errors?: { field: string; message: string }[] } };
       } } })?.response?.data;
-      const fieldErrors = data?.error?.details?.errors?.map((e) => `${e.field.replace(/_/g, " ")}: ${e.message.replace(/^Value error, /, "")}`);
+      const fieldErrors = data?.error?.details?.errors?.map(fieldError);
       const detail = data?.detail;
       toast.error(
         fieldErrors?.length ? fieldErrors.join(" · ")
@@ -229,10 +225,11 @@ export default function NewSchoolPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* School Name */}
             <div className="md:col-span-2 space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="school_name" className="text-sm font-medium text-slate-700">
                 School Name <span className="text-red-700">*</span>
               </label>
               <input
+                id="school_name"
                 name="school_name"
                 value={form.school_name}
                 onChange={(e) => handleSchoolNameChange(e.target.value)}
@@ -244,11 +241,12 @@ export default function NewSchoolPage() {
 
             {/* School Code */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="school_code" className="text-sm font-medium text-slate-700">
                 School Code <span className="text-red-700">*</span>
               </label>
               <div className="flex gap-2">
                 <input
+                  id="school_code"
                   name="school_code"
                   value={form.school_code}
                   onChange={handleChange}
@@ -268,10 +266,11 @@ export default function NewSchoolPage() {
 
             {/* Slug */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="slug" className="text-sm font-medium text-slate-700">
                 URL Slug <span className="text-red-700">*</span>
               </label>
               <input
+                id="slug"
                 name="slug"
                 value={form.slug}
                 onChange={(e) => setForm((prev) => ({ ...prev, slug: e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "") }))}
@@ -288,10 +287,11 @@ export default function NewSchoolPage() {
 
             {/* Board Type */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="board_type" className="text-sm font-medium text-slate-700">
                 Board Type <span className="text-red-700">*</span>
               </label>
               <select
+                id="board_type"
                 name="board_type"
                 value={form.board_type}
                 onChange={handleChange}
@@ -307,11 +307,12 @@ export default function NewSchoolPage() {
 
             {/* City */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="city" className="text-sm font-medium text-slate-700">
                 <MapPin className="w-4 h-4 inline mr-1" />
                 City <span className="text-red-700">*</span>
               </label>
               <input
+                id="city"
                 name="city"
                 value={form.city}
                 onChange={handleChange}
@@ -323,10 +324,11 @@ export default function NewSchoolPage() {
 
             {/* State */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="state" className="text-sm font-medium text-slate-700">
                 State <span className="text-red-700">*</span>
               </label>
               <select
+                id="state"
                 name="state"
                 value={form.state}
                 onChange={handleChange}
@@ -344,11 +346,12 @@ export default function NewSchoolPage() {
 
             {/* Phone */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="phone" className="text-sm font-medium text-slate-700">
                 <Phone className="w-4 h-4 inline mr-1" />
                 School Phone <span className="text-red-700">*</span>
               </label>
               <input
+                id="phone"
                 name="phone"
                 value={form.phone}
                 onChange={handleChange}
@@ -362,11 +365,12 @@ export default function NewSchoolPage() {
 
             {/* Email */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="email" className="text-sm font-medium text-slate-700">
                 <Mail className="w-4 h-4 inline mr-1" />
                 School Email <span className="text-red-700">*</span>
               </label>
               <input
+                id="email"
                 name="email"
                 type="email"
                 value={form.email}
@@ -446,10 +450,11 @@ export default function NewSchoolPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* First Name */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="admin_first_name" className="text-sm font-medium text-slate-700">
                 First Name <span className="text-red-700">*</span>
               </label>
               <input
+                id="admin_first_name"
                 name="admin_first_name"
                 value={form.admin_first_name}
                 onChange={handleChange}
@@ -461,10 +466,11 @@ export default function NewSchoolPage() {
 
             {/* Last Name */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="admin_last_name" className="text-sm font-medium text-slate-700">
                 Last Name <span className="text-red-700">*</span>
               </label>
               <input
+                id="admin_last_name"
                 name="admin_last_name"
                 value={form.admin_last_name}
                 onChange={handleChange}
@@ -476,11 +482,12 @@ export default function NewSchoolPage() {
 
             {/* Admin Email */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="admin_email" className="text-sm font-medium text-slate-700">
                 <Mail className="w-4 h-4 inline mr-1" />
                 Admin Email <span className="text-red-700">*</span>
               </label>
               <input
+                id="admin_email"
                 name="admin_email"
                 type="email"
                 value={form.admin_email}
@@ -493,11 +500,12 @@ export default function NewSchoolPage() {
 
             {/* Admin Phone */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="admin_phone" className="text-sm font-medium text-slate-700">
                 <Phone className="w-4 h-4 inline mr-1" />
                 Admin Phone
               </label>
               <input
+                id="admin_phone"
                 name="admin_phone"
                 value={form.admin_phone}
                 onChange={handleChange}
@@ -509,11 +517,12 @@ export default function NewSchoolPage() {
 
             {/* Password */}
             <div className="md:col-span-2 space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="admin_password" className="text-sm font-medium text-slate-700">
                 <Lock className="w-4 h-4 inline mr-1" />
                 Admin Password <span className="text-red-700">*</span>
               </label>
               <input
+                id="admin_password"
                 name="admin_password"
                 type="text"
                 value={form.admin_password}

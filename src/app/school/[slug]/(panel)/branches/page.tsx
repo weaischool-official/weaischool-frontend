@@ -18,7 +18,7 @@ const primary = "inline-flex items-center justify-center gap-2 rounded-lg bg-ind
 
 const errMsg = (e: unknown) => {
   const d = (e as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
-  return typeof d === "string" ? d.replace(/^\w+: (Value error, )?/, "") : "Could not save. Please try again.";
+  return typeof d === "string" ? d : "Could not save. Please try again.";
 };
 const toForm = (b?: Branch) => Object.fromEntries(KEYS.map((k) => [k, b?.[k] == null ? "" : String(b[k])])) as Form;
 

@@ -16,6 +16,7 @@ import {
   Settings,
 } from "lucide-react";
 import Link from "next/link";
+import { LoadError } from "@/components/shared/LoadError";
 import { schoolLoginUrl } from "@/lib/utils";
 
 const BOARD_TYPES = ["CBSE", "ICSE", "STATE", "IB", "IGCSE"];
@@ -26,6 +27,7 @@ const STATES = [
   "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu",
   "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
   "Delhi", "Jammu & Kashmir", "Ladakh", "Chandigarh", "Puducherry",
+  "Andaman & Nicobar Islands", "Dadra & Nagar Haveli and Daman & Diu", "Lakshadweep",
 ];
 
 export default function EditSchoolPage() {
@@ -45,14 +47,11 @@ export default function EditSchoolPage() {
     state: "",
     pincode: "",
     board_type: "CBSE",
-    plan: "TRIAL",
     status: "ACTIVE",
-    max_students: 500,
-    max_staff: 50,
   });
 
   // Fetch school data
-  const { data: school, isLoading } = useQuery({
+  const { data: school, isLoading, refetch } = useQuery({
     queryKey: ["school", schoolId],
     queryFn: () => tenantApi.get(schoolId).then((r) => r.data),
   });
@@ -71,10 +70,7 @@ export default function EditSchoolPage() {
         state: school.state || "",
         pincode: school.pincode || "",
         board_type: (school.board_type || "CBSE").toUpperCase(),
-        plan: (school.plan || "TRIAL").toUpperCase(),
         status: (school.status || "ACTIVE").toUpperCase(),
-        max_students: school.max_students || 500,
-        max_staff: school.max_staff || 50,
       });
     }
   }, [school]);
@@ -82,25 +78,14 @@ export default function EditSchoolPage() {
   // Update mutation
   const updateMutation = useMutation({
     mutationFn: async (data: typeof form) => {
-      const { school_name, email, phone, address, city, state, pincode, board_type } = data;
-      await tenantApi.update(schoolId, {
-        school_name, email, phone, address, city, state, pincode, board_type,
-      });
-      // plan and limits have their own endpoint; call it only when they changed
-      const plan = data.plan.toLowerCase();
-      const max_students = Number(data.max_students);
-      const max_staff = Number(data.max_staff);
-      if (
-        plan !== String(school?.plan).toLowerCase() ||
-        max_students !== school?.max_students ||
-        max_staff !== school?.max_staff
-      ) {
-        await tenantApi.updatePlan(schoolId, { plan, max_students, max_staff });
-      }
+      // Only what was changed here: another person's edit of another field stays, and plan/limits are never touched
+      const fields = ["school_name", "email", "phone", "address", "city", "state", "pincode", "board_type"] as const;
+      const old = (k: (typeof fields)[number]) => (k === "board_type" ? (school?.board_type || "CBSE").toUpperCase() : school?.[k] || "");
+      const changed = Object.fromEntries(fields.filter((k) => data[k] !== old(k)).map((k) => [k, data[k]]));
+      if (Object.keys(changed).length) await tenantApi.update(schoolId, changed);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["school", schoolId] });
-      queryClient.invalidateQueries({ queryKey: ["schools"] });
+      queryClient.invalidateQueries(); // every page that counts or lists schools
       toast.success("School updated successfully! ✅");
       router.push(`/schools/${schoolId}`);
     },
@@ -137,6 +122,8 @@ export default function EditSchoolPage() {
     );
   }
 
+  if (!school) return <LoadError onRetry={refetch} />; // an empty form here would save blanks over the school
+
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Header */}
@@ -170,10 +157,11 @@ export default function EditSchoolPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* School Name */}
             <div className="md:col-span-2 space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="school_name" className="text-sm font-medium text-slate-700">
                 School Name <span className="text-red-700">*</span>
               </label>
               <input
+                id="school_name"
                 name="school_name"
                 value={form.school_name}
                 onChange={handleChange}
@@ -185,10 +173,11 @@ export default function EditSchoolPage() {
 
             {/* School Code */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="school_code" className="text-sm font-medium text-slate-700">
                 School Code <span className="text-red-700">*</span>
               </label>
               <input
+                id="school_code"
                 name="school_code"
                 value={form.school_code}
                 disabled
@@ -200,10 +189,11 @@ export default function EditSchoolPage() {
 
             {/* Slug */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="slug" className="text-sm font-medium text-slate-700">
                 URL Slug <span className="text-red-700">*</span>
               </label>
               <input
+                id="slug"
                 name="slug"
                 value={form.slug}
                 disabled
@@ -218,10 +208,11 @@ export default function EditSchoolPage() {
 
             {/* Board Type */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="board_type" className="text-sm font-medium text-slate-700">
                 Board Type <span className="text-red-700">*</span>
               </label>
               <select
+                id="board_type"
                 name="board_type"
                 value={form.board_type}
                 onChange={handleChange}
@@ -251,11 +242,12 @@ export default function EditSchoolPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Email */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="email" className="text-sm font-medium text-slate-700">
                 <Mail className="w-4 h-4 inline mr-1" />
                 Email <span className="text-red-700">*</span>
               </label>
               <input
+                id="email"
                 name="email"
                 type="email"
                 value={form.email}
@@ -268,11 +260,12 @@ export default function EditSchoolPage() {
 
             {/* Phone */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="phone" className="text-sm font-medium text-slate-700">
                 <Phone className="w-4 h-4 inline mr-1" />
                 Phone <span className="text-red-700">*</span>
               </label>
               <input
+                id="phone"
                 name="phone"
                 value={form.phone}
                 onChange={handleChange}
@@ -284,11 +277,12 @@ export default function EditSchoolPage() {
 
             {/* Address */}
             <div className="md:col-span-2 space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="address" className="text-sm font-medium text-slate-700">
                 <MapPin className="w-4 h-4 inline mr-1" />
                 Address
               </label>
               <textarea
+                id="address"
                 name="address"
                 value={form.address}
                 onChange={handleChange}
@@ -300,8 +294,9 @@ export default function EditSchoolPage() {
 
             {/* City */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">City</label>
+              <label htmlFor="city" className="text-sm font-medium text-slate-700">City</label>
               <input
+                id="city"
                 name="city"
                 value={form.city}
                 onChange={handleChange}
@@ -312,8 +307,9 @@ export default function EditSchoolPage() {
 
             {/* State */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">State</label>
+              <label htmlFor="state" className="text-sm font-medium text-slate-700">State</label>
               <select
+                id="state"
                 name="state"
                 value={form.state}
                 onChange={handleChange}
@@ -330,10 +326,11 @@ export default function EditSchoolPage() {
 
             {/* Pincode */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="pincode" className="text-sm font-medium text-slate-700">
                 Pincode
               </label>
               <input
+                id="pincode"
                 name="pincode"
                 value={form.pincode}
                 onChange={handleChange}
@@ -367,10 +364,11 @@ export default function EditSchoolPage() {
 
             {/* Status */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-700">
+              <label htmlFor="status" className="text-sm font-medium text-slate-700">
                 Status
               </label>
               <input
+                id="status"
                 name="status"
                 value={form.status}
                 disabled

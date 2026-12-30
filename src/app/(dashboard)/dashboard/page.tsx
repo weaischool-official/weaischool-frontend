@@ -6,7 +6,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   Activity, AlertTriangle, Building2, CalendarClock, CheckCircle2, GraduationCap, IndianRupee, Plus, RefreshCw, School, Smartphone,
@@ -94,6 +94,7 @@ function problemsOf(s: SchoolRow, b?: Billing, app?: AppRow): Problem[] {
   const out: Problem[] = [];
   if (s.status === "SUSPENDED") out.push({ tone: "red", text: "Suspended" });
   if (b && b.days_left !== null && b.days_left < 0) out.push({ tone: "red", text: `Plan ended ${plural(-b.days_left, "day")} ago` });
+  else if (b && !b.plan_id) out.push({ tone: "amber", text: "No plan set" });
   else if (b?.unpaid) out.push({ tone: "amber", text: "On a plan, not paid yet" });
   else if (b && b.days_left !== null && b.days_left <= 30)
     out.push({ tone: "amber", text: b.days_left === 0 ? "Plan ends today" : `Plan ends in ${plural(b.days_left, "day")}` });
@@ -107,6 +108,7 @@ function problemsOf(s: SchoolRow, b?: Billing, app?: AppRow): Problem[] {
 /* ── page ─────────────────────────────────────────────────── */
 
 export default function DashboardPage() {
+  const qc = useQueryClient();
   const { data: sections } = useSaSections();
   const known = sections !== undefined;
   const may = (s: string) => known && canOpen(sections, s);
@@ -137,7 +139,7 @@ export default function DashboardPage() {
 
   const restore = useMutation({
     mutationFn: (id: string) => api.post(`/tenants/${id}/restore`),
-    onSuccess: (r) => { toast.success(r.data.message); shown.forEach((q) => q.refetch()); },
+    onSuccess: (r) => { toast.success(r.data.message); qc.invalidateQueries(); },
     onError: (e: { response?: { data?: { error?: { message?: string } } } }) => toast.error(e.response?.data?.error?.message || "Could not restore the school"),
   });
 

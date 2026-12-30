@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { appsApi } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { LoadError } from "@/components/shared/LoadError";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -305,7 +306,7 @@ function CopyBtn({ text, label }: { text: string; label: string }) {
 
 function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => void }) {
   const qc = useQueryClient();
-  const { data: d, isLoading } = useQuery({
+  const { data: d, isError, refetch } = useQuery({
     queryKey: ["app", tenantId],
     queryFn: async () => (await appsApi.get(tenantId)).data,
     refetchInterval: (q) => (running(q.state.data?.jobs) ? 15000 : false),
@@ -316,11 +317,11 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
     queryFn: async () => URL.createObjectURL((await appsApi.icon(tenantId)).data),
   });
   const [f, setF] = useState<Any>(null);
-  useEffect(() => {
-    if (d) setF({ app_name: d.app_name, short_name: d.short_name ?? "", tagline: d.tagline ?? "", package_name: d.package_name,
-                  primary_color: d.primary_color, secondary_color: d.secondary_color, play_account_email: d.play_account_email ?? "",
-                  play_url: d.play_url ?? "", notes: d.notes ?? "" });
-  }, [d]);
+  // Compared as text: a build's progress or a ticked step reloads `d`, and must not wipe what is being typed
+  const saved = d && JSON.stringify({ app_name: d.app_name, short_name: d.short_name ?? "", tagline: d.tagline ?? "", package_name: d.package_name,
+    primary_color: d.primary_color, secondary_color: d.secondary_color, play_account_email: d.play_account_email ?? "",
+    play_url: d.play_url ?? "", notes: d.notes ?? "" });
+  useEffect(() => { if (saved) setF(JSON.parse(saved)); }, [saved]);
   const refresh = () => { qc.invalidateQueries({ queryKey: ["app", tenantId] }); qc.invalidateQueries({ queryKey: ["apps"] }); };
   const save = useMutation({
     mutationFn: () => appsApi.save(tenantId, f),
@@ -366,7 +367,8 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
     onError: (e) => { toast.error(errMsg(e)); refresh(); },
   });
 
-  if (isLoading || !d || !f) return <div className={`${card} h-64 animate-pulse bg-slate-50`} />;
+  if (isError && !d) return <LoadError onRetry={refetch} />;
+  if (!d || !f) return <div className={`${card} h-64 animate-pulse bg-slate-50`} />;
   const set = (k: string) => (e: Any) => setF({ ...f, [k]: e.target.value });
   const busy = running(d.jobs.filter((j: Any) => j.kind !== "update")); // a running OTA update does not block builds
   const step = (k: string) => d.checklist.find((c: Any) => c.key === k) ?? {};
@@ -602,9 +604,10 @@ function AppsPageInner() {
   const router = useRouter();
   const open = useSearchParams().get("school");
   const setOpen = (id: string | null) => router.push(id ? `/apps?school=${id}` : "/apps");
+  const [find, setFind] = useState("");
   const [updating, setUpdating] = useState(false);
   const [msg, setMsg] = useState("");
-  const { data, isLoading } = useQuery({
+  const { data, isError, refetch } = useQuery({
     queryKey: ["apps"],
     queryFn: async () => (await appsApi.list()).data,
     refetchInterval: (q) => (running(q.state.data?.jobs) ? 15000 : false),
@@ -629,19 +632,20 @@ function AppsPageInner() {
         )}
       </div>
 
-      {open ? <AppDetail tenantId={open} onClose={() => setOpen(null)} /> : isLoading || !data ? (
+      {open ? <AppDetail tenantId={open} onClose={() => setOpen(null)} /> : isError && !data ? <LoadError onRetry={refetch} /> : !data ? (
         <div className={`${card} h-64 animate-pulse bg-slate-50`} />
       ) : (
         <>
           <SetupCard setup={data.setup} />
           <FirebaseCard firebase={data.firebase} links={data.links} />
+          {data.apps.length > 5 && <Input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find a school…" aria-label="Find a school" className="h-9 max-w-sm" />}
           <div className={`${card} overflow-x-auto`}>
             <table className="w-full text-sm">
               <thead className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide">
                 <tr>{["School", "App", "Package", "Setup", "Last job", ""].map((h, i) => <th key={i} className="text-left font-medium px-4 py-2 whitespace-nowrap">{h}</th>)}</tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {data.apps.map((a: Any) => (
+                {data.apps.filter((a: Any) => a.school_name.toLowerCase().includes(find.trim().toLowerCase())).map((a: Any) => (
                   <tr key={a.tenant_id}>
                     <td className="px-4 py-3 font-medium text-slate-800">{a.school_name}</td>
                     <td className="px-4 py-3 text-slate-700">{a.app_name ?? <span className="text-slate-400">Not set up</span>}</td>

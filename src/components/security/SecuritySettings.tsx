@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { authApi } from "@/lib/api";
+import { LoadError } from "@/components/shared/LoadError";
 import { Device, DeviceRow } from "./devices";
 
 type Security = {
@@ -18,7 +19,7 @@ const ROLE: Record<string, string> = { SUPER_ADMIN: "Super admin", SCHOOL_ADMIN:
 // Settings > Security: the device limit for panel logins, and every panel login's devices
 export function SecuritySettings({ scope }: { scope: "platform" | "school" }) {
   const qc = useQueryClient();
-  const { data, isLoading } = useQuery({
+  const { data, isError, refetch } = useQuery({
     queryKey: ["security"],
     queryFn: () => authApi.security().then((r) => r.data as Security),
   });
@@ -56,7 +57,7 @@ export function SecuritySettings({ scope }: { scope: "platform" | "school" }) {
         </div>
       </div>
 
-      {isLoading || !data ? (
+      {isError && !data ? <LoadError onRetry={refetch} /> : !data ? (
         <p className="text-sm text-slate-500">Loading…</p>
       ) : (
         <>
