@@ -119,8 +119,8 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
     <>
     {open && <div className="fixed inset-0 bg-black/50 z-40 md:hidden" onClick={onClose} aria-hidden="true" />}
     <aside
-      className={`fixed md:static inset-y-0 left-0 z-50 w-64 bg-sidebar text-white flex flex-col h-screen flex-shrink-0 transform transition-transform duration-200 md:translate-x-0 ${
-        open ? "translate-x-0" : "-translate-x-full"
+      className={`fixed md:static inset-y-0 left-0 z-50 w-64 bg-sidebar text-white flex flex-col h-screen flex-shrink-0 transform transition-[translate,visibility] duration-200 md:visible md:translate-x-0 ${
+        open ? "translate-x-0" : "invisible -translate-x-full"
       }`}
     >
       {/* Platform branding */}

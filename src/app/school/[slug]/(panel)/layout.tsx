@@ -9,6 +9,7 @@ import { branchesQuery } from "@/lib/branches";
 import { PANEL_ROLES, useAuthStore } from "@/store/authStore";
 import { PAGE_MODULES, pageOn, useModules } from "@/lib/modules";
 import { Header } from "@/components/layout/Header";
+import { usePhoneMenu } from "@/components/layout/usePhoneMenu";
 import { OwnerCodeDialog } from "@/components/superadmin/OwnerCodeDialog";
 import { BookOpenCheck,
   LayoutDashboard,
@@ -105,7 +106,7 @@ export default function SchoolPanelLayout({
   const { isAuthenticated, _hasHydrated, checkAuth, user, logout } = useAuthStore();
   const [authReady, setAuthReady] = useState(false);
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = usePhoneMenu();
   const [tenantLoaded, setTenantLoaded] = useState(false);
   const [tenantError, setTenantError] = useState("");
 
@@ -209,8 +210,8 @@ export default function SchoolPanelLayout({
       )}
 
       <aside
-        className={`fixed md:sticky top-0 left-0 h-screen z-50 w-64 bg-sidebar text-white transform transition-transform duration-200 flex flex-col ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+        className={`fixed md:sticky top-0 left-0 h-screen z-50 w-64 bg-sidebar text-white transform transition-[translate,visibility] duration-200 flex flex-col ${
+          sidebarOpen ? "translate-x-0" : "invisible -translate-x-full md:visible md:translate-x-0"
         }`}
       >
         <div className="h-16 flex items-center gap-3 px-5 border-b border-white/10 flex-shrink-0">
@@ -278,7 +279,7 @@ export default function SchoolPanelLayout({
 
       </aside>
 
-      <main className="flex-1 min-w-0 flex flex-col">
+      <main className="flex-1 min-w-0 flex flex-col" inert={sidebarOpen}>
         <div className="sticky top-0 z-30">
           <Header
             leading={

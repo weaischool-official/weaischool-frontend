@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
+import { usePhoneMenu } from "@/components/layout/usePhoneMenu";
 import { Loader2, Menu } from "lucide-react";
 import { authStorage } from "@/lib/authStorage";
 import { PageGate } from "@/components/superadmin/PageGate";
@@ -23,7 +24,7 @@ export default function DashboardLayout({
   const router = useRouter();
   const { isAuthenticated, user, _hasHydrated, checkAuth, logout } = useAuthStore();
   const [isChecking, setIsChecking] = useState(true);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = usePhoneMenu();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -71,7 +72,7 @@ export default function DashboardLayout({
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
 
       {/* Main Content Area */}
-      <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
+      <div className="flex-1 min-w-0 flex flex-col overflow-hidden" inert={menuOpen}>
         {/* Top Header Bar */}
         <Header
           leading={

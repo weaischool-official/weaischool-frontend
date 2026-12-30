@@ -171,10 +171,8 @@ export default function SchoolsPage() {
             )}
           </h1>
           <p className="text-slate-500 text-sm mt-1">
-            {data?.total ?? 0} total school{(data?.total ?? 0) !== 1 ? "s" : ""}{" "}
-            registered
-            {statusFilter !== "ALL" &&
-              ` • ${data?.total ?? 0} ${statusFilter.toLowerCase()}`}
+            {data?.total ?? 0} {statusFilter === "ALL" ? "" : `${statusFilter.toLowerCase()} `}school{(data?.total ?? 0) !== 1 ? "s" : ""}{" "}
+            {search ? "found" : "registered"}
           </p>
         </div>
 
