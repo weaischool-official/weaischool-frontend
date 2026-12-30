@@ -333,6 +333,7 @@ export default function ComplaintsPage() {
                 <input
                   value={drafts[c.id] || ""}
                   onChange={(e) => setDrafts((d) => ({ ...d, [c.id]: e.target.value }))}
+                  aria-label={c.by_office ? "Office note" : "Reply to the parent"}
                   placeholder={c.by_office ? "What was done or told to them (only the school sees this)…" : c.admin_reply ? "Update your reply…" : "Write a reply to the parent…"}
                   className="flex-1 min-w-0 rounded-xl bg-white border border-slate-200 px-3 py-2 text-sm text-foreground placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
                 />
@@ -346,6 +347,7 @@ export default function ComplaintsPage() {
                   {c.by_office ? "Save note" : "Reply"}
                 </button>
                 <select
+                  aria-label="Status"
                   value={c.status}
                   disabled={saving === c.id}
                   onChange={(e) => update(c, { status: e.target.value })}

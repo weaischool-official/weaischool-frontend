@@ -406,8 +406,8 @@ export default function AttendancePage() {
           {activeRole === "students" && (
             <>
               <div className="space-y-1.5">
-                <Label>Class</Label>
-                <select
+                <Label htmlFor="att-3">Class</Label>
+                <select id="att-3"
                   value={selectedClassId}
                   onChange={(e) => {
                     setSelectedClassId(e.target.value);
@@ -422,8 +422,8 @@ export default function AttendancePage() {
                 </select>
               </div>
               <div className="space-y-1.5">
-                <Label>Section</Label>
-                <select
+                <Label htmlFor="att-2">Section</Label>
+                <select id="att-2"
                   value={selectedSectionId}
                   onChange={(e) => setSelectedSectionId(e.target.value)}
                   disabled={!selectedClassId}
@@ -440,8 +440,8 @@ export default function AttendancePage() {
             </>
           )}
           <div className={`space-y-1.5 ${activeRole !== "students" ? "md:col-span-3" : ""}`}>
-            <Label>Date</Label>
-            <Input
+            <Label htmlFor="att-1">Date</Label>
+            <Input id="att-1"
               type="date"
               value={selectedDate}
               max={localToday()}

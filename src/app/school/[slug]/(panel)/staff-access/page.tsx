@@ -128,11 +128,11 @@ export default function ManagementPage() {
 
       {showAdd && (
         <form onSubmit={create} className="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-4 mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <input required placeholder="First name" value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} className={inputCls} />
-          <input placeholder="Last name" value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} className={inputCls} />
-          <input placeholder="Phone" inputMode="tel" maxLength={15} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={inputCls} />
-          <input required type="email" placeholder="Login email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputCls} autoComplete="off" />
-          <PasswordInput required minLength={8} placeholder="Starting password (min 8)" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className={inputCls} autoComplete="new-password" />
+          <input required aria-label="First name" placeholder="First name" value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} className={inputCls} />
+          <input aria-label="Last name" placeholder="Last name" value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} className={inputCls} />
+          <input aria-label="Phone" placeholder="Phone" inputMode="tel" maxLength={15} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={inputCls} />
+          <input required type="email" aria-label="Login email" placeholder="Login email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputCls} autoComplete="off" />
+          <PasswordInput required minLength={8} aria-label="Starting password (min 8)" placeholder="Starting password (min 8)" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className={inputCls} autoComplete="new-password" />
           <div className="flex gap-2">
             <button type="submit" disabled={busy === "new"} className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
               {busy === "new" && <Loader2 className="w-4 h-4 animate-spin" />} Create login

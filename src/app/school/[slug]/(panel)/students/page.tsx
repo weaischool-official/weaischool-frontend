@@ -325,6 +325,7 @@ export default function StudentsPage() {
               </div>
 
               <select
+                aria-label="Status"
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);

@@ -775,6 +775,7 @@ export default function TimetablePage() {
               </div>
             ) : (
               <select
+                aria-label="Class"
                 value={selectedClassId}
                 onChange={(e) => setSelectedClassId(e.target.value)}
                 className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer"
@@ -812,6 +813,7 @@ export default function TimetablePage() {
               </div>
             ) : (
               <select
+                aria-label="Section"
                 value={selectedSectionId}
                 onChange={(e) => setSelectedSectionId(e.target.value)}
                 className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer"
@@ -1066,6 +1068,7 @@ export default function TimetablePage() {
                           </div>
                           <div className="flex-1">
                             <select
+                              aria-label={`Teacher for ${subj.name}`}
                               value={subj.teacherId}
                               onChange={(e) =>
                                 assignTeacher(subj.name, e.target.value)

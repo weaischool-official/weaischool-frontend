@@ -122,16 +122,16 @@ export default function AttendanceReportsPage() {
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label className="text-sm">From</Label>
-            <Input
+            <Label htmlFor="rep-2" className="text-sm">From</Label>
+            <Input id="rep-2"
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-sm">To</Label>
-            <Input
+            <Label htmlFor="rep-1" className="text-sm">To</Label>
+            <Input id="rep-1"
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}

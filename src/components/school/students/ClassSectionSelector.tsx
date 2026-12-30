@@ -139,6 +139,7 @@ export default function ClassSectionSelector({
           ) : (
             <div className="relative">
               <select
+                aria-label="Class"
                 value={selectedClassId}
                 onChange={(e) => {
                   const cls = sortedClasses.find((c) => c.id === e.target.value);
@@ -190,6 +191,7 @@ export default function ClassSectionSelector({
           ) : (
             <div className="relative">
               <select
+                aria-label="Section"
                 value={selectedSectionId}
                 onChange={(e) => {
                   const sec = sections.find((s) => s.id === e.target.value);

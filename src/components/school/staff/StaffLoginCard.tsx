@@ -99,9 +99,9 @@ export default function StaffLoginCard({ staffId, defaultEmail }: { staffId: str
               : "No login yet. Teachers get the teacher app; office and other staff get the school website."}
           </p>
           <form onSubmit={create} className="grid gap-3 md:grid-cols-[2fr_2fr_auto]">
-            <input required type="email" placeholder="Login email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} autoComplete="off" />
+            <input required type="email" aria-label="Login email" placeholder="Login email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} autoComplete="off" />
             {mine ? <p className="self-center text-sm text-slate-600">This is your own login. Your password stays the same.</p>
-              : <PasswordInput required minLength={8} placeholder="Starting password (min 8)" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} autoComplete="new-password" />}
+              : <PasswordInput required minLength={8} aria-label="Starting password" placeholder="Starting password (min 8)" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} autoComplete="new-password" />}
             <button type="submit" disabled={busy} className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-40">
               {busy && <Loader2 className="w-4 h-4 animate-spin" />} {mine ? "Connect my login" : "Create login"}
             </button>
@@ -135,7 +135,7 @@ export default function StaffLoginCard({ staffId, defaultEmail }: { staffId: str
           {locked && <p className="text-sm text-slate-500">Only the school&apos;s main admin login can change a principal login.</p>}
           {!locked && <div className="flex flex-wrap gap-3 items-start">
             <form onSubmit={reset} className="flex gap-2 flex-1 min-w-[260px]">
-              <PasswordInput required minLength={8} placeholder="New password (min 8)" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} wrapperClassName="flex-1" autoComplete="new-password" />
+              <PasswordInput required minLength={8} aria-label="New password" placeholder="New password (min 8)" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} wrapperClassName="flex-1" autoComplete="new-password" />
               <button type="submit" disabled={busy} className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40">
                 Change password
               </button>

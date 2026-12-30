@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import {
@@ -57,7 +57,6 @@ function extractArray(data: unknown): Array<Record<string, unknown>> {
 
 export default function StaffListPage() {
   const params = useParams();
-  const router = useRouter();
   const slug = params.slug as string;
 
   const isAdmin = ["SUPER_ADMIN", "SCHOOL_ADMIN"].includes(useAuthStore((st) => st.user?.role) || "");
@@ -137,6 +136,7 @@ export default function StaffListPage() {
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
+            aria-label="Search staff"
             placeholder="Search by name, phone, or designation..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -182,7 +182,7 @@ export default function StaffListPage() {
             <StaffCard
               key={staff.id}
               staff={staff}
-              onClick={() => router.push(`/school/${slug}/staff/${staff.id}`)}
+              href={`/school/${slug}/staff/${staff.id}`}
             />
           ))}
         </div>
@@ -197,10 +197,10 @@ export default function StaffListPage() {
 
 function StaffCard({
   staff,
-  onClick,
+  href,
 }: {
   staff: Staff;
-  onClick: () => void;
+  href: string;
 }) {
   // Extracting data safely
   const extras = (staff.extras as Record<string, unknown>) || {};
@@ -213,9 +213,9 @@ function StaffCard({
   const subject = String(extras.subjects || "");
 
   return (
-    <div
-      onClick={onClick}
-      className="bg-card border border-border rounded-xl p-5 cursor-pointer hover:border-indigo-500/50 hover:shadow-lg transition-all group"
+    <Link
+      href={href}
+      className="block bg-card border border-border rounded-xl p-5 focus-visible:outline-2 focus-visible:outline-indigo-500 hover:border-indigo-500/50 hover:shadow-lg transition-all group"
     >
       {/* Header */}
       <div className="flex items-start gap-4 mb-4">
@@ -237,7 +237,7 @@ function StaffCard({
             {fullName}
           </h4>
           {staff.employee_id && (
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5 break-all">
               ID: {String(staff.employee_id)}
             </p>
           )}
@@ -282,6 +282,6 @@ function StaffCard({
         <span className="text-xs text-muted-foreground group-hover:text-indigo-700 transition-colors">View Profile</span>
         <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-indigo-700 transition-colors" />
       </div>
-    </div>
+    </Link>
   );
 }

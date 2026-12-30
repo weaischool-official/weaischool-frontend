@@ -1,7 +1,7 @@
 "use client";
 
 import api, { API_BASE_URL, authFetch } from "@/lib/api";
-import { useState, useEffect, useMemo } from "react";
+import { useId, useState, useEffect, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -55,11 +55,19 @@ function findTenantId(slug: string): string {
   return "";
 }
 
-// Add Staff saves "Not provided" when the address is left empty.
-const staffAddress = (s: Record<string, unknown>) => {
-  const a = String(s.address_line1 || "");
-  return a === "Not provided" ? "" : a;
-};
+// Add Staff used to save these when a field was left empty; show them as empty.
+const real = (v: unknown) => (["Not provided", "000000", "."].includes(String(v ?? "")) ? "" : v);
+
+const EMPLOYMENT: Record<string, string> = { permanent: "Permanent", contractual: "Contract", part_time: "Part-time", guest: "Guest", probation: "Probation" };
+
+// Add Staff and the file import save these in their own columns, this page's Edit in extras: read both.
+const work = (s: Record<string, unknown>, ex: Record<string, unknown>) => ({
+  qualification: ex.qualification || s.highest_qualification || "",
+  specialization: ex.specialization || s.specialization || "",
+  experience_years: ex.experience_years || s.experience_years || "",
+  employment_type: ex.employment_type || EMPLOYMENT[String(s.employment_type)] || "",
+  pan_number: s.pan_number || ex.pan_number || "",
+});
 
 // UDISE+ teacher fields, kept in staff.extras. shortcut: options are the common UDISE+ ones; match to the official DCF when Yash gets it.
 const UDISE_FIELDS: { key: string; label: string; options?: string[]; type?: string }[] = [
@@ -103,16 +111,12 @@ export default function StaffDetailPage() {
     enabled: !!tenantId && !!staffId,
   });
 
-  // 2. Fetch All Classes & Sections
-  const { data: classesData } = useQuery({
-    queryKey: ["classes", tenantId],
-    queryFn: async () => {
-      const res = await authFetch(`${API_BASE}/classes`, { headers: getAuthHeaders(tenantId) });
-      if (!res.ok) return [];
-      return await res.json();
-    },
-    enabled: !!tenantId && isEditing,
+  // 2. What the timetable and the Classes page say about this person
+  const { data: teaching } = useQuery({
+    queryKey: ["staff-teaching", staffId],
+    queryFn: () => api.get(`/staff/${staffId}/teaching`).then((r) => r.data as { classes: string[]; class_teacher_of: string[] }),
   });
+  const classTeacherOf = teaching?.class_teacher_of || [];
 
   // 3. Fetch API Suggestions as user types
   useEffect(() => {
@@ -151,7 +155,7 @@ export default function StaffDetailPage() {
     const ex = (staff.extras as Record<string, unknown>) || {};
     setEditForm({
       first_name: staff.first_name || "",
-      last_name: staff.last_name || "",
+      last_name: real(staff.last_name) || "",
       phone: staff.phone || "",
       email: staff.email || "",
       date_of_birth: staff.date_of_birth || "",
@@ -163,22 +167,15 @@ export default function StaffDetailPage() {
       designation: ex.designation || staff.designation || "",
       department: ex.department || staff.department || "",
       employee_id: staff.employee_id || "",
-      address: staffAddress(staff),
-      city: staff.city || "",
-      state: staff.state || "",
-      pincode: staff.pincode || "",
-      qualification: ex.qualification || "",
-      specialization: ex.specialization || "",
-      experience_years: ex.experience_years || "",
+      address: real(staff.address_line1) || "",
+      city: real(staff.city) || "",
+      state: real(staff.state) || "",
+      pincode: real(staff.pincode) || "",
+      ...work(staff, ex),
       previous_school: ex.previous_school || "",
       join_date: ex.join_date || staff.joining_date || "",
-      employment_type: ex.employment_type || "",
       salary: staff.gross_salary ?? "",
-      pan_number: ex.pan_number || "",
       subjects: ex.subjects || "",
-      classes_taught: ex.classes_taught || "",
-      is_class_teacher: ex.is_class_teacher || false,
-      assigned_class: ex.assigned_class || "",
       shift: ex.shift || "",
       duty_area: ex.duty_area || "",
       reports_to: ex.reports_to || "",
@@ -232,7 +229,7 @@ export default function StaffDetailPage() {
   const updateMutation = useMutation({
     mutationFn: async (form: Record<string, unknown>) => {
       const payload: Record<string, unknown> = {
-        first_name: form.first_name || null,
+        first_name: String(form.first_name || "").trim(),
         last_name: form.last_name || null,
         phone: form.phone || null,
         email: form.email || null,
@@ -247,6 +244,11 @@ export default function StaffDetailPage() {
         state: form.state || null,
         pincode: form.pincode || null,
         gross_salary: form.salary === "" || form.salary == null ? null : Number(form.salary),
+        highest_qualification: form.qualification || null,
+        specialization: form.specialization || null,
+        experience_years: form.experience_years ? Number(form.experience_years) : null,
+        pan_number: form.pan_number || null,
+        ...(form.employment_type ? { employment_type: Object.keys(EMPLOYMENT).find((k) => EMPLOYMENT[k] === form.employment_type) } : {}),
         extras: {
           category: form.category || "teaching",
           designation: form.designation || null,
@@ -260,9 +262,6 @@ export default function StaffDetailPage() {
           employment_type: form.employment_type || null,
           pan_number: form.pan_number || null,
           subjects: form.subjects || "",
-          classes_taught: form.classes_taught || "", 
-          is_class_teacher: Boolean(form.is_class_teacher),
-          assigned_class: form.assigned_class || null,
           shift: form.shift || null,
           duty_area: form.duty_area || null,
           reports_to: form.reports_to || null,
@@ -270,29 +269,7 @@ export default function StaffDetailPage() {
         },
       };
 
-      // Try PATCH first
-      let res = await authFetch(`${API_BASE}/staff/${staffId}`, {
-        method: "PATCH",
-        headers: getAuthHeaders(tenantId),
-        body: JSON.stringify(payload),
-      });
-
-      // If PATCH is not allowed for some reason, fallback to PUT
-      if (res.status === 405) {
-        res = await authFetch(`${API_BASE}/staff/${staffId}`, {
-          method: "PUT",
-          headers: getAuthHeaders(tenantId),
-          body: JSON.stringify(payload),
-        });
-      }
-
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const detail = (data as any)?.detail || (data as any)?.error?.message;
-        const msg = typeof detail === "string" ? detail : Array.isArray(detail) ? detail.map((d: any) => d.msg || d).join(", ") : "Update failed";
-        throw new Error(msg);
-      }
-      return data;
+      return (await api.patch(`/staff/${staffId}`, payload)).data;
     },
     onSuccess: async () => {
       toast.success("Staff updated successfully! ✅");
@@ -305,17 +282,7 @@ export default function StaffDetailPage() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async () => {
-      const res = await authFetch(`${API_BASE}/staff/${staffId}`, {
-        method: "DELETE",
-        headers: getAuthHeaders(tenantId),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error((data as any)?.detail || (data as any)?.error?.message || "Delete failed");
-      }
-      return true;
-    },
+    mutationFn: () => api.delete(`/staff/${staffId}`),
     onSuccess: () => {
       toast.success("Staff removed");
       router.push(`/school/${slug}/staff`);
@@ -327,7 +294,7 @@ export default function StaffDetailPage() {
   const statusMutation = useMutation({
     mutationFn: (body: { status: string; resignation_date?: string }) => api.patch(`/staff/${staffId}`, body),
     onSuccess: (_, body) => {
-      toast.success(body.status === "active" ? "Working here again. Turn on the login below." : "Saved. The login is off.");
+      toast.success(body.status === "active" ? "Working here again. If they had a login, turn it on below." : "Saved. The login is off.");
       setLeaving(null);
       setIsEditing(false);
       queryClient.invalidateQueries();
@@ -356,9 +323,10 @@ export default function StaffDetailPage() {
 
   const status = String(staff.status || "active");
   const hasLeft = !["active", "on_leave"].includes(status);
-  const fullName = `${staff.first_name || ""} ${staff.last_name || ""}`.trim() || "Staff";
+  const fullName = `${staff.first_name || ""} ${real(staff.last_name) || ""}`.trim() || "Staff";
   const initials = fullName.split(" ").map((n) => n[0]).join("").substring(0, 2).toUpperCase() || "ST";
   const viewExtras = (staff.extras as Record<string, unknown>) || {};
+  const w = work(staff, viewExtras);
   const designation = String(viewExtras.designation || staff.designation || "Staff");
   const viewCategory = String(viewExtras.category || staff.category || "administrative");
   const viewIsSupport = viewCategory === "support";
@@ -392,10 +360,10 @@ export default function StaffDetailPage() {
               <div className="flex items-center gap-x-3 gap-y-1 mt-1 flex-wrap text-sm">
                 <span className="text-indigo-700 font-medium">{designation}</span>
                 {staff.employee_id ? <span className="text-slate-500 font-mono">ID {String(staff.employee_id)}</span> : null}
-                {viewExtras.is_class_teacher ? (
+                {classTeacherOf.length > 0 ? (
                   <span className="text-xs bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
                     <Star className="w-3 h-3 fill-amber-400 text-amber-500" />
-                    Class Teacher
+                    Class teacher of {classTeacherOf.join(", ")}
                   </span>
                 ) : null}
               </div>
@@ -437,8 +405,8 @@ export default function StaffDetailPage() {
           {staff.phone ? <InfoItem icon={Phone} label="Phone" value={String(staff.phone)} /> : null}
           {staff.email ? <InfoItem icon={Mail} label="Email" value={String(staff.email)} /> : null}
           {viewExtras.department ? <InfoItem icon={Briefcase} label="Department" value={String(viewExtras.department)} /> : null}
-          {viewExtras.experience_years ? <InfoItem icon={Calendar} label="Experience" value={`${viewExtras.experience_years} years`} /> : null}
-          {viewExtras.employment_type ? <InfoItem icon={FileText} label="Type" value={String(viewExtras.employment_type)} /> : null}
+          {w.experience_years ? <InfoItem icon={Calendar} label="Experience" value={`${w.experience_years} years`} /> : null}
+          {w.employment_type ? <InfoItem icon={FileText} label="Type" value={String(w.employment_type)} /> : null}
           {viewExtras.subjects ? <InfoItem icon={BookOpen} label="Subjects" value={String(viewExtras.subjects)} /> : null}
         </div>
 
@@ -512,7 +480,7 @@ export default function StaffDetailPage() {
         {activeTab === "basic" && (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-4">
             <EditField label="First Name" value={isEditing ? String(editForm.first_name || "") : String(staff.first_name || "-")} editing={isEditing} onChange={(v) => setField("first_name", v)} />
-            <EditField label="Last Name" value={isEditing ? String(editForm.last_name || "") : String(staff.last_name || "-")} editing={isEditing} onChange={(v) => setField("last_name", v)} />
+            <EditField label="Last Name" value={isEditing ? String(editForm.last_name || "") : String(real(staff.last_name) || "-")} editing={isEditing} onChange={(v) => setField("last_name", v)} />
             <EditField label="Date of Birth" value={isEditing ? String(editForm.date_of_birth || "") : String(staff.date_of_birth || "-")} editing={isEditing} onChange={(v) => setField("date_of_birth", v)} type="date" />
             <EditField label="Gender" value={isEditing ? String(editForm.gender || "") : String(staff.gender || "-")} editing={isEditing} onChange={(v) => setField("gender", v)} options={["male", "female", "other"]} />
             <EditField label="Mobile" value={isEditing ? String(editForm.phone || "") : String(staff.phone || "-")} editing={isEditing} onChange={(v) => setField("phone", v)} />
@@ -528,9 +496,9 @@ export default function StaffDetailPage() {
         {activeTab === "professional" && (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-4">
             <EditField label="Designation" value={isEditing ? String(editForm.designation || "") : designation} editing={isEditing} onChange={(v) => setField("designation", v)} />
-            <EditField label="Qualification" value={isEditing ? String(editForm.qualification || "") : String(viewExtras.qualification || "-")} editing={isEditing} onChange={(v) => setField("qualification", v)} />
-            <EditField label="Specialization" value={isEditing ? String(editForm.specialization || "") : String(viewExtras.specialization || "-")} editing={isEditing} onChange={(v) => setField("specialization", v)} />
-            <EditField label="Experience (years)" value={isEditing ? String(editForm.experience_years || "") : String(viewExtras.experience_years || "-")} editing={isEditing} onChange={(v) => setField("experience_years", v)} type="number" />
+            <EditField label="Qualification" value={isEditing ? String(editForm.qualification || "") : String(w.qualification || "-")} editing={isEditing} onChange={(v) => setField("qualification", v)} />
+            <EditField label="Specialization" value={isEditing ? String(editForm.specialization || "") : String(w.specialization || "-")} editing={isEditing} onChange={(v) => setField("specialization", v)} />
+            <EditField label="Experience (years)" value={isEditing ? String(editForm.experience_years || "") : String(w.experience_years || "-")} editing={isEditing} onChange={(v) => setField("experience_years", v)} type="number" />
             <EditField label="Previous School/Employer" value={isEditing ? String(editForm.previous_school || "") : String(viewExtras.previous_school || "-")} editing={isEditing} onChange={(v) => setField("previous_school", v)} />
           </div>
         )}
@@ -540,10 +508,10 @@ export default function StaffDetailPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-4">
             <EditField label="Employee ID" value={isEditing ? String(editForm.employee_id || "") : String(staff.employee_id || "-")} editing={isEditing} onChange={(v) => setField("employee_id", v)} />
             <EditField label="Joining Date" value={isEditing ? String(editForm.join_date || "") : String(viewExtras.join_date || staff.joining_date || "-")} editing={isEditing} onChange={(v) => setField("join_date", v)} type="date" />
-            <EditField label="Employment Type" value={isEditing ? String(editForm.employment_type || "") : String(viewExtras.employment_type || "-")} editing={isEditing} onChange={(v) => setField("employment_type", v)} options={["Permanent", "Contract", "Part-time", "Guest"]} />
+            <EditField label="Employment Type" value={isEditing ? String(editForm.employment_type || "") : String(w.employment_type || "-")} editing={isEditing} onChange={(v) => setField("employment_type", v)} options={Object.values(EMPLOYMENT)} />
             <EditField label="Department" value={isEditing ? String(editForm.department || "") : String(viewExtras.department || "-")} editing={isEditing} onChange={(v) => setField("department", v)} />
-            <EditField label="Monthly salary" value={isEditing ? String(editForm.salary ?? "") : staff.gross_salary != null ? `₹${Number(staff.gross_salary).toLocaleString("en-IN")}` : "-"} editing={isEditing} onChange={(v) => setField("salary", v)} type="number" />
-            <EditField label="PAN Number" value={isEditing ? String(editForm.pan_number || "") : String(viewExtras.pan_number || "-")} editing={isEditing} onChange={(v) => setField("pan_number", v)} />
+            <EditField label="Monthly salary" value={isEditing ? String(editForm.salary ?? "") : staff.gross_salary != null ? `₹${Number(staff.gross_salary).toLocaleString("en-IN", { minimumFractionDigits: Number(staff.gross_salary) % 1 ? 2 : 0 })}` : "-"} editing={isEditing} onChange={(v) => setField("salary", v)} type="number" />
+            <EditField label="PAN Number" value={isEditing ? String(editForm.pan_number || "") : String(w.pan_number || "-")} editing={isEditing} onChange={(v) => setField("pan_number", v)} />
           </div>
         )}
 
@@ -585,7 +553,7 @@ export default function StaffDetailPage() {
                               addSubject(subjectInput);
                             }
                           }}
-                          placeholder="Search any subject to assign..."
+                          aria-label="Subject" placeholder="Search any subject to assign..."
                           className="bg-white border-slate-300 text-foreground pl-9 w-full"
                         />
                       </div>
@@ -649,20 +617,16 @@ export default function StaffDetailPage() {
               </p>
               <p className="text-xs text-slate-500 mb-4">
                 <CheckCircle2 className="w-3.5 h-3.5 inline mr-1 text-indigo-600" />
-                This is automatically updated when you assign this teacher in the Timetable Grid.
+                Taken from the timetable.
               </p>
               
               <div className="flex flex-wrap gap-2">
-                {String(viewExtras.classes_taught || "")
-                  .split(",").map((c) => c.trim()).filter(Boolean)
-                  .map((c, i) => (
-                    <span key={i} className="text-sm bg-indigo-50 border border-indigo-200 text-indigo-700 px-3 py-1.5 rounded-lg shadow-sm">
-                      {c}
-                    </span>
-                  ))}
-                {!viewExtras.classes_taught && (
+                {(teaching?.classes || []).map((c) => (
+                  <span key={c} className="text-sm bg-white border border-indigo-200 text-indigo-700 px-3 py-1.5 rounded-lg shadow-sm">{c}</span>
+                ))}
+                {teaching?.classes.length === 0 && (
                   <p className="text-sm text-slate-500 border border-dashed border-slate-300 px-4 py-2 rounded-lg bg-slate-100">
-                    Not assigned to any classes yet
+                    No periods in the timetable yet
                   </p>
                 )}
               </div>
@@ -670,72 +634,14 @@ export default function StaffDetailPage() {
 
             {/* 3. CLASS TEACHER SETUP */}
             <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-5">
-              <p className="text-sm font-bold mb-4 flex items-center gap-2 text-yellow-700">
-                <Star className="w-4 h-4 fill-yellow-500" /> Class Teacher Setup
+              <p className="text-sm font-bold mb-4 flex items-center gap-2 text-yellow-800">
+                <Star className="w-4 h-4 fill-yellow-500" /> Class teacher
               </p>
               
-              {isEditing ? (
-                <div className="space-y-5 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      id="is_class_teacher"
-                      checked={Boolean(editForm.is_class_teacher)}
-                      onChange={(e) => {
-                        setField("is_class_teacher", e.target.checked);
-                        if (!e.target.checked) setField("assigned_class", "");
-                      }}
-                      className="w-5 h-5 rounded border-slate-300 bg-white text-yellow-600 focus:ring-yellow-500"
-                    />
-                    <Label htmlFor="is_class_teacher" className="text-sm font-semibold text-slate-800 cursor-pointer">
-                      Make this staff member a Class Teacher
-                    </Label>
-                  </div>
-                  
-                  {Boolean(editForm.is_class_teacher) && (
-                    <div className="max-w-sm ml-8">
-                      <Label className="text-xs text-slate-500 uppercase tracking-wider mb-2 block">Assign to Class & Section</Label>
-                      
-                      <select
-                        value={String(editForm.assigned_class || "")}
-                        onChange={(e) => setField("assigned_class", e.target.value)}
-                        className="w-full bg-white border border-slate-300 text-foreground rounded-lg px-3 py-2.5 outline-none focus:border-yellow-500 shadow-inner"
-                      >
-                        <option value="">-- Choose Class & Section --</option>
-                        {classesData?.map((cls: any) => {
-                          if (cls.sections && cls.sections.length > 0) {
-                            return (
-                              <optgroup key={cls.id} label={`📂 ${cls.name}`} className="bg-slate-100 text-slate-700 font-bold">
-                                {cls.sections.map((sec: any) => (
-                                  <option key={sec.id} value={sec.name ? `${cls.name} - ${sec.name}` : cls.name} className="text-foreground font-normal bg-white">
-                                    ↳ {cls.name} ({sec.name ? `Section ${sec.name}` : "Whole class"})
-                                  </option>
-                                ))}
-                              </optgroup>
-                            );
-                          } else {
-                            return (
-                              <option key={cls.id} value={cls.name} className="text-foreground bg-white">
-                                {cls.name} (No Sections)
-                              </option>
-                            );
-                          }
-                        })}
-                      </select>
-                      <p className="text-[11px] text-slate-500 mt-2">Pick the exact class and section from the dropdown above.</p>
-                    </div>
-                  )}
-                </div>
-              ) : viewExtras.is_class_teacher ? (
-                <div className="flex flex-col bg-slate-50 p-4 rounded-xl border border-slate-200 w-max">
-                  <span className="text-xs text-slate-500 uppercase tracking-wider mb-1">Assigned To</span>
-                  <p className="text-lg font-bold text-yellow-700">
-                    {String(viewExtras.assigned_class || "Class not specified")}
-                  </p>
-                </div>
-              ) : (
-                <p className="text-sm text-slate-500 italic">Not assigned as a class teacher.</p>
-              )}
+              <p className="text-lg font-bold text-yellow-800">{classTeacherOf.join(", ") || (teaching ? "Not a class teacher" : "")}</p>
+              <p className="text-xs text-slate-600 mt-2">
+                Chosen on the <Link href={`/school/${slug}/classes`} className="text-indigo-700 underline">Classes</Link> page. Without a choice there, the teacher who takes most first periods is the class teacher.
+              </p>
             </div>
           </div>
         )}
@@ -767,11 +673,11 @@ export default function StaffDetailPage() {
         {activeTab === "address" && (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-4">
             <div className="sm:col-span-2">
-              <EditField label="Full Address" value={isEditing ? String(editForm.address || "") : String(staffAddress(staff) || "-")} editing={isEditing} onChange={(v) => setField("address", v)} />
+              <EditField label="Full Address" value={isEditing ? String(editForm.address || "") : String(real(staff.address_line1) || "-")} editing={isEditing} onChange={(v) => setField("address", v)} />
             </div>
-            <EditField label="City" value={isEditing ? String(editForm.city || "") : String(staff.city || "-")} editing={isEditing} onChange={(v) => setField("city", v)} />
-            <EditField label="State" value={isEditing ? String(editForm.state || "") : String(staff.state || "-")} editing={isEditing} onChange={(v) => setField("state", v)} />
-            <EditField label="Pincode" value={isEditing ? String(editForm.pincode || "") : String(staff.pincode || "-")} editing={isEditing} onChange={(v) => setField("pincode", v)} />
+            <EditField label="City" value={isEditing ? String(editForm.city || "") : String(real(staff.city) || "-")} editing={isEditing} onChange={(v) => setField("city", v)} />
+            <EditField label="State" value={isEditing ? String(editForm.state || "") : String(real(staff.state) || "-")} editing={isEditing} onChange={(v) => setField("state", v)} />
+            <EditField label="Pincode" value={isEditing ? String(editForm.pincode || "") : String(real(staff.pincode) || "-")} editing={isEditing} onChange={(v) => setField("pincode", v)} />
           </div>
         )}
       </div>
@@ -815,14 +721,15 @@ function EditField({
   options?: string[];
   placeholder?: string;
 }) {
+  const id = useId();
   return (
     <div className="space-y-1.5">
       {label ? (
-        <Label className="text-sm font-medium text-slate-600">{label}</Label>
+        <Label htmlFor={id} className="text-sm font-medium text-slate-600">{label}</Label>
       ) : null}
       {editing ? (
         options ? (
-          <select
+          <select id={id}
             value={value === "-" ? "" : value}
             onChange={(e) => onChange(e.target.value)}
             className="w-full h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-foreground outline-none focus:border-indigo-500"
@@ -836,6 +743,7 @@ function EditField({
           </select>
         ) : (
           <Input
+            id={id}
             type={type}
             value={value === "-" ? "" : value}
             onChange={(e) => onChange(e.target.value)}
@@ -849,7 +757,7 @@ function EditField({
             <span className="text-slate-400">Not added</span>
           ) : (
             // choice fields are stored lower-case ("female", "teaching"): show them capitalised
-            <span className="font-medium text-slate-900">{options ? value.charAt(0).toUpperCase() + value.slice(1) : value}</span>
+            <span className="font-medium text-slate-900">{options ? value.charAt(0).toUpperCase() + value.slice(1) : type === "date" ? new Date(`${value}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : value}</span>
           )}
         </div>
       )}
