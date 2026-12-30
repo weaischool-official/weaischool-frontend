@@ -155,7 +155,7 @@ const TABS: TabConfig[] = [
     id: "academic",
     label: "Academic Details",
     icon: GraduationCap,
-    requiredFields: ["class_id"],
+    requiredFields: ["class_id", "section_id"],
     totalFields: [
       "class_id", "section_id", "roll_number", "medium_of_instruction",
       "board", "previous_school_name", "previous_class", "tc_number",
@@ -407,6 +407,11 @@ export default function AddStudentPage() {
 
   const classes = useMemo(() => extractArrayFromResponse(classesRaw), [classesRaw]);
   const sections = useMemo(() => extractArrayFromResponse(sectionsRaw), [sectionsRaw]);
+  // Only one section: nothing to choose
+  const onlySection = sections.length === 1 ? String(sections[0].id) : "";
+  useEffect(() => {
+    if (onlySection) updateField("section_id", onlySection);
+  }, [onlySection, updateField]);
 
   // Opened with "Admit" on an enquiry (Admissions page): fill what the parent already told
   const [enquiry, setEnquiry] = useState<{ seq: number; child_name: string; parent_name: string; relation: string; phone: string; class_name: string; status: string } | null>(null);
@@ -1212,7 +1217,7 @@ export default function AddStudentPage() {
                 )}
               </FormField>
 
-              <FormField label="Section">
+              <FormField label="Section" required>
                 {!form.class_id ? (
                   <div className="text-sm text-muted-foreground bg-muted/30 rounded-md px-3 py-2.5 border border-border h-11 flex items-center">
                     Select a class first
@@ -1224,14 +1229,15 @@ export default function AddStudentPage() {
                   </div>
                 ) : sections.length === 0 ? (
                   <div className="text-sm text-yellow-700 bg-yellow-500/10 rounded-md px-3 py-2.5 border border-yellow-500/20">
-                    No sections for this class
+                    This class has no section yet. Add one in Classes first.
                   </div>
                 ) : (
                   <select
                     value={form.section_id}
                     onChange={(e) => updateField("section_id", e.target.value)}
-                    className="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm 
-                      focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    className={`flex h-11 w-full rounded-md border bg-background px-3 py-2 text-sm 
+                      focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent
+                      ${errors.section_id ? "border-red-500" : "border-input"}`}
                   >
                     <option value="">-- Select Section --</option>
                     {sections.map((sec) => (

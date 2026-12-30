@@ -141,7 +141,7 @@ export default function StudentsPage() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => studentApi.delete(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["students"] });
+      queryClient.invalidateQueries(); // also the class and section counts
       toast.success("Student deleted successfully");
     },
     onError: (e: any) => toast.error(e?.response?.data?.detail || "Could not delete the student"),
