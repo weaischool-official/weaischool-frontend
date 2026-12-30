@@ -90,7 +90,9 @@ export default function SessionChangePage() {
 
   const apply = async () => {
     if (!ov?.current_year.id || !rows) return;
-    if (!confirm(`Start session ${year.name}? ${rows.length} students will be moved as shown. Staff leave balances start again. You can undo only until the new session has attendance, fees or marks.`)) return;
+    const monthsLeft = Math.floor((Date.parse(ov.current_year.end_date) - Date.now()) / (30 * 864e5));
+    const early = monthsLeft >= 1 ? `Session ${ov.current_year.name} still has about ${monthsLeft} month${monthsLeft > 1 ? "s" : ""} left. After this, attendance, exams and fees go into ${year.name}.\n\n` : "";
+    if (!confirm(`${early}Start session ${year.name}? ${rows.length} students will be moved as shown. Staff leave balances start again. You can undo only until the new session has attendance, fees or marks.`)) return;
     try {
       setBusy(true);
       const r = await api.post("/session-change/apply", {

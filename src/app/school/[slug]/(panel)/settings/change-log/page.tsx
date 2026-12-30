@@ -19,6 +19,8 @@ const SECTIONS: Record<string, string> = {
   staff: "Staff", "staff-attendance": "Staff attendance", students: "Students", subjects: "Subjects", syllabus: "Syllabus",
   teacher: "Classroom work", timetable: "Timetable", "timetable-grid": "Timetable", transport: "Transport", udise: "UDISE+",
 };
+// One line per name: "Exams" and "Timetable" are each kept under two keys
+const OPTIONS = [...new Set(Object.values(SECTIONS))].map((name) => [name, Object.keys(SECTIONS).filter((k) => SECTIONS[k] === name).join(",")]);
 const ROLES: Record<string, string> = { SCHOOL_ADMIN: "Admin", NON_TEACHING_STAFF: "Office", TEACHER: "Teacher" };
 const ACTIONS: Record<string, { label: string; tone: string }> = {
   SAVED: { label: "Saved", tone: "bg-emerald-100 text-emerald-800" },
@@ -60,7 +62,7 @@ export default function ChangeLogPage() {
         <label className="text-sm text-slate-600">Section<br />
           <select className={input} value={f.section} onChange={set("section")}>
             <option value="">All sections</option>
-            {Object.keys(SECTIONS).map((k) => <option key={k} value={k}>{SECTIONS[k]}</option>)}
+            {OPTIONS.map(([name, keys]) => <option key={name} value={keys}>{name}</option>)}
           </select>
         </label>
         <label className="text-sm text-slate-600">From<br /><input type="date" className={input} value={f.day_from} onChange={set("day_from")} /></label>

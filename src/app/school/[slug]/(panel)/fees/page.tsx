@@ -72,18 +72,20 @@ export default function FeesPage() {
   const [tab, setTab] = useState<Tab>("collect");
   const isAdmin = ADMIN.includes(useAuthStore((s) => s.user?.role) || "");
   const [setup, setSetup] = useState<Setup | null>(null);
+  const [setupError, setSetupError] = useState("");
   const [summary, setSummary] = useState<Summary | null>(null);
   const [receipt, setReceipt] = useState<ReceiptFull | null>(null);
   const [feesVersion, setFeesVersion] = useState(0); // bumped when a receipt is cancelled: the open student reloads
 
   const loadSetup = useCallback(async () => {
+    setSetupError("");
     try {
       const d: Setup = (await api.get("/fees/setup")).data.data;
       // Play Group … UKG, then "Class 2" before "Class 10"
       d.classes.sort(byClassOrder);
       setSetup(d);
     } catch (e) {
-      toast.error(err(e, "Could not load fee settings"));
+      setSetupError(err(e, "Could not load fee settings"));
     }
   }, []);
   const loadSummary = useCallback(async () => {
@@ -144,7 +146,12 @@ export default function FeesPage() {
       {tab === "collect" && <CollectTab setup={setup} version={feesVersion} onReceipt={setReceipt} onOpenReceipt={openReceipt} onChanged={loadSummary} />}
       {tab === "dues" && <DuesTab setup={setup} onPick={() => setTab("collect")} />}
       {tab === "daybook" && <DayBookTab onOpenReceipt={openReceipt} />}
-      {tab === "setup" && <SetupTab setup={setup} reload={() => { loadSetup(); loadSummary(); }} />}
+      {setupError && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          {setupError}<button type="button" className={btnSecondary} onClick={loadSetup}>Try again</button>
+        </div>
+      )}
+      {tab === "setup" && !setupError && <SetupTab setup={setup} reload={() => { loadSetup(); loadSummary(); }} />}
 
       {tab === "online" && <OnlinePayments onOpenReceipt={openReceipt} onChanged={() => { loadSetup(); loadSummary(); }} />}
 

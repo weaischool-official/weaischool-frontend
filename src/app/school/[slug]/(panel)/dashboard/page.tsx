@@ -101,7 +101,7 @@ export default function SchoolDashboardPage() {
                 lines={[parts, on("fees") ? `This year (from 1 Apr) fees ${rupees(d.fees.this_year)}` : ""].filter(Boolean)} />;
             })()}
             {d.money && (on("expenses") || on("salaries")) ? (
-              <Kpi href={`${base}/expenses`} icon={Wallet} label="Money out this month" value={rupees(d.money.out_month)}
+              <Kpi href={`${base}/${on("expenses") ? "expenses" : "salaries"}`} icon={Wallet} label="Money out this month" value={rupees(d.money.out_month)}
                 lines={[`Salary ${rupees(d.money.salary_month)} · expenses ${rupees(d.money.expenses_month)}`,
                   `Left this month ${rupees(d.money.left_month)}`]} warn={d.money.left_month < 0} />
             ) : on("fees") && (

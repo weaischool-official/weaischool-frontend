@@ -26,7 +26,7 @@ const why = (e: any, fallback: string) => {
 };
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-function printPass(r: Row) {
+function printPass(r: Row, school: string) {
   const w = window.open("", "_blank", "width=560,height=640");
   if (!w) return void toast.error("Allow pop-ups to print");
   const line = (k: string, v: string) => (v ? `<tr><td>${k}</td><td><b>${esc(v)}</b></td></tr>` : "");
@@ -34,7 +34,7 @@ function printPass(r: Row) {
     body{font-family:Inter,Arial,sans-serif;color:#0f172a;margin:28px;max-width:440px} h1{font-size:20px;margin:0 0 12px}
     table{width:100%;border-collapse:collapse;font-size:14px} td{border-bottom:1px solid #e2e8f0;padding:8px 4px} td:first-child{color:#475569;width:38%}
     .sign{display:flex;justify-content:space-between;margin-top:56px;font-size:13px}
-  </style></head><body><h1>Gate pass</h1><table>
+  </style></head><body><p style="margin:0 0 4px;font-weight:600">${esc(school)}</p><h1>Gate pass</h1><table>
     ${line("Student", r.student_name)}${line("Class", r.class_section)}${line("Admission no.", r.admission_number)}
     ${line("Date and time", `${day(r.day)}, ${time(r.out_at)}`)}${line("Leaves with", [r.name, r.relation && `(${r.relation})`].filter(Boolean).join(" "))}
     ${line("Phone", r.phone)}${line("Reason", r.reason)}</table>
@@ -116,7 +116,7 @@ function Entry({ kind, slug, onSaved, onClose }: { kind: "visitor" | "student"; 
 export default function GatePage() {
   const { slug } = useParams<{ slug: string }>();
   const [date, setDate] = useState(""); // "" = today
-  const [data, setData] = useState<{ day: string; today: string; data: Row[] } | null>(null);
+  const [data, setData] = useState<{ day: string; today: string; school?: string; data: Row[] } | null>(null);
   const [failed, setFailed] = useState(false);
   const [adding, setAdding] = useState<"visitor" | "student" | null>(null);
   const [busy, setBusy] = useState("");
@@ -212,7 +212,7 @@ export default function GatePage() {
                     {busy === r.id && <Loader2 className="h-4 w-4 animate-spin" />}{r.student_id ? "Came back" : "Went out"}
                   </button>
                 )}
-                {r.student_id && <button type="button" onClick={() => printPass(r)} className={PLAIN}><Printer className="h-4 w-4" /> Pass</button>}
+                {r.student_id && <button type="button" onClick={() => printPass(r, data?.school || "")} className={PLAIN}><Printer className="h-4 w-4" /> Pass</button>}
                 {r.day === data.today && (
                   <button type="button" disabled={!!busy} onClick={() => remove(r)} aria-label={`Remove the entry of ${r.student_name || r.name}`} className={`${PLAIN} text-rose-700`}><Trash2 className="h-4 w-4" /></button>
                 )}
