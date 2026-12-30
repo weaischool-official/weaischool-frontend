@@ -82,8 +82,9 @@ export function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: (
   const { data: sections } = useSaSections();
   // One lost answer (server restarting, internet gone for a moment) must not leave the light red: ask again every 5 seconds
   // until it answers, and at once when the person comes back to this tab (a hidden tab does not ask).
+  // Some browser blockers stop only the /health address: then an ordinary request decides.
   const health = useQuery({
-    queryKey: ["backend-health"], queryFn: () => healthApi.check().then((r) => r.data), retry: 2, staleTime: 0,
+    queryKey: ["backend-health"], queryFn: () => healthApi.check().catch(() => authApi.me()).then(() => true), retry: 2, staleTime: 0,
     refetchInterval: (q) => (q.state.status === "error" ? 5_000 : 60_000), refetchOnWindowFocus: true,
   });
 
