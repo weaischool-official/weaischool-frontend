@@ -104,6 +104,11 @@ export default function ManagementPage() {
     }
   };
 
+  const remove = (s: Login) => {
+    if (!confirm(`Remove the login of ${s.name}? They are signed out and cannot sign in again. Receipts and other work they did keep their name. This cannot be undone.`)) return;
+    act(s.user_id, () => api.delete(`/staff/office-access/${s.user_id}`), `Login of ${s.name} removed.`);
+  };
+
   return (
     <div className="max-w-6xl mx-auto">
       <div className="flex flex-wrap items-start gap-4 mb-6">
@@ -161,7 +166,7 @@ export default function ManagementPage() {
             return (
               <div key={s.user_id} className={`rounded-2xl border bg-white p-4 ${s.active ? "border-slate-200" : "border-red-200 opacity-75"}`}>
                 <div className="flex flex-wrap items-center gap-3 mb-3">
-                  <div className="flex-1 min-w-0">
+                  <div className="flex-1 min-w-[200px]">
                     <h3 className="text-base font-bold text-foreground">
                       {s.name}{" "}
                       <span className={`ml-1 text-xs font-medium ${s.active ? "text-green-700" : "text-red-700"}`}>
@@ -187,6 +192,14 @@ export default function ManagementPage() {
                     className={`rounded-xl px-3 py-2 text-sm font-medium disabled:opacity-40 ${s.active ? "bg-red-50 text-red-700 hover:bg-red-100" : "bg-green-50 text-green-700 hover:bg-green-100"}`}
                   >
                     {s.active ? "Turn off" : "Turn on"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy === s.user_id}
+                    onClick={() => remove(s)}
+                    className="rounded-xl border border-red-200 bg-white px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-40"
+                  >
+                    Remove
                   </button>
                   <button
                     type="button"
