@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { BookOpenCheck, ChevronDown, ChevronRight, Download, FileUp, Loader2, Pencil, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
+import { useModal } from "@/components/shared/useModal";
 
 interface Subject {
   subject_id: string; subject_name: string; chapters: number; topics: number; units: number;
@@ -121,12 +122,13 @@ function ChapterEditor({ cls, sub, onClose, onChanged }: { cls: ClassRow; sub: S
 
   const changes = read ? read.filter((c) => !c.exists || c.new_topics).length : 0;
 
+  const box = useModal(onClose);
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex justify-end" onClick={onClose}>
+    <div ref={box} role="dialog" aria-modal="true" aria-labelledby="syllabus-box" className="fixed inset-0 z-50 bg-black/40 flex justify-end" onClick={onClose}>
       <div className="w-full max-w-xl h-full bg-white overflow-y-auto p-5 space-y-5" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">{cls.class_name} · {sub.subject_name}</h2>
+            <h2 id="syllabus-box" className="text-lg font-semibold text-slate-900">{cls.class_name} · {sub.subject_name}</h2>
             <p className="text-sm text-slate-500">Same chapters for every section of this class</p>
           </div>
           <button type="button" aria-label="Close" onClick={onClose} className="p-1 rounded hover:bg-slate-100"><X className="h-5 w-5" /></button>
@@ -250,12 +252,13 @@ function ImportSheet({ classes, onClose, onDone }: { classes: ClassRow[]; onClos
   const changes = result ? result.subjects.reduce((a, s) => a + s.chapters.filter((c) => !c.exists || c.new_topics).length, 0) : 0;
   const ok = result && !result.saved && result.problem_count === 0 && changes > 0;
 
+  const box = useModal(onClose);
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={onClose}>
+    <div ref={box} role="dialog" aria-modal="true" aria-labelledby="syllabus-box" className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={onClose}>
       <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-2xl p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">Import the whole school&apos;s syllabus</h2>
+            <h2 id="syllabus-box" className="text-lg font-semibold text-slate-900">Import the whole school&apos;s syllabus</h2>
             <p className="text-sm text-slate-500">Excel (.xlsx), CSV, or rows copied from Excel</p>
           </div>
           <button type="button" aria-label="Close" onClick={onClose} className="p-1 rounded hover:bg-slate-100"><X className="h-5 w-5" /></button>

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Fragment, useState, useEffect } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { tenantApi } from "@/lib/api";
+import { forgetLoadFailures, useLoadFailed } from "@/lib/loadFailures";
 import { branchesQuery } from "@/lib/branches";
 import { PANEL_ROLES, useAuthStore } from "@/store/authStore";
 import { PAGE_MODULES, pageOn, useModules } from "@/lib/modules";
@@ -111,6 +112,11 @@ export default function SchoolPanelLayout({
   const [tenantError, setTenantError] = useState("");
 
   const basePath = `/school/${slug}`;
+
+  // A page whose data did not come says so on top, instead of only showing "nothing here"
+  const loadFailed = useLoadFailed();
+  const [tries, setTries] = useState(0);
+  useEffect(() => forgetLoadFailures, [pathname]);
 
   useEffect(() => {
     if (!_hasHydrated) return;
@@ -295,6 +301,13 @@ export default function SchoolPanelLayout({
         </div>
 
         <div className="pages flex-1 p-4 sm:p-6 lg:p-8">
+          {loadFailed ? (
+            <div role="alert" className="mx-auto mb-4 flex max-w-7xl flex-wrap items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+              <p className="min-w-0 flex-1"><b className="font-semibold">Some of this page could not load.</b> What you see below may be missing or wrong. Your data is safe.</p>
+              <button type="button" onClick={() => { forgetLoadFailures(); setTries(tries + 1); }}
+                className="rounded-lg border border-red-300 bg-white px-4 py-2 font-medium text-red-800 hover:bg-red-100">Try again</button>
+            </div>
+          ) : null}
           {tenantError ? (
             <div className="bg-red-50 border border-red-200 rounded-xl p-8 text-center max-w-xl mx-auto mt-10">
               <p className="text-red-700 font-semibold mb-2">{tenantError}</p>
@@ -306,7 +319,7 @@ export default function SchoolPanelLayout({
               </Link>
             </div>
           ) : tenantLoaded && pageReady ? (
-            pageOn(modules, currentPage) && !(isOfficeStaff && adminOnlyPage) ? children : (
+            pageOn(modules, currentPage) && !(isOfficeStaff && adminOnlyPage) ? <Fragment key={tries}>{children}</Fragment> : (
               <div className="bg-white border border-slate-200 rounded-xl p-8 text-center max-w-xl mx-auto mt-10">
                 {isOfficeStaff ? (
                   <>

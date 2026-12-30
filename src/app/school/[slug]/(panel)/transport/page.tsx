@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Bus, Loader2, MapPin, Pencil, Plus, Route as RouteIcon, Search, Trash2, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
+import { useModal } from "@/components/shared/useModal";
 
 // ─── Shapes from backend /transport (routers/transport.py) ───
 interface Vehicle {
@@ -571,13 +572,9 @@ function Students({ routes, onChange }: { routes: RouteRow[]; onChange: () => vo
 }
 
 function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [onClose]);
+  const box = useModal(onClose);
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
+    <div ref={box} className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div className={`bg-white rounded-xl shadow-xl w-full ${wide ? "max-w-2xl" : "max-w-lg"} max-h-[90vh] overflow-y-auto`}>
         <div className="flex items-center justify-between gap-3 px-6 pt-5">
           <h2 className="text-lg font-semibold text-slate-900">{title}</h2>

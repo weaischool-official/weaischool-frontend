@@ -5,6 +5,7 @@
 
 import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from "axios";
 import { authStorage } from "@/lib/authStorage";
+import { noteLoad } from "@/lib/loadFailures";
 import { useAuthStore } from "@/store/authStore";
 
 // ─── BASE URL ───────────────────────────────────────────────
@@ -204,8 +205,9 @@ export const fieldError = (e: { field?: string; message?: string }) => {
 };
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => { noteLoad(response.config.method, response.config.url, response.status); return response; },
   async (error: AxiosError) => {
+    if (!axios.isCancel(error)) noteLoad(error.config?.method, error.config?.url, error.response?.status);
     const original = error.config as RetriableConfig | undefined;
     const url = original?.url || "";
     const isAuthCall = AUTH_PATHS_WITHOUT_REFRESH.some((p) => url.includes(p));
@@ -281,7 +283,8 @@ export async function authFetch(input: string, init: RequestInit = {}): Promise<
 }
 
 async function authFetchOnce(input: string, init: RequestInit = {}): Promise<Response> {
-  const res = await fetch(input, init);
+  const res = await fetch(input, init).catch((e) => { if (!init.signal?.aborted) noteLoad(init.method, input, undefined); throw e; });
+  noteLoad(init.method, input, res.status);
   const auth = new Headers(init.headers).get("Authorization") || "";
   const hadToken = /^Bearer\s+(?!null$|undefined$)\S+$/.test(auth);
   if (res.status !== 401 || typeof window === "undefined" || !hadToken) return res;

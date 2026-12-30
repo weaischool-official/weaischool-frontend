@@ -11,10 +11,12 @@ import { toast } from "sonner";
 import api, { API_BASE_URL } from "@/lib/api";
 import { printPaper } from "@/lib/printPaper";
 import { useAuthStore } from "@/store/authStore";
+import { LoadError } from "@/components/shared/LoadError";
 import { StatCard } from "@/components/shared/StatCard";
 import { OnlinePayments, PayLink } from "@/components/school/fees/OnlinePayments";
 import { FileImport } from "@/components/school/FileImport";
 import { Figures } from "@/components/shared/Figures";
+import { useModal } from "@/components/shared/useModal";
 
 // ─── Types (shapes from backend /fees, routers/fee_desk.py) ───
 interface Head { id: string; name: string; frequency: string; is_mandatory: boolean }
@@ -276,6 +278,7 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
   const [paidOn, setPaidOn] = useState(todayISO());
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [paying, setPaying] = useState(false);
   const form = useRef<HTMLDivElement>(null);
   const [formSeen, setFormSeen] = useState(false); // the bar with the picked dues shows only while the form is off the screen
@@ -293,13 +296,14 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
       setPicked([]);
       setAmount(d.total_due > 0 ? String(d.total_due) : "");
     } catch (e) {
+      setFailed(true);
       toast.error(err(e, "Could not load fees"));
     }
   }, [studentId]);
   useEffect(() => { load(); }, [load]);
 
   const openRecords = useMemo(() => (data?.records || []).filter((r) => r.balance > 0 && !["waived", "cancelled"].includes(r.status)), [data]);
-  const allDue = openRecords.reduce((s, r) => s + r.balance, 0);
+  const allDue = Math.round(openRecords.reduce((s, r) => s + r.balance, 0) * 100) / 100;
   const laterCount = (data?.records || []).filter((r) => r.later).length;
   const pickedTotal = openRecords.filter((r) => picked.includes(r.id)).reduce((s, r) => s + r.balance, 0);
 
@@ -326,7 +330,7 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
   const toggle = (...ids: string[]) => {
     const next = ids.every((id) => picked.includes(id)) ? picked.filter((x) => !ids.includes(x)) : [...new Set([...picked, ...ids])];
     setPicked(next);
-    const tot = openRecords.filter((r) => next.includes(r.id)).reduce((s, r) => s + r.balance, 0);
+    const tot = Math.round(openRecords.filter((r) => next.includes(r.id)).reduce((s, r) => s + r.balance, 0) * 100) / 100; // 0.1 + 0.2 must not show as 0.30000000000000004
     setAmount(String(next.length ? tot : data?.total_due || ""));
   };
 
@@ -394,6 +398,7 @@ function StudentFees({ studentId, setup, onReceipt, onOpenReceipt, onChanged }: 
     }
   };
 
+  if (!data && failed) return <LoadError onRetry={() => { setFailed(false); load(); }} />;
   if (!data) return <div className={`${card} p-10 flex justify-center`}><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div>;
   const s = data.student;
   const canPay = openRecords.length > 0 || (s.status || "ACTIVE") === "ACTIVE";
@@ -1374,8 +1379,9 @@ function ReceiptModal({ receipt, onClose, onChanged }: { receipt: ReceiptFull; o
     }
   };
 
+  const box = useModal(onClose);
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={`Receipt ${r.receipt_no}`} onClick={onClose}>
+    <div ref={box} className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={`Receipt ${r.receipt_no}`} onClick={onClose}>
       <div className="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="p-6">
           <div className="flex items-start justify-between gap-3">

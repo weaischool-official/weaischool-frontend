@@ -6,6 +6,7 @@ import { Copy, Loader2, MessageCircle, Phone, Plus, Search, Trash2, UserPlus, X 
 import { toast } from "sonner";
 import api from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
+import { useModal } from "@/components/shared/useModal";
 
 interface Note { at: string; by: string; text: string }
 interface Enquiry {
@@ -113,13 +114,9 @@ export default function AdmissionsPage() {
 }
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [onClose]);
+  const box = useModal(onClose);
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label={title}>
+    <div ref={box} className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-5 shadow-xl sm:p-6">
         <div className="mb-4 flex items-start justify-between gap-3"><h2 className="text-lg font-semibold text-slate-900">{title}</h2>
           <button type="button" aria-label="Close" onClick={onClose} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"><X className="w-5 h-5" /></button></div>

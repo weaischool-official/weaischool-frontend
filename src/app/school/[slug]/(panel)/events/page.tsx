@@ -5,6 +5,7 @@ import { BellRing, CalendarHeart, Loader2, Pencil, Plus, Trash2, Users, X } from
 import { toast } from "sonner";
 import api from "@/lib/api";
 import { byClassOrder } from "@/lib/classOrder";
+import { useModal } from "@/components/shared/useModal";
 
 // Backend: routers/events.py
 type Kind = "event" | "ptm" | "trip";
@@ -129,13 +130,9 @@ export default function EventsPage() {
 }
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [onClose]);
+  const box = useModal(onClose);
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label={title}>
+    <div ref={box} className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div className="flex max-h-[90vh] w-full max-w-xl flex-col rounded-xl bg-white shadow-xl">
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-3">
           <h2 className="min-w-0 truncate font-semibold text-slate-900">{title}</h2>

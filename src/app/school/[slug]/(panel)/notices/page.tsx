@@ -22,6 +22,7 @@ import api, { API_BASE_URL } from "@/lib/api";
 import { aiError, aiGenerate, useAiInfo } from "@/lib/ai";
 import { moduleOn, useModules } from "@/lib/modules";
 import { useAuthStore } from "@/store/authStore";
+import { useModal } from "@/components/shared/useModal";
 
 // A photo or PDF on a notice. url is a signed link that expires, relative to the API host.
 interface Attachment {
@@ -64,6 +65,7 @@ export default function NoticesPage() {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const box = useModal(() => { if (!submitting) setIsModalOpen(false); }, isModalOpen);
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -352,7 +354,7 @@ export default function NoticesPage() {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+        <div ref={box} role="dialog" aria-modal="true" aria-label="Message" className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
           <div
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => !submitting && setIsModalOpen(false)}
@@ -371,6 +373,7 @@ export default function NoticesPage() {
               </div>
               <button
                 type="button"
+                aria-label="Close"
                 disabled={submitting}
                 onClick={() => setIsModalOpen(false)}
                 className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-foreground transition-colors"

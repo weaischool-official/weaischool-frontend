@@ -7,6 +7,7 @@ import api from "@/lib/api";
 import { printPaper } from "@/lib/printPaper";
 import { StatCard } from "@/components/shared/StatCard";
 import { Figures } from "@/components/shared/Figures";
+import { useModal } from "@/components/shared/useModal";
 
 // ─── Types (shapes from backend /expenses, routers/expense_desk.py) ───
 interface Expense { id: string; voucher_no: string; category: string; amount: number; paid_on: string; mode: string; reference: string; paid_to: string; bill_no: string; note: string; entered_by: string; cancelled: boolean; cancel_reason: string; cancelled_by: string; cancelled_on: string | null }
@@ -175,13 +176,9 @@ export default function ExpensesPage() {
 }
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [onClose]);
+  const box = useModal(onClose);
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
+    <div ref={box} className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div className="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between gap-3 px-6 pt-5">
           <h2 className="text-lg font-semibold text-slate-900">{title}</h2>

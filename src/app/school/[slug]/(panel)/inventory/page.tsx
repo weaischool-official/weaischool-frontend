@@ -7,6 +7,7 @@ import api from "@/lib/api";
 import { useAuthStore } from "@/store/authStore";
 import { StatCard } from "@/components/shared/StatCard";
 import ItemSearch from "@/components/school/items/ItemSearch";
+import { useModal } from "@/components/shared/useModal";
 
 // ─── Types (shapes from backend /items, routers/item_desk.py) ───
 interface Item { id: string; name: string; category: string; class_id: string | null; class_name: string; unit: string; sale_price: number; low_stock: number; for_sale: boolean; is_active: boolean; stock: number; status: "ok" | "low" | "out"; value: number }
@@ -169,13 +170,9 @@ export default function InventoryPage() {
 }
 
 function Modal({ title, onClose, wide, children }: { title: string; onClose: () => void; wide?: boolean; children: React.ReactNode }) {
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [onClose]);
+  const box = useModal(onClose);
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
+    <div ref={box} className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div className={`bg-white rounded-xl shadow-xl w-full ${wide ? "max-w-3xl" : "max-w-lg"} max-h-[90vh] overflow-y-auto`}>
         <div className="flex items-center justify-between gap-3 px-6 pt-5">
           <h2 className="text-lg font-semibold text-slate-900">{title}</h2>

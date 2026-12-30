@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import api from "@/lib/api";
 import { printPaper } from "@/lib/printPaper";
 import { StatCard } from "@/components/shared/StatCard";
+import { useModal } from "@/components/shared/useModal";
 
 // ─── Types (shapes from backend /salaries in routers/salary_desk.py, slips from /expenses/{id}) ───
 interface StaffRow {
@@ -214,13 +215,9 @@ function GroupTable({ title, total, rows, days, asked, onPay, onOpen }: { title:
 }
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  }, [onClose]);
+  const box = useModal(onClose);
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
+    <div ref={box} className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div className="bg-white rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between gap-3 px-6 pt-5">
           <h2 className="text-lg font-semibold text-slate-900">{title}</h2>

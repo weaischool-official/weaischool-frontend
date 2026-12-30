@@ -20,6 +20,7 @@ import {
   UserCheck,
   Pencil,
 } from "lucide-react";
+import { useModal } from "@/components/shared/useModal";
 
 interface ClassItem {
   id: string;
@@ -117,8 +118,10 @@ function AddSectionModal({
     },
   });
 
+  const box = useModal(onClose);
   return (
     <div
+      ref={box}
       className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
@@ -301,8 +304,10 @@ function BulkSectionsModal({
     );
   }
 
+  const box = useModal(onClose);
   return (
     <div
+      ref={box}
       className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
@@ -789,12 +794,14 @@ export default function ClassesPage() {
   const [newClass, setNewClass] = useState({ name: "", numeric_level: 1 });
   const [editingId, setEditingId] = useState<string | null>(null);
   const closeClassForm = () => { setShowAddForm(false); setEditingId(null); setNewClass({ name: "", numeric_level: 1 }); };
+  const classBox = useModal(closeClassForm, showAddForm);
   const [bulkRange, setBulkRange] = useState({ from: 0, to: SCHOOL_CLASSES.length - 1 }); // indexes into SCHOOL_CLASSES
   const [bulkProgress, setBulkProgress] = useState({
     current: 0,
     total: 0,
     running: false,
   });
+  const bulkBox = useModal(() => { if (!bulkProgress.running) setShowBulkClassForm(false); }, showBulkClassForm);
 
   const { data: yearsData, isLoading: yearsLoading } = useQuery({
     queryKey: ["academic-years"],
@@ -1085,6 +1092,7 @@ export default function ClassesPage() {
 
       {showAddForm && (
         <div
+          ref={classBox}
           className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
@@ -1174,6 +1182,7 @@ export default function ClassesPage() {
 
       {showBulkClassForm && (
         <div
+          ref={bulkBox}
           className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
