@@ -298,6 +298,16 @@ function Schools({ month, onRecord }: { month: string; onRecord: (id: string) =>
     },
     onError: (e) => toast.error(errMsg(e)),
   });
+  const [till, setTill] = useState<Any | null>(null); // correcting one school's paid-till date
+  const saveTill = useMutation({
+    mutationFn: () => platformApi.setPaidTill(till.tenant_id, { paid_till: till.none ? null : till.date, reason: till.reason.trim() }),
+    onSuccess: () => {
+      toast.success("Paid-till date changed."); setTill(null);
+      ["platform-billing", "platform-overview", "god-mode-dashboard"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+    },
+    onError: (e) => toast.error(errMsg(e)),
+  });
+  const newTill = till?.none ? null : till?.date;
   const rows: Any[] = data ?? [];
   const totalMonth = rows.reduce((a, s) => a + (s.plan_id ? s.monthly_value : 0), 0);
   const totalStudents = rows.reduce((a, s) => a + (s.students ?? 0), 0);
@@ -348,7 +358,9 @@ function Schools({ month, onRecord }: { month: string; onRecord: (id: string) =>
               <div><dt className="text-xs text-slate-500">Paid till</dt>
                 <dd className={`font-medium ${s.unpaid || (s.days_left !== null && s.days_left < 0) ? "text-red-700" : s.days_left !== null && s.days_left <= 30 ? "text-amber-700" : "text-slate-900"}`}>
                   {s.unpaid ? "Not paid yet" : fmtDate(s.ends_at)}</dd>
-                {s.days_left !== null && <dd className="text-xs text-slate-500">{daysText(s.days_left)}</dd>}</div>
+                {s.days_left !== null && <dd className="text-xs text-slate-500">{daysText(s.days_left)}</dd>}
+                <dd><button type="button" aria-label={`Correct paid-till date of ${s.school_name}`} className="text-xs text-indigo-700 underline"
+                  onClick={() => setTill({ ...s, date: s.ends_at || "", none: false, reason: "" })}>Correct date</button></dd></div>
               <div><dt className="text-xs text-slate-500">Paid since April</dt><dd className="font-medium text-slate-900">{rs(s.paid_fy)}</dd>
                 <dd className="text-xs text-slate-500">{s.last_paid_on ? `last ${fmtDate(s.last_paid_on)}` : "no payment yet"}</dd></div>
             </dl>
@@ -382,6 +394,22 @@ function Schools({ month, onRecord }: { month: string; onRecord: (id: string) =>
             <input type="checkbox" checked={!!edit.apply_modules} disabled={!edit.plan_id} onChange={(e) => setEdit({ ...edit, apply_modules: e.target.checked })} />
             Also switch this school&apos;s modules to what the plan includes
           </label>
+        </>}
+      </Modal>
+
+      <Modal title={`Correct paid-till date: ${till?.school_name ?? ""}`} desc="Use this when the date is wrong. For money received, use Record payment. Payments stay as they are."
+        open={!!till} onClose={() => setTill(null)} onSave={() => saveTill.mutate()} saving={saveTill.isPending} saveText="Change date"
+        ok={!!till && (till.none || !!till.date) && newTill !== till.ends_at && till.reason.trim().length >= 3}>
+        {till && <>
+          <Field text="Paid till" hint={`Now: ${till.ends_at ? fmtDate(till.ends_at) : "not paid yet"}`}>
+            <Input type="date" min="2020-01-01" value={till.none ? "" : till.date} disabled={till.none} onChange={(e) => setTill({ ...till, date: e.target.value })} className="h-9" />
+          </Field>
+          {till.ends_at && <label className="text-sm text-slate-700 flex items-center gap-2">
+            <input type="checkbox" checked={till.none} onChange={(e) => setTill({ ...till, none: e.target.checked })} /> Not paid yet (no date)
+          </label>}
+          <Field text="Reason" hint="At least 3 letters. It is kept in the activity log with your name." full>
+            <Input value={till.reason} maxLength={500} onChange={(e) => setTill({ ...till, reason: e.target.value })} className="h-9" />
+          </Field>
         </>}
       </Modal>
     </div>
