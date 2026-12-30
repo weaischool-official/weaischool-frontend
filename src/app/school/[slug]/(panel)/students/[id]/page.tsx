@@ -392,7 +392,7 @@ export default function StudentDetailPage() {
           <label className="flex items-center gap-2 px-3 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl text-sm cursor-pointer">
             {photoMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
             {student.photo_url ? "Change photo" : "Add photo"}
-            <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+            <input type="file" accept="image/*" onChange={handlePhotoUpload} className="sr-only" />
           </label>
           {student.photo_url && (
             <button

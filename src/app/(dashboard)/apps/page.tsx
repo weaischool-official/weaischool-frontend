@@ -204,7 +204,7 @@ function FirebaseCard({ firebase, links }: { firebase: Any; links: Any }) {
         </div>
         <label className="inline-flex items-center gap-2 text-sm px-3 h-9 rounded-md border border-slate-300 cursor-pointer hover:bg-slate-50">
           <Upload className="w-4 h-4" /> {upload.isPending ? "Uploading…" : "Upload google-services.json"}
-          <input type="file" accept=".json,application/json" className="hidden" disabled={upload.isPending}
+          <input type="file" accept=".json,application/json" className="sr-only" disabled={upload.isPending}
                  onChange={(e) => { const file = e.target.files?.[0]; if (file) upload.mutate(file); e.target.value = ""; }} />
         </label>
       </div>
@@ -428,7 +428,7 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
             : <div className="w-16 h-16 rounded-2xl border border-dashed border-slate-300 grid place-items-center text-slate-400"><Smartphone className="w-6 h-6" /></div>}
           <label className={`inline-flex items-center gap-2 text-sm px-3 h-9 rounded-md border border-slate-300 ${d.saved ? "cursor-pointer hover:bg-slate-50" : "opacity-50 cursor-not-allowed"}`}>
             <Upload className="w-4 h-4" /> {icon.isPending ? "Uploading…" : "Upload icon"}
-            <input type="file" accept="image/png,image/jpeg" className="hidden" disabled={!d.saved || icon.isPending}
+            <input type="file" accept="image/png,image/jpeg" className="sr-only" disabled={!d.saved || icon.isPending}
                    onChange={(e) => { const file = e.target.files?.[0]; if (file) icon.mutate(file); e.target.value = ""; }} />
           </label>
           <span className="text-xs text-slate-500">{d.saved ? "Square logo, 1024 × 1024 PNG best" : "Save the details first, then upload the icon"}</span>
@@ -465,7 +465,7 @@ function AppDetail({ tenantId, onClose }: { tenantId: string; onClose: () => voi
           <Open href={d.links.firebase}>Open Firebase</Open>
           <label className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 border border-slate-300 rounded-md px-2 h-7 cursor-pointer hover:bg-slate-50">
             <Upload className="w-3 h-3" /> {firebaseUpload.isPending ? "Uploading…" : "Upload google-services.json"}
-            <input type="file" accept=".json,application/json" className="hidden" disabled={firebaseUpload.isPending}
+            <input type="file" accept=".json,application/json" className="sr-only" disabled={firebaseUpload.isPending}
                    onChange={(e) => { const file = e.target.files?.[0]; if (file) firebaseUpload.mutate(file); e.target.value = ""; }} />
           </label>
         </div>

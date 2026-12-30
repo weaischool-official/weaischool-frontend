@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight, Download, Loader2, NotebookPen, Paperclip } from "lucide-react";
 import api, { API_BASE_URL } from "@/lib/api";
+import { classLabel } from "@/lib/classOrder";
 import { downloadBlob } from "@/lib/studentHelpers";
 
 interface SectionRow { id: string; class_name: string; section_name: string; given: number; no_subject: number; without: string[] }
@@ -149,7 +150,7 @@ export default function HomeworkPage() {
   });
 
   const rows = !data ? [] : tab === "classes"
-    ? data.sections.map((s) => ({ id: s.id, name: `Class ${s.class_name}-${s.section_name}`, given: s.given, excuse: excuse(data.school_days),
+    ? data.sections.map((s) => ({ id: s.id, name: classLabel(`${s.class_name}-${s.section_name}`), given: s.given, excuse: excuse(data.school_days),
         note: [s.without.length ? `No homework in: ${s.without.join(", ")}` : s.given > s.no_subject ? "Every subject had homework" : "",
           s.no_subject ? `${s.no_subject} given without a subject` : ""].filter(Boolean).join(" · ") }))
     : data.teachers.map((t) => ({ id: t.id, name: t.name, given: t.given, excuse: excuse(data.school_days, t.away_days),
@@ -190,6 +191,8 @@ export default function HomeworkPage() {
 
       {error ? (
         <p className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{errMsg(error, "Could not load the homework")}</p>
+      ) : !range.from || !range.to ? (
+        <p className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">Pick both dates.</p>
       ) : !data || !none ? (
         <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>
       ) : (

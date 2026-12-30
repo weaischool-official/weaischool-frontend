@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BellRing, CalendarHeart, Loader2, Pencil, Plus, Trash2, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
-import { byClassOrder } from "@/lib/classOrder";
+import { byClassOrder, classLabel } from "@/lib/classOrder";
 import { useModal } from "@/components/shared/useModal";
 
 // Backend: routers/events.py
@@ -102,7 +102,7 @@ export default function EventsPage() {
                       <span className={`rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${KINDS[e.kind].badge}`}>{KINDS[e.kind].label}</span>
                     </div>
                     <p className="mt-1 text-sm text-slate-700">{when(e)}</p>
-                    <p className="text-sm text-slate-500">{e.class_ids ? `Class ${e.class_names.join(", ")}` : "Whole school"}{e.kind !== "event" && ` · answer by ${day(e.reply_by || e.start_date)}`}{e.slot_minutes ? ` · ${e.slot_minutes}-minute times` : ""}</p>
+                    <p className="text-sm text-slate-500">{e.class_ids ? e.class_names.map(classLabel).join(", ") : "Whole school"}{e.kind !== "event" && ` · answer by ${day(e.reply_by || e.start_date)}`}{e.slot_minutes ? ` · ${e.slot_minutes}-minute times` : ""}</p>
                     {e.description && <p className="mt-1 text-sm text-slate-500 whitespace-pre-line break-words">{e.description}</p>}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">

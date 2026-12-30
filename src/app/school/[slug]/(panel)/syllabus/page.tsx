@@ -98,14 +98,17 @@ function ChapterEditor({ cls, sub, onClose, onChanged }: { cls: ClassRow; sub: S
   };
 
   const save = async () => {
-    if (!edit) return;
+    if (!edit || busy) return;
     try {
+      setBusy(true);
       await api.patch(`/syllabus/chapters/${edit.id}`, { title: edit.title, topics: edit.topics });
       setEdit(null);
       load();
       onChanged();
     } catch (e) {
       toast.error(errMsg(e, "Could not save chapter"));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -125,7 +128,7 @@ function ChapterEditor({ cls, sub, onClose, onChanged }: { cls: ClassRow; sub: S
   const box = useModal(onClose);
   return (
     <div ref={box} role="dialog" aria-modal="true" aria-labelledby="syllabus-box" className="fixed inset-0 z-50 bg-black/40 flex justify-end" onClick={onClose}>
-      <div className="w-full max-w-xl h-full bg-white overflow-y-auto p-5 space-y-5" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-xl h-full bg-white overflow-y-auto wrap-anywhere p-5 space-y-5" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id="syllabus-box" className="text-lg font-semibold text-slate-900">{cls.class_name} · {sub.subject_name}</h2>
@@ -180,7 +183,7 @@ function ChapterEditor({ cls, sub, onClose, onChanged }: { cls: ClassRow; sub: S
                                 className="w-full rounded-lg border border-slate-200 px-2 py-1.5" />
                       <p className="text-xs text-slate-500">One topic per line. Topics you keep keep their ticks.</p>
                       <div className="flex gap-2">
-                        <button type="button" onClick={save} className="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs">Save</button>
+                        <button type="button" onClick={save} disabled={busy || !edit.title.trim()} className="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs disabled:opacity-50">Save</button>
                         <button type="button" onClick={() => setEdit(null)} className="px-3 py-1 rounded-lg border border-slate-200 text-xs">Cancel</button>
                       </div>
                     </div>
@@ -255,7 +258,7 @@ function ImportSheet({ classes, onClose, onDone }: { classes: ClassRow[]; onClos
   const box = useModal(onClose);
   return (
     <div ref={box} role="dialog" aria-modal="true" aria-labelledby="syllabus-box" className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-2xl p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto wrap-anywhere bg-white rounded-2xl p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between">
           <div>
             <h2 id="syllabus-box" className="text-lg font-semibold text-slate-900">Import the whole school&apos;s syllabus</h2>
@@ -271,7 +274,7 @@ function ImportSheet({ classes, onClose, onDone }: { classes: ClassRow[]; onClos
         <div className="flex items-center gap-3 flex-wrap">
           <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-800 border border-slate-300 rounded-lg px-3 py-2 cursor-pointer hover:bg-slate-50">
             <FileUp className="h-4 w-4" /> Choose Excel or CSV file
-            <input type="file" accept=".xlsx,.csv,.txt,.tsv" className="hidden"
+            <input type="file" accept=".xlsx,.csv,.txt,.tsv" className="sr-only"
                    onChange={(e) => { const f = e.target.files?.[0]; if (f) { setFile(f); setText(""); setResult(null); } e.target.value = ""; }} />
           </label>
           {file && <span className="text-sm text-slate-700">{file.name} <button type="button" onClick={() => { setFile(null); setResult(null); }} className="text-red-600 ml-1">Remove</button></span>}
@@ -283,7 +286,7 @@ function ImportSheet({ classes, onClose, onDone }: { classes: ClassRow[]; onClos
         )}
         {result && !result.saved && result.problem_count > 0 && (
           <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm space-y-1">
-            <p className="font-medium text-red-700">{plural(result.problem_count, "row")} need fixing. Nothing was saved.</p>
+            <p className="font-medium text-red-700">{plural(result.problem_count, "row")} {result.problem_count === 1 ? "needs" : "need"} fixing. Nothing was saved.</p>
             {result.problems.map((p, i) => <p key={i} className="text-red-700 text-xs">Row {p.row}: {p.why} — <span className="font-mono">{p.text}</span></p>)}
             <p className="text-xs text-red-700">Class and subject names must match the ones in the template.</p>
           </div>

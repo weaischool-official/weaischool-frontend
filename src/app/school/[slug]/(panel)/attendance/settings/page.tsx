@@ -499,7 +499,7 @@ function CardsTab() {
         <div className="flex flex-wrap items-center gap-2">
           <label className={`${ghostCls} cursor-pointer`}>
             <Upload className="w-4 h-4" /> Upload CSV
-            <input type="file" accept=".csv,.txt" className="hidden" onChange={(e) => readFile(e.target.files?.[0])} />
+            <input type="file" accept=".csv,.txt" className="sr-only" onChange={(e) => readFile(e.target.files?.[0])} />
           </label>
           <button type="button" onClick={bulk} disabled={busy || parsedRows.length === 0} className={btnCls}>
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />} Link {parsedRows.length || ""} {parsedRows.length === 1 ? "card" : "cards"}

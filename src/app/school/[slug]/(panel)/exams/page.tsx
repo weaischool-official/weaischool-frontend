@@ -126,7 +126,7 @@ export default function ExamsPage() {
                 const st = x.is_result_published ? "published" : x.status;
                 return (
                   <tr key={x.id} className="border-b border-slate-200 hover:bg-slate-100 cursor-pointer" onClick={() => setOpen(x)}>
-                    <td className="p-3"><p className="font-semibold text-foreground">{x.name}</p><p className="text-xs text-slate-500">{x.exam_type}</p></td>
+                    <td className="p-3"><button type="button" className="font-semibold text-foreground hover:underline">{x.name}</button><p className="text-xs text-slate-500">{x.exam_type}</p></td>
                     <td className="p-3 text-slate-700">{x.class_name}</td>
                     <td className="p-3 text-slate-500">{fmtDate(x.start_date)} – {fmtDate(x.end_date)}</td>
                     <td className="p-3 text-slate-700">{x.scheduled_subjects}/{x.subjects} scheduled</td>
@@ -135,7 +135,7 @@ export default function ExamsPage() {
                       {x.is_result_published && x.result_date ? <p className="text-[11px] text-slate-500 mt-1">Parents see from {fmtDate(x.result_date)}</p> : null}
                     </td>
                     <td className="p-3 text-right">
-                      <button type="button" title="Delete" onClick={(e) => { e.stopPropagation(); remove(x); }} disabled={x.is_result_published}
+                      <button type="button" title="Delete" aria-label={`Delete ${x.name}, ${x.class_name}`} onClick={(e) => { e.stopPropagation(); remove(x); }} disabled={x.is_result_published}
                         className="p-2 rounded-lg text-slate-500 hover:text-red-700 hover:bg-red-500/10 disabled:opacity-30">
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -212,7 +212,7 @@ function CreateExam({ onDone }: { onDone: () => void }) {
           {classes.map((c) => {
             const on = picked.includes(c.id);
             return (
-              <button key={c.id} type="button" onClick={() => setPicked(on ? picked.filter((x) => x !== c.id) : [...picked, c.id])}
+              <button key={c.id} type="button" aria-pressed={on} onClick={() => setPicked(on ? picked.filter((x) => x !== c.id) : [...picked, c.id])}
                 className={`rounded-lg px-3 py-1.5 text-sm border ${on ? "bg-indigo-600 border-indigo-500 text-white" : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-100"}`}>
                 {c.name}
               </button>
@@ -229,18 +229,26 @@ function CreateExam({ onDone }: { onDone: () => void }) {
   );
 }
 
+// Something typed in the open exam and not saved yet; asked about before leaving that sheet
+const unsaved = { on: false };
+const mayLeave = () => {
+  if (unsaved.on && !confirm("Leave without saving your changes?")) return false;
+  unsaved.on = false;
+  return true;
+};
+
 function ExamDetail({ exam, onBack, onChanged }: { exam: Exam; onBack: () => void; onChanged: () => void }) {
   const [tab, setTab] = useState<"sheet" | "marks" | "remarks" | "results" | "analysis">("sheet");
   return (
     <div className="max-w-7xl mx-auto">
-      <button type="button" onClick={onBack} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-foreground mb-4">
+      <button type="button" onClick={() => mayLeave() && onBack()} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-foreground mb-4">
         <ArrowLeft className="w-4 h-4" /> All exams
       </button>
       <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{exam.name} · {exam.class_name}</h1>
       <p className="text-sm text-slate-500 mt-1">{exam.exam_type} · {fmtDate(exam.start_date)} – {fmtDate(exam.end_date)}</p>
       <div className="flex flex-wrap gap-2 my-5">
         {([["sheet", "Date sheet"], ["marks", "Marks entry"], ["remarks", "Remarks & grades"], ["results", "Results"], ["analysis", "Analysis"]] as const).map(([k, l]) => (
-          <button key={k} type="button" onClick={() => setTab(k)}
+          <button key={k} type="button" aria-pressed={tab === k} onClick={() => tab !== k && mayLeave() && setTab(k)}
             className={`rounded-lg px-4 py-2 text-sm font-medium border ${tab === k ? "bg-indigo-600 border-indigo-500 text-white" : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-100"}`}>
             {l}
           </button>
@@ -323,7 +331,10 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
     })().catch(() => {});
   }, [exam.id]);
 
-  const set = (i: number, patch: Partial<Paper>) => setRows((r) => r!.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const set = (i: number, patch: Partial<Paper>) => {
+    unsaved.on = true;
+    setRows((r) => r!.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  };
 
   const save = async () => {
     try {
@@ -339,8 +350,9 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
         remove_subject_ids: rows!.filter((r) => r.remove).map((r) => r.subject_id),
       });
       setRows(res.data.data.subjects);
+      unsaved.on = false;
       const warn = res.data.data.subjects.some((s: Paper) => s.warnings.length);
-      warn ? toast.warning("Saved, but some papers clash — see red notes") : toast.success("Date sheet saved");
+      warn ? toast.warning("Saved. Some papers need a look: see the red notes") : toast.success("Date sheet saved");
       onChanged();
     } catch (e) {
       toast.error(errMsg(e, "Could not save date sheet"));
@@ -350,10 +362,10 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
   };
 
   // A new row is saved to the exam with "Save date sheet".
-  const addRow = (id: string, name: string) => setRows((rs) => [...(rs || []), {
+  const addRow = (id: string, name: string) => { unsaved.on = true; setRows((rs) => [...(rs || []), {
     subject_id: id, subject_name: name, exam_date: null, start_time: null, end_time: null,
     max_theory_marks: 100, max_practical_marks: 0, pass_marks: 33, room: null, invigilator_staff_id: null, warnings: [],
-  }]);
+  }]); };
   const createSubject = async () => {
     const name = newName.trim();
     const same = allSubjects.find((s) => s.name.toLowerCase() === name.toLowerCase());
@@ -385,20 +397,20 @@ function DateSheet({ exam, onChanged }: { exam: Exam; onChanged: () => void }) {
               <React.Fragment key={r.subject_id}>
                 <tr className={`border-t border-slate-200 ${r.remove ? "opacity-40" : ""}`}>
                   <td className="p-2 font-medium text-foreground whitespace-nowrap">{r.subject_name}</td>
-                  <td className="p-2"><input type="date" disabled={locked} className={input} value={r.exam_date || ""} onChange={(e) => set(i, { exam_date: e.target.value })} /></td>
-                  <td className="p-2"><input type="time" disabled={locked} className={input} value={r.start_time?.slice(0, 5) || ""} onChange={(e) => set(i, { start_time: e.target.value })} /></td>
-                  <td className="p-2"><input type="time" disabled={locked} className={input} value={r.end_time?.slice(0, 5) || ""} onChange={(e) => set(i, { end_time: e.target.value })} /></td>
-                  <td className="p-2"><input type="number" min={0} disabled={locked} className={`${input} w-20`} value={r.max_theory_marks} onChange={(e) => set(i, { max_theory_marks: e.target.value as any })} /></td>
-                  <td className="p-2"><input type="number" min={0} disabled={locked} className={`${input} w-20`} value={r.max_practical_marks} onChange={(e) => set(i, { max_practical_marks: e.target.value as any })} /></td>
-                  <td className="p-2"><input type="number" min={0} disabled={locked} className={`${input} w-20`} value={r.pass_marks} onChange={(e) => set(i, { pass_marks: e.target.value as any })} /></td>
+                  <td className="p-2"><input aria-label={`${r.subject_name}: date`} type="date" disabled={locked} className={input} value={r.exam_date || ""} onChange={(e) => set(i, { exam_date: e.target.value })} /></td>
+                  <td className="p-2"><input aria-label={`${r.subject_name}: start time`} type="time" disabled={locked} className={input} value={r.start_time?.slice(0, 5) || ""} onChange={(e) => set(i, { start_time: e.target.value })} /></td>
+                  <td className="p-2"><input aria-label={`${r.subject_name}: end time`} type="time" disabled={locked} className={input} value={r.end_time?.slice(0, 5) || ""} onChange={(e) => set(i, { end_time: e.target.value })} /></td>
+                  <td className="p-2"><input aria-label={`${r.subject_name}: theory marks`} type="number" min={0} disabled={locked} className={`${input} w-20`} value={r.max_theory_marks} onChange={(e) => set(i, { max_theory_marks: e.target.value as any })} /></td>
+                  <td className="p-2"><input aria-label={`${r.subject_name}: practical marks`} type="number" min={0} disabled={locked} className={`${input} w-20`} value={r.max_practical_marks} onChange={(e) => set(i, { max_practical_marks: e.target.value as any })} /></td>
+                  <td className="p-2"><input aria-label={`${r.subject_name}: pass marks`} type="number" min={0} disabled={locked} className={`${input} w-20`} value={r.pass_marks} onChange={(e) => set(i, { pass_marks: e.target.value as any })} /></td>
                   <td className="p-2">
-                    <select disabled={locked} className={`${input} max-w-[170px]`} value={r.invigilator_staff_id || ""} onChange={(e) => set(i, { invigilator_staff_id: e.target.value || null })}>
+                    <select aria-label={`${r.subject_name}: invigilator`} disabled={locked} className={`${input} max-w-[170px]`} value={r.invigilator_staff_id || ""} onChange={(e) => set(i, { invigilator_staff_id: e.target.value || null })}>
                       <option value="">— None —</option>
                       {staff.filter((s) => !s.left || s.id === r.invigilator_staff_id).map((s) => <option key={s.id} value={s.id}>{s.name}{s.left ? " · left the school" : ""}</option>)}
                     </select>
                   </td>
-                  <td className="p-2"><input disabled={locked} className={`${input} w-24`} value={r.room || ""} placeholder="R-101" onChange={(e) => set(i, { room: e.target.value })} /></td>
-                  <td className="p-2 text-center"><input type="checkbox" disabled={locked} checked={!!r.remove} onChange={(e) => set(i, { remove: e.target.checked })} /></td>
+                  <td className="p-2"><input aria-label={`${r.subject_name}: room`} disabled={locked} className={`${input} w-24`} value={r.room || ""} placeholder="R-101" onChange={(e) => set(i, { room: e.target.value })} /></td>
+                  <td className="p-2 text-center"><input type="checkbox" aria-label={`Remove ${r.subject_name}`} disabled={locked} checked={!!r.remove} onChange={(e) => set(i, { remove: e.target.checked })} /></td>
                 </tr>
                 {r.warnings.map((w) => (
                   <tr key={w}><td colSpan={10} className="px-2 pb-2 text-xs text-red-700"><AlertTriangle className="inline w-3 h-3 mr-1" />{r.subject_name}: {w}</td></tr>
@@ -466,7 +478,7 @@ function MarksProgress({ exam }: { exam: Exam }) {
                   <span className={p.complete ? "text-emerald-700" : p.entered ? "text-amber-700" : "text-slate-500"}>{p.entered}/{p.students}</span>
                 </td>
                 <td className="p-2 text-right">
-                  <button type="button" onClick={() => setSheet(p)} className="text-xs text-indigo-700 hover:text-indigo-700">View / edit</button>
+                  <button type="button" onClick={() => setSheet(p)} aria-label={`View or edit marks: ${p.subject_name}, section ${p.section_name}`} className="text-xs text-indigo-700 hover:underline">View / edit</button>
                 </td>
               </tr>
             ))}
@@ -488,7 +500,10 @@ function MarksSheet({ exam, p, onClose }: { exam: Exam; p: Progress; onClose: ()
       .catch((e) => { toast.error(errMsg(e, "Failed to load marks")); onClose(); });
   }, [p.subject_id, p.section_id]);
 
-  const set = (i: number, patch: Partial<SheetStudent>) => setS((x) => x && { ...x, students: x.students.map((st, j) => (j === i ? { ...st, ...patch } : st)) });
+  const set = (i: number, patch: Partial<SheetStudent>) => {
+    unsaved.on = true;
+    setS((x) => x && { ...x, students: x.students.map((st, j) => (j === i ? { ...st, ...patch } : st)) });
+  };
   const num = (v: string) => (v === "" ? null : Number(v));
 
   const save = async () => {
@@ -502,6 +517,7 @@ function MarksSheet({ exam, p, onClose }: { exam: Exam; p: Progress; onClose: ()
         })),
       });
       setS(res.data.data);
+      unsaved.on = false;
       toast.success("Marks saved");
     } catch (e) {
       toast.error(errMsg(e, "Could not save marks"));
@@ -515,7 +531,7 @@ function MarksSheet({ exam, p, onClose }: { exam: Exam; p: Progress; onClose: ()
 
   return (
     <div className={`${card} p-4`}>
-      <button type="button" onClick={onClose} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-foreground mb-3"><ArrowLeft className="w-4 h-4" /> Back to progress</button>
+      <button type="button" onClick={() => mayLeave() && onClose()} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-foreground mb-3"><ArrowLeft className="w-4 h-4" /> Back to progress</button>
       <h3 className="text-lg font-bold text-foreground">{s.subject_name} · Section {s.section_name}</h3>
       <p className="text-xs text-slate-500 mb-3">Max theory {s.max_theory_marks}{prac ? ` · practical ${s.max_practical_marks}` : ""}. Clear a row to remove its marks. Tick Not taken for a student who does not have this subject: it is left out of their total and percentage.</p>
       {s.locked && <p className="text-sm text-amber-700 mb-3">Results are published — marks are locked.</p>}
@@ -529,9 +545,9 @@ function MarksSheet({ exam, p, onClose }: { exam: Exam; p: Progress; onClose: ()
               <tr key={st.student_id} className="border-t border-slate-200">
                 <td className="p-2 text-slate-500">{st.roll_number}</td>
                 <td className="p-2 text-foreground">{st.student_name}</td>
-                <td className="p-2"><input type="number" min={0} max={s.max_theory_marks} step="0.5" disabled={s.locked || st.is_absent || st.is_exempted} className={`${input} w-20`}
+                <td className="p-2"><input type="number" aria-label={`${st.student_name}: theory marks`} min={0} max={s.max_theory_marks} step="0.5" disabled={s.locked || st.is_absent || st.is_exempted} className={`${input} w-20`}
                   value={st.is_absent || st.is_exempted ? "" : st.theory_marks ?? ""} onChange={(e) => set(i, { theory_marks: num(e.target.value) })} /></td>
-                {prac && <td className="p-2"><input type="number" min={0} max={s.max_practical_marks} step="0.5" disabled={s.locked || st.is_absent || st.is_exempted} className={`${input} w-20`}
+                {prac && <td className="p-2"><input type="number" aria-label={`${st.student_name}: practical marks`} min={0} max={s.max_practical_marks} step="0.5" disabled={s.locked || st.is_absent || st.is_exempted} className={`${input} w-20`}
                   value={st.is_absent || st.is_exempted ? "" : st.practical_marks ?? ""} onChange={(e) => set(i, { practical_marks: num(e.target.value) })} /></td>}
                 <td className="p-2"><input type="checkbox" aria-label={`${st.student_name} absent`} disabled={s.locked || st.is_exempted} checked={st.is_absent} onChange={(e) => set(i, { is_absent: e.target.checked })} /></td>
                 <td className="p-2"><input type="checkbox" aria-label={`${st.student_name} does not take this subject`} disabled={s.locked} checked={!!st.is_exempted} onChange={(e) => set(i, { is_exempted: e.target.checked, ...(e.target.checked ? { is_absent: false } : {}) })} /></td>
@@ -570,12 +586,16 @@ function CardNotes({ exam }: { exam: Exam }) {
 
   const dirty = s?.students.filter((x) => x.dirty) || [];
   const cols = s ? [...new Set([...s.areas, ...(s.removed || [])])] : [];
-  const set = (i: number, patch: Partial<CardNote>) => setS((x) => x && { ...x, students: x.students.map((n, j) => (j === i ? { ...n, ...patch, dirty: true } : n)) });
+  const set = (i: number, patch: Partial<CardNote>) => {
+    unsaved.on = true;
+    setS((x) => x && { ...x, students: x.students.map((n, j) => (j === i ? { ...n, ...patch, dirty: true } : n)) });
+  };
   const save = async () => {
     try {
       setSaving(true);
       const r = await api.post(url, { section_id: section, notes: dirty.map(({ student_id, grades, remark }) => ({ student_id, grades, remark })) });
       setS(r.data.data);
+      unsaved.on = false;
       toast.success("Saved");
     } catch (e) {
       toast.error(errMsg(e, "Could not save"));
@@ -591,7 +611,7 @@ function CardNotes({ exam }: { exam: Exam }) {
       <p className="text-xs text-slate-500 mt-1 mb-3">{exam.is_result_published ? "Results are published: the teacher cannot change this any more, you can. Parents see a change at once." : "The teacher can change this until the results are published."} The areas and grades are set in Exams &gt; Settings.</p>
       {(sections?.length || 0) > 1 && (
         <select aria-label="Section" className={`${input} mb-3`} value={section}
-          onChange={(e) => { if (dirty.length && !confirm("Leave this section without saving?")) return; setS(null); setSection(e.target.value); }}>
+          onChange={(e) => { if (!mayLeave()) return; setS(null); setSection(e.target.value); }}>
           {sections!.map((x) => <option key={x.id} value={x.id}>Section {x.name}</option>)}
         </select>
       )}

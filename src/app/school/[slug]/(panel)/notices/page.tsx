@@ -20,6 +20,7 @@ import {
 import { toast } from "sonner";
 import api, { API_BASE_URL } from "@/lib/api";
 import { aiError, aiGenerate, useAiInfo } from "@/lib/ai";
+import { classLabel } from "@/lib/classOrder";
 import { moduleOn, useModules } from "@/lib/modules";
 import { useAuthStore } from "@/store/authStore";
 import { useModal } from "@/components/shared/useModal";
@@ -51,7 +52,7 @@ interface Notice {
 interface SchoolClass { id: string; name: string; sections?: { id: string; name: string }[] }
 
 const AUDIENCE: Record<string, string> = { all: "Everyone", staff: "Staff", parents: "Parents", students: "Students" };
-const sentTo = (n: Notice) => (n.sent_to ? `Class ${n.sent_to}` : AUDIENCE[n.audience] || n.audience);
+const sentTo = (n: Notice) => (n.sent_to ? classLabel(n.sent_to) : AUDIENCE[n.audience] || n.audience);
 
 const localToday = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD
 const later = (d?: string) => !!d && d.slice(0, 10) > localToday();
@@ -431,7 +432,7 @@ export default function NoticesPage() {
                         {classes.map((c) => (
                           <div key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-700">
                             <label className="flex min-w-28 items-center gap-2 font-medium">
-                              <input type="checkbox" className="accent-indigo-600" checked={picked.includes(c.id)} onChange={() => toggle(c.id)} /> Class {c.name}
+                              <input type="checkbox" className="accent-indigo-600" checked={picked.includes(c.id)} onChange={() => toggle(c.id)} /> {classLabel(c.name)}
                             </label>
                             {(c.sections?.length || 0) > 1 && !picked.includes(c.id) && c.sections!.map((x) => (
                               <label key={x.id} className="flex items-center gap-1.5">

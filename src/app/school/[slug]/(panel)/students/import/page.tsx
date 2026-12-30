@@ -375,7 +375,7 @@ function BulkImportContent() {
                       type="file"
                       accept=".csv,.xlsx,.xls"
                       onChange={handleFileSelect}
-                      className="hidden"
+                      className="sr-only"
                     />
                   </label>
                   <p className="text-xs text-slate-500 mt-3">

@@ -9,6 +9,9 @@ export const SCHOOL_CLASSES = [
   ...Array.from({ length: 12 }, (_, i) => ({ name: `Class ${i + 1}`, level: i + 1 })),
 ];
 
+/** "5-A" reads "Class 5-A"; "Class 5-A" and "Play Group-A" stay as they are. */
+export const classLabel = (name: string) => (/^\d/.test(name) ? `Class ${name}` : name);
+
 const PRE_PRIMARY: Record<string, number> = { play: -3, playgroup: -3, pg: -3, prenursery: -3, nursery: -2, lkg: -1, kg1: -1, ukg: 0, kg2: 0, kg: 0 };
 
 export function classRank(name: string, level?: number | null): number {

@@ -193,6 +193,8 @@ button:active:not(:disabled), a.bg-indigo-600:active {
 .switch::before { content: ""; display: block; width: 16px; height: 16px; margin: 3px; border-radius: 8px; background: #fff; transition: translate 0.24s cubic-bezier(0.3, 1.5, 0.5, 1); }
 .switch:checked { background: #4f46e5; }
 .switch:checked::before { translate: 16px 0; }
+/* The file picker inside a label is not seen, so the label shows the keyboard focus */
+label:has(input[type="file"]:focus-visible) { outline: 2px solid #4f46e5; outline-offset: 2px; }
 .switch:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
 
 /* A page or list that is loading shows the grey outline of rows instead of a spinner */
