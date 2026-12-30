@@ -39,6 +39,7 @@ import StudentDocuments from "@/components/school/students/StudentDocuments";
 import StudentDiary from "@/components/school/students/StudentDiary";
 import MoveClass, { useClassOf } from "@/components/school/students/MoveClass";
 import { pageOn, useModules } from "@/lib/modules";
+import { formatCurrency } from "@/lib/utils";
 
 export default function StudentDetailPage() {
   const params = useParams();
@@ -80,9 +81,9 @@ export default function StudentDetailPage() {
   const udiseOn = pageOn(mods, "udise");
   const feesOn = pageOn(mods, "fees");
   // Fee due for the header button; hidden when the fees page is off or not allowed for this login
-  const { data: feeDue, isError: feeErr } = useQuery({
+  const { data: fee, isError: feeErr } = useQuery({
     queryKey: ["student-fee-due", studentId],
-    queryFn: () => api.get(`/fees/student/${studentId}`).then((r) => Number(r.data?.data?.total_due ?? 0)),
+    queryFn: () => api.get(`/fees/student/${studentId}`).then((r) => ({ due: Number(r.data?.data?.total_due ?? 0), any: !!r.data?.data?.records?.length })),
     enabled: !!studentId && feesOn,
     retry: false,
   });
@@ -300,14 +301,14 @@ export default function StudentDetailPage() {
                 {editing ? "Done editing" : "Edit"}
               </button>
             )}
-            {feesOn && !feeErr && feeDue !== undefined && (
+            {feesOn && !feeErr && fee && (
               <Link
                 href={`/school/${slug}/fees?student=${studentId}&q=${encodeURIComponent(student.admission_number || "")}`}
-                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${feeDue > 0 ? "bg-red-50 hover:bg-red-100 text-red-700 border border-red-200" : "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200"}`}
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${fee.due > 0 ? "bg-red-50 hover:bg-red-100 text-red-700 border border-red-200" : !fee.any ? "bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200" : "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200"}`}
                 title="Open Fees to collect this student's fee"
               >
                 <IndianRupee className="w-4 h-4" />
-                {feeDue > 0 ? `Fee due ₹${feeDue.toLocaleString("en-IN")} · Pay now` : "Fees clear"}
+                {fee.due > 0 ? `Fee due ${formatCurrency(fee.due)} · Pay now` : fee.any ? "Fees clear" : "No fees added yet"}
               </Link>
             )}
           </div>

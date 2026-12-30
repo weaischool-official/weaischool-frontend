@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { UDISE_CATEGORIES } from "@/lib/udiseConfig";
 import {
   Select,
@@ -48,7 +47,6 @@ const INDIAN_STATES = [
   "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
   "Delhi", "Jammu & Kashmir", "Ladakh", "Puducherry", "Chandigarh",
   "Andaman & Nicobar Islands", "Dadra & Nagar Haveli and Daman & Diu", "Lakshadweep",
-  "Andaman & Nicobar", "Dadra & Nagar Haveli", "Daman & Diu", "Lakshadweep",
 ];
 
 // Same option values as the student form and UDISE sheet (udiseConfig.ts)
@@ -299,26 +297,31 @@ function FormField({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
-      <Label className="text-sm font-medium text-slate-700">
+    <label className="block space-y-1.5">
+      <span className="block text-sm leading-none font-medium text-slate-700">
         {label}
         {required && <span className="text-red-700 ml-1">*</span>}
-      </Label>
+      </span>
       {children}
-    </div>
+    </label>
   );
 }
 
 function ToggleSwitch({
+  label,
   checked,
   onChange,
 }: {
+  label: string;
   checked: boolean;
   onChange: (val: boolean) => void;
 }) {
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
         checked ? "bg-green-600" : "bg-slate-300"
@@ -359,7 +362,6 @@ export default function AddStudentPage() {
   useEffect(() => {
     const tid = findTenantId(slug);
     setTenantId(tid);
-    console.log("🏫 Tenant ID for slug", slug, ":", tid);
   }, [slug]);
 
   const updateField = useCallback((field: keyof FormData, value: string | boolean) => {
@@ -449,28 +451,8 @@ export default function AddStudentPage() {
   // CREATE STUDENT MUTATION
   // ═══════════════════════════════════════════════════════════════════════
   const createMutation = useMutation({
-    mutationFn: async (payload: Record<string, unknown>) => {
-      console.log("🚀 ═══ CREATING STUDENT ═══");
-      console.log("📤 PAYLOAD:", JSON.stringify(payload, null, 2));
-      
-      const res = await authFetch(`${API_BASE}/students/${enquiryId ? `?enquiry_id=${encodeURIComponent(enquiryId)}` : ""}`, {
-        method: "POST",
-        headers: getAuthHeaders(tenantId),
-        body: JSON.stringify(payload),
-      });
-      
-      const responseData = await res.json();
-      console.log("📥 Status:", res.status);
-      console.log("📥 Response:", responseData);
-      
-      if (!res.ok) {
-        const error = new Error(`HTTP ${res.status}`) as Error & { response?: unknown };
-        error.response = { status: res.status, data: responseData };
-        throw error;
-      }
-      
-      return responseData;
-    },
+    mutationFn: async (payload: Record<string, unknown>) =>
+      (await api.post("/students/", payload, { params: enquiryId ? { enquiry_id: enquiryId } : undefined })).data,
     onSuccess: (response: unknown) => {
       const r = response as Record<string, unknown>;
       const data = (r?.data as Record<string, unknown>) || r;
@@ -483,34 +465,8 @@ export default function AddStudentPage() {
       }
     },
     onError: (error: unknown) => {
-      console.error("❌ CREATE STUDENT ERROR");
-      const err = error as {
-        response?: {
-          status?: number;
-          data?: {
-            detail?: string | Array<{ loc?: string[]; msg?: string }>;
-            message?: string;
-          };
-        };
-      };
-      
-      let errorMsg = "Failed to add student. ";
-      const detail = err?.response?.data?.detail;
-      
-      if (typeof detail === "string") {
-        errorMsg = detail;
-      } else if (Array.isArray(detail)) {
-        const errors = detail.map(e => {
-          const field = e.loc ? e.loc.slice(1).join(".") : "unknown";
-          return `${field}: ${e.msg}`;
-        });
-        errorMsg = errors.length > 0 ? errors.join(", ") : errorMsg;
-        console.error("🔍 Validation errors:", errors);
-      } else if (err?.response?.data?.message) {
-        errorMsg = err.response.data.message;
-      }
-      
-      toast.error(errorMsg, { duration: 8000 });
+      const detail = (error as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
+      toast.error(typeof detail === "string" ? detail : "Could not add the student. Please try again.", { duration: 8000 });
     },
   });
 
@@ -557,7 +513,7 @@ export default function AddStudentPage() {
           break;
         }
       }
-      toast.error("Please fill all required fields");
+      toast.error("Please correct the marked fields");
       return;
     }
 
@@ -1066,7 +1022,7 @@ export default function AddStudentPage() {
                 <div className="flex items-center justify-between bg-card border border-border rounded-lg px-4 py-3">
                   <p className="text-sm font-medium">BPL (Below Poverty Line)</p>
                   <div className="flex items-center gap-2">
-                    <ToggleSwitch checked={form.is_bpl} onChange={(val) => updateField("is_bpl", val)} />
+                    <ToggleSwitch label="BPL (Below Poverty Line)" checked={form.is_bpl} onChange={(val) => updateField("is_bpl", val)} />
                     <span className="text-sm text-muted-foreground w-8">{form.is_bpl ? "Yes" : "No"}</span>
                   </div>
                 </div>
@@ -1074,7 +1030,7 @@ export default function AddStudentPage() {
                 <div className="flex items-center justify-between bg-card border border-border rounded-lg px-4 py-3">
                   <p className="text-sm font-medium">RTE (Right to Education) Beneficiary</p>
                   <div className="flex items-center gap-2">
-                    <ToggleSwitch checked={form.is_rte} onChange={(val) => updateField("is_rte", val)} />
+                    <ToggleSwitch label="RTE (Right to Education) Beneficiary" checked={form.is_rte} onChange={(val) => updateField("is_rte", val)} />
                     <span className="text-sm text-muted-foreground w-8">{form.is_rte ? "Yes" : "No"}</span>
                   </div>
                 </div>
@@ -1082,7 +1038,7 @@ export default function AddStudentPage() {
                 <div className="flex items-center justify-between bg-card border border-border rounded-lg px-4 py-3">
                   <p className="text-sm font-medium">Belongs to Minority Community</p>
                   <div className="flex items-center gap-2">
-                    <ToggleSwitch checked={form.is_minority} onChange={(val) => updateField("is_minority", val)} />
+                    <ToggleSwitch label="Belongs to Minority Community" checked={form.is_minority} onChange={(val) => updateField("is_minority", val)} />
                     <span className="text-sm text-muted-foreground w-8">{form.is_minority ? "Yes" : "No"}</span>
                   </div>
                 </div>
@@ -1090,7 +1046,7 @@ export default function AddStudentPage() {
                 <div className="flex items-center justify-between bg-card border border-border rounded-lg px-4 py-3">
                   <p className="text-sm font-medium">CWSN (Child with Special Needs)</p>
                   <div className="flex items-center gap-2">
-                    <ToggleSwitch checked={form.is_cwsn} onChange={(val) => updateField("is_cwsn", val)} />
+                    <ToggleSwitch label="CWSN (Child with Special Needs)" checked={form.is_cwsn} onChange={(val) => updateField("is_cwsn", val)} />
                     <span className="text-sm text-muted-foreground w-8">{form.is_cwsn ? "Yes" : "No"}</span>
                   </div>
                 </div>

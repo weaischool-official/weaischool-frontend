@@ -65,7 +65,7 @@ export default function StudentFormTabs({
     merged.extras = mergedExtras;
 
     const result = calculateUdiseCompliance(merged);
-    return result.categoryResults.find((c) => c.categoryId === catId);
+    return result.categoryResults.find((c) => c.categoryId === catId && c.totalFields > 0);
   }
 
   // Save current section
@@ -285,13 +285,14 @@ function FormField({
 
   return (
     <div>
-      <label className="text-sm font-medium text-slate-700 mb-1.5 block">
+      <label htmlFor={`f-${field.key}`} className="text-sm font-medium text-slate-700 mb-1.5 block">
         {field.label}
         {field.required && <span className="text-red-700 ml-1">*</span>}
       </label>
 
       {field.type === "select" && field.options ? (
         <select
+          id={`f-${field.key}`}
           value={String(value || "")}
           onChange={(e) => onChange(e.target.value)}
           className={commonClasses}
@@ -306,7 +307,10 @@ function FormField({
       ) : field.type === "checkbox" ? (
         <div className="flex items-center">
           <button
+            id={`f-${field.key}`}
             type="button"
+            role="switch"
+            aria-checked={!!value}
             onClick={() => onChange(!value)}
             className={`relative w-12 h-6 rounded-full transition-colors ${
               value ? "bg-indigo-600" : "bg-slate-200"
@@ -324,6 +328,7 @@ function FormField({
         </div>
       ) : field.type === "textarea" ? (
         <textarea
+          id={`f-${field.key}`}
           value={String(value || "")}
           onChange={(e) => onChange(e.target.value)}
           placeholder={field.placeholder}
@@ -332,6 +337,7 @@ function FormField({
         />
       ) : (
         <input
+          id={`f-${field.key}`}
           type={field.type}
           value={String(value || "")}
           onChange={(e) => onChange(e.target.value)}

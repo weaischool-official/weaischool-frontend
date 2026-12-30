@@ -350,13 +350,7 @@ export default function StudentsPage() {
               <p className="text-slate-500">Loading students...</p>
             </div>
           ) : filteredStudents.length === 0 ? (
-            <EmptyState
-              slug={slug}
-              hasStudents={students.length > 0}
-              complianceFilter={complianceFilter}
-              selectedClassId={selectedClassId}
-              selectedSectionId={selectedSectionId}
-            />
+            <EmptyState filtered={!!search || statusFilter !== "active" || complianceFilter !== "all"} />
           ) : (
             <>
               <StudentsTable
@@ -650,12 +644,12 @@ function StudentRow({
   );
 }
 
-function EmptyState({ slug, hasStudents, complianceFilter, selectedClassId, selectedSectionId }: any) {
+function EmptyState({ filtered }: { filtered: boolean }) {
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center">
       <Users className="w-16 h-16 text-gray-700 mx-auto mb-4" />
       <h3 className="text-xl font-bold text-foreground mb-2">No Students Found</h3>
-      <p className="text-slate-500 mb-6">Add or import students to this class.</p>
+      <p className="text-slate-500 mb-6">{filtered ? "No student matches your search or filters." : "Add or import students to this class."}</p>
     </div>
   );
 }

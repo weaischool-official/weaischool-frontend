@@ -687,16 +687,13 @@ export interface UdiseField {
         }
       });
   
-      // Ensure minimum totals
-      if (catTotal === 0) catTotal = 1;
-  
       return {
         categoryId: cat.id,
         categoryName: cat.name,
         icon: cat.icon,
         totalFields: catTotal,
         filledFields: catFilled,
-        percentage: Math.round((catFilled / catTotal) * 100),
+        percentage: catTotal ? Math.round((catFilled / catTotal) * 100) : 100, // nothing needed here
         missingFields,
       };
     });

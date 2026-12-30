@@ -219,6 +219,7 @@ api.interceptors.response.use(
     if (body && typeof body === "object" && body.detail === undefined && body.error?.message) {
       if (first?.message) body.error.message = fieldError(first); // instead of "Request validation failed"
       body.detail = body.error.message;
+      error.message = body.error.message; // pages that show err.message
     }
 
     const errCode = (error.response?.data as { error?: { code?: string } })?.error?.code;
