@@ -1097,7 +1097,11 @@ function LateFine({ setup, busy, run }: { setup: Setup; busy: boolean; run: (key
   const amount = Number(f.amount) || 0, max = Number(f.max) || 0;
   const wrong = !f.fees.length ? "Step 1: choose a fee." : byClass && !classes.length ? "Step 2: choose the classes." : amount <= 0 ? "Step 3: enter the fine."
     : f.daily && max < amount ? "Step 3: enter where the fine stops. It can't be less than one day's fine." : "";
-  const after = (days: number) => rupees(f.daily ? Math.min(amount * days, max) : amount);
+  const stopDay = Math.ceil(max / amount);
+  const late = (n: number) => `${n} ${n === 1 ? "day" : "days"} late`;
+  const preview = [["Paid on time", "No fine"], ...(f.daily
+    ? [...[1, 5].filter((n) => n < stopDay).map((n) => [late(n), rupees(amount * n)]), [stopDay === 1 ? "Paid late" : `${stopDay} days late or more`, rupees(max)]]
+    : [["Paid late", `${rupees(amount)} extra`]])];
 
   // One card per fee and equal fine
   const same = (x: Fine) => [x.late_fee, x.late_fee_daily, x.late_fee_max, x.late_fee_from].join("|");
@@ -1180,7 +1184,7 @@ function LateFine({ setup, busy, run }: { setup: Setup; busy: boolean; run: (key
             : free.length ? <p className="mt-3 text-sm text-slate-500">No late fine on: {free.join(", ")}.</p> : null}
         </>
       ) : (
-        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
           <div className="space-y-7">
             <Step n={1} title={old ? "Fee" : "Which fee should have a late fine?"}>
               {old ? <p className="text-sm text-slate-700">{old.name}</p> : (
@@ -1247,17 +1251,19 @@ function LateFine({ setup, busy, run }: { setup: Setup; busy: boolean; run: (key
             )}
           </div>
 
-          <aside className="self-start rounded-xl bg-slate-50 p-4 lg:sticky lg:top-20">
+          <aside className="xl:self-start rounded-xl bg-slate-50 p-4 xl:sticky xl:top-20">
             <p className="font-semibold text-slate-900">What will happen</p>
             {wrong ? <p className="mt-2 text-sm text-slate-600">{wrong}</p> : (
               <div aria-live="polite">
-                <p className="mt-2 text-sm text-slate-700">{f.fees.map((id) => fees.find((x) => x.id === id)?.name).join(", ")} · {byClass ? classText(setup.classes, classes) : "All classes"}</p>
-                <p className="mt-3 text-sm font-medium text-slate-900">If the due date is 10 January</p>
-                <dl className="mt-1 divide-y divide-slate-200 text-sm">
-                  {[["Paid by 10 January", "No fine"], ["Paid on 11 January", after(1)], ["Paid on 15 January", after(5)], ["Paid on 30 January", after(20)]].map(([d, v]) => (
+                <ul className="mt-2 space-y-1 text-sm text-slate-700">
+                  {f.fees.map((id) => <li key={id}><b className="font-semibold text-slate-900">{fees.find((x) => x.id === id)?.name}</b>: {isOwn(id) ? "All classes" : classText(setup.classes, classes)}</li>)}
+                </ul>
+                <dl className="mt-3 divide-y divide-slate-200 text-sm">
+                  {preview.map(([d, v]) => (
                     <div key={d} className="flex justify-between gap-3 py-2"><dt className="text-slate-600">{d}</dt><dd className="font-semibold tabular-nums text-slate-900">{v}</dd></div>
                   ))}
                 </dl>
+                <p className="mt-2 text-sm text-slate-600">{f.daily ? `${rupees(amount)} is added each day after the due date. It stops at ${rupees(max)}.` : "Added once to the fee, the day after its due date."}</p>
                 {replaces && replaces.length ? <p className="mt-2 text-sm text-amber-800">Takes the place of the fine now on {replaces.map((r) => `${r.name} (${where(r)})`).join(", ")}.</p> : null}
               </div>
             )}
