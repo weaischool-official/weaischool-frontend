@@ -209,7 +209,7 @@ function StaffCard({
   const fullName = `${firstName} ${lastName}`.trim() || "Unknown";
   
   const initials = fullName.substring(0, 2).toUpperCase();
-  const designation = String(staff.designation || extras.designation || "Teacher");
+  const designation = String(staff.designation || extras.designation || (staff.staff_type === "teaching" ? "Teacher" : "Staff"));
   const subject = String(extras.subjects || "");
 
   return (
