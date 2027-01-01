@@ -22,12 +22,16 @@ export function BranchSwitcher({ fallback }: { fallback: React.ReactNode }) {
   const { data } = useQuery(branchesQuery);
   const [opening, setOpening] = useState("");
 
-  // Another tab signed in or switched: ask again which branch is open
+  // Another tab signed in or switched: ask again which branch is open. Somebody else signed in at this school:
+  // show their panel, not the first person's with the other login behind it
   useEffect(() => {
-    const changed = (e: StorageEvent) => { if (e.key?.startsWith("access_token:") && e.newValue) qc.invalidateQueries({ queryKey: branchesQuery.queryKey }); };
+    const changed = (e: StorageEvent) => {
+      if (e.key === `login_of:${slug}` && e.newValue !== e.oldValue) window.location.reload();
+      else if (e.key?.startsWith("access_token:") && e.newValue) qc.invalidateQueries({ queryKey: branchesQuery.queryKey });
+    };
     window.addEventListener("storage", changed);
     return () => window.removeEventListener("storage", changed);
-  }, [qc]);
+  }, [qc, slug]);
 
   const go = async (b: Branch, to: string) => {
     setOpening(b.name);
