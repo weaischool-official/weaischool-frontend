@@ -64,10 +64,7 @@ api.interceptors.request.use(
         const tenantSlug = schoolMatch[1];
         config.headers["X-Tenant-Slug"] = tenantSlug;
 
-        const tenantId =
-          localStorage.getItem(`tenant_id_${tenantSlug}`) ||
-          localStorage.getItem("tenant_id") ||
-          localStorage.getItem("tenantId");
+        const tenantId = localStorage.getItem(`tenant_id_${tenantSlug}`);
 
         if (tenantId && tenantId !== "undefined" && tenantId !== "null") {
           config.headers["X-Tenant-ID"] = tenantId;

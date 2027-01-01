@@ -24,7 +24,7 @@ export function BranchSwitcher({ fallback }: { fallback: React.ReactNode }) {
 
   // Another tab signed in or switched: ask again which branch is open
   useEffect(() => {
-    const changed = (e: StorageEvent) => { if (e.key === "access_token" && e.newValue) qc.invalidateQueries({ queryKey: branchesQuery.queryKey }); };
+    const changed = (e: StorageEvent) => { if (e.key?.startsWith("access_token:") && e.newValue) qc.invalidateQueries({ queryKey: branchesQuery.queryKey }); };
     window.addEventListener("storage", changed);
     return () => window.removeEventListener("storage", changed);
   }, [qc]);
@@ -62,6 +62,9 @@ export function BranchSwitcher({ fallback }: { fallback: React.ReactNode }) {
           <a href={`/school/${current.slug}/dashboard`} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Go to {current.name}</a>
           {here?.open && (
             <button type="button" onClick={() => go(here, page)} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Switch to {here.name}</button>
+          )}
+          {!here && (
+            <a href={`/school/${slug}/login`} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Sign in to this school</a>
           )}
         </div>
       </div>

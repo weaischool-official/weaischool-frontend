@@ -1,6 +1,7 @@
 "use client";
 
 import { API_BASE_URL, authFetch } from "@/lib/api";
+import { authStorage } from "@/lib/authStorage";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -51,7 +52,7 @@ function localToday(): string {
 
 // Helpers
 function getAuthHeaders(tenantId: string): Record<string, string> {
-  const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : "";
+  const token = typeof window !== "undefined" ? authStorage.getItem("access_token") : "";
   return {
     "Content-Type": "application/json",
     "X-Tenant-ID": tenantId,

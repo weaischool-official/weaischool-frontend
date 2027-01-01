@@ -1,6 +1,7 @@
 "use client";
 
 import api, { API_BASE_URL, authFetch } from "@/lib/api";
+import { authStorage } from "@/lib/authStorage";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -61,7 +62,7 @@ const API_BASE = API_BASE_URL;
 // ═══════════════════════════════════════════════════════════════════════════
 
 function getAuthHeaders(tenantId: string): Record<string, string> {
-  const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : "";
+  const token = typeof window !== "undefined" ? authStorage.getItem("access_token") : "";
   return {
     "Content-Type": "application/json",
     "X-Tenant-ID": tenantId,
